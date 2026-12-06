@@ -19,19 +19,20 @@
   --go:#F2A65A;--go-ink:#2B2033;--go-lip:#B66E2A;--track:#2B2033;--knob:#F3EBDD;--meter-on:#2B2033;--meter-off:rgba(43,32,51,.16);--pad-ink:#2B2033;color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+html,body{overscroll-behavior:none}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--ground);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
   transition:background-color .6s ease,color .6s ease;overflow-x:hidden}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:3px}
 .lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;stroke:var(--line);transition:stroke .6s ease}
-.shell{position:relative;min-height:100vh;min-height:100dvh;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--gap);
+.shell{position:relative;min-height:100vh;min-height:100dvh;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:var(--gap);
   padding:calc(12px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top-r{display:flex;align-items:center;gap:10px}
 .top .vvk .tip{bottom:auto;top:calc(100% + 6px);left:auto;right:0;transform:none;z-index:5}
 .back{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--edge);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--sub)}
-h1{margin:6px 0 0;font:italic 400 clamp(42px,9vw,76px)/1 "PT Serif",Georgia,serif;letter-spacing:-.01em}
+h1{margin:6px 0 0;font:italic 400 clamp(34px,min(9vw,11vh),76px)/1 "PT Serif",Georgia,serif;letter-spacing:-.01em}
 .lead{display:none;margin:12px 0 0;max-width:36ch;color:var(--sub);font-size:17px;line-height:1.5}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px}
 .switch{min-height:44px;border:0;background:transparent;padding:0;display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:700}
@@ -44,7 +45,10 @@ h1{margin:6px 0 0;font:italic 400 clamp(42px,9vw,76px)/1 "PT Serif",Georgia,seri
 .power{flex:1 1 150px;max-width:360px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:3px;border-radius:16px;border:1px solid var(--edge)}
 .power button{min-height:44px;border:0;border-radius:12px;background:transparent;font-size:15px;font-weight:700}
 .power button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
-.stage{display:flex;flex-direction:column;align-items:center;gap:var(--gap);min-width:0}
+.stage{display:flex;flex-direction:column;align-items:center;gap:var(--gap);min-width:0;min-height:0}
+/* the glass is as big as the screen allows: its box takes the height the other rows leave, and the disc fits inside it */
+.disc-wrap{flex:1 1 auto;width:100%;min-height:150px;display:flex;align-items:flex-end;justify-content:center}
+@supports (width:1cqh){.disc-wrap{container-type:size}.disc-wrap .disc{width:min(100cqw,100cqh,var(--disc-max,420px))}}
 .disc{position:relative;flex:none;width:min(288px,76vw,32vh);aspect-ratio:1/1;padding:0;border:2px solid var(--ring);border-radius:50%;overflow:hidden;background:var(--disc);
   box-shadow:0 16px 40px rgba(0,0,0,.28);transition:transform .17s ease,background-color .6s ease,border-color .6s ease}
 .spin{position:absolute;inset:0;display:block;clip-path:circle(50%)}
@@ -70,19 +74,33 @@ h1{margin:6px 0 0;font:italic 400 clamp(42px,9vw,76px)/1 "PT Serif",Georgia,seri
 .go span{border-radius:18px;color:var(--go-ink);font-size:17px;letter-spacing:.02em}
 /* a tablet held upright: one column, a big disc */
 @media (min-width:600px) and (max-aspect-ratio:1/1){
-  .shell{max-width:720px;align-content:center;--gap:clamp(14px,2vh,26px);--key:clamp(56px,6vh,76px)}
+  .shell{max-width:720px;--gap:clamp(14px,2vh,26px);--key:clamp(56px,6vh,76px);--disc-max:560px}
   .lead{display:block}
   .disc{width:min(560px,74vw,42vh)}
   .key span{font-size:18px}.go span{font-size:19px}
 }
 /* a wide screen: the controls on the left, the glass on the right */
-@media (min-width:760px) and (min-aspect-ratio:1/1){
+@media (min-width:560px) and (min-aspect-ratio:1/1){
   .shell{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto auto auto auto 1fr;column-gap:48px;padding-inline:calc(48px + env(safe-area-inset-left)) calc(48px + env(safe-area-inset-right));
     grid-template-areas:"top top" ". stage" "head stage" "ctl stage" "pads stage" "go stage" ". stage"}
   .top{grid-area:top}.head{grid-area:head}.ctl{grid-area:ctl}.pads{grid-area:pads}.go{grid-area:go}.stage{grid-area:stage;align-self:center}
   .lead{display:block}
-  .disc{width:min(100%,64vh,520px)}
-  .meter-box{max-width:520px}
+  .disc-wrap{flex:none;min-height:0;container-type:normal}
+  .disc-wrap .disc,.disc{width:min(100%,64vh,520px)}
+  .meter-box{max-width:min(100%,64vh,520px)}
+}
+/* a phone on its side: less air, no blurb, so the keys still fit under the title */
+@media (min-width:560px) and (min-aspect-ratio:1/1) and (max-height:560px){
+  .shell{--gap:8px;--key:44px;row-gap:8px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  .lead,.eyebrow,.go{display:none}   /* on a screen this short the glass itself is the shake button */
+  h1{margin:0}
+  .disc-wrap .disc,.disc{width:min(100%,58vh)}
+}
+/* a very short upright screen: the title gives its room to the glass */
+@media (max-aspect-ratio:1/1) and (max-height:600px){
+  .eyebrow,.go{display:none}
+  h1{margin:0;font-size:32px}
+  .disc-wrap{min-height:120px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 :root.calm *,:root.calm *::before,:root.calm *::after{transition:none!important;animation:none!important}
@@ -116,11 +134,13 @@ h1{margin:6px 0 0;font:italic 400 clamp(42px,9vw,76px)/1 "PT Serif",Georgia,seri
     </div>
   </div>
   <section class="stage" aria-label="Скельця">
-    <button class="disc" id="disc" type="button" aria-label="Струснути калейдоскоп">
-      <span class="spin" id="spin"><span class="rays"></span></span>
-      <span class="eye neuro"><b></b></span>
-      <span class="eye ghost"><b></b><b></b><u></u></span>
-    </button>
+    <div class="disc-wrap">
+      <button class="disc" id="disc" type="button" aria-label="Струснути калейдоскоп">
+        <span class="spin" id="spin"><span class="rays"></span></span>
+        <span class="eye neuro"><b></b></span>
+        <span class="eye ghost"><b></b><b></b><u></u></span>
+      </button>
+    </div>
     <div class="meter-box">
       <div class="meter-top"><span id="mlabel" role="status">Вайбометр</span><span id="mcount">0 / 12</span></div>
       <div class="meter" id="meter" aria-hidden="true"></div>

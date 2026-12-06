@@ -687,19 +687,23 @@ test('Калейдоскоп: спокійний режим не рухає ск
   expect((await page.evaluate(() => window.VV_KALEID.state())).rot).toBe(r.rot);
 });
 
-test('Калейдоскоп: на телефоні скельця й клавіші видно разом, сторінка не ширша за екран', async ({ page }) => {
-  for (const [w, h] of [[390, 844], [320, 568], [820, 1180], [1180, 820]]) {
+test('Калейдоскоп: уміщається в один екран без прокрутки на телефонах і планшетах, сторч і боком', async ({ page }) => {
+  // heights are what real screens leave once the notch and the home bar are taken away
+  const sizes = [[390, 751], [430, 839], [375, 647], [390, 664], [820, 1136], [1024, 1322], [1180, 776], [1366, 980], [844, 369], [667, 375], [320, 548], [1440, 900]];
+  for (const [w, h] of sizes) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/kaleidoskop.html');
     const m = await page.evaluate(() => {
-      const box = id => document.getElementById(id).getBoundingClientRect();
-      const d = box('disc'), g = box('go'), de = document.documentElement;
-      return { wide: de.scrollWidth - de.clientWidth, span: Math.max(d.bottom, g.bottom) - Math.min(d.top, g.top), vh: innerHeight, disc: d.width,
-        small: [...document.querySelectorAll('button,a.back')].filter(b => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length };
+      const de = document.documentElement, d = document.getElementById('disc').getBoundingClientRect(), keys = [...document.querySelectorAll('#pads .key')].map(k => k.getBoundingClientRect());
+      const shown = [...document.querySelectorAll('button,a.back')].map(b => b.getBoundingClientRect()).filter(r => r.width > 0);
+      return { tall: de.scrollHeight - innerHeight, wide: de.scrollWidth - de.clientWidth, disc: d.width, round: Math.abs(d.width - d.height) < 1,
+        inView: d.top >= 0 && keys.every(k => k.bottom <= innerHeight), small: shown.filter(r => r.width < 44 || r.height < 44).length };
     });
-    expect(m.wide, `${w}×${h} sideways scroll`).toBe(0);
-    expect(m.span, `${w}×${h}: glass and keys in one view`).toBeLessThanOrEqual(m.vh);
-    expect(m.disc, `${w}×${h} disc size`).toBeGreaterThan(150);
+    expect(m.tall, `${w}×${h} scrolls down`).toBe(0);
+    expect(m.wide, `${w}×${h} scrolls sideways`).toBe(0);
+    expect(m.inView, `${w}×${h}: glass and keys on one screen`).toBe(true);
+    expect(m.round, `${w}×${h} round glass`).toBe(true);
+    expect(m.disc, `${w}×${h} glass size`).toBeGreaterThanOrEqual(120);
     expect(m.small, `${w}×${h} touch targets under 44px`).toBe(0);
   }
 });

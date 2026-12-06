@@ -636,3 +636,111 @@ test('the app in a Mac-sized window lays itself out 1280 wide; phones and iPads 
   }
 });
 
+
+// Калейдоскоп / Нейровайб: the toy from the Design mockup, now a real page of the app and the site.
+test('Калейдоскоп: клавіші, вайбометр, некровайб', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/kaleidoskop.html');
+  await expect(page.locator('#spin > span:not(.rays)')).toHaveCount(84);
+  await expect(page.locator('#pads .key')).toHaveCount(8);
+  await expect(page.locator('#pads .key').first()).toHaveText('Бульк');
+  await expect(page.locator('#mcount')).toHaveText('0 / 12');
+
+  await page.locator('#pads .key').nth(3).click();                       // «Тиць» turns the glass to its own colour
+  let s = await page.evaluate(() => window.VV_KALEID.state());
+  expect(s.hue).toBe(96); expect(s.vibe).toBe(1);
+  const before = await page.evaluate(() => window.VV_KALEID.shards().join('|'));
+  await page.locator('#go').click();                                     // «Струснути» reshuffles the glass
+  expect(await page.evaluate(() => window.VV_KALEID.shards().join('|'))).not.toBe(before);
+
+  for (let i = 0; i < 10; i++) await page.locator('#pads .key').nth(i % 8).click();
+  await expect(page.locator('#mlabel')).toHaveText('Вайб спіймано!');   // twelve taps: caught
+  await expect(page.locator('#mcount')).toHaveText('12 / 12');
+  await expect(page.locator('#mlabel')).toHaveText('Вайбометр', { timeout: 4000 });  // …and it starts over
+  await expect(page.locator('#mcount')).toHaveText('0 / 12');
+
+  await page.locator('#necro').click();
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'necro');
+  await expect(page.locator('#necro')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#pads .key').first()).toHaveText('Бу!');
+  await expect(page.locator('#eyebrow')).toHaveText('Особистий некровайб Андрійка');
+  await expect(page.locator('.eye.ghost')).toBeVisible();
+  await page.locator('#more').click();
+  await expect(page.locator('#more')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#sound').click();
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
+
+  await page.reload();                                                   // the three choices are remembered
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'necro');
+  await expect(page.locator('#more')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
+  expect(errs).toEqual([]);
+});
+
+test('Калейдоскоп: спокійний режим не рухає скельця сам і не анімує', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/kaleidoskop.html');
+  await page.locator('#pads .key').nth(1).click();
+  const r = await page.evaluate(() => ({ spin: document.getElementById('spin').style.transition, shard: document.querySelector('#spin > span').style.transition, rot: window.VV_KALEID.state().rot }));
+  expect(r.spin).toBe('none'); expect(r.shard).toBe('none');
+  await page.waitForTimeout(5200);                                       // longer than one «Тихше» drift step
+  expect((await page.evaluate(() => window.VV_KALEID.state())).rot).toBe(r.rot);
+});
+
+test('Калейдоскоп: на телефоні скельця й клавіші видно разом, сторінка не ширша за екран', async ({ page }) => {
+  for (const [w, h] of [[390, 844], [320, 568], [820, 1180], [1180, 820]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/kaleidoskop.html');
+    const m = await page.evaluate(() => {
+      const box = id => document.getElementById(id).getBoundingClientRect();
+      const d = box('disc'), g = box('go'), de = document.documentElement;
+      return { wide: de.scrollWidth - de.clientWidth, span: Math.max(d.bottom, g.bottom) - Math.min(d.top, g.top), vh: innerHeight, disc: d.width,
+        small: [...document.querySelectorAll('button,a.back')].filter(b => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length };
+    });
+    expect(m.wide, `${w}×${h} sideways scroll`).toBe(0);
+    expect(m.span, `${w}×${h}: glass and keys in one view`).toBeLessThanOrEqual(m.vh);
+    expect(m.disc, `${w}×${h} disc size`).toBeGreaterThan(150);
+    expect(m.small, `${w}×${h} touch targets under 44px`).toBe(0);
+  }
+});
+
+test('Калейдоскоп: плитка в «Ще» відкриває сторінку, «назад» повертає', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html?app');
+  await page.evaluate(() => { location.hash = 'more'; });
+  const tile = page.locator('.mtile[data-go="kaleidoskop"]');
+  await expect(tile).toBeVisible();
+  await expect(tile.locator('b')).toHaveText('Калейдоскоп');
+  await tile.click();
+  await expect(page).toHaveURL(/kaleidoskop\.html$/);
+  await page.locator('#back').click();                                   // back lands on the «Ще» screen it was opened from
+  await expect(page).toHaveURL(/index\.html/);
+  await expect(page.locator('html')).toHaveAttribute('data-scr', 'more');
+  expect(errs).toEqual([]);
+});
+
+test('Калейдоскоп: є в газеті, в бічному меню сайту і в перекладах', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/index.html');
+  await expect(page.locator('#novyny a[href="kaleidoskop.html"]')).toHaveCount(1);
+  await expect(page.locator('.desknav a[href="kaleidoskop.html"]')).toHaveCount(1);
+  const tr = await page.evaluate(() => { const j = JSON.parse(document.getElementById('i18n').textContent); return Object.keys(j).filter(l => !j[l]['Калейдоскоп'] || !j[l]['Покрутити скельця 🔮']); });
+  expect(tr).toEqual([]);
+});
+
+test('Калейдоскоп: клавіша рахується один раз, хоч дотиком, хоч цифрою з клавіатури', async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.goto('/kaleidoskop.html');
+  const vibe = () => page.evaluate(() => window.VV_KALEID.state().vibe);
+  await page.locator('#pads .key').nth(0).click();       // the first tap starts the sound, on the click
+  expect(await vibe()).toBe(1);
+  await page.locator('#pads .key').nth(1).click();       // later taps answer on touch-down; the click that follows must not count again
+  await page.locator('#disc').click();
+  expect(await vibe()).toBe(3);
+  await page.keyboard.press('5');
+  expect(await vibe()).toBe(4);
+  expect((await page.evaluate(() => window.VV_KALEID.state())).hue).toBe(160);
+  await page.locator('#sound').click();                   // with the sound off there is nothing to unlock: touch-down from the start
+  await page.locator('#pads .key').nth(2).click();
+  expect(await vibe()).toBe(5);
+});

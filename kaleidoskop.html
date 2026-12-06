@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<script src="vendor/huchnist.js"></script><script src="vendor/taptic.js"></script><script src="vendor/vkladky.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калейдоскоп · Вайбкет FM</title>
+<meta name="description" content="Калейдоскоп: особистий нейровайб Андрійка. Вісім клавіш, скельця, вайбометр і тогл «Некровайб» із добрими привидами.">
+<meta name="theme-color" content="#0C2A20">
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* Калейдоскоп / Нейровайб: an eye-and-hand toy. Colours flow, never flash (photosensitivity); every sound is synthesised here.
+   «Некровайб» is the same toy with kind ghosts: light, slow and a little creaky. */
+:root{--ground:#0C2A20;--ink:#E6E9EA;--sub:#9FB0A8;--line:#15402F;--edge:rgba(201,206,209,.4);--disc:#06140F;--ring:rgba(201,206,209,.55);
+  --go:#3FBF8A;--go-ink:#06140F;--go-lip:#1F7A55;--track:rgba(201,206,209,.16);--knob:#E6E9EA;--meter-on:#3FBF8A;--meter-off:rgba(201,206,209,.2);--pad-ink:#0B1F18;
+  --gap:clamp(10px,1.7vh,18px);--key:clamp(46px,6.4vh,58px);color-scheme:dark}
+:root[data-mode="necro"]{--ground:#EFE8DC;--ink:#2B2033;--sub:#5E5068;--line:#E2D8C8;--edge:rgba(43,32,51,.35);--disc:#2B2033;--ring:#2B2033;
+  --go:#F2A65A;--go-ink:#2B2033;--go-lip:#B66E2A;--track:#2B2033;--knob:#F3EBDD;--meter-on:#2B2033;--meter-off:rgba(43,32,51,.16);--pad-ink:#2B2033;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--ground);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
+  transition:background-color .6s ease,color .6s ease;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+.lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;stroke:var(--line);transition:stroke .6s ease}
+.shell{position:relative;min-height:100vh;min-height:100dvh;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--gap);
+  padding:calc(12px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top-r{display:flex;align-items:center;gap:10px}
+.top .vvk .tip{bottom:auto;top:calc(100% + 6px);left:auto;right:0;transform:none;z-index:5}
+.back{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--edge);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--sub)}
+h1{margin:6px 0 0;font:italic 400 clamp(42px,9vw,76px)/1 "PT Serif",Georgia,serif;letter-spacing:-.01em}
+.lead{display:none;margin:12px 0 0;max-width:36ch;color:var(--sub);font-size:17px;line-height:1.5}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px}
+.switch{min-height:44px;border:0;background:transparent;padding:0;display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:700}
+.switch i{position:relative;display:block;flex:none;width:56px;height:32px;border-radius:999px;border:1px solid var(--edge);background:var(--track);transition:background-color .6s ease}
+.switch i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--knob);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.switch[aria-checked="true"] i::after{transform:translateX(24px)}
+.round{width:44px;height:44px;flex:none;padding:0;border-radius:50%;border:1px solid var(--edge);background:transparent;display:inline-flex;align-items:center;justify-content:center}
+.round svg{width:22px;height:22px}
+.round[aria-pressed="true"] .off,.round[aria-pressed="false"] .on{display:none}
+.power{flex:1 1 150px;max-width:360px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:3px;border-radius:16px;border:1px solid var(--edge)}
+.power button{min-height:44px;border:0;border-radius:12px;background:transparent;font-size:15px;font-weight:700}
+.power button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+.stage{display:flex;flex-direction:column;align-items:center;gap:var(--gap);min-width:0}
+.disc{position:relative;flex:none;width:min(288px,76vw,32vh);aspect-ratio:1/1;padding:0;border:2px solid var(--ring);border-radius:50%;overflow:hidden;background:var(--disc);
+  box-shadow:0 16px 40px rgba(0,0,0,.28);transition:transform .17s ease,background-color .6s ease,border-color .6s ease}
+.spin{position:absolute;inset:0;display:block;clip-path:circle(50%)}
+.spin span{position:absolute;display:block}
+.spin .rays{inset:0;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.08) 0deg .6deg,rgba(255,255,255,0) .6deg 30deg)}
+.eye{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.eye.neuro{width:13%;aspect-ratio:1/1;background:#0C2A20;border:2px solid #C9CED1}
+.eye.neuro b{display:block;width:36%;aspect-ratio:1/1;border-radius:50%;background:#3FBF8A}
+.eye.ghost{width:17%;aspect-ratio:1/1;background:#F3EBDD;display:none}
+.eye.ghost b{position:absolute;top:34%;width:15%;aspect-ratio:1/1;border-radius:50%;background:#2B2033}
+.eye.ghost b:nth-child(1){left:26%}.eye.ghost b:nth-child(2){left:59%}
+.eye.ghost u{position:absolute;left:33%;top:54%;width:34%;height:18%;border-bottom:3px solid #2B2033;border-radius:0 0 999px 999px}
+:root[data-mode="necro"] .eye.neuro{display:none}:root[data-mode="necro"] .eye.ghost{display:block}
+.meter-box{width:100%}
+.meter-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--sub)}
+.meter{display:flex;gap:4px;margin-top:6px}
+.meter span{flex:1 1 0;height:8px;border-radius:4px;background:var(--meter-off);transition:background-color .3s ease}
+.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.key{border:0;padding:0 0 6px;border-radius:16px;background:var(--lip)}
+.key span{display:flex;align-items:center;justify-content:center;height:var(--key);border-radius:16px;background:var(--bg);color:var(--pad-ink);font-size:15px;font-weight:700;transition:transform .06s ease}
+.key:active span{transform:translateY(5px)}
+.go{--lip:var(--go-lip);--bg:var(--go);border-radius:18px}
+.go span{border-radius:18px;color:var(--go-ink);font-size:17px;letter-spacing:.02em}
+/* a tablet held upright: one column, a big disc */
+@media (min-width:600px) and (max-aspect-ratio:1/1){
+  .shell{max-width:720px;align-content:center;--gap:clamp(14px,2vh,26px);--key:clamp(56px,6vh,76px)}
+  .lead{display:block}
+  .disc{width:min(560px,74vw,42vh)}
+  .key span{font-size:18px}.go span{font-size:19px}
+}
+/* a wide screen: the controls on the left, the glass on the right */
+@media (min-width:760px) and (min-aspect-ratio:1/1){
+  .shell{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto auto auto auto 1fr;column-gap:48px;padding-inline:calc(48px + env(safe-area-inset-left)) calc(48px + env(safe-area-inset-right));
+    grid-template-areas:"top top" ". stage" "head stage" "ctl stage" "pads stage" "go stage" ". stage"}
+  .top{grid-area:top}.head{grid-area:head}.ctl{grid-area:ctl}.pads{grid-area:pads}.go{grid-area:go}.stage{grid-area:stage;align-self:center}
+  .lead{display:block}
+  .disc{width:min(100%,64vh,520px)}
+  .meter-box{max-width:520px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+:root.calm *,:root.calm *::before,:root.calm *::after{transition:none!important;animation:none!important}
+</style>
+</head>
+<body>
+<svg class="lines" aria-hidden="true" viewBox="0 0 1440 840" preserveAspectRatio="xMidYMid slice" fill="none" stroke-width="3" stroke-linecap="round">
+  <path d="M-20 620 C 200 520, 380 560, 560 420 S 900 260, 1100 300 S 1380 180, 1460 120"/><path d="M560 420 C 600 520, 700 600, 720 760"/>
+  <path d="M560 420 C 500 330, 520 220, 440 120 S 360 20, 300 -20"/><path d="M200 540 C 160 440, 60 400, 20 300"/><path d="M880 275 C 860 180, 780 140, 760 40"/>
+</svg>
+<main class="shell">
+  <div class="top">
+    <a class="back" id="back" href="index.html#more">← назад</a>
+    <div class="top-r" id="topr">
+      <button class="round" id="sound" type="button" aria-label="Звук" aria-pressed="true">
+        <svg class="on" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+        <svg class="off" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9l5 6"/><path d="M21 9l-5 6"/></svg>
+      </button>
+    </div>
+  </div>
+  <header class="head">
+    <div class="eyebrow" id="eyebrow">Особистий нейровайб Андрійка</div>
+    <h1>Калейдоскоп</h1>
+    <p class="lead" id="lead">Тицяйте по клавішах, трусіть скельця і слухайте, як воно дзенькає.</p>
+  </header>
+  <div class="ctl">
+    <button class="switch" id="necro" type="button" role="switch" aria-checked="false"><i></i><span>Некровайб</span></button>
+    <div class="power" role="group" aria-label="Сила вайбу">
+      <button id="quiet" type="button" aria-pressed="true">Тихше</button>
+      <button id="more" type="button" aria-pressed="false">Більше</button>
+    </div>
+  </div>
+  <section class="stage" aria-label="Скельця">
+    <button class="disc" id="disc" type="button" aria-label="Струснути калейдоскоп">
+      <span class="spin" id="spin"><span class="rays"></span></span>
+      <span class="eye neuro"><b></b></span>
+      <span class="eye ghost"><b></b><b></b><u></u></span>
+    </button>
+    <div class="meter-box">
+      <div class="meter-top"><span id="mlabel" role="status">Вайбометр</span><span id="mcount">0 / 12</span></div>
+      <div class="meter" id="meter" aria-hidden="true"></div>
+    </div>
+  </section>
+  <div class="pads" id="pads" role="group" aria-label="Клавіші"></div>
+  <button class="key go" id="go" type="button"><span>Струснути</span></button>
+</main>
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);},root=document.documentElement;
+  var KEY="vv-kaleid",saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches||!!(JSON.parse(localStorage.getItem("vv-ui")||"{}")||{}).calm;}catch(e){}
+  if(calm)root.classList.add("calm");
+  try{if(window.VV_VOLUME&&window.VV_VOLUME.knob)window.VV_VOLUME.knob($("topr"),{size:44});}catch(e){}
+  var S={necro:!!saved.necro,more:!!saved.more,sound:saved.sound!==false,seed:4,hue:160,rot:0,vibe:0,big:false,fast:false,party:false};
+  var HUES=[350,24,46,96,160,192,262,318],LIGHT=[66,66,66,64,62,64,74,68];
+  var NAMES_A=["Бульк","Дзень","Блим","Тиць","Пум","Цьом","Вжух","Хлоп"],NAMES_B=["Бу!","Ууу","Цок","Скрип","Гуп","Кап","Шурх","Ой"];
+  /* «Тихше» and «Більше»: how fast the glass drifts, how far a tap turns it, how loud and bright the sounds are */
+  function K(more){return more
+    ?{tick:2000,hueStep:22,rotStep:14,move:"0.6s",col:"2s linear",colFast:"0.35s ease",pulse:1.06,pulseParty:1.1,padRot:24,shakeRot:60,party:2400,gain:.3,cut:16000}
+    :{tick:4500,hueStep:8,rotStep:5,move:"1.5s",col:"4.5s linear",colFast:"1.1s ease",pulse:1.015,pulseParty:1.04,padRot:6,shakeRot:20,party:1600,gain:.11,cut:2600};}
+  function rnd(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+
+  /* ---------- sound: everything is synthesised, nothing is loaded ---------- */
+  var ac=null,out=null,soft=null;
+  function audio(){
+    if(!S.sound)return null;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+      if(!ac){ac=new AC();out=ac.createGain();soft=ac.createBiquadFilter();soft.type="lowpass";soft.Q.value=.5;
+        var comp=ac.createDynamicsCompressor();out.connect(soft);soft.connect(comp);comp.connect(ac.destination);}
+      var k=K(S.more);out.gain.value=k.gain;soft.frequency.value=k.cut;
+      if(ac.state!=="running"){var r=ac.resume();if(r&&r.catch)r.catch(function(){});}
+      return ac;
+    }catch(e){return null;}
+  }
+  function tone(o){
+    var c=audio();if(!c)return;
+    try{
+      var t0=c.currentTime+(o.at||0),dur=o.dur||.2,osc=c.createOscillator(),g=c.createGain();
+      osc.type=o.type||"sine";osc.frequency.setValueAtTime(o.f,t0);
+      if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t0+(o.bend||dur));
+      if(o.vib){var l=c.createOscillator(),lg=c.createGain();l.frequency.value=o.vib;lg.gain.value=o.depth||8;l.connect(lg);lg.connect(osc.frequency);l.start(t0);l.stop(t0+dur+.05);}
+      g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(o.vol||.3,t0+(o.att||.008));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+      osc.connect(g);g.connect(out);osc.start(t0);osc.stop(t0+dur+.05);
+    }catch(e){}
+  }
+  function hiss(o){
+    var c=audio();if(!c)return;
+    try{
+      var t0=c.currentTime+(o.at||0),dur=o.dur||.1,len=Math.max(1,Math.floor(c.sampleRate*dur)),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+      for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+      var src=c.createBufferSource();src.buffer=buf;var f=c.createBiquadFilter();f.type=o.kind||"bandpass";f.frequency.setValueAtTime(o.f,t0);
+      if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t0+dur);f.Q.value=o.q||1;
+      var g=c.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(o.vol||.3,t0+Math.min(.01,dur/3));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+      src.connect(f);f.connect(g);g.connect(out);src.start(t0);src.stop(t0+dur+.05);
+    }catch(e){}
+  }
+  function sfxPad(i,necro){
+    var up=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51],low=[440,523.25,587.33,659.25,783.99,880,1046.5,1174.66];
+    if(!necro){
+      tone({type:"triangle",f:up[i],dur:.28,vol:.16});
+      if(i===0)tone({f:420,to:1250,bend:.09,dur:.14,vol:.5});                                   /* Бульк */
+      if(i===1){tone({f:1760,dur:.9,vol:.3});tone({f:2637,dur:.5,vol:.12});}                    /* Дзень */
+      if(i===2){tone({type:"triangle",f:1318.51,dur:.2,vol:.28});tone({type:"triangle",f:1567.98,at:.06,dur:.2,vol:.28});tone({type:"triangle",f:2093,at:.12,dur:.24,vol:.28});}
+      if(i===3){hiss({kind:"highpass",f:5000,dur:.035,vol:.4});tone({f:1900,dur:.05,vol:.3});} /* Тиць */
+      if(i===4)tone({f:190,to:70,dur:.24,vol:.8});                                              /* Пум */
+      if(i===5){tone({f:900,to:2300,bend:.07,dur:.1,vol:.4});tone({f:1300,to:2700,bend:.06,at:.1,dur:.09,vol:.3});}
+      if(i===6){hiss({f:400,to:3400,q:.9,dur:.36,vol:.4});tone({f:300,to:950,dur:.32,vol:.12});} /* Вжух */
+      if(i===7){hiss({f:1500,q:.7,dur:.09,vol:.55});hiss({f:1700,q:.7,at:.015,dur:.08,vol:.4});} /* Хлоп */
+      return;
+    }
+    tone({type:"triangle",f:low[i],dur:.16,vol:.2});hiss({f:2500,q:3,dur:.03,vol:.2});          /* a little bone xylophone under every ghost */
+    if(i===0){tone({f:200,to:620,bend:.12,dur:.2,vol:.45});hiss({f:1800,q:.8,at:.13,dur:.06,vol:.4});}
+    if(i===1)tone({f:494,to:330,dur:.8,vol:.32,att:.08,vib:6,depth:10});                        /* Ууу: theremin */
+    if(i===2)tone({type:"triangle",f:1174.66,dur:.1,vol:.3});
+    if(i===3)tone({type:"sawtooth",f:92,to:150,dur:.45,vol:.1,att:.05,vib:11,depth:14});       /* Скрип: a door */
+    if(i===4)tone({f:120,to:45,dur:.3,vol:.8});
+    if(i===5){tone({f:1400,to:520,bend:.05,dur:.12,vol:.4});tone({f:1400,to:520,bend:.05,at:.17,dur:.12,vol:.14});}
+    if(i===6)hiss({kind:"highpass",f:2600,to:6000,dur:.3,vol:.2});
+    if(i===7)tone({f:700,to:1500,bend:.08,dur:.18,vol:.4,vib:14,depth:30});
+  }
+  function sfxShake(necro){
+    var n;
+    if(!necro){hiss({f:500,to:4000,q:.9,dur:.3,vol:.3});var run=[1046.5,1318.51,1567.98,1760,2093];for(n=0;n<run.length;n++)tone({f:run[n],at:n*.05,dur:.22,vol:.22});return;}
+    hiss({f:300,to:1200,q:.9,dur:.35,vol:.3});var fall=[880,783.99,659.25,587.33,440];
+    for(n=0;n<fall.length;n++){tone({type:"triangle",f:fall[n],at:n*.06,dur:.14,vol:.24});hiss({f:2500,q:3,at:n*.06,dur:.03,vol:.2});}
+  }
+  function sfxFlip(toNecro){
+    if(toNecro){tone({f:900,to:180,dur:.4,vol:.35});tone({type:"triangle",f:1174.66,at:.4,dur:.1,vol:.3});hiss({f:2500,q:3,at:.4,dur:.03,vol:.2});return;}
+    tone({f:300,to:1300,dur:.3,vol:.35});tone({f:1760,at:.3,dur:.7,vol:.3});
+  }
+  function sfxPower(more){
+    if(more){tone({f:330,to:1320,dur:.25,vol:.35});tone({type:"triangle",f:1318.51,at:.22,dur:.3,vol:.3});tone({type:"triangle",f:1975.53,at:.3,dur:.4,vol:.25});return;}
+    tone({f:660,to:330,dur:.5,vol:.4,att:.05});tone({f:440,at:.35,dur:.7,vol:.3,att:.08});
+  }
+  function fanfare(necro,more){
+    var n,end;
+    if(!necro){
+      var rise=more?[523.25,659.25,783.99,1046.5,1318.51,1567.98,2093]:[523.25,659.25,783.99,1046.5];
+      for(n=0;n<rise.length;n++)tone({type:"triangle",f:rise[n],at:.12+n*.07,dur:.25,vol:.3});
+      end=.12+rise.length*.07;tone({f:rise[rise.length-1],at:end,dur:1.1,vol:.3});
+      if(more){tone({f:2637,at:end,dur:.9,vol:.15});tone({f:3136,at:end,dur:.7,vol:.1});tone({f:130.81,to:65.4,at:end,dur:.5,vol:.6});hiss({f:800,to:6000,q:.8,at:end,dur:.5,vol:.25});
+        var glitter=[2093,2637,3136,2637,3136,4186,3136,4186];for(n=0;n<glitter.length;n++)tone({f:glitter[n],at:end+.25+n*.07,dur:.2,vol:.14});}
+      return;
+    }
+    var bones=more?[440,523.25,659.25,880,1046.5,880,659.25,880]:[440,523.25,659.25,880];
+    for(n=0;n<bones.length;n++){tone({type:"triangle",f:bones[n],at:.12+n*.09,dur:.16,vol:.28});hiss({f:2500,q:3,at:.12+n*.09,dur:.03,vol:.2});}
+    end=.16+bones.length*.09;tone({f:660,to:880,at:end,dur:.8,vol:.3,att:.08,vib:6,depth:12});
+    if(more){tone({f:120,to:45,at:end,dur:.35,vol:.7});tone({f:200,to:620,bend:.12,at:end+.7,dur:.2,vol:.45});hiss({f:1800,q:.8,at:end+.83,dur:.06,vol:.4});}
+  }
+
+  /* ---------- the glass: 7 rings, mirrored in 6 sectors ---------- */
+  var GLASS=[{ar:"1 / 1",br:"50%",clip:"none"},{ar:"1.7 / 1",br:"0",clip:"polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)"},{ar:"1 / 1",br:"100% 0 100% 0",clip:"none"},
+    {ar:"1 / 1",br:"0",clip:"polygon(0% 0%, 100% 50%, 0% 100%)"},{ar:"3.4 / 1",br:"999px",clip:"none"},{ar:"1 / 1",br:"100% 0 100% 0",clip:"none"},{ar:"1.7 / 1",br:"0",clip:"polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)"}];
+  var STAR="polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%)";
+  var SPOOKS=[{ar:"1 / 1",br:"50%",clip:"none"},{ar:"1 / 1",br:"0",clip:STAR},{ar:"1 / 1",br:"0 50% 50% 50%",clip:"none"},{ar:"1 / 1.15",br:"50% 50% 18% 18% / 62% 62% 18% 18%",clip:"none"},
+    {ar:"3.4 / 1",br:"999px",clip:"none"},{ar:"1 / 1",br:"0 50% 50% 50%",clip:"none"},{ar:"1 / 1",br:"0",clip:STAR}];
+  var BANDS=[9,16,23,29,35,41,46],OFFS=[0,24,-24,48,180,-48,12],EASE="cubic-bezier(0.2, 0.8, 0.2, 1)";
+  var spin=$("spin"),shards=[],pads=[],cells=[];
+  (function build(){
+    var rays=spin.firstChild,i,b,s;
+    for(i=0;i<84;i++){s=document.createElement("span");spin.insertBefore(s,rays);shards.push(s);}
+    for(i=0;i<8;i++){b=document.createElement("button");b.type="button";b.className="key";b.innerHTML="<span></span>";b.dataset.i=i;
+      $("pads").appendChild(b);pads.push(b);}
+    for(i=0;i<12;i++){s=document.createElement("span");$("meter").appendChild(s);cells.push(s);}
+  })();
+  function norm(h){return ((h%360)+360)%360;}
+  function render(){
+    var k=K(S.more),necro=S.necro,colT=S.fast?k.colFast:k.col,i,n=0;
+    var tr=calm?"none":"left "+k.move+" "+EASE+", top "+k.move+" "+EASE+", width "+k.move+" "+EASE+", transform "+k.move+" "+EASE+", background-color "+colT+", border-radius 0.6s ease";
+    root.dataset.mode=necro?"necro":"neuro";
+    var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=necro?"#EFE8DC":"#0C2A20";
+    var R=rnd(S.seed*7919+13);
+    for(i=0;i<7;i++){
+      var r=BANDS[i]+R()*5-2.5,th=R()*30,w=6+R()*8+i*.9,turn=R()*180-90,sh=(necro?SPOOKS:GLASS)[i],h=norm(S.hue+OFFS[i]);
+      var bg="hsl("+h+", 92%, "+(i%2?64:58)+"%)";
+      if(necro)bg=(i===0||i===3)?"hsl(38, 45%, 88%)":"hsl("+h+", 62%, 80%)";
+      for(var q=0;q<6;q++)for(var m=1;m>=-1;m-=2){
+        var a=q*60+m*th,rad=a*Math.PI/180,st=shards[n++].style;
+        st.left=(50+r*Math.cos(rad)).toFixed(2)+"%";st.top=(50+r*Math.sin(rad)).toFixed(2)+"%";st.width=w.toFixed(2)+"%";
+        st.aspectRatio=sh.ar;st.borderRadius=sh.br;st.clipPath=sh.clip;st.background=bg;st.transition=tr;
+        st.transform="translate(-50%, -50%) rotate("+(a+m*turn).toFixed(1)+"deg) scaleY("+m+")";
+      }
+    }
+    spin.style.transition=calm?"none":(S.fast?"transform "+k.move+" "+EASE:"transform "+k.tick+"ms linear");
+    spin.style.transform="rotate("+S.rot+"deg)";
+    $("disc").style.transform="scale("+(S.big?(S.party?k.pulseParty:k.pulse):1)+")";
+    for(i=0;i<8;i++){
+      pads[i].firstChild.textContent=necro?NAMES_B[i]:NAMES_A[i];
+      pads[i].style.setProperty("--bg",necro?"hsl("+HUES[i]+", 62%, 84%)":"hsl("+HUES[i]+", 92%, "+LIGHT[i]+"%)");
+      pads[i].style.setProperty("--lip",necro?"hsl("+HUES[i]+", 26%, 56%)":"hsl("+HUES[i]+", 75%, 32%)");
+    }
+    for(i=0;i<12;i++)cells[i].style.background=S.party?(necro?"hsl("+(i*30)+", 45%, 62%)":"hsl("+(i*30)+", 90%, 64%)"):(i<S.vibe?"var(--meter-on)":"var(--meter-off)");
+    $("mlabel").textContent=S.party?(necro?"Привиди задоволені!":"Вайб спіймано!"):"Вайбометр";
+    $("mcount").textContent=S.vibe+" / 12";
+    $("eyebrow").textContent=necro?"Особистий некровайб Андрійка":"Особистий нейровайб Андрійка";
+    $("lead").textContent=necro?"Ті самі скельця, тільки з привидами. Привиди добрі й трохи скриплять.":"Тицяйте по клавішах, трусіть скельця і слухайте, як воно дзенькає.";
+    $("necro").setAttribute("aria-checked",necro?"true":"false");
+    $("sound").setAttribute("aria-pressed",S.sound?"true":"false");
+    $("quiet").setAttribute("aria-pressed",S.more?"false":"true");$("more").setAttribute("aria-pressed",S.more?"true":"false");
+  }
+  function set(patch){for(var k in patch)S[k]=patch[k];render();}
+  function keep(){try{localStorage.setItem(KEY,JSON.stringify({necro:S.necro,more:S.more,sound:S.sound}));}catch(e){}}
+
+  /* the glass drifts by itself for a while after the last touch, then rests: nothing here spins forever */
+  var drift=null,idle=0,t1=null,t2=null,t3=null;
+  function wake(){
+    idle=0;if(calm||drift)return;
+    var k=K(S.more);
+    drift=setInterval(function(){
+      idle++;if(idle*k.tick>36000){clearInterval(drift);drift=null;return;}
+      set({hue:(S.hue+k.hueStep)%360,rot:S.rot+k.rotStep,fast:false});
+    },k.tick);
+  }
+  function bump(patch){
+    var k=K(S.more),vibe=S.vibe+1,party=S.party;
+    wake();
+    if(vibe>=12&&!party){
+      party=true;fanfare(S.necro,S.more);try{if(window.VV_TAPTIC)window.VV_TAPTIC("success");}catch(e){}
+      clearTimeout(t2);t2=setTimeout(function(){set({party:false,vibe:0,seed:S.seed+1,fast:true});},k.party);
+      if(S.more){clearTimeout(t3);t3=setTimeout(function(){set({seed:S.seed+1,rot:S.rot+60,fast:true});},700);}
+    }
+    if(party)vibe=12;
+    patch.vibe=vibe;patch.party=party;patch.big=true;patch.fast=true;set(patch);
+    clearTimeout(t1);t1=setTimeout(function(){set({big:false});},170);
+  }
+  function shake(){sfxShake(S.necro);bump({seed:S.seed+1,rot:S.rot+K(S.more).shakeRot});}
+  function hitPad(i){sfxPad(i,S.necro);var p={hue:HUES[i],rot:S.rot+K(S.more).padRot};if(S.more)p.seed=S.seed+1;bump(p);}
+  function setPower(more){if(S.more===more)return;S.more=more;clearInterval(drift);drift=null;sfxPower(more);wake();set({fast:true});keep();}
+  function flip(){sfxFlip(!S.necro);wake();set({necro:!S.necro,seed:S.seed+1,fast:true});keep();}
+  function mute(){S.sound=!S.sound;render();keep();if(S.sound)tone({f:1760,dur:.5,vol:.3});}
+
+  /* A key answers the moment a finger lands, not when it lifts. The very first sound still waits for the click:
+     browsers start audio only from a finished tap. Where the page scrolls, touching a key may be the start of a scroll, so there the click decides. */
+  function press(el,fn){
+    var skip=false;
+    el.addEventListener("pointerdown",function(e){
+      if(e.button||!e.isPrimary&&e.pointerType==="mouse")return;
+      var de=document.documentElement;if(de.scrollHeight>window.innerHeight+2)return;
+      if(S.sound&&!(ac&&ac.state==="running"))return;
+      skip=true;fn();
+    });
+    el.addEventListener("pointerup",function(){setTimeout(function(){skip=false;},400);});
+    el.addEventListener("pointercancel",function(){skip=false;});
+    el.addEventListener("click",function(){if(skip){skip=false;return;}fn();});
+  }
+  pads.forEach(function(b,i){press(b,function(){hitPad(i);});});
+  press($("disc"),shake);press($("go"),shake);
+  /* on a keyboard: 1–8 are the keys */
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+    var n=e.key>="1"&&e.key<="8"?+e.key-1:-1;if(n<0)return;
+    var t=e.target;if(t&&t.matches&&t.matches("input,textarea,select,[role=slider]"))return;
+    hitPad(n);
+  });
+  $("necro").addEventListener("click",flip);$("sound").addEventListener("click",mute);
+  $("quiet").addEventListener("click",function(){setPower(false);});$("more").addEventListener("click",function(){setPower(true);});
+  document.addEventListener("visibilitychange",function(){if(document.hidden){clearInterval(drift);drift=null;}});
+  render();wake();
+  window.VV_KALEID={state:function(){return JSON.parse(JSON.stringify(S));},shards:function(){return shards.map(function(s){return s.style.left+","+s.style.top;});}};
+})();
+</script>
+</body>
+</html>

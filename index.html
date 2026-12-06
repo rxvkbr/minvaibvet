@@ -3685,11 +3685,13 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
     var AI=(function(){try{var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform()||!(C.PluginHeaders||[]).some(function(x){return x.name==="AppIcon";}))return null;return (C.Plugins&&C.Plugins.AppIcon)||(C.registerPlugin&&C.registerPlugin("AppIcon"))||null;}catch(e){return null;}})();
     if(AI){
       var gi=grp("Іконка застосунку","Якого кольору ластівка на головному екрані. Телефон може перепитати або на мить закрити застосунок, це нормально.");
+      gi.style.display="none";   /* shown once the system says it can change the icon: on a Mac it cannot, and the buttons did nothing */
       var ib=el("div","appicons");
       APPICONS.forEach(function(k){var b=el("button","");b.type="button";b.dataset.n=k[0];b.innerHTML='<img alt="" src="img/icons/'+k[0]+'.png"><span></span>';$("span",b).textContent=t(k[1]);
-        b.addEventListener("click",function(){tick("click");AI.set({name:k[0]}).then(function(){[].forEach.call(ib.children,function(x){x.setAttribute("aria-pressed",x.dataset.n===k[0]?"true":"false");});}).catch(function(){});});ib.appendChild(b);});
+        b.addEventListener("click",function(){tick("click");AI.set({name:k[0]}).then(function(){[].forEach.call(ib.children,function(x){x.setAttribute("aria-pressed",x.dataset.n===k[0]?"true":"false");});}).catch(function(){toast(t("Тут іконку змінити не вдається."));});});ib.appendChild(b);});
       gi.appendChild(ib);
-      AI.get().then(function(r){[].forEach.call(ib.children,function(x){x.setAttribute("aria-pressed",x.dataset.n===(r&&r.name)?"true":"false");});}).catch(function(){});
+      AI.get().then(function(r){if(r&&r.supported===false){gi.remove();return;}gi.style.display="";
+        [].forEach.call(ib.children,function(x){x.setAttribute("aria-pressed",x.dataset.n===(r&&r.name)?"true":"false");});}).catch(function(){gi.remove();});
     }
     grp("Розмір тексту","Для тих, хто читає без окулярів, і для тих, хто вже ні.").appendChild(seg(FS,UI.fs||"",function(v){UI.fs=v||undefined;}));
     var dop=de.classList.contains("mono")?"mono":UI.calm?"calm":"full";
@@ -3850,13 +3852,16 @@ document.addEventListener("click",function(e){
 (function(){
   var QUIET=/^(dovidka|finansy|fotored|join|kava|kolonka-[a-z-]+|komediia|kotobank|kurs|merch|mriya|privacy|prosvita-[a-z-]+|radbez|sceny|shi|vidnovlennia)\.html$/;
   var ov=null,fr=null,ttl=null,lastFocus=null;
+  /* Inside «Вайбкет Офіс» this page is one frame among others, and all frames share one history: a step back made here
+     landed in Стіл (it jumped to another section), and Стіл's own «назад» closed this overlay. Framed, history is left alone. */
+  var framed=false;try{framed=window.top!==window;}catch(e){framed=true;}
   function file(u){try{var x=new URL(u,location.href);if(x.origin!==location.origin)return null;return {name:x.pathname.split("/").pop()||"index.html",url:x};}catch(e){return null;}}
   function quiet(u){var f=file(u);return !!(f&&QUIET.test(f.name));}
   function home(u){var f=file(u);return !!(f&&f.name==="index.html");}
   function close(fromHistory){
     if(!ov)return;
     ov.remove();ov=fr=ttl=null;document.documentElement.classList.remove("ovl-open");
-    if(!fromHistory){try{if(history.state&&history.state.vvOverlay)history.back();}catch(e){}}
+    if(!fromHistory&&!framed){try{if(history.state&&history.state.vvOverlay)history.back();}catch(e){}}
     if(lastFocus&&lastFocus.focus){try{lastFocus.focus({preventScroll:true});}catch(e){}}
   }
   function outside(u){var t=document.createElement("a");t.href=u;t.hidden=true;document.body.appendChild(t);t.click();t.remove();}
@@ -3893,7 +3898,7 @@ document.addEventListener("click",function(e){
     fr=document.createElement("iframe");fr.className="ovl-f";fr.title="Сторінка Вайбкет FM";fr.setAttribute("allow","clipboard-write; web-share");
     fr.addEventListener("load",inside);fr.src=f.url.href;
     ov.appendChild(bar);ov.appendChild(fr);document.body.appendChild(ov);document.documentElement.classList.add("ovl-open");
-    try{history.pushState({vvOverlay:1},"");}catch(e){}
+    if(!framed){try{history.pushState({vvOverlay:1},"");}catch(e){}}
     try{x.focus({preventScroll:true});}catch(e){}
     return true;
   }

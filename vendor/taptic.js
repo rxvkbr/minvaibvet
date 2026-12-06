@@ -51,3 +51,20 @@
   /* other scripts can just dispatch an event: document.dispatchEvent(new CustomEvent("vv-haptic",{detail:"success"})) */
   document.addEventListener("vv-haptic",function(e){feel(e.detail);});
 })();
+
+/* The iPad app in a Mac-sized window: everything came out tiny, because the page was laid out as wide as the window.
+   There the page is laid out 1280 wide and the system scales it up. iPads and phones never get that wide: untouched. */
+(function(){
+  var C=window.Capacitor;
+  if(!(window.VV_APP||(C&&C.isNativePlatform&&C.isNativePlatform())))return;
+  var vp=null,WIDE="width=1280, user-scalable=no, viewport-fit=cover",normal="";
+  function fit(){try{
+    vp=vp||document.querySelector('meta[name="viewport"]');if(!vp)return;   /* this script may run before the tag is parsed */
+    if(vp.content!==WIDE)normal=vp.content;
+    var vv=window.visualViewport,real=vv?vv.width*vv.scale:innerWidth,want=real>1500?WIDE:normal;
+    if(vp.content!==want)vp.content=want;
+  }catch(e){}}
+  fit();addEventListener("resize",fit);addEventListener("DOMContentLoaded",fit);
+  if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
+})();
+

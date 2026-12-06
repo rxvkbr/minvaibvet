@@ -550,3 +550,89 @@ test('radio: a station switched on before its generator script arrived starts pl
   expect(errs).toEqual([]);
 });
 
+// Диригент і Маестро: the camera picture is cropped to fill the screen (object-fit: cover),
+// so hand coordinates from the model must be mapped to what is actually visible.
+for (const p of ['dyryhent', 'maestro']) {
+  test(`${p}: hand positions follow the cropped camera picture on a phone and on a wide screen`, async ({ page }) => {
+    const errs = watch(page);
+    await page.goto(`/${p}.html`);
+    const r = await page.evaluate(() => {
+      const fit = window.VV_HAND.fit, phone = fit(480, 640, 390, 844, 'cover'), wide = fit(640, 480, 1440, 900, 'cover'), same = fit(640, 480, 1024, 768, 'cover');
+      const visibleShare = 390 / (480 * (844 / 640));          // how much of the frame's width a phone shows
+      const left = (1 - visibleShare) / 2;
+      return { centre: [phone.x(.5), phone.y(.5)], leftEdge: phone.x(left), rightEdge: phone.x(1 - left), phoneY: [phone.y(0), phone.y(1)],
+        offLeft: phone.x(0), wideX: [wide.x(0), wide.x(1)], wideTop: wide.y((1080 - 900) / 2 / 1080), wideBottom: wide.y(1 - (1080 - 900) / 2 / 1080),
+        same: [same.x(.25), same.y(.75)], px: phone.px };
+    });
+    const near = (a, b) => expect(Math.abs(a - b)).toBeLessThan(1e-6);
+    near(r.centre[0], .5); near(r.centre[1], .5);
+    near(r.leftEdge, 0); near(r.rightEdge, 1);                 // a hand at the edge of the screen is at the edge, not 19 % inside
+    near(r.phoneY[0], 0); near(r.phoneY[1], 1);
+    expect(r.offLeft).toBeLessThan(-.3);                       // outside the visible picture: beyond the edge
+    near(r.wideX[0], 0); near(r.wideX[1], 1); near(r.wideTop, 0); near(r.wideBottom, 1);
+    near(r.same[0], .25); near(r.same[1], .75);                // same shape as the camera (iPad): nothing changes
+    expect(r.px).toEqual([390, 844]);
+    expect(errs).toEqual([]);
+  });
+}
+
+// Вайбкет Офіс keeps Стіл and the radio in frames that share one history.
+test('Office: an overlay opened and closed in the radio frame leaves Стіл where it was', async ({ page }) => {
+  await page.goto('/office.html');
+  await page.locator('#tabs .tab', { hasText: 'Вайбкет FM' }).first().click();
+  const radio = () => page.frames().find(f => /\/index\.html/.test(f.url()));
+  const desk = () => page.frames().find(f => /\/stil\.html/.test(f.url()));
+  await expect.poll(() => !!radio() && !!desk()).toBe(true);
+  await radio().waitForFunction(() => !!window.VV_OPEN);
+  const before = await page.evaluate(() => history.length);
+  await radio().evaluate(() => window.VV_OPEN('kurs.html'));
+  await expect.poll(() => radio().evaluate(() => window.VV_OVERLAY.isOpen())).toBe(true);
+  expect(await page.evaluate(() => history.length)).toBe(before);            // the overlay added no step to the shared history
+  await desk().evaluate(() => { location.hash = 'shop'; });
+  await desk().evaluate(() => { location.hash = 'notes'; });
+  await radio().evaluate(() => window.VV_OVERLAY.close());
+  await page.waitForTimeout(400);
+  expect(await desk().evaluate(() => location.hash)).toBe('#notes');           // it used to jump back to #shop
+  expect(await radio().evaluate(() => window.VV_OVERLAY.isOpen())).toBe(false);
+  // and Стіл stepping back in history does not concern the radio page
+  await radio().evaluate(() => window.VV_OPEN('kurs.html'));
+  await desk().evaluate(() => history.back());
+  await page.waitForTimeout(400);
+  expect(await radio().evaluate(() => window.VV_OVERLAY.isOpen())).toBe(true);
+});
+
+// The iPad app also runs on a Mac: a huge window, and no way to change the app icon.
+const NATIVE = wide => { window.VV_APP = true; try { localStorage.setItem('vv-welcome', '1'); } catch (e) {}
+  window.__icon = { supported: true, fail: false };
+  window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', PluginHeaders: [{ name: 'AppIcon' }],
+    Plugins: { AppIcon: { get: async () => ({ name: 'efir', supported: window.__icon.supported }), set: async o => { if (window.__icon.fail) throw new Error('no'); return o; } } } };
+  if (wide) Object.defineProperty(window, 'visualViewport', { configurable: true, value: { width: wide, scale: 1, addEventListener() {} } }); };
+
+test('Конструктор in the app: the icon picker is offered only where the system can change the icon', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(NATIVE, 0);
+  await openConstructor(page);
+  const icons = page.locator('#s-nalashtuvannia .grp', { hasText: 'Іконка застосунку' });
+  await expect(icons).toBeVisible();
+  await page.evaluate(() => { window.__icon.fail = true; });
+  await icons.locator('button').nth(2).click();
+  await expect(page.getByText('Тут іконку змінити не вдається.')).toBeVisible();   // a failed change says so instead of doing nothing
+  // on a Mac the system reports "not supported": no picker at all
+  await page.addInitScript(() => { window.__icon.supported = false; });
+  await openConstructor(page);
+  await expect(page.locator('#s-nalashtuvannia .grp', { hasText: 'Колір ефіру' })).toBeVisible();
+  await expect(page.locator('#s-nalashtuvannia .grp', { hasText: 'Іконка застосунку' })).toHaveCount(0);
+  expect(errs).toEqual([]);
+});
+
+test('the app in a Mac-sized window lays itself out 1280 wide; phones and iPads keep their own width', async ({ page }) => {
+  for (const [real, expected] of [[2380, /^width=1280,/], [1366, /^width=device-width/], [390, /^width=device-width/]]) {
+    await page.addInitScript(NATIVE, real);
+    for (const p of ['index.html', 'stil.html', 'racia.html']) {
+      await page.goto('/' + p);
+      expect(await page.locator('meta[name="viewport"]').getAttribute('content'), p + ' at ' + real).toMatch(expected);
+    }
+  }
+});
+

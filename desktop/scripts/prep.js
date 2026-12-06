@@ -12,6 +12,9 @@ for (const f of fs.readdirSync(site)) {
 fs.cpSync(path.join(site, "img"), path.join(www, "img"), { recursive: true });
 fs.cpSync(path.join(site, "audio"), path.join(www, "audio"), { recursive: true });
 fs.cpSync(path.join(site, "vendor"), path.join(www, "vendor"), { recursive: true });
+// the pages' own typefaces: without these every page in the app asked for fonts.css, got nothing and fell back to system fonts
+fs.copyFileSync(path.join(site, "fonts.css"), path.join(www, "fonts.css"));
+fs.cpSync(path.join(site, "fonts"), path.join(www, "fonts"), { recursive: true });
 // build stamp (UTC yymmddhhmm): the app takes a downloaded content copy only if it is newer than this
 const d = new Date(), p2 = (n) => String(n).padStart(2, "0");
 const STAMP = process.env.BUNDLE_STAMP || `${String(d.getUTCFullYear()).slice(2)}${p2(d.getUTCMonth() + 1)}${p2(d.getUTCDate())}${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}`;

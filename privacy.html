@@ -74,14 +74,14 @@ a{color:var(--amber)}
     </ul>
     <h3>Правові підстави</h3>
     <ul>
-      <li>Пересилання фраз Рації й котопереказів через ретранслятор — щоб виконати те, про що ви самі попросили, натиснувши кнопку (ст. 6(1)(b) GDPR).</li>
+      <li>Пересилання фраз Рації, котопереказів і зашифрованого знімка Котобанку між вашими спареними пристроями через ретранслятор — щоб виконати те, про що ви самі попросили, натиснувши кнопку (ст. 6(1)(b) GDPR).</li>
       <li>Технічні журнали хостингу (GitHub) і перевірка оновлень вмісту — законний інтерес у тому, щоб сайт і застосунок працювали й були захищені (ст. 6(1)(f)).</li>
       <li>Камера, мікрофон, сповіщення — лише з вашого дозволу в системі, який можна відкликати в налаштуваннях телефону будь-коли.</li>
     </ul>
     <h3>Отримувачі й передача за межі ЄЕЗ</h3>
     <ul>
       <li><b>GitHub, Inc.</b> (США) — хостинг сайту й оновлень вмісту; бачить IP-адресу. Передача — на підставі EU-US Data Privacy Framework, до якого приєднано GitHub/Microsoft.</li>
-      <li><b>Публічний MQTT-ретранслятор broker.emqx.io</b> (EMQ Technologies) — Рація, котоперекази, «Сова». Отримує IP-адресу й зміст повідомлень: номер фрази, випадковий позивний, час. Розташування серверів може бути поза ЄЕЗ; повідомлення не містять імен, контактів чи вільного тексту.</li>
+      <li><b>Публічний MQTT-ретранслятор broker.emqx.io</b> (EMQ Technologies) — Рація, котоперекази, «Сова». Отримує IP-адресу й зміст повідомлень: номер фрази, випадковий позивний, час. Розташування серверів може бути поза ЄЕЗ; повідомлення не містять імен, контактів чи вільного тексту. Якщо ви самі спарували свої пристрої в Котобанку, через ретранслятор іде ще знімок вашого Котобанку (історія котобаксів, скарбнички, мерч), зашифрований ключем із вашого коду спарювання: код і ключ лишаються на ваших пристроях, ретранслятор бачить лише шум.</li>
       <li><b>jsDelivr</b> — лише в Диригенті й Маестро, щоб завантажити модель розпізнавання руки; бачить IP-адресу.</li>
       <li><b>SoundCloud</b> — програвач в Аудіотеці вмикається тільки після натискання «Слухати»; до того сторінка до SoundCloud не звертається.</li>
     </ul>
@@ -90,7 +90,7 @@ a{color:var(--amber)}
     <h3>Скільки зберігається</h3>
     <ul>
       <li>Дані на пристрої — доки ви їх не зітрете або не видалите застосунок.</li>
-      <li>Повідомлення на ретрансляторі — не довше 7 днів: кожне має термін придатності (MQTT 5 message expiry), після чого брокер його видаляє; котопереказ видаляється одразу, щойно друг його отримав.</li>
+      <li>Повідомлення на ретрансляторі — не довше 7 днів: кожне має термін придатності (MQTT 5 message expiry), після чого брокер його видаляє; котопереказ видаляється одразу, щойно друг його отримав; знімок Котобанку прибирається, коли ви розпаровуєте пристрій.</li>
       <li>Журнали GitHub — за правилами GitHub.</li>
     </ul>
     <h3>Ваші права</h3>
@@ -130,14 +130,14 @@ a{color:var(--amber)}
     </ul>
     <h3>Legal bases</h3>
     <ul>
-      <li>Relaying walkie-talkie phrases and cat-bucks transfers through the broker — to do what you asked for by tapping the button (Art. 6(1)(b) GDPR).</li>
+      <li>Relaying walkie-talkie phrases, cat-bucks transfers and the encrypted Catbank snapshot between your paired devices through the broker — to do what you asked for by tapping the button (Art. 6(1)(b) GDPR).</li>
       <li>Hosting logs (GitHub) and content-update checks — legitimate interest in keeping the site and app working and secure (Art. 6(1)(f)).</li>
       <li>Camera, microphone, notifications — only with your permission in the system, which you can withdraw in your phone settings at any time.</li>
     </ul>
     <h3>Recipients and transfers outside the EEA</h3>
     <ul>
       <li><b>GitHub, Inc.</b> (USA) — hosting of the site and content updates; sees your IP address. Transfers rely on the EU-US Data Privacy Framework, which GitHub/Microsoft has joined.</li>
-      <li><b>Public MQTT broker broker.emqx.io</b> (EMQ Technologies) — walkie-talkie, cat-bucks transfers, «Sova». Receives your IP address and the message content: a phrase number, a random call sign, a time. Its servers may be outside the EEA; messages contain no names, contacts or free text.</li>
+      <li><b>Public MQTT broker broker.emqx.io</b> (EMQ Technologies) — walkie-talkie, cat-bucks transfers, «Sova». Receives your IP address and the message content: a phrase number, a random call sign, a time. Its servers may be outside the EEA; messages contain no names, contacts or free text. If you pair your own devices in Catbank, a snapshot of your Catbank (cat-bucks history, jars, merch) also travels through the broker, encrypted with a key derived from your pairing code: the code and the key stay on your devices, the broker sees only noise.</li>
       <li><b>jsDelivr</b> — only in the Conductor and Maestro, to load the hand-tracking model; sees your IP address.</li>
       <li><b>SoundCloud</b> — the player in the Audio Library loads only after you tap “Listen”; until then the page does not contact SoundCloud.</li>
     </ul>
@@ -146,7 +146,7 @@ a{color:var(--amber)}
     <h3>How long data is kept</h3>
     <ul>
       <li>Data on your device — until you erase it or delete the app.</li>
-      <li>Messages on the broker — no longer than 7 days: each carries an expiry (MQTT 5 message expiry) after which the broker deletes it; a cat-bucks transfer is removed as soon as your friend has received it.</li>
+      <li>Messages on the broker — no longer than 7 days: each carries an expiry (MQTT 5 message expiry) after which the broker deletes it; a cat-bucks transfer is removed as soon as your friend has received it; the Catbank snapshot is removed when you unpair the device.</li>
       <li>GitHub logs — under GitHub's rules.</li>
     </ul>
     <h3>Your rights</h3>

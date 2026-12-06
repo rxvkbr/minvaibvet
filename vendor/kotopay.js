@@ -44,16 +44,16 @@
   function barcode(svgEl,text){try{if(window.JsBarcode)JsBarcode(svgEl,text,{format:"CODE128",displayValue:true,font:"monospace",fontSize:16,height:56,margin:6,background:"#ffffff",lineColor:"#111111"});}catch(e){}}
   function parse(s){if(!s)return null;s=String(s).trim().toUpperCase();var m=s.match(/(?:VVKOTO:)?([A-Z2-9]{6})$/);return m&&valid(m[1])?m[1]:null;}
   /* ---- scanning: camera + jsQR (BarcodeDetector where it exists, for barcodes too) ---- */
-  function scan(video,canvas,cb){
-    var stop=false,stream=null,det=null;
+  function scan(video,canvas,cb,reader){          /* reader: what counts as a code (wallet codes by default; device pairing brings its own) */
+    var stop=false,stream=null,det=null,parse2=reader||parse;
     try{if(window.BarcodeDetector)det=new BarcodeDetector({formats:["qr_code","code_128"]});}catch(e){det=null;}
     navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(function(s){stream=s;video.srcObject=s;video.setAttribute("playsinline","");video.muted=true;return video.play();}).then(function(){
       var g=canvas.getContext("2d",{willReadFrequently:true});
       (function tick(){if(stop)return;
         if(video.readyState>=2){
-          if(det){det.detect(video).then(function(r){if(r&&r.length){var c=parse(r[0].rawValue);if(c){end();cb(c);}}}).catch(function(){});}
+          if(det){det.detect(video).then(function(r){if(r&&r.length&&!stop){var c=parse2(r[0].rawValue);if(c){end();cb(c);}}}).catch(function(){});}
           else if(window.jsQR){var w=video.videoWidth,h=video.videoHeight,k=Math.min(1,480/w);canvas.width=w*k;canvas.height=h*k;g.drawImage(video,0,0,canvas.width,canvas.height);
-            var d=g.getImageData(0,0,canvas.width,canvas.height),r=jsQR(d.data,d.width,d.height,{inversionAttempts:"dontInvert"});if(r){var c=parse(r.data);if(c){end();cb(c);return;}}}
+            var d=g.getImageData(0,0,canvas.width,canvas.height),r=jsQR(d.data,d.width,d.height,{inversionAttempts:"dontInvert"});if(r){var c=parse2(r.data);if(c){end();cb(c);return;}}}
         }
         setTimeout(tick,180);})();
     }).catch(function(e){end();cb(null,e);});

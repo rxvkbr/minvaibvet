@@ -790,3 +790,105 @@ test('Калейдоскоп: клавіша рахується один раз,
   await page.locator('#pads .key').nth(2).click();
   expect(await vibe()).toBe(5);
 });
+
+// Котобанк на кількох пристроях. Two browser contexts are two devices with their own storage; a stand-in broker in the test
+// relays what they publish (retained messages included), so nothing leaves the machine.
+const FAKE_MQTT = `(function(){var clients=[];
+  function match(p,t){var a=p.split('/'),b=t.split('/');return a.length===b.length&&a.every(function(x,i){return x==='+'||x===b[i];});}
+  function fire(c,t,p){if(c.dead)return;(c.h.message||[]).forEach(function(f){f(t,{length:p.length,toString:function(){return p;}});});}
+  window.mqtt={connect:function(){var h={},c={connected:false,subs:[],h:h,on:function(e,f){(h[e]=h[e]||[]).push(f);return c;},once:function(e,f){return c.on(e,f);},
+    subscribe:function(t,cb){c.subs.push(t);window.__brokerSub(t).then(function(list){if(cb)cb();list.forEach(function(m){fire(c,m[0],m[1]);});});},
+    publish:function(t,p,o){window.__brokerPub(t,String(p),!!(o&&o.retain));},end:function(){c.connected=false;c.dead=true;}};
+    clients.push(c);setTimeout(function(){c.connected=true;(h.connect||[]).forEach(function(f){f();});},20);return c;}};
+  window.__brokerIn=function(t,p){clients.forEach(function(c){if(c.subs.some(function(s){return match(s,t);}))fire(c,t,p);});};})();`;
+async function standInBroker(pages) {
+  const retained = new Map(), seen = [];
+  const match = (p, t) => { const a = p.split('/'), b = t.split('/'); return a.length === b.length && a.every((x, i) => x === '+' || x === b[i]); };
+  for (const page of pages) {
+    await page.exposeFunction('__brokerSub', pattern => [...retained].filter(([t]) => match(pattern, t)));
+    await page.exposeFunction('__brokerPub', (t, p, retain) => { seen.push([t, p]); if (retain) { if (p === '') retained.delete(t); else retained.set(t, p); } if (p === '') return;
+      for (const q of pages) q.evaluate(([t2, p2]) => window.__brokerIn && window.__brokerIn(t2, p2), [t, p]).catch(() => {}); });
+    await page.route('**/vendor/mqtt-*.js', r => r.fulfill({ contentType: 'application/javascript', body: FAKE_MQTT }));
+    await page.addInitScript(() => { try { localStorage.setItem('vv-welcome', '1'); } catch (e) {} });
+  }
+  return { retained, seen };
+}
+// a Kotobank as it was before pairing existed: blocks without their own numbers, today's fish already collected
+async function oldBank(page, deeds, jars, merch) {
+  await page.goto('/privacy.html');
+  await page.addScriptTag({ url: '/vendor/kotobank.js' });
+  await page.evaluate(async ([deeds, jars, merch]) => {
+    for (const [a, r] of deeds) { if (a > 0) await VV_KOTO.earn(a, r, true); else await VV_KOTO.spend(-a, r); await new Promise(res => setTimeout(res, 3)); }
+    const c = JSON.parse(localStorage.getItem('kotobank-chain')); c.forEach(b => { delete b.u; delete b.k; }); localStorage.setItem('kotobank-chain', JSON.stringify(c));
+    localStorage.setItem('kotobank-day', new Date().toISOString().slice(0, 10)); localStorage.setItem('kotobank-jars', JSON.stringify(jars)); localStorage.setItem('kotobank-merch', JSON.stringify(merch));
+    localStorage.removeItem('koto-dev');
+  }, [deeds, jars, merch]);
+}
+test('Котобанк: телефон із 25 і планшет із 65 після спарювання кодом показують 90 на обох, і далі живуть разом', async ({ browser }) => {
+  const ctxA = await browser.newContext(), ctxB = await browser.newContext(), A = await ctxA.newPage(), B = await ctxB.newPage();
+  const errs = []; for (const p of [A, B]) p.on('pageerror', e => errs.push(String(e)));
+  const net = await standInBroker([A, B]);
+  await oldBank(A, [[35, 'рибка'], [-10, '🏺 На рибку']], [10, 0, 0], { own: ['skin_nich'], skin: 'nich', wear: {} });
+  await oldBank(B, [[100, 'корабель'], [15, 'переклад'], [-30, '🏺 На рибку'], [-20, '🏺 На куртку']], [30, 20, 0], { own: ['w_hat'], skin: 'svitanok', wear: { hat: 'w_hat' } });
+  await A.goto('/kotobank.html'); await B.goto('/kotobank.html');
+  await expect(A.locator('#bal')).toHaveText('25'); await expect(B.locator('#bal')).toHaveText('65');
+
+  await A.locator('#syShow').click();                                    // the phone shows a code
+  const code = await A.locator('#syncBox .code').textContent();
+  expect(code).toMatch(/^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){3}$/);
+  await expect(A.locator('#syncBox .qr svg')).toBeVisible();
+  await B.locator('#syEnter').click();                                   // the tablet types it in; a wrong one is refused
+  await B.locator('#syIn').fill('ABCD'); await B.locator('#syGo').click();
+  await expect(B.locator('#toast')).toContainText('16');
+  expect(await B.evaluate(() => VV_KOTOSYNC.paired())).toBe(false);
+  await B.locator('#syIn').fill(code.toLowerCase().replace(/-/g, ' ')); await B.locator('#syGo').click();
+
+  await expect(B.locator('#bal')).toHaveText('90'); await expect(A.locator('#bal')).toHaveText('90');   // 25 + 65: everything earned anywhere counts
+  const state = p => p.evaluate(async () => ({ chain: VV_KOTO.chain().map(b => b.h).join(), ok: await VV_KOTO.verify(), jars: localStorage.getItem('kotobank-jars'),
+    own: JSON.parse(localStorage.getItem('kotobank-merch')).own.sort().join(), devices: VV_KOTOSYNC.status().devices }));
+  await expect.poll(async () => (await state(A)).jars).toBe('[40,20,0]');
+  const a = await state(A), b = await state(B);
+  expect(a.chain).toBe(b.chain); expect(a.ok && b.ok).toBe(true);        // one and the same chain on both, and it verifies
+  expect(b.jars).toBe('[40,20,0]'); expect(a.own).toBe('skin_nich,w_hat'); expect(b.own).toBe('skin_nich,w_hat');
+  expect(a.devices).toBe(2); expect(b.devices).toBe(2);
+  await expect(A.locator('#sync')).toContainText('пристроїв: 2');
+
+  // what travelled through the broker is ciphertext in an unguessable room, not the ledger
+  expect(net.seen.length).toBeGreaterThan(1);
+  for (const [t, p] of net.seen.filter(x => x[0].includes('kotosync'))) { expect(t).toMatch(/^vaibvet\/kotosync\/v1\/[0-9a-f]{32}\/[a-z0-9]{8}$/); expect(p).toMatch(/^[A-Za-z0-9+/=]*$/); expect(p).not.toContain('рибка'); expect(t).not.toContain(code.replace(/-/g, '')); }
+
+  await A.locator('#aEarn').click();                                     // a fish on the phone appears on the tablet by itself
+  await expect(A.locator('#bal')).toHaveText('91'); await expect(B.locator('#bal')).toHaveText('91');
+  await B.locator('#jars .jar').first().click();                         // ten into a jar on the tablet: the phone sees the jar grow and the balance drop
+  await expect(B.locator('#bal')).toHaveText('81'); await expect(A.locator('#bal')).toHaveText('81');
+  await expect.poll(() => A.evaluate(() => localStorage.getItem('kotobank-jars'))).toBe('[50,20,0]');
+
+  // tomorrow's daily fish is one per cat: the phone collects it, the tablet sees it is already there
+  await A.evaluate(() => { localStorage.removeItem('kotobank-day'); return VV_KOTO.daily(); });
+  await expect(B.locator('#bal')).toHaveText('86');
+  await B.evaluate(() => { localStorage.removeItem('kotobank-day'); return VV_KOTO.daily(); });
+  await B.waitForTimeout(400); await expect(B.locator('#bal')).toHaveText('86'); await expect(A.locator('#bal')).toHaveText('86');
+
+  await A.reload(); await expect(A.locator('#bal')).toHaveText('86');    // after a restart the pairing is still there
+  await expect(A.locator('#sync')).toContainText('Спарено');
+
+  await B.locator('#syOff').click(); await B.locator('#syOff').click();  // unpairing asks twice, keeps the catbucks and stops listening
+  await expect(B.locator('#toast')).toContainText('розпаровано');
+  await A.locator('#aEarn').click(); await expect(A.locator('#bal')).toHaveText('87');
+  await B.waitForTimeout(500); await expect(B.locator('#bal')).toHaveText('86');
+  expect([...net.retained.keys()].filter(t => t.includes('kotosync')).length).toBe(1);   // the tablet took its snapshot off the broker
+  expect(errs).toEqual([]);
+  await ctxA.close(); await ctxB.close();
+});
+
+test('Котобанк: без пари все як було — блоки отримують власні номери, старий ланцюжок цілий', async ({ page }) => {
+  await page.route('**/vendor/mqtt-*.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.mqtt={connect:function(){var c={connected:false,on:function(){return c;},once:function(){return c;},subscribe:function(){},publish:function(){},end:function(){}};return c;}};' }));
+  await oldBank(page, [[12, 'рибка'], [-2, 'погладив']], [0, 0, 0], { own: [], skin: 'svitanok', wear: {} });
+  await page.goto('/kotobank.html');
+  await expect(page.locator('#bal')).toHaveText('10');
+  await expect(page.locator('#hSync')).toHaveText('Один Котобанк на всіх пристроях');
+  await expect(page.locator('#syOff')).toHaveCount(0);
+  await page.locator('#aEarn').click(); await expect(page.locator('#bal')).toHaveText('11');
+  const r = await page.evaluate(async () => ({ ok: await VV_KOTO.verify(), last: VV_KOTO.chain().slice(-1)[0], paired: VV_KOTOSYNC.paired(), txs: VV_KOTO.txs().length }));
+  expect(r.ok).toBe(true); expect(r.paired).toBe(false); expect(r.last.u).toMatch(/^[a-z0-9]{8}-[a-z0-9]+-[a-z0-9]+$/); expect(r.txs).toBe(4);
+});

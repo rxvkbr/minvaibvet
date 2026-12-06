@@ -4,6 +4,9 @@ const { test, expect } = require('@playwright/test');
 function watch(page) { const errs = []; page.on('pageerror', e => errs.push(String(e))); return errs; }
 async function lang(page, l) { await page.addInitScript(x => localStorage.setItem('lang', x), l); }
 
+// The first-launch «Що це взагалі таке?» dialog covers the page after 700 ms; the tests are not first-time visitors.
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { localStorage.setItem('vv-welcome', '1'); } catch (e) {} }); });
+
 const PAGES = ['index', 'racia', 'spravy', 'kotobank', 'korabel', 'polit', 'biblioteka', 'fotored'];
 for (const p of PAGES) {
   test(`${p} opens without errors`, async ({ page }) => {
@@ -126,7 +129,9 @@ test('Сцени Променя: locked without Pro, order form with Pro', async
 test('Кімната тваринок: the sock is a pet too', async ({ page }) => {
   const errs = watch(page);
   await page.goto('/index.html');
-  await page.locator('[data-tab="pet"]').first().click();
+  // the app layout keeps the animals behind a tab; the desktop page has them in the flow
+  const tab = page.locator('[data-tab="pet"]').first();
+  if (await tab.count()) await tab.click(); else await page.locator('#hladyty').scrollIntoViewIfNeeded();
   const b = page.locator('.pick button[data-a="sock"]');
   await b.click();
   await expect(page.locator('#petstage')).toHaveAttribute('data-a', 'sock');
@@ -284,3 +289,110 @@ test('88.1 awards: an hour of listening shows up as a hug certificate in Кот�
   await expect(page.getByText('Довідка на одні обійми (1 год на 88.1)')).toBeVisible();
   expect(errs).toEqual([]);
 });
+
+test('101.1 «Соул»: the Amy × RAYE blend is on the dial and its engine writes all three sections', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  await page.locator('.preset[data-s="soul"]').click();
+  await expect(page.locator('#freq')).toContainText('101.1');
+  await expect(page.locator('#show')).toContainText('RAYE');
+  const seen = await page.evaluate(async () => {
+    const ctx = new OfflineAudioContext(2, 44100 * 4, 44100), out = [];
+    for (let s = 0; s < 3; s++) { const log = [], e = window.VV_SOUL.make(ctx, ctx.destination, { section: s, seed: 3, log }); e.schedule(0.0001); e.schedule(1); out.push([e.info().section, log.length]); e.stop(); }
+    return out;
+  });
+  expect(seen.map(x => x[0])).toEqual(['Емі', 'RAYE', 'Щедрик']);
+  for (const x of seen) expect(x[1]).toBeGreaterThan(3);
+  expect(await page.evaluate(() => typeof window.VV_SKRLEON)).toBe('undefined');
+  expect(errs).toEqual([]);
+});
+
+test('101.1 «Соул»: Shchedryk is Leontovych\'s own motif and nothing rubs a semitone against it', async ({ page }) => {
+  await page.goto('/index.html');
+  const log = await page.evaluate(() => {
+    const ctx = new OfflineAudioContext(2, 44100 * 30, 44100), log = [];
+    const e = window.VV_SOUL.make(ctx, ctx.destination, { section: 2, seed: 11, log });
+    for (let t = 0; t < 27; t += 0.1) e.schedule(t || 0.0001);
+    return log.filter(n => n.sec === 2);
+  });
+  const motif = log.filter(n => n.k === 'motif' && n.m < 72).slice(0, 4).map(n => n.m - 55);
+  expect(motif).toEqual([15, 14, 15, 12]);            // B♭ A B♭ G over a G tonic
+  const sounding = log.filter(n => n.k !== 'pass');
+  let clashes = 0;
+  for (const a of sounding) for (const b of sounding) {
+    if (a === b || a.m >= b.m) continue;
+    const overlap = Math.min(a.t + a.d, b.t + b.d) - Math.max(a.t, b.t);
+    if (overlap >= 0.25 && (b.m - a.m) % 12 === 1) clashes++;
+  }
+  expect(clashes).toBe(0);
+});
+
+test('Слово дня: every word comes with IPA and a Ukrainian-letter transcription, in all six languages', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  const box = page.locator('#wod');
+  for (let i = 0; i < 16; i++) {
+    await expect(box.locator('.wod-list li small')).toHaveCount(6);
+    const tr = await box.locator('.wod-list li small').allTextContents();
+    for (const x of tr) expect(x).toMatch(/^\[.+\] · .+$/);
+    await box.locator('.wod-next').click();
+  }
+  expect(errs).toEqual([]);
+});
+
+test('Тихі сторінки: a text page opens over the front page and the radio page is never left', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  await page.evaluate(() => { window.__alive = 1; });
+  await page.locator('#sound').click();
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('a[href="kolonka-arendt.html"]').first().click();
+  await expect(page.locator('.ovl')).toBeVisible();
+  await expect(page.locator('.ovl-live')).toBeVisible();
+  const frame = page.frameLocator('iframe.ovl-f');
+  await expect(frame.locator('h1').first()).toBeVisible();
+  await expect(page.locator('.ovl-t')).not.toHaveText('…');
+  expect(await page.evaluate(() => window.__alive)).toBe(1);                 // same document: the audio graph is untouched
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'true');
+  // the page's own «назад» closes the overlay instead of loading a second radio inside the frame
+  await frame.locator('a[href^="index.html"]').first().click();
+  await expect(page.locator('.ovl')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__alive)).toBe(1);
+  // the «Ще» launcher goes the same way; Escape and the browser's Back close it too
+  await page.evaluate(() => window.VV_OPEN('merch.html'));
+  await expect(page.locator('.ovl')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ovl')).toHaveCount(0);
+  await page.evaluate(() => window.VV_OPEN('kurs.html'));
+  await expect(page.locator('.ovl')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.ovl')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__alive)).toBe(1);
+  expect(page.url()).toContain('index.html');
+  expect(errs).toEqual([]);
+});
+
+test('Тихі сторінки: pages with their own music still take the whole screen', async ({ page }) => {
+  await page.goto('/index.html');
+  const q = await page.evaluate(() => ['merch.html', 'kolonka-vidaty.html', 'prosvita-tron.html', 'kotobank.html', 'maestro.html', 'dyryhent.html', 'racia.html', 'legion.html', 'dudka.html', 'office.html', 'https://example.com/merch.html'].map(u => window.VV_OVERLAY.quiet(u)));
+  expect(q).toEqual([true, true, true, true, false, false, false, false, false, false, false]);
+  await page.locator('a[href="maestro.html"]').first().click();
+  await page.waitForURL('**/maestro.html');
+});
+
+test('Рація on a tablet: the header stays inside its column and hidden buttons stay hidden', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.goto('/racia.html');
+  await page.evaluate(() => { document.getElementById('netl').textContent = 'перепідключаюсь…'; document.getElementById('quiet').textContent = '🤫 тільки тапи · увімкнено'; });
+  const edge = await page.locator('.side').evaluate(e => e.getBoundingClientRect().right);
+  for (const sel of ['#back', '.side .top h1', '.side .top .pill >> nth=1', '#quiet']) {
+    const r = await page.locator(sel).first().evaluate(e => e.getBoundingClientRect().right);
+    expect(r).toBeLessThanOrEqual(edge);
+  }
+  expect(await page.locator('.side .top h1').evaluate(e => e.getBoundingClientRect().height)).toBeLessThan(40);   // the title stays on one line
+  await expect(page.locator('#pin')).toBeHidden();
+  await expect(page.locator('#wake')).toBeHidden();
+  expect(errs).toEqual([]);
+});
+

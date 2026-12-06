@@ -487,3 +487,66 @@ test('overlay: a phone button inside a quiet page dials through the top window a
   expect(errs).toEqual([]);
 });
 
+// The radio must outlive a trip to YouTube: outside links open elsewhere, and a reloaded page picks the station back up.
+test('outside links from the newspaper open in a new tab; the radio page stays and keeps playing', async ({ page, context }) => {
+  const errs = watch(page);
+  await context.route(/youtube\.com|youtu\.be|x\.com/, r => r.fulfill({ contentType: 'text/html', body: '<title>outside</title>' }));
+  await page.goto('/index.html');
+  await page.locator('#sound').click();
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'true');
+  const loose = await page.evaluate(() => [...document.querySelectorAll('a[href^="http"]')].filter(a => a.origin !== location.origin && a.target !== '_blank').map(a => a.href));
+  expect(loose).toEqual([]);                                   // every outside link in the markup says target=_blank
+  // and a link that arrives without it (tomorrow's news item) is still sent to a new tab
+  const [popup] = await Promise.all([context.waitForEvent('page'), page.evaluate(() => {
+    const a = document.createElement('a'); a.href = 'https://youtube.com/shorts/test'; a.textContent = 'відео'; document.querySelector('#novyny').appendChild(a); a.click(); })]);
+  await popup.waitForLoadState();
+  expect(popup.url()).toContain('youtube.com/shorts/test');
+  expect(page.url()).toMatch(/\/index\.html$/);
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'true');
+  expect(errs).toEqual([]);
+});
+
+test('radio: a reloaded page tunes back to the same station and plays again; a fresh start stays quiet', async ({ page, browser }) => {
+  const errs = watch(page);
+  await page.goto('/index.html?app');
+  await page.locator('#sound').click();
+  await page.locator('.preset[data-s="soul"]').click();
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();                                           // what the system does when it restarts the page behind your back
+  await expect(page.locator('.preset[data-s="soul"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#s-home').click({ position: { x: 5, y: 5 }, force: true });   // browsers want one tap before sound; the app does not
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'true');
+  // switched off by hand: stays off after a reload, even after a tap
+  await page.locator('#sound').click();
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await page.locator('#s-home').click({ position: { x: 5, y: 5 }, force: true });
+  await page.waitForTimeout(400);
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.preset[data-s="soul"]')).toHaveAttribute('aria-pressed', 'true');
+  // a brand-new session starts as before: quiet, on 102.4
+  const other = await browser.newContext(); const fresh = await other.newPage();
+  await fresh.addInitScript(() => { try { localStorage.setItem('vv-welcome', '1'); } catch (e) {} });
+  await fresh.goto(page.url().replace(/#.*$/, ''));
+  await fresh.locator('#s-home').click({ position: { x: 5, y: 5 }, force: true });
+  await fresh.waitForTimeout(400);
+  await expect(fresh.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
+  await expect(fresh.locator('.preset[data-s="main"]')).toHaveAttribute('aria-pressed', 'true');
+  await other.close();
+  expect(errs).toEqual([]);
+});
+
+test('radio: a station switched on before its generator script arrived starts playing once the script is there', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  await page.evaluate(() => { window.__gen = window.VV_SOUL; window.__made = 0; window.VV_SOUL = undefined; });
+  await page.locator('#sound').click();
+  await page.locator('.preset[data-s="soul"]').click();
+  await page.waitForTimeout(400);
+  await page.evaluate(() => { window.VV_SOUL = { make: (c, o) => { window.__made++; return window.__gen.make(c, o); } }; });
+  await page.waitForFunction(() => window.__made === 1);
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.__made)).toBe(1);        // attached once, not on every tick
+  expect(errs).toEqual([]);
+});
+

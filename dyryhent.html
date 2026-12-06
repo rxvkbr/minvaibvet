@@ -211,7 +211,9 @@ function tick(){
   if(S.zone>=0&&S.zone!==S.deg&&(now-S.zoneT>160||S.deg<0))setChord(S.zone,S.lastForm);
   if(S.edge&&now-S.edgeT>1300){S.edgeT=now+99999;modulate(S.edge>0?7:5);}
 }
-var dist=function(a,b){return Math.hypot(a.x-b.x,a.y-b.y);};
+var dist=function(a,b){return Math.hypot((a.x-b.x)*innerWidth,(a.y-b.y)*innerHeight);};
+var formSeen=-1,formHeld=-1;
+function steady(n){if(n===formSeen||formHeld<0)formHeld=n;formSeen=n;return formHeld;}
 function fingers(L){
   var w=L[0],n=0;[[8,6],[12,10],[16,14],[20,18]].forEach(function(p){if(dist(L[p[0]],w)>dist(L[p[1]],w)*1.12)n++;});
   if(dist(L[4],L[17])>dist(L[3],L[17])*1.08&&dist(L[4],L[5])>dist(L[2],L[5])*.9)n++;
@@ -253,7 +255,7 @@ async function startCam(){
   video.srcObject=stream;await video.play();
   try{
     await window.VV_HAND(video,2,function(hs){hands=hs;
-      if(hands.length){var ps=hands.map(palm),main=0;if(ps.length>1&&ps[1].x>ps[0].x)main=1;var other=ps.length>1?ps[1-main].y:null;handInput(ps[main].x,ps[main].y,fingers(hands[main]),other);}
+      if(hands.length){var ps=hands.map(palm),main=0;if(ps.length>1&&ps[1].x>ps[0].x)main=1;var other=ps.length>1?ps[1-main].y:null;handInput(ps[main].x,ps[main].y,steady(fingers(hands[main])),other);}
     },function(t){say(t,2500);});
   }catch(e){say("Модель руки не завантажилась (потрібен інтернет). Поки керуй пальцем.",4000);startPointer();return;}
   say("Підніми руку в кадр 🖐",2500);

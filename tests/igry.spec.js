@@ -576,6 +576,60 @@ test('99.3 «Леді»: rules, not notes — nothing rubs, the ballad sings beh
   expect(r.chords).toBeGreaterThanOrEqual(16);             // sixths and major sevenths, ii–V, secondary dominants, passing diminished chords, the suspension…
 });
 
+test('104.5 «Діви»: the pride blend is on the dial with its rainbow, and its engine plays the verse, the chorus and the breakdown', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  await page.locator('.bank[data-b="club"] .preset[data-s="divy"]').click();
+  await expect(page.locator('#freq')).toContainText('104.5');
+  await expect(page.locator('#show')).toContainText('Charli xcx');
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.dial'), '::after').backgroundImage)).toContain('linear-gradient');   // the rainbow under the scale
+  await page.locator('.preset[data-s="main"]').click();
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.dial'), '::after').content)).toBe('none');                          // and only on this station
+  const seen = await page.evaluate(async () => {
+    const ctx = new OfflineAudioContext(2, 44100 * 4, 44100), out = [];
+    for (let s = 0; s < 3; s++) { const log = [], e = window.VV_DIVY.make(ctx, ctx.destination, { section: s, seed: 3, log }); for (const t of [0.0001, 1, 2, 3]) e.schedule(t); const i = e.info(); out.push([i.section, log.length, i.key, i.bpm]); e.stop(); }
+    const plain = window.VV_DIVY.make(ctx, ctx.destination); plain.schedule(0.0001); const first = plain.info().section; plain.stop();
+    return { out, first };
+  });
+  expect(seen.out.map(x => x[0])).toEqual(['Мерая', 'Брітні', 'Чарлі']);
+  for (const x of seen.out) { expect(x[1]).toBeGreaterThan(3); expect(x[3]).toBeGreaterThanOrEqual(122); expect(x[3]).toBeLessThanOrEqual(132); }
+  expect(seen.out[0][2]).toMatch(/ мажор$/); expect(seen.out[1][2]).toMatch(/ мінор$/);
+  expect(seen.first).toBe('Брітні');                       // a song starts with its verse
+  expect(errs).toEqual([]);
+});
+
+test('104.5 «Діви»: rules, not notes — nothing rubs, the verse is a four-chord round in minor, the chorus sits in the relative major and ends its lines with a run down, the breakdown has no tune', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
+    function quiet() { return new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? t.now || 0 : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? blob() : () => blob(), set: (t, k, v) => { t[k] = v; return true; } }); }
+    function run(seed, minutes, section) { const ctx = quiet(), log = [], e = window.VV_DIVY.make(ctx, ctx.destination, { seed, log, section }), seen = { keys: new Set(), sections: new Set(), chords: new Set(), forms: new Set(), pairs: new Set() };
+      for (let t = 0.0001; t < minutes * 60; t += 0.1) { ctx.now = t; e.schedule(t); const i = e.info(); seen.keys.add(i.key); seen.sections.add(i.section); seen.chords.add(i.section + ':' + i.chord); seen.forms.add(i.form); seen.pairs.add(i.section + '|' + (i.key.endsWith('мажор') ? 'maj' : 'min')); } return { log, seen }; }
+    const sig = l => l.slice(0, 300).map(n => n.k + n.m + '@' + n.t.toFixed(3)).join(' ');
+    const a = run(5, 2, 1), a2 = run(5, 2, 1), b = run(6, 2, 1);
+    let notes = 0, rubs = 0, runs = 0, up = 0, tune2 = 0, whistles = 0, lowWhistle = 0; const seen = { keys: new Set(), sections: new Set(), chords: new Set(), forms: new Set(), pairs: new Set() };
+    for (const seed of [1, 2, 3, 4]) { const { log, seen: s } = run(seed, 10, seed % 3); notes += log.length; for (const k in s) s[k].forEach(v => seen[k].add(v));
+      const ev = log.slice().sort((x, y) => x.t - y.t);
+      for (let i = 0; i < ev.length; i++) for (let j = i + 1; j < ev.length && ev[j].t < ev[i].t + ev[i].d; j++) { const x = ev[i], y = ev[j]; if (x.m === y.m || Math.min(x.t + x.d, y.t + y.d) - y.t < 0.25) continue; if ((Math.max(x.m, y.m) - Math.min(x.m, y.m)) % 12 === 1) rubs++; }
+      let prev = null;                                       // the melisma only ever goes down
+      for (const x of log) { if (x.k === 'run') { if (prev && prev.bar === x.bar && x.t - prev.t < 1) { runs++; if (x.m > prev.m) up++; } prev = x; }
+        if (x.sec === 2 && (x.k === 'lead' || x.k === 'run' || x.k === 'whistle')) tune2++;
+        if (x.k === 'whistle') { whistles++; if (x.m < 91) lowWhistle++; } } }
+    return { same: sig(a.log) === sig(a2.log), differ: sig(a.log) !== sig(b.log), notes, rubs, runs, up, tune2, whistles, lowWhistle, sections: [...seen.sections].sort(), pairs: [...seen.pairs].sort(), keys: seen.keys.size, chords: seen.chords.size, forms: [...seen.forms].sort() };
+  });
+  expect(r.same).toBe(true); expect(r.differ).toBe(true);
+  expect(r.notes).toBeGreaterThan(30000);
+  expect(r.rubs).toBe(0);                                  // forty minutes, and nobody sits a semitone above anybody
+  expect(r.runs).toBeGreaterThan(200); expect(r.up).toBe(0);
+  expect(r.tune2).toBe(0);                                 // the breakdown belongs to the bass, the chord and the shouts
+  expect(r.whistles).toBeGreaterThan(3); expect(r.lowWhistle).toBe(0);   // the whistle note lives two octaves above the tune
+  expect(r.sections).toEqual(['Брітні', 'Мерая', 'Чарлі']);
+  expect(r.pairs).toEqual(['Брітні|min', 'Мерая|maj', 'Чарлі|min']);
+  expect(r.forms).toEqual(['A', 'B', 'D']);
+  expect(r.keys).toBeGreaterThanOrEqual(5);
+  expect(r.chords).toBeGreaterThanOrEqual(14);
+});
+
 test('Слово дня: every word comes with IPA and a Ukrainian-letter transcription, in all six languages', async ({ page }) => {
   const errs = watch(page);
   await page.goto('/index.html');
@@ -771,7 +825,7 @@ test('radio: the stations stand in three captioned banks, every button the same 
     expect(r.banks.map(b => b[0])).toEqual(['Приємний шум', 'Класика', 'У дусі перегаворки']);
     expect(r.banks[0][1]).toEqual(expect.arrayContaining(['news', 'son', 'weather', 'main']));
     expect(r.banks[1][1]).toEqual(expect.arrayContaining(['sumishi', 'vals']));
-    expect(r.banks[2][1]).toEqual(expect.arrayContaining(['akva', 'ledi', 'soul', 'music']));
+    expect(r.banks[2][1]).toEqual(expect.arrayContaining(['akva', 'ledi', 'soul', 'divy', 'music']));
     for (const b of r.banks) expect(b[2]).toBe(b[1].length);        // a bank is told how many buttons it holds
     expect(r.loose).toBe(0);                                        // no station outside a bank
     expect(r.spread).toBeLessThan(1.5); expect(r.narrow).toBeGreaterThan(40);

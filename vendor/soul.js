@@ -10,6 +10,7 @@
                 тональності (кварта, мала терція або тон) і в новому темпі; перед зміною тональності — її домінанта;
      мелодія  — мотив із ритмічної клітини й контуру: проведення, відповідь, секвенція, кульмінація; довгі ноти сідають
                 на акордові звуки, стрибок заповнюється кроком назад, на повторі A мелодію впізнати;
+     фразування — у манері «Емі» соліст починає речення позаду біту й до його кінця наздоганяє бенд, як у старих джазових баладах;
      голоси   — ніхто не стає на півтон над чужою нотою: кожну ноту соліста звірено з акордом, басом і тим, що ще звучить;
      аранжування — духові відповідають у паузах соліста, бас підходить до наступного акорду, барабани й піцикато щоразу інші.
 
@@ -234,6 +235,7 @@
       else{P.anchor[1]=M.home;P.anchor[5]=M.home+pick([2,3,-2]);}
       P.fig=[0];for(i=1;i<8;i++){e=P.fig[i-1]+(rnd()<.5?1:-1);P.fig.push(e<0?1:e>3?2:e);}           /* the pizzicato figure walks through the chord */
       P.fill=pick([0,0,1]);
+      P.lay=st===0?.38+.24*rnd():0;                                                                 /* how far behind the beat the singer starts a line, in triplet eighths */
       return P;
     }
     function carol(T,pivot){   /* Shchedryk: the motif is Leontovych's, the bass under it is composed anew */
@@ -313,7 +315,9 @@
         if(hb===2&&pos===6)brass(t,c.vo.slice(1),E*5.5,.085,true);
         if(hb===3&&(pos===6||pos===9))brass(t,c.vo.slice(1),E*.6,.075);
         if(bar===7&&pos>=9){if(ph.fill&&pos<11)kick(t,.2);else rim(t,.1+.04*(pos-9));}
-        if(cl)cl.forEach(function(ev,j){if(ev[0]!==pos)return;var d=E*ev[1]*.92,m=sing(c,pos,ev[1]*.92,62,84,j,ev,t,d);if(m!=null)sax(t+hum(),m,d,.09);});
+        if(cl)cl.forEach(function(ev,j){if(ev[0]!==pos)return;var d=E*ev[1]*.92,m=sing(c,pos,ev[1]*.92,62,84,j,ev,t,d);if(m==null)return;
+          var p=Math.min(1,((bar%4)*12+pos)/36),lb=Math.min(ph.lay*E*(1-p*p),d*.45);                 /* the line starts behind the beat and is back with the band by its end; the note still ends where it would have */
+          sax(t+lb+hum(),m,d-lb,.09);});
       }else if(S===1){
         /* «RAYE»: half-time, strings and pizzicato, brass on the off-beats, a vibraphone answers */
         if(pos===0||(sp&&pos===6)){strings(t,c.vo,E*(sp?5.4:11.4),.042);strings(t,[c.vo[3]+12],E*(sp?5.4:11.4),.017);

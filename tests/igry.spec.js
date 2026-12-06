@@ -307,16 +307,17 @@ test('101.1 «Соул»: the Amy × RAYE blend is on the dial and its engine wr
   expect(errs).toEqual([]);
 });
 
-test('101.1 «Соул»: Shchedryk is Leontovych\'s own motif and nothing rubs a semitone against it', async ({ page }) => {
+test('101.1 «Соул»: Shchedryk is Leontovych\'s own motif in whatever key the band is in, and nothing rubs a semitone against it', async ({ page }) => {
   await page.goto('/index.html');
-  const log = await page.evaluate(() => {
+  const { log, tonic } = await page.evaluate(() => {
     const ctx = new OfflineAudioContext(2, 44100 * 30, 44100), log = [];
-    const e = window.VV_SOUL.make(ctx, ctx.destination, { section: 2, seed: 11, log });
-    for (let t = 0; t < 27; t += 0.1) e.schedule(t || 0.0001);
-    return log.filter(n => n.sec === 2);
+    const e = window.VV_SOUL.make(ctx, ctx.destination, { section: 2, seed: 11, log }), tonic = e.info().tonic;
+    for (let t = 0; t < 24; t += 0.1) e.schedule(t || 0.0001);
+    return { log: log.filter(n => n.sec === 2), tonic };
   });
-  const motif = log.filter(n => n.k === 'motif' && n.m < 72).slice(0, 4).map(n => n.m - 55);
-  expect(motif).toEqual([15, 14, 15, 12]);            // B♭ A B♭ G over a G tonic
+  expect(tonic).toBeGreaterThanOrEqual(50); expect(tonic).toBeLessThanOrEqual(57);
+  const motif = log.filter(n => n.k === 'motif' && n.m < tonic + 24).slice(0, 8).map(n => n.m - tonic);
+  expect(motif).toEqual([15, 14, 15, 12, 15, 14, 15, 12]);   // B♭ A B♭ G over a G tonic, wherever the tonic is
   const sounding = log.filter(n => n.k !== 'pass');
   let clashes = 0;
   for (const a of sounding) for (const b of sounding) {
@@ -325,6 +326,47 @@ test('101.1 «Соул»: Shchedryk is Leontovych\'s own motif and nothing rubs 
     if (overlap >= 0.25 && (b.m - a.m) % 12 === 1) clashes++;
   }
   expect(clashes).toBe(0);
+});
+
+// The station is written by rules of harmony, form and voice-leading, not played from a score. These run the engine for a long
+// stretch against a stand-in audio context (no sound is made), so forty minutes of music take a moment.
+test('101.1 «Соул»: rules, not notes — seeds differ, a seed repeats itself, keys, tempos and forms change, and no two notes rub', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
+    function quiet() { return new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? t.now || 0 : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? blob() : () => blob(), set: (t, k, v) => { t[k] = v; return true; } }); }
+    function run(seed, minutes, section) {
+      const ctx = quiet(), log = [], e = window.VV_SOUL.make(ctx, ctx.destination, { seed, log, section });
+      const seen = { keys: new Set(), manners: new Set(), forms: new Set(), chords: new Set(), tempos: new Set() };
+      for (let t = 0.0001; t < minutes * 60; t += 0.1) { ctx.now = t; e.schedule(t); const i = e.info(); seen.keys.add(i.key); seen.manners.add(i.section); seen.forms.add(i.form); seen.chords.add(i.chord); seen.tempos.add(i.bpm); }
+      return { log, seen };
+    }
+    const sig = l => l.slice(0, 400).map(n => n.k + n.m + '@' + n.t.toFixed(3)).join(' ');
+    const a = run(5, 2), a2 = run(5, 2), b = run(6, 2);
+    let rubs = 0, badMotif = 0, notes = 0; const seen = { keys: new Set(), manners: new Set(), forms: new Set(), chords: new Set(), tempos: new Set() };
+    for (const seed of [1, 2, 3, 4]) {
+      const { log, seen: s } = run(seed, 10, seed === 4 ? 2 : undefined); notes += log.length;
+      for (const k in s) s[k].forEach(v => seen[k].add(v));
+      const ev = log.filter(n => n.k !== 'pass');
+      for (let i = 0; i < ev.length; i++) for (let j = i + 1; j < ev.length && ev[j].t < ev[i].t + ev[i].d; j++) {
+        const x = ev[i], y = ev[j]; if (x.m === y.m || Math.min(x.t + x.d, y.t + y.d) - y.t < 0.25) continue;
+        if ((Math.max(x.m, y.m) - Math.min(x.m, y.m)) % 12 === 1) rubs++;
+      }
+      const mot = log.filter(n => n.k === 'motif' && n.m < n.ton + 24);
+      for (let i = 0; i + 3 < mot.length; i += 4) if (mot.slice(i, i + 4).map(n => n.m - n.ton - 12).join() !== '3,2,3,0') badMotif++;
+    }
+    return { same: sig(a.log) === sig(a2.log), differ: sig(a.log) !== sig(b.log), rubs, badMotif, notes, keys: seen.keys.size, manners: [...seen.manners].sort(), forms: [...seen.forms].sort(), chords: seen.chords.size, tempos: seen.tempos.size };
+  });
+  expect(r.same).toBe(true);                               // one seed: the same piece
+  expect(r.differ).toBe(true);                             // another seed: another piece
+  expect(r.notes).toBeGreaterThan(15000);
+  expect(r.rubs).toBe(0);                                  // forty minutes, and nobody sits a semitone above anybody
+  expect(r.badMotif).toBe(0);
+  expect(r.manners).toEqual(['RAYE', 'Емі', 'Щедрик']);
+  expect(r.forms).toEqual(['A', 'B', 'S']);                // tunes are built of A and B phrases, with the carol between tunes
+  expect(r.keys).toBeGreaterThanOrEqual(4);                // it modulates
+  expect(r.tempos).toBeGreaterThanOrEqual(3);
+  expect(r.chords).toBeGreaterThanOrEqual(12);             // the vocabulary: secondary dominants, ii–V, the backdoor, the Neapolitan…
 });
 
 test('Слово дня: every word comes with IPA and a Ukrainian-letter transcription, in all six languages', async ({ page }) => {

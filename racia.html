@@ -64,6 +64,13 @@ button{cursor:pointer;background:none;border:0}
 .side{border-right:1px solid var(--edge);display:flex;flex-direction:column;min-height:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--edge)}
 .top h1{margin:0;font:400 22px "Yeseva One",Georgia,serif}
+/* the narrow column: the header wraps onto more rows, nothing may stick out over the chat */
+.side{min-width:0}
+.side .top{flex-wrap:wrap;justify-content:flex-start}
+.side .top h1{white-space:nowrap;margin-inline-end:auto}
+.side .top .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* .pill and .btn set their own display, which would otherwise un-hide the buttons that wait for a chosen friend */
+[hidden]{display:none!important}
 .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--edge);background:var(--panel);border-radius:999px;padding:6px 12px;color:var(--ivory);text-decoration:none;font:12px "PT Mono",monospace;white-space:nowrap}
 .me{padding:12px 14px;border-bottom:1px solid var(--edge);font-size:14px}
 .me b{display:block;font-size:17px}

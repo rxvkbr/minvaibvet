@@ -369,6 +369,79 @@ test('101.1 «Соул»: rules, not notes — seeds differ, a seed repeats itse
   expect(r.chords).toBeGreaterThanOrEqual(12);             // the vocabulary: secondary dominants, ii–V, the backdoor, the Neapolitan…
 });
 
+test('90.5 «Туман і вальс»: Bach, Debussy and Tchaikovsky are on the dial and the engine writes all three sections', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  await page.locator('.preset[data-s="vals"]').click();
+  await expect(page.locator('#freq')).toContainText('90.5');
+  await expect(page.locator('#show')).toContainText('Бах');
+  const seen = await page.evaluate(async () => {
+    const ctx = new OfflineAudioContext(2, 44100 * 4, 44100), out = [];
+    for (let s = 0; s < 3; s++) { const log = [], e = window.VV_VALS.make(ctx, ctx.destination, { section: s, seed: 3, log }); e.schedule(0.0001); e.schedule(1); const i = e.info(); out.push([i.section, log.length, i.key]); e.stop(); }
+    const plain = window.VV_VALS.make(ctx, ctx.destination); plain.schedule(0.0001); const first = plain.info().section; plain.stop();   // the DJ desk and the audio library pass no options
+    return { out, first };
+  });
+  expect(seen.out.map(x => x[0])).toEqual(['Менует Баха', 'Туман Дебюссі', 'Вальс Чайковського']);
+  for (const x of seen.out) { expect(x[1]).toBeGreaterThan(3); expect(x[2]).toMatch(/-мажор$/); }
+  expect(seen.first).toBe('Менует Баха');
+  expect(errs).toEqual([]);
+});
+
+test('90.5 «Туман і вальс»: rules, not notes — seeds differ, a seed repeats itself, nothing rubs, the minuet agrees on the strong beat, the mist has no semitones, the waltz changes key', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
+    function quiet() { return new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? t.now || 0 : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? blob() : () => blob(), set: (t, k, v) => { t[k] = v; return true; } }); }
+    function run(seed, minutes, section) {
+      const ctx = quiet(), log = [], e = window.VV_VALS.make(ctx, ctx.destination, { seed, log, section });
+      const seen = { keys: new Set(), sections: new Set(), chords: new Set() };
+      for (let t = 0.0001; t < minutes * 60; t += 0.1) { ctx.now = t; e.schedule(t); const i = e.info(); seen.keys.add(i.key); seen.sections.add(i.section); seen.chords.add(i.section + ':' + i.chord); }
+      return { log, seen };
+    }
+    const sig = l => l.slice(0, 400).map(n => n.k + n.m + '@' + n.t.toFixed(3)).join(' ');
+    const a = run(5, 2), a2 = run(5, 2), b = run(6, 2);
+    let notes = 0, rubs = 0, out = 0, downs = 0, badDown = 0, par = 0, mistBars = 0, mistSemi = 0, waltzes = 0, sameKey = 0, low = 0;
+    const seen = { keys: new Set(), sections: new Set(), chords: new Set() };
+    for (const seed of [1, 2, 3, 4]) {
+      const { log, seen: s } = run(seed, 12, seed % 3); notes += log.length;
+      for (const k in s) s[k].forEach(v => seen[k].add(v));
+      out += log.filter(n => !n.in).length;                                       // every note belongs to its chord's scale or to the field
+      // the waltz: in written order, no two in a row share a key; and the tune stays above the «два-три»
+      let ws = -1, wk = null, bar = null, set = null;
+      const close = () => { if (!set) return; mistBars++; const p = [...set]; if (p.some(x => p.includes((x + 1) % 12))) mistSemi++; set = null; };
+      for (const n of log) {
+        if (n.sec !== ws) { if (n.sec === 2) { waltzes++; if (wk === n.ton) sameKey++; wk = n.ton; } ws = n.sec; }
+        if (n.sec === 1) { if (n.bar !== bar) { close(); bar = n.bar; set = new Set(); } set.add(n.m % 12); } else { close(); bar = null; }
+        if (n.k === 'mel' && n.m < 69) low++;
+      }
+      close();
+      const ev = log.slice().sort((x, y) => x.t - y.t);
+      for (let i = 0; i < ev.length; i++) for (let j = i + 1; j < ev.length && ev[j].t < ev[i].t + ev[i].d; j++) {
+        const x = ev[i], y = ev[j]; if (x.m === y.m || Math.min(x.t + x.d, y.t + y.d) - y.t < 0.25) continue;
+        if ((Math.max(x.m, y.m) - Math.min(x.m, y.m)) % 12 === 1) rubs++;
+      }
+      // the minuet: on each bar's first beat the two voices form a consonance, and never two fifths or two octaves in a row in the same direction
+      const up = ev.filter(n => n.sec === 0 && n.k === 'up'), lo = ev.filter(n => n.sec === 0 && n.k === 'lo'); let prev = null;
+      for (const u of up) { const l = lo.find(x => Math.abs(x.t - u.t) < 0.01); if (!l) continue; if (prev && u.bar === prev.bar && u.t - prev.t <= 1.2) continue;
+        const iv = ((u.m - l.m) % 12 + 12) % 12; downs++; if (![0, 3, 4, 7, 8, 9].includes(iv)) badDown++;
+        if (prev && (iv === 0 || iv === 7) && prev.iv === iv && (u.m - prev.u) * (l.m - prev.l) > 0 && u.t - prev.t < 1.6) par++; prev = { bar: u.bar, t: u.t, iv, u: u.m, l: l.m }; }
+    }
+    return { same: sig(a.log) === sig(a2.log), differ: sig(a.log) !== sig(b.log), notes, rubs, out, downs, badDown, par, mistBars, mistSemi, waltzes, sameKey, low, keys: seen.keys.size, sections: [...seen.sections].sort(), chords: seen.chords.size };
+  });
+  expect(r.same).toBe(true);                               // one seed: the same piece
+  expect(r.differ).toBe(true);                             // another seed: another piece
+  expect(r.notes).toBeGreaterThan(15000);
+  expect(r.rubs).toBe(0);                                  // forty-eight minutes, and nobody sits a semitone above anybody
+  expect(r.out).toBe(0);
+  expect(r.downs).toBeGreaterThan(300); expect(r.badDown).toBe(0); expect(r.par).toBe(0);
+  expect(r.mistBars).toBeGreaterThan(100); expect(r.mistSemi).toBe(0);
+  expect(r.waltzes).toBeGreaterThanOrEqual(12); expect(r.sameKey).toBe(0);
+  expect(r.low).toBe(0);
+  expect(r.sections).toEqual(['Вальс Чайковського', 'Менует Баха', 'Туман Дебюссі']);
+  expect(r.keys).toBeGreaterThanOrEqual(4);                // it travels between related keys
+  expect(r.chords).toBeGreaterThanOrEqual(14);
+});
+
 test('Слово дня: every word comes with IPA and a Ukrainian-letter transcription, in all six languages', async ({ page }) => {
   const errs = watch(page);
   await page.goto('/index.html');

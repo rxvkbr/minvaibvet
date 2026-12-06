@@ -621,6 +621,37 @@ test('outside links from the newspaper open in a new tab; the radio page stays a
   expect(errs).toEqual([]);
 });
 
+test('radio: the stations stand in three captioned banks, every button the same size, on a phone, a tablet and a desk', async ({ page }) => {
+  const errs = watch(page);
+  for (const [w, h, q] of [[320, 640, ''], [390, 844, '?app'], [820, 1180, '?app'], [1280, 800, '']]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/index.html' + q);
+    const r = await page.evaluate(() => {
+      const c = document.querySelector('.controls').getBoundingClientRect(), ps = [...document.querySelectorAll('.preset')].map(x => x.getBoundingClientRect());
+      return { banks: [...document.querySelectorAll('.bank')].map(b => [b.querySelector('.bank-t span').textContent, [...b.querySelectorAll('.preset')].map(x => x.dataset.s), +getComputedStyle(b).getPropertyValue('--n')]),
+        loose: document.querySelectorAll('.preset:not(.bank .preset)').length, spread: Math.max(...ps.map(x => x.width)) - Math.min(...ps.map(x => x.width)), narrow: Math.min(...ps.map(x => x.width)),
+        rows: new Set([...document.querySelectorAll('.bank-row')].map(x => Math.round(x.getBoundingClientRect().top))).size,
+        out: ps.filter(x => x.right > c.right + 1 || x.left < c.left - 1).length, cut: [...document.querySelectorAll('.bank-t span')].filter(x => x.scrollWidth > x.clientWidth + 1).length,
+        scroll: document.documentElement.scrollWidth - innerWidth, named: [...document.querySelectorAll('.bank')].every(b => document.getElementById(b.getAttribute('aria-labelledby'))) };
+    });
+    expect(r.banks.map(b => b[0])).toEqual(['Приємний шум', 'Класика', 'У дусі перегаворки']);
+    expect(r.banks[0][1]).toEqual(expect.arrayContaining(['news', 'weather', 'main']));
+    expect(r.banks[1][1]).toEqual(expect.arrayContaining(['sumishi', 'vals']));
+    expect(r.banks[2][1]).toEqual(expect.arrayContaining(['akva', 'soul', 'music']));
+    for (const b of r.banks) expect(b[2]).toBe(b[1].length);        // a bank is told how many buttons it holds
+    expect(r.loose).toBe(0);                                        // no station outside a bank
+    expect(r.spread).toBeLessThan(1.5); expect(r.narrow).toBeGreaterThan(40);
+    expect(r.rows).toBe(2);                                         // noise and classics share the first row
+    expect(r.out).toBe(0); expect(r.cut).toBe(0); expect(r.scroll).toBeLessThanOrEqual(0); expect(r.named).toBe(true);
+  }
+  await page.locator('.preset[data-s="vals"]').click();              // a button in a bank still tunes the dial, and only one is pressed
+  await expect(page.locator('#freq')).toContainText('90.5');
+  await expect(page.locator('.preset[aria-pressed="true"]')).toHaveCount(1);
+  await page.evaluate(() => localStorage.setItem('lang', 'en')); await page.reload();
+  await expect(page.locator('.bank-t span')).toHaveText(['Pleasant noise', 'Classical', 'In the spirit of the meeting room']);
+  expect(errs).toEqual([]);
+});
+
 test('radio: a reloaded page tunes back to the same station and plays again; a fresh start stays quiet', async ({ page, browser }) => {
   const errs = watch(page);
   await page.goto('/index.html?app');

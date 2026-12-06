@@ -15,7 +15,8 @@
      аранжування — духові відповідають у паузах соліста, бас підходить до наступного акорду, барабани й піцикато щоразу інші.
 
    Три манери гри (такт на 12/8):
-     «Емі»    — ретро-соул: фортепіанні тріолі, бас, римшот на другу й четверту, духові й саксофон;
+     «Емі»    — ретро-соул: тріолі електропіаніно, бас, римшот на другу й четверту, духові, а мелодію співає рояль у теплій залі,
+                як на 88.1: на довгих нотах під мелодією ще один-два голоси з акордових звуків, по-хоральному;
      «RAYE»   — джаз-R&B: напівтемп, струнні, піцикато, мідні акценти, вібрафон;
      «Щедрик» — мотив Леонтовича (сі-бемоль–ля–сі-бемоль–соль, чверть–дві вісімки–чверть) на челесті над басом,
                 який щоразу складається наново, і соул-бенд підсідає до нього щоразу в іншому порядку.
@@ -88,6 +89,7 @@
     rev.buffer=ir;bus.gain.value=.42;dry.gain.value=.86;wet.gain.value=.2;   /* level matched to the other stations */
     bus.connect(comp);comp.connect(dry);comp.connect(rev);rev.connect(wet);dry.connect(out);wet.connect(out);
     function D(name){return !only||only.indexOf(name)>=0?bus:mute;}
+    var hall=ctx.createGain();hall.gain.value=!only||only.indexOf("lead")>=0?.16:0;hall.connect(rev);   /* the singing piano gets more of the room than the band does */
     var nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),nd=nb.getChannelData(0);for(var k=0;k<nd.length;k++)nd[k]=nz()*2-1;
     /* the electric piano breathes through a slow tremolo */
     var trem=ctx.createGain(),lfo=ctx.createOscillator(),ld=ctx.createGain();trem.gain.value=.9;lfo.frequency.value=4.6;ld.gain.value=.1;
@@ -134,16 +136,18 @@
       var end=t+dur+.25;ms.forEach(function(m){var f=mtof(m),a=O("sawtooth",f,t,end,lp,-6);O("sawtooth",f,t,end,lp,6);
         a.frequency.setValueAtTime(f*.985,t);a.frequency.linearRampToValueAtTime(f,t+.05);note("brass",t,m,dur);});
       lp.connect(g);g.connect(D("brass"));}
-    function sax(t,m,dur,v){              /* the lead: scoops into the note, vibrato arrives late */
-      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),pk=ctx.createBiquadFilter();
-      lp.type="lowpass";lp.frequency.value=Math.min(3200,f*4.2);lp.Q.value=.8;pk.type="peaking";pk.frequency.value=1150;pk.Q.value=1.1;pk.gain.value=5;
-      env(g,t,.045,v,dur,.14);
-      var end=t+dur+.3,o=O("sawtooth",f,t,end,lp),s=ctx.createGain();s.gain.value=.5;var o2=O("square",f,t,end,s);s.connect(lp);
-      [o,o2].forEach(function(x){x.frequency.setValueAtTime(f*.972,t);x.frequency.linearRampToValueAtTime(f,t+.07);});
-      if(dur>.45){var vb=ctx.createOscillator(),vg=ctx.createGain();vb.frequency.value=5.2;vg.gain.setValueAtTime(0,t+.25);vg.gain.linearRampToValueAtTime(f*.011,t+dur);
-        vb.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);vb.start(t);vb.stop(end);live.push({n:vb,end:end});}
-      N(t,Math.min(dur,.25),"bandpass",f*2,2,v*.12,lp,.02);
-      lp.connect(pk);pk.connect(g);g.connect(D("lead"));note("lead",t,m,dur);}
+    function hymn(t,ms,dur,v){            /* the tune is sung by a piano in a warm hall, the way 88.1 plays: ms[0] is the melody, the rest stand under it like a chorale */
+      ms.forEach(function(m,i){var f=mtof(m),vel=i?v*.55:v,g=ctx.createGain(),lp=ctx.createBiquadFilter(),g2=ctx.createGain(),g3=ctx.createGain(),tt=t+i*.012,
+            decay=Math.min(3.4,Math.max(.6,dur*1.5))*(m<60?1.25:1),end=tt+decay+.05;
+        lp.type="lowpass";lp.frequency.setValueAtTime(Math.min(8000,f*6+800),tt);lp.frequency.exponentialRampToValueAtTime(Math.max(300,f*1.6),tt+Math.min(2.5,dur+.6));
+        g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(vel,tt+.006);g.gain.exponentialRampToValueAtTime(vel*.45,tt+.12);g.gain.exponentialRampToValueAtTime(.0001,tt+decay);
+        g2.gain.value=.28;g3.gain.value=.5;O("triangle",f,tt,end,lp);O("sine",f*2.003,tt,end,g2);O("sine",f*.999,tt,end,g3);g2.connect(lp);g3.connect(lp);
+        lp.connect(g);g.connect(D("lead"));g.connect(hall);note(i?"choir":"lead",t,m,dur);});}
+    function under(c,cN,m,t,d,n){          /* the voices under the tune: the nearest chord tones below, each a third to a sixth under the one above, and none of them a semitone from anybody */
+      var out=[],top=m,x,k,ok;
+      for(k=0;k<n;k++){ok=null;for(x=top-3;x>=top-9&&x>=55;x--)if(c.tn.indexOf(x%12)>=0&&!rub(x,c.H)&&!(cN&&rub(x,cN.H))&&!busy(x,t,d)){ok=x;break;}
+        if(ok==null)break;out.push(ok);top=ok;}
+      return out;}
     function strings(t,ms,dur,v){
       var g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1900;lp.Q.value=.3;
       g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.5,dur*.35));g.gain.setValueAtTime(v,t+dur*.8);g.gain.linearRampToValueAtTime(.0001,t+dur+.5);
@@ -301,7 +305,7 @@
       var pos=step%12,S=ph.sec,acc=pos%3===0,c,b,sp,nx,cl,hb;
       if(S<2){b=ph.bars[bar];sp=b.length>1;c=b[sp&&pos>=6?1:0];nx=after(pos);cl=ph.plan[bar];hb=ph.horn[bar];heard=c;}
       if(S===0){
-        /* «Емі»: the 12/8 ballad — piano triplets, backbeat rimshot, horns answer, the sax sings */
+        /* «Емі»: the 12/8 ballad — electric-piano triplets, backbeat rimshot, horns answer, and a grand piano sings the tune like a chorale */
         stab(t+hum(),c.vo.slice(0,3),E*.85,acc?.09:.055);
         if(pos===0)bass(t,c.b,E*4.5,.16);
         if(pos===6)bass(t,sp?c.b:c[ph.b6[bar]],E*2.5,.125);
@@ -317,7 +321,8 @@
         if(bar===7&&pos>=9){if(ph.fill&&pos<11)kick(t,.2);else rim(t,.1+.04*(pos-9));}
         if(cl)cl.forEach(function(ev,j){if(ev[0]!==pos)return;var d=E*ev[1]*.92,m=sing(c,pos,ev[1]*.92,62,84,j,ev,t,d);if(m==null)return;
           var p=Math.min(1,((bar%4)*12+pos)/36),lb=Math.min(ph.lay*E*(1-p*p),d*.45);                 /* the line starts behind the beat and is back with the band by its end; the note still ends where it would have */
-          sax(t+lb+hum(),m,d-lb,.09);});
+          var edge=sp&&pos<6?6:12,cN=(pos+ev[1]*.92-edge)*E>=.2?after(pos):null;
+          hymn(t+lb+hum(),[m].concat(ev[1]>=2?under(c,cN,m,t,d,ev[1]>=3?2:1):[]),d-lb,.25);});
       }else if(S===1){
         /* «RAYE»: half-time, strings and pizzicato, brass on the off-beats, a vibraphone answers */
         if(pos===0||(sp&&pos===6)){strings(t,c.vo,E*(sp?5.4:11.4),.042);strings(t,[c.vo[3]+12],E*(sp?5.4:11.4),.017);

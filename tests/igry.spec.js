@@ -369,12 +369,12 @@ test('101.1 «Соул»: rules, not notes — seeds differ, a seed repeats itse
   expect(r.chords).toBeGreaterThanOrEqual(12);             // the vocabulary: secondary dominants, ii–V, the backdoor, the Neapolitan…
 });
 
-test('101.1 «Соул»: in «Емі» the lead starts each line behind the beat and is back with the band by its end; it never runs ahead', async ({ page }) => {
+test('101.1 «Соул»: in «Емі» a piano sings the tune like a chorale, starts each line behind the beat and is back with the band by its end; it never runs ahead', async ({ page }) => {
   await page.goto('/index.html');
   const r = await page.evaluate(() => {
     function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
     function quiet() { return new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? t.now || 0 : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? blob() : () => blob(), set: (t, k, v) => { t[k] = v; return true; } }); }
-    const by = [[], [], [], []], end = []; let early = 0, far = 0, n = 0;
+    const by = [[], [], [], []], end = []; let early = 0, far = 0, n = 0, choir = 0, far3 = 0, above = 0;
     for (const seed of [2, 3, 5]) {
       const ctx = quiet(), log = [], e = window.VV_SOUL.make(ctx, ctx.destination, { seed, log, section: 0 });
       for (let t = 0.0001; t < 8 * 60; t += 0.1) { ctx.now = t; e.schedule(t); }
@@ -383,9 +383,12 @@ test('101.1 «Соул»: in «Емі» the lead starts each line behind the bea
       for (const l of log) { if (l.sec !== 0 || l.k !== 'lead') continue; let g = null; for (const b of bars) { if (b.t0 <= l.t + 0.02) g = b; else break; } if (!g || !g.E || g.bar !== l.bar) continue;
         const off = (l.t - g.t0) / g.E, tick = Math.floor(off + 0.03), late = (off - tick) * g.E; n++; if (late < -0.0065) early++; if (late > 0.63 * g.E) far++;
         by[l.bar % 4].push(late); if (l.bar % 4 === 2 && tick >= 9) end.push(late); }
+      // the choir: every voice under the tune starts with it, and stands a third to a sixth under the voice above
+      for (let i = 0; i < log.length; i++) { if (log[i].k !== 'lead' || log[i].sec !== 0) continue; let top = log[i].m;
+        for (let j = i + 1; j < log.length && log[j].k === 'choir' && Math.abs(log[j].t - log[i].t) < 1e-6; j++) { choir++; const gap = top - log[j].m; if (gap < 3 || gap > 9) far3++; if (log[j].m >= log[i].m) above++; top = log[j].m; } }
     }
     const avg = a => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
-    return { n, early, far, first: avg(by[0]), second: avg(by[1]), third: avg(by[2]), fourth: by[3].length, end: avg(end), ends: end.length };
+    return { n, early, far, first: avg(by[0]), second: avg(by[1]), third: avg(by[2]), fourth: by[3].length, end: avg(end), ends: end.length, choir, far3, above };
   });
   expect(r.n).toBeGreaterThan(300);
   expect(r.early).toBe(0);                                 // behind the beat, never ahead of it (the hand's own ±6 ms aside)
@@ -393,6 +396,7 @@ test('101.1 «Соул»: in «Емі» the lead starts each line behind the bea
   expect(r.first).toBeGreaterThan(0.09);                   // the line begins a good tenth of a second late
   expect(r.second).toBeLessThan(r.first); expect(r.third).toBeLessThan(r.second);
   expect(r.ends).toBeGreaterThan(5); expect(r.end).toBeLessThan(0.05);   // by the end of the line the singer is back with the band
+  expect(r.choir).toBeGreaterThan(200); expect(r.far3).toBe(0); expect(r.above).toBe(0);   // the tune is harmonised like a chorale: voices under it on long notes, a third to a sixth apart, never above the tune
 });
 
 test('90.5 «Туман і вальс»: Bach, Debussy and Tchaikovsky are on the dial and the engine writes all three sections', async ({ page }) => {

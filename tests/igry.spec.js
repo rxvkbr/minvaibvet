@@ -472,6 +472,51 @@ test('90.5 «Туман і вальс»: rules, not notes — seeds differ, a se
   expect(r.chords).toBeGreaterThanOrEqual(14);
 });
 
+test('92.3 «Відбій»: the sleep station is on the dial among the pleasant noises and its engine knows how far into the night it is', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  await page.locator('.bank[data-b="noise"] .preset[data-s="son"]').click();
+  await expect(page.locator('#freq')).toContainText('92.3');
+  await expect(page.locator('#show')).toContainText('Відбій');
+  const seen = await page.evaluate(async () => {
+    const ctx = new OfflineAudioContext(2, 44100 * 4, 44100), out = [];
+    for (const at of [0, 12, 40]) { const log = [], e = window.VV_SON.make(ctx, ctx.destination, { seed: 3, log, at }); e.schedule(0.0001); e.schedule(1); const i = e.info(); out.push([i.section, log.length, i.key]); e.stop(); }
+    const plain = window.VV_SON.make(ctx, ctx.destination); plain.schedule(0.0001); const first = plain.info().section; plain.stop();
+    return { out, first };
+  });
+  expect(seen.out.map(x => x[0])).toEqual(['Засинання', 'Сон', 'Глибокий сон']);
+  for (const x of seen.out) { expect(x[1]).toBeGreaterThan(0); expect(x[2]).toMatch(/ мажор$/); }
+  expect(seen.first).toBe('Засинання');
+  expect(errs).toEqual([]);
+});
+
+test('92.3 «Відбій»: no rhythm, nothing a semitone or a major seventh apart ever sounds together, the piano stays low and thins out as the night goes on', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
+    function quiet() { return new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? t.now || 0 : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? blob() : () => blob(), set: (t, k, v) => { t[k] = v; return true; } }); }
+    function run(seed, minutes) { const ctx = quiet(), log = [], e = window.VV_SON.make(ctx, ctx.destination, { seed, log }), keys = new Set();
+      for (let t = 0.0001; t < minutes * 60; t += 0.1) { ctx.now = t; e.schedule(t); keys.add(e.info().key); } return { log, keys }; }
+    const sig = l => l.slice(0, 40).map(n => n.k + n.m + '@' + n.t.toFixed(2)).join(' ');
+    const a = run(5, 3), a2 = run(5, 3), b = run(6, 3);
+    let notes = 0, close = 0, early = 0, late = 0, high = 0, gap = 0, keys = 0; const kinds = new Set();
+    for (const seed of [1, 2, 3]) { const { log, keys: k } = run(seed, 45); notes += log.length; keys = Math.max(keys, k.size);
+      const ev = log.slice().sort((x, y) => x.t - y.t);
+      for (let i = 0; i < ev.length; i++) { const x = ev[i]; kinds.add(x.k); if (i) gap = Math.max(gap, x.t - ev[i - 1].t);
+        if (x.k === 'piano') { if (x.m > 84) high++; if (x.t < 8 * 60) early++; else if (x.t >= 37 * 60) late++; }
+        for (let j = i + 1; j < ev.length && ev[j].t < x.t + x.d; j++) { const y = ev[j]; if (Math.min(x.t + x.d, y.t + y.d) - y.t < 0.25) continue; const iv = ((x.m - y.m) % 12 + 12) % 12; if (iv === 1 || iv === 11) close++; } } }
+    return { same: sig(a.log) === sig(a2.log), differ: sig(a.log) !== sig(b.log), notes, close, kinds: [...kinds].sort(), early, late, high, gap, keys };
+  });
+  expect(r.same).toBe(true); expect(r.differ).toBe(true);
+  expect(r.notes).toBeGreaterThan(1500);
+  expect(r.kinds).toEqual(['drone', 'pad', 'piano']);       // no drums, no bass line, nothing that keeps time
+  expect(r.close).toBe(0);                                 // two and a quarter hours of night without one semitone or major seventh
+  expect(r.high).toBe(0);                                  // the piano never climbs above the second C over middle C
+  expect(r.early / 8).toBeGreaterThan(1.6 * r.late / 8);   // the first eight minutes hold far more piano than the last eight
+  expect(r.gap).toBeLessThan(40);                          // yet it never falls silent
+  expect(r.keys).toBeGreaterThanOrEqual(3);                // the field drifts by fifths
+});
+
 test('Слово дня: every word comes with IPA and a Ukrainian-letter transcription, in all six languages', async ({ page }) => {
   const errs = watch(page);
   await page.goto('/index.html');
@@ -659,19 +704,20 @@ test('radio: the stations stand in three captioned banks, every button the same 
     const r = await page.evaluate(() => {
       const c = document.querySelector('.controls').getBoundingClientRect(), ps = [...document.querySelectorAll('.preset')].map(x => x.getBoundingClientRect());
       return { banks: [...document.querySelectorAll('.bank')].map(b => [b.querySelector('.bank-t span').textContent, [...b.querySelectorAll('.preset')].map(x => x.dataset.s), +getComputedStyle(b).getPropertyValue('--n')]),
-        loose: document.querySelectorAll('.preset:not(.bank .preset)').length, spread: Math.max(...ps.map(x => x.width)) - Math.min(...ps.map(x => x.width)), narrow: Math.min(...ps.map(x => x.width)),
+        loose: document.querySelectorAll('.preset:not(.bank .preset)').length, clipped: [...document.querySelectorAll('.preset')].filter(x => x.scrollWidth > x.clientWidth + 1).length, spread: Math.max(...ps.map(x => x.width)) - Math.min(...ps.map(x => x.width)), narrow: Math.min(...ps.map(x => x.width)),
         rows: new Set([...document.querySelectorAll('.bank-row')].map(x => Math.round(x.getBoundingClientRect().top))).size,
         out: ps.filter(x => x.right > c.right + 1 || x.left < c.left - 1).length, cut: [...document.querySelectorAll('.bank-t span')].filter(x => x.scrollWidth > x.clientWidth + 1).length,
         scroll: document.documentElement.scrollWidth - innerWidth, named: [...document.querySelectorAll('.bank')].every(b => document.getElementById(b.getAttribute('aria-labelledby'))) };
     });
     expect(r.banks.map(b => b[0])).toEqual(['Приємний шум', 'Класика', 'У дусі перегаворки']);
-    expect(r.banks[0][1]).toEqual(expect.arrayContaining(['news', 'weather', 'main']));
+    expect(r.banks[0][1]).toEqual(expect.arrayContaining(['news', 'son', 'weather', 'main']));
     expect(r.banks[1][1]).toEqual(expect.arrayContaining(['sumishi', 'vals']));
     expect(r.banks[2][1]).toEqual(expect.arrayContaining(['akva', 'soul', 'music']));
     for (const b of r.banks) expect(b[2]).toBe(b[1].length);        // a bank is told how many buttons it holds
     expect(r.loose).toBe(0);                                        // no station outside a bank
     expect(r.spread).toBeLessThan(1.5); expect(r.narrow).toBeGreaterThan(40);
-    expect(r.rows).toBe(2);                                         // noise and classics share the first row
+    if (w >= 360) expect(r.rows).toBe(2); else expect(r.rows).toBeLessThanOrEqual(3);   // noise and classics share the first row; the narrowest phones wrap
+    expect(r.clipped).toBe(0);                                      // every button shows its whole word
     expect(r.out).toBe(0); expect(r.cut).toBe(0); expect(r.scroll).toBeLessThanOrEqual(0); expect(r.named).toBe(true);
   }
   await page.locator('.preset[data-s="vals"]').click();              // a button in a bank still tunes the dial, and only one is pressed

@@ -3589,7 +3589,8 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
   var APPICONS=[["efir","Ефір"],["zona","Зона"],["nich","Нічна зміна"],["burshtyn","Бурштин"],["okop","Рожевий окоп"],["ukr","Синьо-жовта"],["mono","Ч/Б"],["svitanok","Світанок"]];
   var FS=[["s","Дрібно"],["","Звично"],["l","Більше"],["xl","Для окулярів"]];
   var DOPA=[["full","Повний вайб"],["calm","Спокійно"],["mono","Чорно-біле"]];
-  var STN=[["sumishi","88.1"],["vals","90.5"],["akva","97.7"],["news","89.3"],["weather","95.5"],["main","102.4"],["music","106.7"]];
+  /* start-up stations are read off the dial itself, so a station added to the dial is offered here too */
+  function stationList(){return $$(".preset[data-s]").map(function(b){var f=$("b",b),fq=f?f.textContent:"";return [b.dataset.s,(fq+" "+b.textContent.replace(fq,"").trim()).trim()];});}
   var BLOCKS=[{id:"sign",k:"Вивіска і гасло",els:function(){return [$(".topline",header),$(".sign",header),tag];}},{id:"stories",k:"Сторіс",els:function(){return [stories];}},
     {id:"radio",k:"Радіоприймач",els:function(){return [radio];}},{id:"marq",k:"Рядок, що біжить",els:function(){return [$(".marq",header)];}},
     {id:"wod",k:"Слово дня",els:function(){return [$("#wod",header)];}},{id:"med",k:"Медфакт дня",els:function(){return [$("#mfd",header)];}},{id:"cards",k:"Картки",els:function(){return [hc];}}];
@@ -3667,7 +3668,7 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
       if(m!==de.classList.contains("mono")){de.classList.toggle("mono",m);store("mono",m?"1":"0");
         if(m){store("mono-ui",V.uiOn()?"1":"0");V.setUi(false);}else if(store("mono-ui")!=="0")V.setUi(true);}
     }));
-    grp("Станція при запуску","Що грає, коли відкриваєш застосунок.").appendChild(seg(STN,UI.station||"main",function(v){UI.station=v==="main"?undefined:v;var pb=document.querySelector('.preset[data-s="'+v+'"]');if(pb)pb.click();}));
+    grp("Станція при запуску","Що грає, коли відкриваєш застосунок.").appendChild(seg(stationList(),UI.station||"main",function(v){UI.station=v==="main"?undefined:v;var pb=document.querySelector('.preset[data-s="'+v+'"]');if(pb)pb.click();}));
     var names={};BLOCKS.forEach(function(b){names[b.id]=b.k;});
     grp("Головна","Переставляй блоки стрілками, ховай кружечком.").appendChild(mover("blocks",blockOrder(),names));
     var tn={};TABS.forEach(function(x){tn[x.id]=x.k;});

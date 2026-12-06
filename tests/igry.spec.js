@@ -396,3 +396,94 @@ test('Рація on a tablet: the header stays inside its column and hidden butt
   expect(errs).toEqual([]);
 });
 
+// Конструктор ефіру (Ще → Конструктор): the start-up station list must follow the dial, whatever stations it has.
+async function openConstructor(page) {
+  await page.goto('/index.html?app');
+  await page.evaluate(() => { location.hash = ''; });
+  await page.locator('[data-tab="more"]').click();
+  await page.locator('.mtile', { hasText: 'Конструктор ефіру' }).click();
+  await expect(page.locator('#s-nalashtuvannia .cfg')).toBeVisible();
+}
+const startGroup = page => page.locator('#s-nalashtuvannia .grp', { hasText: 'Станція при запуску' });
+
+test('Конструктор: «Станція при запуску» offers every station on the dial, by frequency and name', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openConstructor(page);
+  const dial = await page.locator('.preset[data-s]').evaluateAll(bs => bs.map(b => b.querySelector('b').textContent + ' ' + b.textContent.replace(b.querySelector('b').textContent, '').trim()));
+  expect(dial.length).toBeGreaterThanOrEqual(8);
+  expect(dial).toContain('101.1 соул');
+  expect(dial).toContain('97.7 жібао');
+  const offered = await startGroup(page).locator('.seg button').allInnerTexts();
+  expect(offered.map(s => s.replace(/\s+/g, ' ').trim())).toEqual(dial);
+  await expect(startGroup(page).locator('.seg button[aria-pressed="true"]')).toHaveText(/102\.4/);
+  expect(errs).toEqual([]);
+});
+
+test('Конструктор: choosing 101.1 as the start-up station tunes the dial now and after a restart', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openConstructor(page);
+  await startGroup(page).locator('.seg button', { hasText: '101.1' }).click();
+  await expect(page.locator('.preset[data-s="soul"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('vv-ui')).station)).toBe('soul');
+  await page.reload();
+  await expect(page.locator('.preset[data-s="soul"]')).toHaveAttribute('aria-pressed', 'true');
+  await openConstructor(page);
+  await expect(startGroup(page).locator('.seg button[aria-pressed="true"]')).toHaveText(/101\.1/);
+  // «Повернути як було» goes back to 102.4
+  await page.locator('#s-nalashtuvannia button.reset').click();
+  await expect(page.locator('.preset[data-s="main"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('vv-ui')).station)).toBeUndefined();
+  expect(errs).toEqual([]);
+});
+
+// «Куди дзвонити»: each button must dial exactly the number it shows, also when the page is framed.
+for (const p of ['kurs', 'vidnovlennia']) {
+  test(`${p}: phone buttons dial the number they show and leave any frame`, async ({ page }) => {
+    const errs = watch(page);
+    await page.goto(`/${p}.html`);
+    const calls = await page.locator('a.call').evaluateAll(as => as.map(a => ({
+      href: a.getAttribute('href'), target: a.target,
+      shown: (a.querySelector('b') ? a.querySelector('b').textContent : a.textContent.split('·')[0]).replace(/\D/g, '') })));
+    expect(calls.length).toBeGreaterThanOrEqual(3);
+    for (const c of calls) {
+      expect(c.href).toMatch(/^tel:\d+$/);
+      expect(c.href.slice(4)).toBe(c.shown);
+      expect(c.target).toBe('_top');
+    }
+    expect(calls.map(c => c.href)).toContain('tel:0800332029');
+    expect(calls.map(c => c.href)).toContain('tel:112');
+    expect(calls.map(c => c.href)).not.toContain('tel:7333');      // Lifeline Ukraine is paused (its own site, autumn 2026)
+    expect(errs).toEqual([]);
+  });
+}
+
+test('overlay: a phone button inside a quiet page dials through the top window and the radio page stays', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  await page.evaluate(() => {
+    window.__dialed = [];
+    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]');
+      if (a && /^(tel|mailto):/.test(a.getAttribute('href'))) { window.__dialed.push(a.getAttribute('href')); e.preventDefault(); } }, true);
+    window.VV_OPEN('kurs.html');
+  });
+  const frame = page.frameLocator('iframe.ovl-f');
+  await expect(frame.locator('a.call').first()).toBeVisible();
+  await page.waitForFunction(() => { const f = document.querySelector('iframe.ovl-f'); return f && f.contentDocument && f.contentDocument.readyState === 'complete'; });
+  await page.waitForTimeout(150);          // the overlay wires the framed page on its load event
+  const inFrame = await page.evaluate(() => { const d = document.querySelector('iframe.ovl-f').contentDocument; window.__frameDefault = null;
+    d.addEventListener('click', e => { window.__frameDefault = e.defaultPrevented; }); return d.querySelectorAll('a.call').length; });
+  expect(inFrame).toBeGreaterThanOrEqual(3);
+  await frame.locator('a.call').first().click();
+  expect(await page.evaluate(() => window.__dialed)).toEqual(['tel:0800332029']);
+  expect(await page.evaluate(() => window.__frameDefault)).toBe(true);     // the frame itself does not try to load tel:
+  await frame.locator('a.call[href="tel:112"]').click();
+  expect(await page.evaluate(() => window.__dialed)).toEqual(['tel:0800332029', 'tel:112']);
+  expect(await page.evaluate(() => window.VV_OVERLAY.isOpen())).toBe(true);
+  expect(await page.evaluate(() => document.querySelector('iframe.ovl-f').contentWindow.location.pathname)).toBe('/kurs.html');
+  expect(page.url()).toMatch(/\/index\.html$/);
+  expect(await page.evaluate(() => document.querySelectorAll('body > a[hidden]').length)).toBe(0);   // the helper link cleans up after itself
+  expect(errs).toEqual([]);
+});
+

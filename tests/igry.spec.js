@@ -54,7 +54,7 @@ test('Фоторедакція: wrong order is caught and shown', async ({ page 
 });
 
 test('motto: the vibecat either is or isn\'t, in every language', async ({ page }) => {
-  const want = { uk: 'вайбкот або є', en: 'either is or isn', ar: 'قطّ الفايب', zh: '氛围猫', ru: 'вайбкот либо есть' };
+  const want = { uk: 'вайбкіт або є', en: 'either is or isn', ar: 'قطّ الفايب', zh: '氛围猫', ru: 'вайбкот либо есть' };
   for (const [l, t] of Object.entries(want)) {
     await page.addInitScript(x => localStorage.setItem('lang', x), l);
     await page.goto('/index.html');

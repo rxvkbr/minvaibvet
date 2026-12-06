@@ -3410,34 +3410,34 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
         b.querySelector(".ic").textContent=v==="off"?"🔕":v==="legion"?"💀":"🔔";b.querySelector("small").textContent=v==="off"?t("тиша, як на нараді"):v==="legion"?t("Некромант і Моряк · як у Warcraft"):t("дзеньк, бульк і тиць");return;
       }
       tick("click");note(i);
-      if(x.go==="stil"){location.href="stil.html";return;}
+      if(x.go==="stil"){window.VV_OPEN("stil.html");return;}
       if(x.go==="welcome"){if(window.VV_WELCOME)window.VV_WELCOME();return;}
-      if(x.go==="office"){location.href="office.html";return;}
-      if(x.go==="sova"){location.href="sova.html";return;}
-      if(x.go==="shkola"){location.href="shkola.html";return;}
-      if(x.go==="legion"){location.href="legion.html";return;}
-      if(x.go==="korabel"){location.href="korabel.html";return;}
+      if(x.go==="office"){window.VV_OPEN("office.html");return;}
+      if(x.go==="sova"){window.VV_OPEN("sova.html");return;}
+      if(x.go==="shkola"){window.VV_OPEN("shkola.html");return;}
+      if(x.go==="legion"){window.VV_OPEN("legion.html");return;}
+      if(x.go==="korabel"){window.VV_OPEN("korabel.html");return;}
       if(x.go==="island"){islandTest(b);return;}
-      if(x.go==="kotobank"){location.href="kotobank.html";return;}
-      if(x.go==="spravy"){location.href="spravy.html";return;}
-      if(x.go==="fotored"){location.href="fotored.html";return;}
-      if(x.go==="sceny"){location.href="sceny.html";return;}
-      if(x.go==="dj"){location.href="dj.html";return;}
-      if(x.go==="radbez"){location.href="radbez.html";return;}
-      if(x.go==="audioteka"){location.href="audioteka.html";return;}
-      if(x.go==="shi"){location.href="shi.html";return;}
-      if(x.go==="polit"){location.href="polit.html";return;}
-      if(x.go==="biblioteka"){location.href="biblioteka.html";return;}
-      if(x.go==="kurs"){location.href="kurs.html";return;}
-      if(x.go==="dyryhent"){location.href="dyryhent.html";return;}
-      if(x.go==="maestro"){location.href="maestro.html";return;}
-      if(x.go==="komediia"){location.href="komediia.html";return;}
-      if(x.go==="kava"){location.href="kava.html";return;}
-      if(x.go==="dudka"){location.href="dudka.html";return;}
-      if(x.go==="racia"){location.href="racia.html";return;}
-      if(x.go==="zahubyvsia"){location.href="zahubyvsia.html";return;}
-      if(x.go==="mriya"){location.href="mriya.html";return;}
-      if(x.go==="merch"){location.href="merch.html";return;}
+      if(x.go==="kotobank"){window.VV_OPEN("kotobank.html");return;}
+      if(x.go==="spravy"){window.VV_OPEN("spravy.html");return;}
+      if(x.go==="fotored"){window.VV_OPEN("fotored.html");return;}
+      if(x.go==="sceny"){window.VV_OPEN("sceny.html");return;}
+      if(x.go==="dj"){window.VV_OPEN("dj.html");return;}
+      if(x.go==="radbez"){window.VV_OPEN("radbez.html");return;}
+      if(x.go==="audioteka"){window.VV_OPEN("audioteka.html");return;}
+      if(x.go==="shi"){window.VV_OPEN("shi.html");return;}
+      if(x.go==="polit"){window.VV_OPEN("polit.html");return;}
+      if(x.go==="biblioteka"){window.VV_OPEN("biblioteka.html");return;}
+      if(x.go==="kurs"){window.VV_OPEN("kurs.html");return;}
+      if(x.go==="dyryhent"){window.VV_OPEN("dyryhent.html");return;}
+      if(x.go==="maestro"){window.VV_OPEN("maestro.html");return;}
+      if(x.go==="komediia"){window.VV_OPEN("komediia.html");return;}
+      if(x.go==="kava"){window.VV_OPEN("kava.html");return;}
+      if(x.go==="dudka"){window.VV_OPEN("dudka.html");return;}
+      if(x.go==="racia"){window.VV_OPEN("racia.html");return;}
+      if(x.go==="zahubyvsia"){window.VV_OPEN("zahubyvsia.html");return;}
+      if(x.go==="mriya"){window.VV_OPEN("mriya.html");return;}
+      if(x.go==="merch"){window.VV_OPEN("merch.html");return;}
       if(x.go==="vidnovlennia"||x.go==="finansy"){location.href=x.go+".html";return;}
       if(x.go==="nalashtuvannia"){go("nalashtuvannia");return;}
       if(x.go.charAt(0)==="#")location.hash=x.go.slice(1);else go(x.go);
@@ -3491,7 +3491,7 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
     var b=el("button","",'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[x.id]+'</svg><span></span>');b.type="button";b.dataset.tab=x.id;
     b.addEventListener("click",function(){
       var target=x.id;
-      if(target==="stil"){tick();location.href="stil.html";return;} /* Вайбкет Стіл is its own page: one tap from anywhere */
+      if(target==="stil"){tick();window.VV_OPEN("stil.html");return;} /* Вайбкет Стіл is its own page: one tap from anywhere */
       if(tabOf(cur)===target&&cur===target){
         if(window.scrollY>40){window.scrollTo({top:0,behavior:"smooth"});b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");}
         else{b.classList.remove("boing");void b.offsetWidth;b.classList.add("boing");}
@@ -3610,7 +3610,7 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
     tbar.style.gridTemplateColumns="repeat("+vis+",minmax(0,1fr))";
     TILES.forEach(function(x){if(x.priv&&x.el)x.el.classList.toggle("ui-hide",!(UI.priv||{})[x.priv]);});
     hidtabs.innerHTML="";
-    tabOrder().forEach(function(id){if(!isHidden("tabs",id))return;var x=byId(TABS,id),b=el("button","");b.type="button";b.textContent=t(x.k)+" →";b.addEventListener("click",function(){tick("click");if(id==="stil"){location.href="stil.html";return;}go(id);});hidtabs.appendChild(b);});
+    tabOrder().forEach(function(id){if(!isHidden("tabs",id))return;var x=byId(TABS,id),b=el("button","");b.type="button";b.textContent=t(x.k)+" →";b.addEventListener("click",function(){tick("click");if(id==="stil"){window.VV_OPEN("stil.html");return;}go(id);});hidtabs.appendChild(b);});
     requestAnimationFrame(moveInd);
   }
   /* default station: tune in once at start */
@@ -3788,6 +3788,82 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
 })();
 </script>
 
+<style id="overlay-css">
+/* a quiet page opens over the front page; the radio underneath keeps playing */
+.ovl{position:fixed;inset:0;z-index:8000;display:flex;flex-direction:column;background:var(--bakelite,#150d09);padding-bottom:env(safe-area-inset-bottom);animation:ovlIn .2s ease}
+@keyframes ovlIn{from{opacity:0;transform:translateY(10px)}}
+.ovl-bar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));border-bottom:1px solid var(--panel-edge,#4a2f1f);background:var(--panel,#1f130c)}
+.ovl-x{flex:none;min-height:40px;border:1px solid var(--panel-edge,#4a2f1f);background:#2b1a11;color:var(--ivory,#f2e3bd);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.ovl-x:active{transform:scale(.96)}
+.ovl-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--f-display,Georgia,serif);font-weight:400;font-size:17px;color:var(--ivory,#f2e3bd)}
+.ovl-live{flex:none;font-family:var(--f-mono,monospace);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mint,#6fc3b2);white-space:nowrap}
+.ovl-live[hidden]{display:none}
+.ovl-f{flex:1;min-height:0;width:100%;border:0;background:var(--bakelite,#150d09)}
+html.ovl-open,html.ovl-open body{overflow:hidden}
+@media (max-width:520px){.ovl-live{display:none}}
+</style>
+<script id="overlay">
+/* Quiet pages (texts, forms, clickers) open over the front page in a frame, so the radio keeps playing.
+   Pages that make their own music or listen to the microphone still take the whole screen: there the radio rightly steps aside.
+   VV_OPEN(url) picks the way; VV_OVERLAY = {open, close, isOpen, quiet}. */
+(function(){
+  var QUIET=/^(dovidka|finansy|fotored|join|kava|kolonka-[a-z-]+|komediia|kotobank|kurs|merch|mriya|privacy|prosvita-[a-z-]+|radbez|sceny|shi|vidnovlennia)\.html$/;
+  var ov=null,fr=null,ttl=null,lastFocus=null;
+  function file(u){try{var x=new URL(u,location.href);if(x.origin!==location.origin)return null;return {name:x.pathname.split("/").pop()||"index.html",url:x};}catch(e){return null;}}
+  function quiet(u){var f=file(u);return !!(f&&QUIET.test(f.name));}
+  function home(u){var f=file(u);return !!(f&&f.name==="index.html");}
+  function close(fromHistory){
+    if(!ov)return;
+    ov.remove();ov=fr=ttl=null;document.documentElement.classList.remove("ovl-open");
+    if(!fromHistory){try{if(history.state&&history.state.vvOverlay)history.back();}catch(e){}}
+    if(lastFocus&&lastFocus.focus){try{lastFocus.focus({preventScroll:true});}catch(e){}}
+  }
+  function inside(){            /* the framed page: «назад» closes, quiet links stay in the frame, everything else leaves it */
+    if(!fr)return;var d,w;try{w=fr.contentWindow;d=fr.contentDocument;}catch(e){return;}
+    if(!d||!w)return;
+    if(home(w.location.href)){close();return;}      /* a page that sent itself home */
+    if(ttl)ttl.textContent=(d.title||"").split(" · ")[0]||"Вайбкет FM";
+    d.addEventListener("click",function(e){
+      if(e.defaultPrevented||e.button)return;
+      var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;
+      var h=a.getAttribute("href")||"";if(!h||h.charAt(0)==="#"||/^(mailto|tel|sms|webcal|javascript|blob|data):/i.test(h)||a.hasAttribute("download"))return;
+      if(home(a.href)){e.preventDefault();close();return;}
+      if(quiet(a.href)&&a.target!=="_blank"){e.preventDefault();try{w.location.replace(a.href);}catch(er){location.href=a.href;}return;}
+      e.preventDefault();
+      if(a.target==="_blank"||!file(a.href))window.open(a.href,"_blank","noopener");else location.href=a.href;
+    },true);
+    d.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  }
+  function open(u){
+    var f=file(u);if(!f)return false;
+    if(ov){try{fr.contentWindow.location.replace(f.url.href);}catch(e){fr.src=f.url.href;}return true;}
+    lastFocus=document.activeElement;
+    ov=document.createElement("div");ov.className="ovl";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+    var bar=document.createElement("div");bar.className="ovl-bar";
+    var x=document.createElement("button");x.type="button";x.className="ovl-x";x.textContent="← до ефіру";x.addEventListener("click",function(){close();});
+    ttl=document.createElement("b");ttl.className="ovl-t";ttl.textContent="…";
+    var live=document.createElement("span");live.className="ovl-live";live.textContent="● радіо грає далі";
+    var snd=document.getElementById("sound");live.hidden=!(snd&&snd.getAttribute("aria-pressed")==="true");
+    bar.appendChild(x);bar.appendChild(ttl);bar.appendChild(live);
+    fr=document.createElement("iframe");fr.className="ovl-f";fr.title="Сторінка Вайбкет FM";fr.setAttribute("allow","clipboard-write; web-share");
+    fr.addEventListener("load",inside);fr.src=f.url.href;
+    ov.appendChild(bar);ov.appendChild(fr);document.body.appendChild(ov);document.documentElement.classList.add("ovl-open");
+    try{history.pushState({vvOverlay:1},"");}catch(e){}
+    try{x.focus({preventScroll:true});}catch(e){}
+    return true;
+  }
+  addEventListener("popstate",function(){if(ov)close(true);});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov)close();});
+  document.addEventListener("click",function(e){
+    if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
+    if(!a||a.target==="_blank"||a.hasAttribute("download")||!quiet(a.href))return;
+    e.preventDefault();open(a.href);
+  });
+  window.VV_OPEN=function(u){if(quiet(u))return open(u);location.href=u;return false;};
+  window.VV_OVERLAY={open:open,close:function(){close();},isOpen:function(){return !!ov;},quiet:quiet};
+})();
+</script>
 <script id="ota">
 /* Content updates without the stores: the native shell stays, the web part (news, tales, words, design) comes from GitHub.
    Checks the "app-bundle" release, downloads a newer www-n<API>-<stamp>-<sha256>.zip and switches to it when the app is next reopened.

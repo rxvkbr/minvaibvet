@@ -3818,6 +3818,7 @@ html.ovl-open,html.ovl-open body{overflow:hidden}
     if(!fromHistory){try{if(history.state&&history.state.vvOverlay)history.back();}catch(e){}}
     if(lastFocus&&lastFocus.focus){try{lastFocus.focus({preventScroll:true});}catch(e){}}
   }
+  function outside(u){var t=document.createElement("a");t.href=u;t.hidden=true;document.body.appendChild(t);t.click();t.remove();}
   function inside(){            /* the framed page: «назад» closes, quiet links stay in the frame, everything else leaves it */
     if(!fr)return;var d,w;try{w=fr.contentWindow;d=fr.contentDocument;}catch(e){return;}
     if(!d||!w)return;
@@ -3826,7 +3827,10 @@ html.ovl-open,html.ovl-open body{overflow:hidden}
     d.addEventListener("click",function(e){
       if(e.defaultPrevented||e.button)return;
       var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;
-      var h=a.getAttribute("href")||"";if(!h||h.charAt(0)==="#"||/^(mailto|tel|sms|webcal|javascript|blob|data):/i.test(h)||a.hasAttribute("download"))return;
+      var h=a.getAttribute("href")||"";if(!h||h.charAt(0)==="#"||/^(javascript|blob|data):/i.test(h)||a.hasAttribute("download"))return;
+      /* phone, mail and message links must leave the frame: the native shells hand only top-level navigations
+         to the system, so inside a frame «подзвонити» did nothing */
+      if(/^(tel|mailto|sms|webcal|facetime|geo):/i.test(h)){e.preventDefault();outside(a.href);return;}
       if(home(a.href)){e.preventDefault();close();return;}
       if(quiet(a.href)&&a.target!=="_blank"){e.preventDefault();try{w.location.replace(a.href);}catch(er){location.href=a.href;}return;}
       e.preventDefault();

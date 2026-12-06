@@ -133,9 +133,10 @@ ul.list li a{color:var(--mint);font:14px "PT Mono",monospace;text-decoration:non
 
   <section class="box">
     <h2>Куди звернутися</h2>
-    <a class="call" href="tel:7333"><b>7333</b><small>Lifeline Ukraine · цілодобово, анонімно, створена для ветеранів</small></a>
-    <a class="call" href="tel:0800332029"><b>0 800 33 20 29</b><small>Український ветеранський фонд · кризова підтримка, безкоштовно</small></a>
-    <a class="call" href="tel:112"><b>112</b><small>якщо є загроза життю</small></a>
+    <a class="call" href="tel:0800332029" target="_top"><b>0 800 33 20 29</b><small>Український ветеранський фонд · кризова підтримка для ветеранів і близьких, цілодобово, безкоштовно</small></a>
+    <a class="call" href="tel:0800210160" target="_top"><b>0 800 210 160</b><small>«Людина в біді» · цілодобово, безкоштовно, анонімно</small></a>
+    <a class="call" href="tel:112" target="_top"><b>112</b><small>якщо є загроза життю</small></a>
+    <p style="font-size:14px;color:var(--dim);margin:2px 0 8px">Не відповіли одразу — набери ще раз або наступний номер. Lifeline Ukraine (7333) зараз на паузі.</p>
     <p style="font-size:15px;margin:10px 0 0">Ще варто: <b>сімейний лікар</b> — направить до спеціаліста; <b>групи взаємодопомоги</b> «Анонімні Алкоголіки» та «Анонімні Наркомани» — в Україні є групи в багатьох містах і онлайн; <b>ветеранський простір</b> у твоїй громаді.</p>
   </section>
 
@@ -189,7 +190,7 @@ ul.list li a{color:var(--mint);font:14px "PT Mono",monospace;text-decoration:non
   list("plan",$("planL"),function(){var v=$("planI").value.trim();$("planI").value="";return v;},$("planA"),function(t){return "<span>"+esc(t)+"</span>";});
   list("why",$("whyL"),function(){var v=$("whyI").value.trim();$("whyI").value="";return v;},$("whyA"),function(t){return "<span>"+esc(t)+"</span>";});
   list("ppl",$("pplL"),function(){var n=$("pplN").value.trim(),t=$("pplT").value.trim();if(!n)return null;$("pplN").value="";$("pplT").value="";return {n:n,t:t};},$("pplA"),
-    function(p){return "<span>"+esc(p.n)+"</span>"+(p.t?'<a href="tel:'+esc(p.t.replace(/[^\d+]/g,""))+'">📞 '+esc(p.t)+"</a>":"");});
+    function(p){return "<span>"+esc(p.n)+"</span>"+(p.t?'<a href="tel:'+esc(p.t.replace(/[^\d+]/g,""))+'" target="_top">📞 '+esc(p.t)+"</a>":"");});
   if(!D.plan.length){D.plan=["вийти пройтися 20 хвилин","випити води й з'їсти щось тепле","набрати когось зі списку нижче","душ, потім 10 хв дихання 4–6"];save();list("plan",$("planL"),function(){return null;},{addEventListener:function(){}},function(t){return "<span>"+esc(t)+"</span>";});}
 
   $("wipe").addEventListener("click",function(){if(!confirm("Стерти все з цього розділу на цьому пристрої?"))return;try{localStorage.removeItem(K);}catch(e){}location.reload();});

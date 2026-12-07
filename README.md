@@ -1,0 +1,63 @@
+# Вайбкет FM · Мінвайбкет
+
+**A satirical Ukrainian radio station whose music is written live in your browser.**
+Сатирична українська радіостанція, музику якої браузер пише наживо.
+
+🔗 **[minvaibvet.pp.ua](https://minvaibvet.pp.ua)** — works in any modern browser; iOS, Android and desktop apps are in testing.
+
+---
+
+## What is in here
+
+| | |
+|---|---|
+| **Radio** | 11 stations on one dial, in three groups: pleasant noise, classics, and blends. Seven of them have no recordings at all: an engine composes the music as you listen. |
+| **Newspaper** | MinVibeCat's own paper: good news, decrees and columns, in six languages. |
+| **Apps** | iOS and Android shells (Capacitor) with home-screen widgets, a desktop app (Electron), and over-the-air content updates. |
+| **Toys and tools** | A kaleidoscope instrument, a DJ desk, a walkie-talkie, a play-money cat bank that syncs between devices, a desk of small work tools, and more: 39 pages in all. |
+
+## The music is rules, not recordings
+
+Each written-live station is a small composer in plain JavaScript on top of the Web Audio API. No samples, no loops, no quoted melodies.
+
+| Station | What it writes |
+|---|---|
+| 88.1 «Суміші» | Rachmaninoff's minor with Bach's brain |
+| 90.5 «Туман і вальс» | a two-voice Bach minuet, Debussy's mist, a Tchaikovsky waltz |
+| 92.3 «Відбій» | ambient for sleep: a drone, slow pads, a quiet piano, a tide that breathes |
+| 97.7 «Аква віта» | ethno-chaos neurovibe |
+| 99.3 «Леді» | swing ballad, gospel and a two-voice invention for piano trio |
+| 101.1 «Соул» | 12/8 retro-soul and modern pop-soul, forms like AABA, related-key modulations |
+| 104.5 «Діви» | verse, chorus and club breakdown over a four-on-the-floor beat |
+
+How the engines work:
+
+- **Harmony** is a weighted chain of chords with cadence constraints, secondary dominants, ii–V, passing diminished chords and pivot modulations.
+- **Melody** is a rhythm cell plus a contour, stated, answered and moved in sequence, so a tune is recognisable on its return.
+- **Counterpoint** (the minuet and the invention) picks the structural notes of both voices together: thirds and sixths, contrary motion, no parallel fifths or octaves.
+- **One shared rule:** nobody sits a semitone above anybody else's sounding note. The newer engines keep a ledger of what is ringing and check each new note against it.
+- **Seeded and testable:** an engine can run silently against a stand-in audio context, so a check replays hours of music in seconds and counts the clashes. The answer has to be zero.
+
+## How it is built
+
+- **No framework and no build step** for the site: hand-written HTML, CSS and JavaScript, served as static files.
+- **Tests:** 74 Playwright tests cover the radio, the engines' musical rules, layouts on phone, tablet and desktop, translations and the apps' shell.
+- **Languages:** Ukrainian, English, Dutch, Arabic (right-to-left), Chinese and Russian.
+- **Mobile:** Capacitor shells for iOS and Android; a GitHub Actions workflow builds a content bundle on every push, and installed apps pick it up over the air.
+- **Desktop:** an Electron app, «Вайбкет Офіс».
+- **Sync without a server of our own:** the cat bank pairs devices with a short code and merges their ledgers as a state-based CRDT over a public MQTT broker, end-to-end encrypted (PBKDF2 → AES-256-GCM).
+- **Privacy:** no accounts and no analytics. What leaves the device, and when, is spelled out on the site's privacy page.
+
+## Run it
+
+```sh
+python3 -m http.server 8799      # then open http://127.0.0.1:8799/
+npm ci && npx playwright install chromium
+npx playwright test --project=chromium
+```
+
+## Who makes it
+
+Made by **Andrew Amand** together with AI pair-programmers: the ideas, the ear and the final word are human; much of the typing is not. Every change ships with tests, and every new station is listened to before it goes on air.
+
+Слава Україні 🇺🇦

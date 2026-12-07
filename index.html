@@ -557,6 +557,73 @@ html[dir="rtl"] .marq{direction:ltr}html[dir="rtl"] .marq span{unicode-bidi:isol
 @keyframes jhpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
 html.ios-app .jarhero,html.ios-app #donate{display:none!important}
 </style>
+<style id="lamp-css">
+/* ================= the lamp and the warm-up =================
+   One light source lives behind the dial. Every station tints it, and the needle, the glass around it, the display,
+   the pressed key and the grille all take their colour from that lamp. With the sound on the lamp is brighter and the grille breathes.
+   Hover speaks the same language: things warm up like a valve; they do not jump. Hover is for pointer devices only.
+   «Спокійно» and «Чорно-біле» already stop every animation and transition on the page, so they calm this too. */
+@property --lamp{syntax:"<color>";inherits:true;initial-value:#ff5d47}
+body{--lamp:var(--neon);transition:--lamp 1.1s ease}
+body[data-st="news"]{--lamp:#f0a93a}
+body[data-st="son"]{--lamp:#8f9cf5}
+body[data-st="weather"]{--lamp:#6ec6ea}
+body[data-st="sumishi"]{--lamp:#ffd879}
+body[data-st="vals"]{--lamp:#c3b1f2}
+body[data-st="akva"]{--lamp:#4fd1a5}
+body[data-st="ledi"]{--lamp:#f0a58a}
+body[data-st="soul"]{--lamp:#e0527d}
+body[data-st="divy"]{--lamp:#ff5fb7}
+body[data-st="music"]{--lamp:#ff4fae}
+.needle{background:var(--lamp);box-shadow:0 0 10px var(--lamp),0 0 2px #fff9}
+/* the patch of coloured light travels with the needle: it is the needle's own halo, clipped by the glass */
+.needle::before{content:"";position:absolute;left:50%;top:-40px;bottom:-14px;width:230px;transform:translateX(-50%);pointer-events:none;
+  background:radial-gradient(closest-side,var(--lamp),transparent);mix-blend-mode:color;opacity:.5;transition:opacity .8s ease}
+.onair i{background:var(--lamp);box-shadow:0 0 8px var(--lamp)}
+.display{position:relative}
+.display .mono{color:var(--lamp);transition:color .6s ease}
+.preset[aria-pressed="true"]{box-shadow:0 1px 0 #6f5a37,0 0 16px -3px var(--lamp)}
+.grille{position:relative;overflow:hidden}
+.grille::after{content:"";position:absolute;inset:-30% -12%;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .9s ease;
+  background:radial-gradient(34% 80% at 22% 50%,var(--lamp),transparent 72%),radial-gradient(30% 80% at 76% 50%,var(--lamp),transparent 72%)}
+.radio{transition:filter .9s ease}
+/* sound on: the lamp is up */
+.radio:has(.sound[aria-pressed="true"]) .needle::before{opacity:.85}
+.radio:has(.sound[aria-pressed="true"]) .grille::after{opacity:.5;animation:lampbreath 5.6s ease-in-out infinite}
+@keyframes lampbreath{0%,100%{opacity:.3;transform:translateX(-4%)}50%{opacity:.62;transform:translateX(4%)}}
+@supports (color:color-mix(in srgb,red,blue)){
+  .display::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(120% 70% at 50% -12%,color-mix(in srgb,var(--lamp) 20%,transparent),transparent 72%)}
+  .display h2{background:linear-gradient(90deg,var(--ivory) 35%,color-mix(in srgb,var(--lamp) 62%,var(--ivory)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .radio:has(.sound[aria-pressed="true"]){filter:drop-shadow(0 0 26px color-mix(in srgb,var(--lamp) 30%,transparent))}
+}
+@media (hover:hover) and (pointer:fine){
+  /* keys and buttons */
+  :where(button,.call,.btn,.install,.listen,summary,.webnews .links a,.band a,.tile,.back){transition:filter .18s ease,transform .18s ease,border-color .18s ease,box-shadow .18s ease,background-color .18s ease,color .18s ease}
+  :where(button,.call,.btn,.install,.listen,.webnews .links a,.band a,.tile,.back):hover{filter:brightness(1.12) saturate(1.06)}
+  :where(.call,.btn,.install,.listen,.webnews .links a,.band a):hover{transform:translateY(-1px)}
+  :where(button,.call,.btn,.install,.listen):active{transform:translateY(1px)}
+  .preset:not([aria-pressed="true"]):hover{transform:translateY(1px);box-shadow:0 3px 0 #6f5a37,0 5px 10px #0007,0 0 14px -6px var(--lamp)}
+  .sound:hover{transform:translateY(-1px)}
+  .radio:hover .needle::before{opacity:.8}
+  /* panels: the dashed edge tunes in and the panel leans towards you */
+  :where(.card,.forecast,.nl,.band,.dish,.legend-mi,.hcard,.kal-list li,.cfg .grp){transition:border-color .22s ease,transform .22s ease,box-shadow .22s ease}
+  :where(.card,.forecast,.nl,.band,.dish,.legend-mi,.hcard,.kal-list li,.cfg .grp):hover{border-color:var(--amber);transform:translateY(-2px);box-shadow:0 20px 38px -28px #000,0 0 0 1px #f0a93a2e}
+  .petbox{transition:border-color .22s ease}
+  .petbox:hover{border-color:var(--amber)}
+  /* the newspaper: the story under the pointer is lit */
+  .breaking article{transition:background-color .2s ease}
+  .breaking article:hover{background-color:#ffffff0b}
+  /* links in running text: the underline thickens, like a needle settling on a station */
+  :where(p,li,small,h3,figcaption) > a{text-underline-offset:2px;transition:text-underline-offset .15s ease,text-decoration-thickness .15s ease,filter .15s ease}
+  :where(p,li,small,h3,figcaption) > a:hover{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:4px;filter:brightness(1.15)}
+  .langs button:hover{border-color:var(--ivory)}
+}
+@media (prefers-reduced-motion:reduce){
+  .radio:has(.sound[aria-pressed="true"]) .grille::after{animation:none}
+  :where(.card,.forecast,.nl,.band,.dish,.legend-mi,.hcard,.kal-list li,.cfg .grp,.call,.btn,.install,.listen,.preset,.sound):hover{transform:none}
+}
+</style>
 </head>
 <body>
 <div class="wrap">

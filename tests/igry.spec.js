@@ -1161,6 +1161,24 @@ test('Колонка: a block written from the newspaper is translated like the 
   expect(t).toMatch(/wonder|question|thought/);
 });
 
+test('радіо: the lamp takes the colour of the station, and under a mouse pointer a panel warms up', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto('/index.html');
+  const col = (id, prop) => page.evaluate(([i, q]) => getComputedStyle(document.getElementById(i))[q], [id, prop]);
+  await page.locator('.preset[data-s="son"]').click();
+  await expect.poll(() => col('needle', 'backgroundColor'), { timeout: 5000 }).toBe('rgb(143, 156, 245)');
+  await page.locator('.preset[data-s="akva"]').click();
+  await expect.poll(() => col('needle', 'backgroundColor'), { timeout: 5000 }).toBe('rgb(79, 209, 165)');
+  await expect.poll(() => col('freq', 'color'), { timeout: 5000 }).toBe('rgb(79, 209, 165)');
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.grille'), '::after').opacity)).toBe('0');   // sound is off: the grille is dark
+  const card = page.locator('.dish').first();
+  await card.scrollIntoViewIfNeeded();
+  const edge = () => card.evaluate(e => getComputedStyle(e).borderTopColor);
+  expect(await edge()).not.toBe('rgb(240, 169, 58)');
+  await card.hover();
+  await expect.poll(edge, { timeout: 4000 }).toBe('rgb(240, 169, 58)');
+});
+
 test('мови: Polish follows Dutch, and on a phone Polish and Russian share the last row between themselves', async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem('vv-welcome', '1'); } catch (e) {} });
   const rows = () => page.evaluate(() => { const L = document.querySelector('.langs'), r = L.getBoundingClientRect(), out = {};

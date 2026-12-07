@@ -536,6 +536,28 @@ test('99.3 «Леді»: the Billie × Aretha blend with Nina\'s piano is on the
   expect(errs).toEqual([]);
 });
 
+test('radio: after a switch between two written-live stations the display names the new station\'s own section and key, never the old one\'s', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  await page.locator('.preset[data-s="ledi"]').click();                         // sound off: the title alone
+  await expect(page.locator('#show')).toHaveText('Суміш: Billie Holiday × Aretha Franklin, за роялем Nina Simone');
+  await page.locator('#sound').click();                                          // sound on: its section and key join the title at once
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#show')).toHaveText(/Nina Simone · (Біллі|Арета|Ніна), \S+ (мажор|мінор)$/, { timeout: 12000 });
+  await page.locator('.preset[data-s="soul"]').click();                          // over to 101.1
+  await expect(page.locator('#show')).toHaveText(/RAYE · (Емі|RAYE|Щедрик), /, { timeout: 12000 });
+  await page.locator('.preset[data-s="ledi"]').click();                          // and back: 101.1's section must not follow us
+  const back = await page.locator('#show').textContent();
+  expect(back).toMatch(/Nina Simone · (Біллі|Арета|Ніна), \S+ (мажор|мінор)$/);
+  await page.locator('#sound').click();                                          // sound off: the section leaves with the music
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.locator('#show').textContent()).toBe('Суміш: Billie Holiday × Aretha Franklin, за роялем Nina Simone');
+  await page.locator('#sound').click();
+  await page.locator('.preset[data-s="main"]').click();                          // a station with no engine shows no section at all
+  expect(await page.locator('#show').textContent()).not.toContain(' · ');
+  expect(errs).toEqual([]);
+});
+
 test('99.3 «Леді»: rules, not notes — nothing rubs, the ballad sings behind the beat, the church answers in three voices, the invention has two voices and ends on its tonic', async ({ page }) => {
   await page.goto('/index.html');
   const r = await page.evaluate(() => {

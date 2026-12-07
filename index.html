@@ -1537,13 +1537,18 @@ html.ios-app .jarhero,html.ios-app #donate{display:none!important}
     var s=stations[cur],src=((cur==="weather"||cur==="main")&&isNight())?night():s;
     document.body.dataset.st=cur;
     elFreq.textContent=tf("{f} FM · зараз в ефірі",{f:s.f});
-    elShow.textContent=t(src.show);
+    showLine();
     var scl=document.getElementById("sclink");if(scl)scl.hidden=cur!=="vals";var akl=document.getElementById("akvalink");if(akl)akl.hidden=cur!=="akva";
-    if(ENGINES[cur]&&bed&&bed.eng){var inf=bed.eng.info();elShow.textContent=t(src.show)+" · "+inf.section+", "+inf.key;}
     elLine.textContent=t(src.lines[idx%src.lines.length]);
     elLine.classList.remove("swap");void elLine.offsetWidth;elLine.classList.add("swap");
     needle.style.left=s.pos+"%";
     if(auto&&cur!=="son")blip(s.root*2,0,0.025);   /* the sleep station changes its line without a sound */
+  }
+  function showLine(){   /* the station's title, and for a station that writes its own music the section and key it is in now.
+                            Only the bed of THIS station may speak: while tuning, the old station's bed is still fading out */
+    var s=stations[cur],src=((cur==="weather"||cur==="main")&&isNight())?night():s,txt=t(src.show);
+    if(ENGINES[cur]&&bed&&bed.name===cur&&bed.eng){var inf=bed.eng.info();txt+=" · "+inf.section+", "+inf.key;}
+    elShow.textContent=txt;
   }
   function cycle(){clearInterval(timer);timer=setInterval(function(){idx++;render(true);},9000);}
   presets.forEach(function(b){
@@ -1551,7 +1556,7 @@ html.ios-app .jarhero,html.ios-app #donate{display:none!important}
       cur=b.dataset.s;idx=0;remember();
       presets.forEach(function(p){p.setAttribute("aria-pressed",p===b?"true":"false");});
       render(false);cycle();
-      if(on){var vinyl=(bed&&bed.name==="music")||cur==="music";if(!vinyl)squeal();setBed(cur);arp(stations[cur].root,[0,2,4],0.5);}
+      if(on){var vinyl=(bed&&bed.name==="music")||cur==="music";if(!vinyl)squeal();setBed(cur);showLine();arp(stations[cur].root,[0,2,4],0.5);}
     });
   });
   document.body.dataset.st=cur;
@@ -1748,7 +1753,7 @@ html.ios-app .jarhero,html.ios-app #donate{display:none!important}
     if(!on||!ctx)return;
     braking.forEach(function(b){schedule(b,ctx.currentTime);});
     /* the station was switched on before its generator script arrived (a quick tap, a resumed page): it would stay silent for good */
-    if(bed&&!bed.eng&&ENGINES[bed.name]&&window[ENGINES[bed.name]]){try{bed.eng=window[ENGINES[bed.name]].make(ctx,bed.out);}catch(e){}}
+    if(bed&&!bed.eng&&ENGINES[bed.name]&&window[ENGINES[bed.name]]){try{bed.eng=window[ENGINES[bed.name]].make(ctx,bed.out);showLine();}catch(e){}}
     if(bed)schedule(bed,ctx.currentTime);
   }
   function schedule(b,now){
@@ -1799,9 +1804,10 @@ html.ios-app .jarhero,html.ios-app #donate{display:none!important}
     try{
       if(!ctx)init();
       on=!on;
-      if(on){ctx.resume();setBed(cur);arp(stations[cur].root,[0,2,3,5],1,0.08);}
+      if(on){ctx.resume();setBed(cur);showLine();arp(stations[cur].root,[0,2,3,5],1,0.08);}
       else{arp(stations[cur].root,[3,0],1,0.09);
         if(bed){var ob=bed;bed=null;try{ob.out.gain.cancelScheduledValues(ctx.currentTime);ob.out.gain.setTargetAtTime(0,ctx.currentTime,.12);}catch(e){}setTimeout(function(){kill(ob);},700);}
+        showLine();
         var c=ctx;setTimeout(function(){if(!on&&!ui)c.suspend();},450);}
       btn.setAttribute("aria-pressed",on?"true":"false");
       btn.textContent=on?t("Вимкнути звук"):t("Увімкнути звук");

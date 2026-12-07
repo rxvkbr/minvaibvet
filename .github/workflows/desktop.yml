@@ -38,7 +38,8 @@ jobs:
   # No Apple certificate here: the DMGs are signed ad hoc and macOS asks the user to allow the app once.
   # A signed and notarized build (desktop/scripts/mac-release.sh, run on a Mac with a Developer ID) replaces them in the same release.
   mac:
-    runs-on: macos-latest
+    # Intel runner: the Apple Silicon pool can leave a job queued until it is cancelled; an Intel host builds both architectures just as well
+    runs-on: macos-15-intel
     defaults:
       run:
         working-directory: desktop

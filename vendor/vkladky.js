@@ -10,7 +10,7 @@
     if(e.data.type==="vv-feed?")parent.postMessage({type:"vv-feed",tiles:tiles(),news:news()},"*");
   });
   /* the Office's new tab asks for the «Ще» tiles and the newsfeed of the radio page */
-  function tiles(){return (window.VV_TILES||[]).map(function(x){return {go:x.go,ic:x.ic,b:x.b,s:x.s||"",priv:x.priv||""};});}
+  function tiles(){return (window.VV_TILES||[]).map(function(x){return {go:x.go,ic:x.ic,b:x.b,s:x.s||"",priv:x.priv||"",kind:x.kind||""};});}
   function news(){
     var out=[];document.querySelectorAll("#breaking article, .news article").forEach(function(a){
       var h=a.querySelector("h3");if(!h)return;var l=h.querySelector("a[href]")||a.querySelector("p a[href]");

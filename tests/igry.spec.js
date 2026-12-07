@@ -981,6 +981,41 @@ test('Office: an overlay opened and closed in the radio frame leaves Стіл wh
   expect(await radio().evaluate(() => window.VV_OVERLAY.isOpen())).toBe(true);
 });
 
+// The Office's new tab shows the radio's «Ще» tiles. A tile must open there what it opens on the radio:
+// a page of its own, or a screen of the radio. It used to keep its own list of pages, the list fell behind,
+// and a dozen tiles (Котобанк, Бібліотека, Верф…) opened the bare front page.
+test('Office: every «Ще» tile on the new tab opens its own page or screen, never the bare front page', async ({ page }) => {
+  test.setTimeout(300000);
+  const tiles = page.locator('.view.on .start .more button');
+  const fresh = async () => {
+    await page.evaluate(() => localStorage.removeItem('office-tabs'));
+    await page.goto('/office.html');
+    await page.locator('.addtab').first().click();
+    await expect.poll(() => tiles.count(), { timeout: 30000 }).toBeGreaterThan(20);
+  };
+  // what is on screen after the click: a built-in tab (Стіл), a page's file name, or the radio's open screen
+  const opened = async () => {
+    const v = await page.evaluate(() => { const v = document.querySelector('.view.on'); return { id: v ? v.id : '', page: !!(v && v.querySelector('iframe.pagefr')) }; });
+    if (!v.page) return v.id;
+    const h = await page.locator('.view.on iframe.pagefr').elementHandle(), f = h && await h.contentFrame();
+    if (!f) return '';
+    return f.evaluate(() => { const file = location.pathname.split('/').pop(); if (file !== 'index.html') return file;
+      const d = document.getElementById('drone'), s = document.querySelector('.scr.on'); return d && !d.hidden ? 'drone' : (s ? s.id : ''); }).catch(() => '');
+  };
+  await page.goto('/office.html');
+  await fresh();
+  const names = await tiles.locator('b').allTextContents();
+  const bare = [];
+  for (let i = 0; i < names.length; i++) {
+    if (i) await fresh();
+    await tiles.nth(i).click();
+    let got = '';
+    for (let n = 0; n < 25 && (!got || got === 's-home' || /^v-t/.test(got)); n++) { await page.waitForTimeout(200); got = await opened(); }
+    if (!got || got === 's-home' || /^v-t/.test(got)) bare.push(names[i]);
+  }
+  expect(bare).toEqual([]);
+});
+
 // The iPad app also runs on a Mac: a huge window, and no way to change the app icon.
 const NATIVE = wide => { window.VV_APP = true; try { localStorage.setItem('vv-welcome', '1'); } catch (e) {}
   window.__icon = { supported: true, fail: false };

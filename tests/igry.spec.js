@@ -1112,6 +1112,55 @@ test('Калейдоскоп: є в газеті, в бічному меню с�
   expect(tr).toEqual([]);
 });
 
+test('Колонка: the newest blocks come first, the rest follow, every line shows once and a block is never torn apart', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/index.html');
+  const q = page.locator('#colq'), next = page.locator('#colnext');
+  const read = async () => ({ b: await q.getAttribute('data-b'), ed: +(await q.getAttribute('data-ed')), t: await q.textContent() });
+  const total = 43, seen = [await read()];
+  for (let i = 1; i < total; i++) { await next.click(); seen.push(await read()); }
+  expect(new Set(seen.map(x => x.t)).size).toBe(total);                       // one full deck: each line exactly once
+  const eds = seen.map(x => x.ed);
+  expect(eds.filter(e => e === 2).length).toBe(16);
+  expect(eds.lastIndexOf(2)).toBeLessThan(eds.indexOf(1));                    // all of the new edition before anything older
+  const a = seen.findIndex(x => x.t.includes('Я сказав йому «push»'));       // a four-line block keeps its lines together and in order
+  expect(seen[a + 1].t).toContain('fetch'); expect(seen[a + 2].t).toContain('ЛАСТІВКА'); expect(seen[a + 3].t).toContain('ГТА');
+  expect(new Set(seen.slice(a, a + 4).map(x => x.b)).size).toBe(1);
+  if (a > 0) expect(seen[a - 1].b).not.toBe(seen[a].b);
+  await next.click();                                                          // the deck is dealt again and does not open with the block just read
+  expect((await read()).b).not.toBe(seen[total - 1].b);
+});
+
+test('Колонка: the order differs between visits, and what was clicked past moves behind the unread', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const q = page.locator('#colq'), next = page.locator('#colnext'), orders = [];
+  for (let r = 0; r < 3; r++) {
+    await page.goto('/index.html'); await page.evaluate(() => localStorage.removeItem('col-seen')); await page.reload();
+    const o = [await q.getAttribute('data-b')];
+    for (let i = 0; i < 15; i++) { await next.click(); o.push(await q.getAttribute('data-b')); }
+    orders.push(o.join(','));
+  }
+  expect(new Set(orders).size).toBeGreaterThan(1);
+  await page.evaluate(() => localStorage.removeItem('col-seen')); await page.reload();
+  const done = [];
+  for (let i = 0; i < 3; i++) { done.push(await q.getAttribute('data-b')); await next.click(); }
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('col-seen')))).sort()).toEqual(done.slice().sort());
+  await page.reload();
+  const fresh = [await q.getAttribute('data-b')];
+  for (let i = 1; i < 13; i++) { await next.click(); fresh.push(await q.getAttribute('data-b')); expect(await q.getAttribute('data-ed')).toBe('2'); }
+  expect(new Set(fresh).size).toBe(13);
+  for (const b of done) expect(fresh).not.toContain(b);                        // the three read ones wait behind the thirteen unread new ones
+});
+
+test('Колонка: a block written from the newspaper is translated like the rest', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'en'); } catch (e) {} });
+  await page.goto('/index.html');
+  const t = await page.locator('#colq').textContent();
+  expect(t).not.toMatch(/[А-Яа-яЇїІіЄєҐґ]/);
+  expect(t).toMatch(/wonder|question|thought/);
+});
+
 test('переклади: every language of the front page has every string the others have, and none is left empty', async ({ page }) => {
   await page.goto('/index.html');
   const r = await page.evaluate(() => { const j = JSON.parse(document.getElementById('i18n').textContent), langs = Object.keys(j), all = new Set(); langs.forEach(l => Object.keys(j[l]).forEach(k => all.add(k)));

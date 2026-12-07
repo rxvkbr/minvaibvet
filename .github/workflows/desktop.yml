@@ -31,6 +31,34 @@ jobs:
         with:
           tag_name: office-latest
           name: Вайбкет Офіс (Mac і Windows)
-          body: "Вайбкет Офіс. Mac: DMG для Apple Silicon (arm64) або Intel (x64), підписаний і нотаризований Apple. Windows: Setup — інсталятор, portable — запускається без встановлення; Windows може попередити про невідомого видавця: «Докладніше» → «Усе одно запустити». Усі завантаження: https://minvaibvet.pp.ua/join#desk"
+          body: "Вайбкет Офіс. Mac: DMG для Apple Silicon (arm64) або Intel (x64), поки без підпису Apple: після першого запуску відкрийте Системні параметри → Приватність і безпека й натисніть «Відкрити все одно». Windows: Setup — інсталятор, portable — запускається без встановлення; Windows може попередити про невідомого видавця: «Докладніше» → «Усе одно запустити». Усі завантаження: https://minvaibvet.pp.ua/join#desk"
           make_latest: false
           files: desktop/dist/*.exe
+
+  # No Apple certificate here: the DMGs are signed ad hoc and macOS asks the user to allow the app once.
+  # A signed and notarized build (desktop/scripts/mac-release.sh, run on a Mac with a Developer ID) replaces them in the same release.
+  mac:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Build DMGs for Apple Silicon and Intel (ad hoc signature)
+        run: bash scripts/mac-unsigned.sh
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VaibvetOffice-mac
+          path: desktop/dist/*.dmg
+      - name: Publish to the "office" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: office-latest
+          make_latest: false
+          files: desktop/dist/*.dmg

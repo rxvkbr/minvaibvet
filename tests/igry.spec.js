@@ -1112,6 +1112,15 @@ test('Калейдоскоп: є в газеті, в бічному меню с�
   expect(tr).toEqual([]);
 });
 
+test('переклади: every language of the front page has every string the others have, and none is left empty', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => { const j = JSON.parse(document.getElementById('i18n').textContent), langs = Object.keys(j), all = new Set(); langs.forEach(l => Object.keys(j[l]).forEach(k => all.add(k)));
+    const out = {}; langs.forEach(l => { out[l] = [...all].filter(k => !(k in j[l]) || !String(j[l][k]).trim()).length; }); return { langs, out, n: all.size }; });
+  expect(r.langs).toEqual(expect.arrayContaining(['en', 'nl', 'ar', 'zh', 'ru']));
+  expect(r.n).toBeGreaterThan(1100);
+  for (const l of r.langs) expect([l, r.out[l]]).toEqual([l, 0]);
+});
+
 test('Калейдоскоп: клавіша рахується один раз, хоч дотиком, хоч цифрою з клавіатури', async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 820 });
   await page.goto('/kaleidoskop.html');

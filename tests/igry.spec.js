@@ -536,6 +536,29 @@ test('99.3 «Леді»: the Billie × Aretha blend with Nina\'s piano is on the
   expect(errs).toEqual([]);
 });
 
+test('app: the «Стіл» tab asks before it opens — one tap only arms it for a moment, the second tap opens it', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/index.html?app');
+  const stil = page.locator('.tbar [data-tab="stil"]');
+  await stil.click();                                                            // a stray tap: nothing opens
+  await expect(stil).toHaveClass(/ask/);
+  await expect(stil.locator('span')).toHaveText('Ще раз?');
+  await expect(stil).toHaveAttribute('aria-label', 'Стіл: натисніть ще раз, щоб відкрити');
+  expect(new URL(page.url()).pathname).toBe('/index.html');
+  await page.waitForTimeout(2900);                                               // and it forgets the tap by itself
+  await expect(stil).not.toHaveClass(/ask/);
+  await expect(stil.locator('span')).toHaveText('Стіл');
+  expect(await stil.getAttribute('aria-label')).toBeNull();
+  await stil.click();                                                            // going elsewhere also calls it off
+  await page.locator('.tbar [data-tab="gazeta"]').click();
+  await expect(stil).not.toHaveClass(/ask/);
+  await expect(page.locator('html')).toHaveAttribute('data-scr', 'gazeta');
+  await stil.click(); await stil.click();                                        // two taps in a row: Стіл opens
+  await page.waitForURL(/stil\.html/);
+  expect(errs).toEqual([]);
+});
+
 test('radio: after a switch between two written-live stations the display names the new station\'s own section and key, never the old one\'s', async ({ page }) => {
   const errs = watch(page);
   await page.goto('/index.html');

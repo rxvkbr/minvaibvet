@@ -3578,6 +3578,12 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
     {go:"legion",ic:"💀",c:"c2 wide",b:"Легіон: оборона дому",s:"Некромант і Моряк проти довідок · 10 хвилин"},
     {go:"kurs",ic:"🫁",c:"c4 wide",b:"Курс саморегуляції",s:"сім коротких уроків для хлопців і ветеранів"},
     {go:"nalashtuvannia",ic:"🎛",c:"c1 wide",b:"Конструктор ефіру",s:"кольори, блоки, вкладки, як тобі зручно"}];
+  /* What a tile does is said once, here: the click below and «Вайбкет Офіс» (it shows these tiles on its new tab) both read it.
+     page: opens <go>.html. act: does its thing right here in the radio (a switch, a test), so the Office leaves it out.
+     Every other tile is a screen of this page. A new page-tile must be added to TILE_PAGE, or it will not open anywhere. */
+  var TILE_PAGE={stil:1,office:1,sova:1,shkola:1,legion:1,kaleidoskop:1,korabel:1,kotobank:1,spravy:1,fotored:1,sceny:1,dj:1,radbez:1,audioteka:1,shi:1,polit:1,biblioteka:1,kurs:1,dyryhent:1,maestro:1,komediia:1,kava:1,dudka:1,racia:1,zahubyvsia:1,mriya:1,merch:1,vidnovlennia:1,finansy:1};
+  var TILE_ACT={secret:1,mono:1,haptics:1,uisound:1,welcome:1,island:1};
+  TILES.forEach(function(x){x.kind=TILE_PAGE[x.go]?"page":TILE_ACT[x.go]?"act":"scr";});
   window.VV_TILES=TILES; /* «Вайбкет Офіс» shows them on its new-tab page */
   var mhead=el("div","khead",'<div class="kicker mono"></div><h2></h2>');
   var mgrid=el("div","mgrid");
@@ -3607,36 +3613,10 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
         b.querySelector(".ic").textContent=v==="off"?"🔕":v==="legion"?"💀":"🔔";b.querySelector("small").textContent=v==="off"?t("тиша, як на нараді"):v==="legion"?t("Некромант і Моряк · як у Warcraft"):t("дзеньк, бульк і тиць");return;
       }
       tick("click");note(i);
-      if(x.go==="stil"){window.VV_OPEN("stil.html");return;}
       if(x.go==="welcome"){if(window.VV_WELCOME)window.VV_WELCOME();return;}
-      if(x.go==="office"){window.VV_OPEN("office.html");return;}
-      if(x.go==="sova"){window.VV_OPEN("sova.html");return;}
-      if(x.go==="shkola"){window.VV_OPEN("shkola.html");return;}
-      if(x.go==="legion"){window.VV_OPEN("legion.html");return;}
-      if(x.go==="kaleidoskop"){window.VV_OPEN("kaleidoskop.html");return;}
-      if(x.go==="korabel"){window.VV_OPEN("korabel.html");return;}
       if(x.go==="island"){islandTest(b);return;}
-      if(x.go==="kotobank"){window.VV_OPEN("kotobank.html");return;}
-      if(x.go==="spravy"){window.VV_OPEN("spravy.html");return;}
-      if(x.go==="fotored"){window.VV_OPEN("fotored.html");return;}
-      if(x.go==="sceny"){window.VV_OPEN("sceny.html");return;}
-      if(x.go==="dj"){window.VV_OPEN("dj.html");return;}
-      if(x.go==="radbez"){window.VV_OPEN("radbez.html");return;}
-      if(x.go==="audioteka"){window.VV_OPEN("audioteka.html");return;}
-      if(x.go==="shi"){window.VV_OPEN("shi.html");return;}
-      if(x.go==="polit"){window.VV_OPEN("polit.html");return;}
-      if(x.go==="biblioteka"){window.VV_OPEN("biblioteka.html");return;}
-      if(x.go==="kurs"){window.VV_OPEN("kurs.html");return;}
-      if(x.go==="dyryhent"){window.VV_OPEN("dyryhent.html");return;}
-      if(x.go==="maestro"){window.VV_OPEN("maestro.html");return;}
-      if(x.go==="komediia"){window.VV_OPEN("komediia.html");return;}
-      if(x.go==="kava"){window.VV_OPEN("kava.html");return;}
-      if(x.go==="dudka"){window.VV_OPEN("dudka.html");return;}
-      if(x.go==="racia"){window.VV_OPEN("racia.html");return;}
-      if(x.go==="zahubyvsia"){window.VV_OPEN("zahubyvsia.html");return;}
-      if(x.go==="mriya"){window.VV_OPEN("mriya.html");return;}
-      if(x.go==="merch"){window.VV_OPEN("merch.html");return;}
       if(x.go==="vidnovlennia"||x.go==="finansy"){location.href=x.go+".html";return;}
+      if(x.kind==="page"){window.VV_OPEN(x.go+".html");return;}
       if(x.go==="nalashtuvannia"){go("nalashtuvannia");return;}
       if(x.go.charAt(0)==="#")location.hash=x.go.slice(1);else go(x.go);
     });

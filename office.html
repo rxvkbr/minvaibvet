@@ -521,8 +521,9 @@ $("url").addEventListener("click",function(){var t=TB(S.active);if(t&&t.kind==="
    The last answer is kept so a new tab shows it instantly. */
 var FEED=null,feedFr=null,feedAt=0,FEEDN=25;
 try{FEED=JSON.parse(localStorage.getItem("office-feed")||"null");}catch(e){}
-var PAGES={shkola:"shkola.html",legion:"legion.html",stil:"desk",vidnovlennia:"rec",finansy:"fin",sova:"sova.html",mriya:"mriya.html",merch:"merch.html",dyryhent:"dyryhent.html",maestro:"maestro.html",komediia:"komediia.html",kava:"kava.html",dudka:"dudka.html",racia:"racia.html",zahubyvsia:"zahubyvsia.html",kurs:"kurs.html",dovidka:"dovidka.html"};
-var SKIPT={secret:1,uisound:1,mono:1,office:1,welcome:1};
+if(FEED&&!(FEED.tiles&&FEED.tiles[0]&&FEED.tiles[0].kind))FEED=null; /* a list kept by an older build does not say what each tile opens: wait for the radio */
+/* Which tiles are a built-in tab here. What every other tile opens, the radio says itself (x.kind): no second list to fall behind. */
+var TAPP={stil:"desk",vidnovlennia:"rec",finansy:"fin"};
 function feedLoad(){
   if(Date.now()-feedAt<60000&&FEED)return;feedAt=Date.now();
   if(!feedFr){feedFr=document.createElement("iframe");feedFr.setAttribute("aria-hidden","true");feedFr.tabIndex=-1;
@@ -532,16 +533,16 @@ function feedLoad(){
   else{try{feedFr.contentWindow.location.reload();}catch(e){feedFr.src=feedFr.src;}}
 }
 function openTile(x){
-  var p=PAGES[x.go];
-  if(p&&APPS[p]){if(APPS[p].priv&&!privOn(p)){openLink(BASE+(p==="rec"?"vidnovlennia.html":"finansy.html"),x.b,false);return;}openApp(p);return;}
-  if(p){openLink(BASE+p,x.b,false);return;}
+  var p=TAPP[x.go];
+  if(p&&APPS[p]){if(APPS[p].priv&&!privOn(p)){openLink(BASE+x.go+".html",x.b,false);return;}openApp(p);return;}
+  if(x.kind==="page"){openLink(BASE+x.go+".html",x.b,false);return;}
   openLink(BASE+"index.html?app#"+x.go.replace(/^#/,""),x.b,false);
 }
 function fillStart(root){
   var mo=root.querySelector(".more"),fd=root.querySelector(".feed");if(!mo||!fd)return;
   if(!FEED){mo.innerHTML='<p style="color:var(--dim);font-size:12px">Чекаю на радіо…</p>';return;}
   mo.innerHTML="";
-  FEED.tiles.forEach(function(x){if(SKIPT[x.go])return;if(x.priv&&!privOn(x.priv))return;
+  FEED.tiles.forEach(function(x){if(x.kind==="act"||x.go==="office")return;if(x.priv&&!privOn(x.priv))return;
     var b=document.createElement("button"),i=document.createElement("span"),w=document.createElement("span"),bb=document.createElement("b"),sm=document.createElement("small");
     i.className="i";i.textContent=x.ic;bb.textContent=x.b;sm.textContent=x.s;w.appendChild(bb);w.appendChild(sm);b.appendChild(i);b.appendChild(w);
     b.onclick=function(){openTile(x);};mo.appendChild(b);});

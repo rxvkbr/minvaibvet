@@ -41,7 +41,7 @@ How the engines work:
 ## How it is built
 
 - **No framework and no build step** for the site: hand-written HTML, CSS and JavaScript, served as static files.
-- **Tests:** 74 Playwright tests cover the radio, the engines' musical rules, layouts on phone, tablet and desktop, translations and the apps' shell.
+- **Tests:** more than 70 Playwright tests cover the radio, the engines' musical rules, layouts on phone, tablet and desktop, translations and the apps' shell.
 - **Languages:** Ukrainian, English, Dutch, Arabic (right-to-left), Chinese and Russian.
 - **Mobile:** Capacitor shells for iOS and Android; a GitHub Actions workflow builds a content bundle on every push, and installed apps pick it up over the air.
 - **Desktop:** an Electron app, «Вайбкет Офіс».

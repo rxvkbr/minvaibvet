@@ -12,7 +12,7 @@
 | | |
 |---|---|
 | **Radio** | 11 stations on one dial, in three groups: pleasant noise, classics, and blends. Seven of them have no recordings at all: an engine composes the music as you listen. |
-| **Newspaper** | MinVibeCat's own paper: good news, decrees and columns, in six languages. |
+| **Newspaper** | MinVibeCat's own paper: good news, decrees and columns, in seven languages. |
 | **Apps** | iOS and Android shells (Capacitor) with home-screen widgets, a desktop app (Electron), and over-the-air content updates. |
 | **Toys and tools** | A kaleidoscope instrument, a DJ desk, a walkie-talkie, a play-money cat bank that syncs between devices, a desk of small work tools, and more: 39 pages in all. |
 
@@ -42,7 +42,7 @@ How the engines work:
 
 - **No framework and no build step** for the site: hand-written HTML, CSS and JavaScript, served as static files.
 - **Tests:** more than 70 Playwright tests cover the radio, the engines' musical rules, layouts on phone, tablet and desktop, translations and the apps' shell.
-- **Languages:** Ukrainian, English, Dutch, Arabic (right-to-left), Chinese and Russian.
+- **Languages:** Ukrainian, English, Dutch, Polish, Arabic (right-to-left), Chinese and Russian.
 - **Mobile:** Capacitor shells for iOS and Android; a GitHub Actions workflow builds a content bundle on every push, and installed apps pick it up over the air.
 - **Desktop:** an Electron app, «Вайбкет Офіс».
 - **Sync without a server of our own:** the cat bank pairs devices with a short code and merges their ledgers as a state-based CRDT over a public MQTT broker, end-to-end encrypted (PBKDF2 → AES-256-GCM).

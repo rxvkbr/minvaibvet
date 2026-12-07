@@ -1161,11 +1161,58 @@ test('Колонка: a block written from the newspaper is translated like the 
   expect(t).toMatch(/wonder|question|thought/);
 });
 
+test('мови: Polish follows Dutch, and on a phone Polish and Russian share the last row between themselves', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('vv-welcome', '1'); } catch (e) {} });
+  const rows = () => page.evaluate(() => { const L = document.querySelector('.langs'), r = L.getBoundingClientRect(), out = {};
+    [...L.querySelectorAll('button')].forEach(b => { const q = b.getBoundingClientRect(), y = Math.round(q.top - r.top); (out[y] = out[y] || []).push({ l: b.dataset.l, w: Math.round(q.width) }); });
+    return { order: [...L.querySelectorAll('button')].map(b => b.dataset.l), rows: Object.keys(out).map(Number).sort((a, b) => a - b).map(y => out[y]), over: L.scrollWidth > L.clientWidth + 1 }; });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/index.html');
+  let r = await rows();
+  expect(r.order).toEqual(['uk', 'en', 'nl', 'pl', 'ar', 'zh', 'ru']);
+  expect(r.rows.length).toBe(1);
+  for (const [w, h] of [[390, 844], [320, 640]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/index.html?app');
+    await page.evaluate(() => [...document.querySelectorAll('.tbar button')].pop().click());
+    await expect(page.locator('.mlang .langs')).toBeVisible();
+    r = await rows();
+    expect(r.over).toBe(false);
+    expect(r.rows.length).toBe(2);
+    expect(r.rows[0].map(x => x.l)).toEqual(['uk', 'en', 'nl', 'ar', 'zh']);
+    expect(r.rows[1].map(x => x.l)).toEqual(['pl', 'ru']);
+    expect(Math.abs(r.rows[1][0].w - r.rows[1][1].w)).toBeLessThanOrEqual(1);       // they split the row evenly
+    expect(r.rows[1][0].w + r.rows[1][1].w).toBeGreaterThan(w * 0.8);
+  }
+  await page.locator('.langs button[data-l="pl"]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
+  await expect(page.locator('.langs button[data-l="pl"]')).toHaveAttribute('aria-pressed', 'true');
+  const tabs = await page.evaluate(() => [...document.querySelectorAll('.tbar button span')].map(x => x.textContent.trim()));
+  expect(tabs).toEqual(['Eter', 'Biurko', 'Gazeta', 'Felieton', 'Głaski', 'Więcej']);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.tbar button span')].some(x => x.scrollWidth > x.clientWidth + 1))).toBe(false);
+});
+
+test('мови: in Polish the station labels fit their buttons and the first-launch note speaks Polish', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'pl'); } catch (e) {} });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/index.html?app');
+  await page.evaluate(() => window.VV_WELCOME());                                // the suite marks the note as seen, so open it the way the «Що це взагалі таке?» tile does
+  await expect(page.locator('.vvw h2')).toHaveText('Co to w ogóle jest?');
+  await expect(page.locator('.vvw li')).toHaveCount(4);
+  expect(await page.locator('.vvw').textContent()).not.toMatch(/[А-Яа-яЇїІіЄєҐґ]/);
+  await page.locator('.vvw button').click();
+  await expect(page.locator('.vvw')).toHaveCount(0);
+  const r = await page.evaluate(() => ({ cut: [...document.querySelectorAll('.preset')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent), labels: [...document.querySelectorAll('.preset')].map(x => x.lastChild.textContent.trim()), tagline: document.querySelector('.tagline').textContent }));
+  expect(r.cut).toEqual([]);
+  expect(r.labels).toEqual(expect.arrayContaining(['wieści', 'sen', 'pogoda', 'eter', 'miksy', 'walc', 'damy', 'soul', 'diwy', 'muzyka']));
+  expect(r.tagline).toContain('ukraińskim weteranem');
+});
+
 test('переклади: every language of the front page has every string the others have, and none is left empty', async ({ page }) => {
   await page.goto('/index.html');
   const r = await page.evaluate(() => { const j = JSON.parse(document.getElementById('i18n').textContent), langs = Object.keys(j), all = new Set(); langs.forEach(l => Object.keys(j[l]).forEach(k => all.add(k)));
     const out = {}; langs.forEach(l => { out[l] = [...all].filter(k => !(k in j[l]) || !String(j[l][k]).trim()).length; }); return { langs, out, n: all.size }; });
-  expect(r.langs).toEqual(expect.arrayContaining(['en', 'nl', 'ar', 'zh', 'ru']));
+  expect(r.langs).toEqual(['en', 'nl', 'pl', 'ar', 'zh', 'ru']);
   expect(r.n).toBeGreaterThan(1100);
   for (const l of r.langs) expect([l, r.out[l]]).toEqual([l, 0]);
 });

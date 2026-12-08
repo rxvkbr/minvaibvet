@@ -3866,7 +3866,7 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
   var hidtabs=el("div","hidtabs");S.more.insertBefore(hidtabs,mcats);
   function applyUI(){
     if(UI.skin)de.dataset.skin=UI.skin;else delete de.dataset.skin;
-    if(window.VV_SVITLA)window.VV_SVITLA();
+    if(window.VV_SVITLA_TEMA)window.VV_SVITLA_TEMA();
     if(UI.fs)de.dataset.fs=UI.fs;else delete de.dataset.fs;
     de.classList.toggle("calm",!!UI.calm);
     blockOrder().forEach(function(id){var b=byId(BLOCKS,id);b.els().forEach(function(n){if(!n)return;header.appendChild(n);n.classList.toggle("ui-hide",isHidden("blocks",id));});});
@@ -4396,8 +4396,8 @@ html.calm #svitlo,html.mono #svitlo{display:none}
 <script id="svitla-tema-js">
 /* The light half of «Некро-день» and «Некро-мікс» is a separate sheet (vendor/svitla-tema.css, built by tools/svitla-tema.js), fetched only by those
    who pick those skins. It goes last in the document on purpose: its rules weigh the same as the ones they replace, so order decides. */
-window.VV_SVITLA=function(){var s=document.documentElement.dataset.skin;if((s==="nekro-s"||s==="nekro-m")&&!document.getElementById("svitla-tema")){var l=document.createElement("link");l.id="svitla-tema";l.rel="stylesheet";l.href="vendor/svitla-tema.css";document.body.appendChild(l);}};
-window.VV_SVITLA();
+window.VV_SVITLA_TEMA=function(){var s=document.documentElement.dataset.skin;if((s==="nekro-s"||s==="nekro-m")&&!document.getElementById("svitla-tema")){var l=document.createElement("link");l.id="svitla-tema";l.rel="stylesheet";l.href="vendor/svitla-tema.css";document.body.appendChild(l);}};
+window.VV_SVITLA_TEMA();
 </script>
 <script id="numfix">document.addEventListener("input",function(e){var i=e.target;if(!i||i.tagName!=="INPUT"||i.type!=="number")return;var v=i.value;if(v===""&&i.validity&&i.validity.badInput){i.value="";return;}var c=v.replace(/[^0-9.,]/g,"").replace(",",".");if(c!==v)i.value=c;},true);</script>
 </body>

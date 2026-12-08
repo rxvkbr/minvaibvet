@@ -1564,3 +1564,71 @@ test('Ще: the section chips speak the chosen language', async ({ page }) => {
   expect(r.chips).toEqual(['Alles*', 'Sendung', 'Spiele', 'Lesen', 'Nützlich', 'Pult']);
   expect(r.cut).toEqual([]);
 });
+
+/* Досягнення: one shared counter script (vendor/dosiah.js) on every page */
+const achOn = async (page, url = '/kava.html') => { await page.goto(url); if (!(await page.evaluate(() => !!window.VV_ACH))) await page.addScriptTag({ url: '/vendor/dosiah.js' }); await page.waitForFunction(() => !!window.VV_ACH); };
+const ach = (page, id) => page.evaluate(i => { const s = VV_ACH.state(); return i ? s.find(x => x.id === i) : s; }, id);
+const achToasts = page => page.evaluate(() => [...document.querySelectorAll('.vvach-toast')].map(x => x.textContent.trim()));
+
+test('Досягнення: лічильник росте, рівень відкривається на порозі, тост показується один раз', async ({ page }) => {
+  const errs = watch(page);
+  await achOn(page);
+  expect((await ach(page)).map(x => x.id)).toEqual(['radio', 'waves', 'gazeta', 'kolonka', 'btn', 'shch', 'pet', 'vibe']);
+  await page.evaluate(() => VV_ACH.bump('btn', 99));
+  expect(await ach(page, 'btn')).toMatchObject({ n: 99, level: 0, next: 100, levels: [100, 1000, 10000] });
+  expect(await achToasts(page)).toEqual([]);
+  await page.evaluate(() => VV_ACH.bump('btn'));
+  expect(await ach(page, 'btn')).toMatchObject({ n: 100, level: 1, next: 1000 });
+  const t = await achToasts(page);
+  expect(t.length).toBe(1); expect(t[0]).toContain('Кнопки'); expect(t[0]).toContain('Довідка');
+  await page.evaluate(() => VV_ACH.bump('btn'));
+  expect((await achToasts(page)).length).toBe(1);                      // the same level is not announced twice
+  await page.evaluate(() => VV_ACH.bump('shch', 100));                 // three levels at once: one toast, for the highest
+  expect(await ach(page, 'shch')).toMatchObject({ n: 100, level: 3, next: null });
+  const t2 = await achToasts(page);
+  expect(t2.filter(x => x.includes('Щедрик')).length).toBe(1); expect(t2.find(x => x.includes('Щедрик'))).toContain('Медаль');
+  expect(errs).toEqual([]);
+});
+
+test('Досягнення: уже накопичене зараховується тихо', async ({ page }) => {
+  await page.addInitScript(() => { try { if (!localStorage.getItem('pet-strokes')) { localStorage.setItem('pet-strokes', '150'); localStorage.setItem('vibe-total', '12');
+    localStorage.setItem('col-seen', JSON.stringify(['a', 'b', 'c', 'd', 'e', 'f'])); localStorage.setItem('vv-listen-881', '4000'); } } catch (e) {} });
+  await achOn(page);
+  const s = await ach(page), by = id => s.find(x => x.id === id);
+  expect(by('pet')).toMatchObject({ n: 150, level: 2 }); expect(by('vibe')).toMatchObject({ n: 12, level: 1 });
+  expect(by('kolonka')).toMatchObject({ n: 6, level: 1 }); expect(by('radio')).toMatchObject({ n: 4000, level: 1 }); expect(by('waves').n).toBe(1);
+  expect(await achToasts(page)).toEqual([]);                           // nothing to celebrate: it was earned before the page knew how to count
+  await page.evaluate(() => { localStorage.setItem('pet-strokes', '1000'); VV_ACH.bump('btn'); });   // a level reached from now on is announced
+  expect((await achToasts(page)).some(x => x.includes('Гладити') && x.includes('Медаль'))).toBe(true);
+  expect(await page.evaluate(() => [localStorage.getItem('pet-strokes'), localStorage.getItem('vv-listen-881')])).toEqual(['1000', '4000']);   // the old keys are read, never written
+});
+
+test('Досягнення: без сховища сторінка живе', async ({ page }) => {
+  const errs = watch(page);
+  await page.addInitScript(() => { Storage.prototype.getItem = function () { throw new Error('no storage'); }; Storage.prototype.setItem = function () { throw new Error('no storage'); }; });
+  await achOn(page);
+  await page.evaluate(() => { VV_ACH.bump('btn', 3); VV_ACH.listen('news', 10); VV_ACH.seen('щось'); });
+  expect((await ach(page, 'btn')).n).toBe(3);                          // counted for this visit at least
+  expect(errs).toEqual([]);
+});
+
+test('Досягнення: дві сторінки рахують разом', async ({ context }) => {
+  const A = await context.newPage(), B = await context.newPage();
+  await achOn(A); await achOn(B);
+  for (let i = 0; i < 4; i++) { await A.evaluate(() => VV_ACH.bump('btn', 5)); await B.evaluate(() => VV_ACH.bump('btn', 5)); }
+  expect((await ach(A, 'btn')).n).toBe(40); expect((await ach(B, 'btn')).n).toBe(40);   // no increment is lost between the radio frame and a page frame
+});
+
+test('Досягнення: зіпсований запис не ламає й не відкриває рівнів', async ({ page }) => {
+  const errs = watch(page);
+  await page.addInitScript(() => { try { localStorage.setItem('vv-ach', '{"c":{"btn":"x","shch":-5},"st":{"a":1e15,"b":null,"<i>":5},"read":7,"got":"all","peers":[1,2]}'); localStorage.setItem('col-seen', '{oops'); localStorage.setItem('pet-strokes', 'NaN'); } catch (e) {} });
+  await achOn(page);
+  const s = await ach(page);
+  expect(s.every(x => Number.isInteger(x.n) && x.n >= 0 && x.n <= 1e9 && x.level >= 0 && x.level <= 3)).toBe(true);
+  expect(s.find(x => x.id === 'btn').n).toBe(0); expect(s.find(x => x.id === 'shch').n).toBe(0); expect(s.find(x => x.id === 'pet').n).toBe(0);
+  expect(s.find(x => x.id === 'radio').n).toBe(0);                     // an absurd number is rubbish, not thirty years of radio
+  expect(s.every(x => x.level === 0)).toBe(true);
+  await page.evaluate(() => VV_ACH.bump('btn'));
+  expect((await ach(page, 'btn')).n).toBe(1);
+  expect(errs).toEqual([]);
+});

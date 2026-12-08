@@ -1691,6 +1691,7 @@ body[data-st="music"]{--lamp:#ff4fae}
     ctx=new AC();
     master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);
     radioG=ctx.createGain();radioG.gain.value=curve(rvol);radioG.connect(master);
+    window.VV_RADIO_TAP={ctx:ctx,node:radioG};   /* світломузика listens here: the stations only, not the clicks of the interface */
     var len=ctx.sampleRate*2;noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
     var d=noiseBuf.getChannelData(0);for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
     /* shared echo for the interface sounds */
@@ -4334,6 +4335,62 @@ document.addEventListener("click",function(e){
     a.href=ios?"join.html#ios":android?"join.html#android":"join.html";
     a.hidden=false;
   }catch(e){}
+})();
+</script>
+<style id="svitlo-css">
+/* ---------- світломузика: while the radio plays, the page glows in the colour of the station ---------- */
+#svitlo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.6s ease}
+html.svitlo #svitlo{opacity:1}
+html.svitlo body{background-color:transparent}   /* the page lets the light through; its own soft glow at the top stays */
+html.calm #svitlo,html.mono #svitlo{display:none}
+@media (prefers-reduced-motion:reduce){#svitlo{display:none}}
+</style>
+<script id="svitlo-js">
+/* Світломузика. A small canvas stretched under the whole page: four soft patches of light in the colour of the station lamp, each leaning towards one
+   accent of the skin. They drift slowly and breathe with the loudness of the broadcast. The canvas is 96 pixels a side and is redrawn about fifteen times
+   a second, so it costs next to nothing; the browser's own smoothing does the blur. It runs only while the sound is on and the tab is visible, and not
+   at all in «Спокійно», in black and white, or when the system asks for less motion. */
+(function(){
+  var de=document.documentElement,btn=document.getElementById("sound");if(!btn||!document.body)return;
+  var cv=document.createElement("canvas");cv.id="svitlo";cv.width=cv.height=96;cv.setAttribute("aria-hidden","true");document.body.insertBefore(cv,document.body.firstChild);
+  var g=cv.getContext("2d");if(!g)return;
+  var raf=0,last=0,t0=0,an=null,buf=null,lvl=0,base=-1,want=null,wantAt=0,cur=null,offT=0,frames=0,reduce=false;
+  try{reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+  /* centre x, centre y, radius, speed across, speed down, phase — all in shares of the canvas, speeds in radians a second */
+  var SPOTS=[[.28,.26,.66,.17,.11,0],[.74,.3,.58,.12,.19,1.7],[.32,.76,.62,.15,.13,3.1],[.72,.74,.56,.1,.16,4.4]];
+  function rgb(c){g.fillStyle="#000";g.fillStyle=String(c).trim();var v=g.fillStyle,m;   /* the canvas normalises any CSS colour for us */
+    if(v.charAt(0)==="#")return [parseInt(v.substr(1,2),16),parseInt(v.substr(3,2),16),parseInt(v.substr(5,2),16)];
+    m=v.match(/[\d.]+/g)||[0,0,0];return [+m[0],+m[1],+m[2]];}
+  function mix(a,b,k){return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];}
+  function quiet(){return reduce||de.classList.contains("calm")||de.classList.contains("mono");}
+  function palette(now){
+    if(want&&now-wantAt<350)return want;wantAt=now;
+    var cs=getComputedStyle(document.body),lamp=rgb(cs.getPropertyValue("--lamp"));
+    want=[lamp,mix(lamp,rgb(cs.getPropertyValue("--mint")),.45),mix(lamp,rgb(cs.getPropertyValue("--amber")),.45),mix(lamp,rgb(cs.getPropertyValue("--neon")),.5)];
+    return want;}
+  function listen(){
+    if(an)return;try{var T=window.VV_RADIO_TAP;if(!T)return;an=T.ctx.createAnalyser();an.fftSize=128;an.smoothingTimeConstant=.6;T.node.connect(an);buf=new Uint8Array(an.frequencyBinCount);}catch(e){an=null;}}
+  function frame(now){
+    raf=requestAnimationFrame(frame);if(now-last<66)return;last=now;frames++;
+    var t=(now-t0)/1000,W=cv.width,H=cv.height,tg=palette(now),i,s=0,v;
+    if(an){an.getByteFrequencyData(buf);for(i=1;i<12;i++)s+=buf[i];s/=11;base=base<0?s:base+.02*(s-base);
+      v=Math.max(0,Math.min(1,.5+(s-base)/70));lvl+=(v>lvl?.3:.07)*(v-lvl);}   /* loudness against its own recent average: up quickly, down slowly — a breath, never a flash */
+    if(!cur)cur=tg.map(function(c){return c.slice();});
+    g.clearRect(0,0,W,H);
+    for(i=0;i<SPOTS.length;i++){
+      var p=SPOTS[i],x=(p[0]+.2*Math.sin(t*p[3]+p[5]))*W,y=(p[1]+.18*Math.cos(t*p[4]+p[5]*1.3))*H,r=p[2]*W*(1+.1*lvl)*(1+.05*Math.sin(t*.23+i)),c=cur[i]=mix(cur[i],tg[i],.14);
+      var k="rgba("+Math.round(c[0])+","+Math.round(c[1])+","+Math.round(c[2])+",",gr=g.createRadialGradient(x,y,0,x,y,r);
+      gr.addColorStop(0,k+(.36+.22*lvl)+")");gr.addColorStop(.5,k+(.15+.1*lvl)+")");gr.addColorStop(1,k+"0)");
+      g.fillStyle=gr;g.fillRect(0,0,W,H);}
+  }
+  function mark(v){if(de.classList.contains("svitlo")!==v)de.classList.toggle("svitlo",v);}   /* touching classList always wakes the observer below, even when nothing changes */
+  function start(){clearTimeout(offT);offT=0;listen();mark(true);if(!raf){if(!t0)t0=performance.now();raf=requestAnimationFrame(frame);}}
+  function stop(){mark(false);if(!raf||offT)return;offT=setTimeout(function(){offT=0;cancelAnimationFrame(raf);raf=0;lvl=0;g.clearRect(0,0,cv.width,cv.height);},1700);}   /* draws on until it has faded */
+  function sync(){if(btn.getAttribute("aria-pressed")==="true"&&!quiet()&&!document.hidden)start();else stop();}
+  try{new MutationObserver(sync).observe(btn,{attributes:true,attributeFilter:["aria-pressed"]});new MutationObserver(sync).observe(de,{attributes:true,attributeFilter:["class"]});}catch(e){}
+  document.addEventListener("visibilitychange",sync);
+  window.VV_SVITLO={level:function(){return lvl;},frames:function(){return frames;},on:function(){return de.classList.contains("svitlo");}};
+  sync();
 })();
 </script>
 <script id="svitla-tema-js">

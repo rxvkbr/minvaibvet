@@ -351,6 +351,7 @@ html:where([data-skin="nekro-s"]):not(.app) .desknav .dn-h:where(:not(:is(.radio
 :where(html[data-skin="nekro-s"],html[data-skin="nekro-m"] #novyny) .ovl-t:where(:not(:is(.radio,.room,.paper,.letter,.hcard.wide),:is(.radio,.room,.paper,.letter,.hcard.wide) *)){color:var(--ivory,#281e00)}
 :where(html[data-skin="nekro-s"],html[data-skin="nekro-m"] #novyny) .ovl-live:where(:not(:is(.radio,.room,.paper,.letter,.hcard.wide),:is(.radio,.room,.paper,.letter,.hcard.wide) *)){color:var(--mint,#094c42)}
 :where(html[data-skin="nekro-s"],html[data-skin="nekro-m"] #novyny) .ovl-f:where(:not(:is(.radio,.room,.paper,.letter,.hcard.wide),:is(.radio,.room,.paper,.letter,.hcard.wide) *)){background:var(--bakelite,#ede1da)}
+html:where([data-skin="nekro-s"]).svitlo body:where(:not(:is(.radio,.room,.paper,.letter,.hcard.wide),:is(.radio,.room,.paper,.letter,.hcard.wide) *)),html:where([data-skin="nekro-m"]).svitlo body:where(#novyny *):where(:not(:is(.radio,.room,.paper,.letter,.hcard.wide),:is(.radio,.room,.paper,.letter,.hcard.wide) *)){background-color:transparent}
 /* --- by hand --- */
 /* inside an object the words of the theme mean what they mean at night */
 :is(html[data-skin="nekro-s"],html[data-skin="nekro-m"] #novyny) :is(.radio,.room,.paper,.letter,.hcard.wide){--bakelite:#0b0812;--panel:#181026;--panel-edge:#3d2c5c;--ivory:#e8e2d0;--ivory-dim:#9f95b3;--amber:#9be564;--neon:#c77dff;--mint:#7fd4ff;--ink:#0b0812}

@@ -13,7 +13,7 @@
 body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}.top a{text-decoration:none;color:var(--tx);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
 .logo{font:800 20px system-ui}.pro{background:linear-gradient(90deg,var(--acc),var(--gold));color:#1a0d0d;border-radius:8px;padding:2px 7px;font:800 12px system-ui;margin-left:6px;vertical-align:3px}
-.langs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+.langs{margin-inline-start:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
 .lead{color:var(--dim);margin:0 2px 14px}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .sc{background:var(--card);border-radius:16px;overflow:hidden}.sc img{width:100%;display:block;aspect-ratio:5/3;object-fit:cover;background:#111}.sc div{padding:8px 11px}.sc small{color:var(--dim)}
@@ -96,6 +96,36 @@ ru:{
   copied:"Скопировано",
   oNote:"Заказ откроется на GitHub. Андрийко посмотрит сцену, и если скажет «да», ноутбук нарисует её, и она появится здесь. Никаких фото, лиц или настоящих людей: только шары, коробки, стекло, металл и свет.",
   presets:["🧪 Лаборатория","🌅 Закат над морем","🇺🇦 Сине-жёлтая","🐈 Кошачья комната"]
+},
+ar:{
+  ttl:"🎬 مشاهد برومين",
+  lead:"برومين هو متتبّع الأشعة الصغير عندنا. المشاهد لا تُرسم على خوادم الآخرين، بل على حاسوب هيئة التحرير: كل كرة ضوء تُحسب بأمانة.",
+  gT:"هذه قاعة Pro",
+  gS:"تُفتح مشاهد برومين باشتراك Pro للمحاربين القدامى في «رحلة تجريبية» (مقابل دولارات القطط، لا حاجة إلى مال حقيقي).",
+  gGo:"✈️ إلى الرحلة التجريبية",
+  empty:"المعرض فارغ حاليًا: المشاهد الأولى تُعالَج الآن على حاسوب هيئة التحرير.",
+  oT:"اطلب مشهدك",
+  oName:"اسم المشهد",
+  oSend:"أرسل الطلب ↗",
+  oCopy:"انسخ المشهد",
+  copied:"تم النسخ",
+  oNote:"سيُفتح الطلب على GitHub. سيراجع أندرييكو المشهد، وإن قال «نعم» فسيرسمه الحاسوب ويظهر هنا. لا صور ولا وجوه ولا أشخاص حقيقيون: فقط كرات وصناديق وزجاج ومعدن وضوء.",
+  presets:["🧪 مختبر","🌅 غروب فوق البحر","🇺🇦 أزرق وأصفر","🐈 غرفة القطط"]
+},
+zh:{
+  ttl:"🎬 Promin 场景",
+  lead:"Promin 是我们的小小光线追踪器。场景不是在别人的服务器上画的，而是在编辑部的笔记本电脑上：每一个光球都老老实实算出来。",
+  gT:"这是 Pro 厅",
+  gS:"Promin 场景需要在「试飞」里开通老兵 Pro 订阅（用猫币，不需要真钱）。",
+  gGo:"✈️ 去试飞",
+  empty:"画廊还是空的：第一批场景正在编辑部的笔记本电脑上渲染。",
+  oT:"订一个自己的场景",
+  oName:"场景名称",
+  oSend:"发送订单 ↗",
+  oCopy:"复制场景",
+  copied:"已复制",
+  oNote:"订单会在 GitHub 上打开。安德里伊科会看一下场景，如果他说「行」，笔记本电脑就把它画出来，它会出现在这里。不要照片、人脸或真人：只要球、盒子、玻璃、金属和光。",
+  presets:["🧪 实验室","🌅 海上日落","🇺🇦 蓝黄","🐈 猫的房间"]
 }};
 var PRE=[
 "size 1200 720\nsamples 64\nbounces 8\ncamera  0 1.6 -6   0 0.7 0   40\nsky     0.02 0.02 0.04   0.05 0.04 0.06\nmaterial floor  diffuse 0.55 0.5 0.45\nmaterial gold   metal   0.95 0.75 0.35  0.05\nmaterial glass  glass   1 1 1  1.5\nmaterial lamp   light   1.0 0.6 0.3  8\nplane   0  floor\nsphere -1.2 0.8 0.5  0.8  gold\nsphere  0.6 0.7 -0.4 0.7  glass\nsphere  0 3 -1  0.5  lamp",
@@ -106,8 +136,8 @@ var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN=L
 function T(k){return TX[LN][k];}
 function isPro(){try{return localStorage.getItem("polit-vet")==="1";}catch(e){return false;}}
 var list=[];
-function paint(){document.documentElement.lang=LN;$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});
+function paint(){document.documentElement.lang=LN;document.documentElement.dir=LN==="ar"?"rtl":"ltr";$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});
   var pro=isPro();$("gate").hidden=pro;$("order").hidden=!pro;$("gT").textContent=T("gT");$("gS").textContent=T("gS");$("gGo").textContent=T("gGo");
   var G=$("gal");G.innerHTML="";
   if(!list.length){var e=document.createElement("div");e.className="empty";e.textContent=T("empty");G.appendChild(e);}

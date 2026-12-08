@@ -12,7 +12,7 @@
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.45 -apple-system,Inter,system-ui,sans-serif}
 body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}.top a{text-decoration:none;color:var(--tx);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
-.logo{font:800 19px system-ui}.langs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+.logo{font:800 19px system-ui}.langs{margin-inline-start:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
 .lead{color:var(--dim);margin:0 2px 12px}
 .room{position:relative;background:radial-gradient(ellipse at 50% 30%,#1f2a44,#0d1016 75%);border-radius:24px;padding:10px;overflow:hidden}
 .room svg{width:100%;display:block}
@@ -117,6 +117,48 @@ ru:{
   verbs:["Срочно осудить","Выразить глубокую обеспокоенность по поводу","Создать межведомственную комиссию по","Перенести на после отпуска","Принять в первом чтении","Выдать каждому гражданину"],
   objs:["нехватку кофе три в одном","очереди к окну №4","тишину после сирены","отпуск, обещанный законом","котов на тёплых остановках","совещание, которое могло быть письмом","мивину с острым соусом","справку с первого раза","объятия без справки","корову, пересёкшую линию огородов"],
   lines:["Предлагаю добавить пункт о печенье.","Мур.","Тракторная делегация воздерживается от комментариев.","Ласточки летят домой. Мы тоже.","А можно это письмом?","Я лишь напомню о кофе.","Коллеги, давайте к сути. Суть — в кофе.","Корова против, потому что понедельник.","Беру слово. Молчу.","Кот лёг на микрофон."]
+},
+ar:{
+  ttl:"🇺🇳 مجلس أمن الفايب",
+  lead:"طاولة مفاوضات خاصة في غرفة الاجتماعات. أربعة أعضاء دائمين يجتمعون بلا انقطاع، من 05:45 وإلى أن يُطلب منهم المغادرة. حق النقض للقط وحده: يستلقي على الوثيقة ببساطة.",
+  names:["القط","البقرة","الجرّار","السنونو"],
+  no:"الجلسة رقم {n} · جدول الأعمال",
+  yes:"مع",
+  nay:"ضد",
+  abs:"امتنع",
+  veto:"فيتو (استلقى على الورقة)",
+  passed:"✅ اعتُمد القرار رقم {n}",
+  failed:"❌ لم يُعتمد",
+  vetoed:"🐾 عطّله فيتو القط",
+  mine:"📝 اطرح مسألتك",
+  pause:"⏸ استراحة قهوة",
+  resume:"▶ واصل الجلسة",
+  hLog:"سجل القرارات",
+  note:"سخرية. مجلس أمن الفايب وأعضاؤه وقراراته من الخيال. أي تشابه مع مجالس حقيقية مصادفة، لكنه مرغوب.",
+  verbs:["الإدانة العاجلة لـ","الإعراب عن بالغ القلق إزاء","إنشاء لجنة مشتركة بين الوزارات بشأن","التأجيل إلى ما بعد الإجازة:","الإقرار في القراءة الأولى:","منح كل مواطن"],
+  objs:["نقص القهوة ثلاثة في واحد","الطوابير أمام الشباك رقم 4","الصمت بعد صافرة الإنذار","الإجازة التي وعد بها القانون","القطط في المواقف الدافئة","الاجتماع الذي كان يمكن أن يكون رسالة","الميفينا بالصلصة الحارة","الشهادة من أول مرة","العناق بلا شهادة","البقرة التي عبرت خط الحدائق"],
+  lines:["أقترح إضافة بند عن البسكويت.","مياو.","وفد الجرّارات يمتنع عن التعليق.","السنونو يعود إلى البيت. ونحن أيضًا.","ألا يمكن إرسال هذا برسالة؟","أذكّر فقط بالقهوة.","أيها الزملاء، لندخل في الجوهر. الجوهر في القهوة.","البقرة ضد، لأنه يوم الاثنين.","آخذ الكلمة. وأصمت.","القط استلقى على الميكروفون."]
+},
+zh:{
+  ttl:"🇺🇳 氛围安全理事会",
+  lead:"会议室里单独的一张谈判桌。四个常任理事不间断开会，从 05:45 一直到被请出去。只有猫有否决权：它直接趴在文件上。",
+  names:["猫","奶牛","拖拉机","燕子"],
+  no:"第 {n} 次会议 · 议程",
+  yes:"赞成",
+  nay:"反对",
+  abs:"弃权",
+  veto:"否决（趴在了纸上）",
+  passed:"✅ 第 {n} 号决议通过",
+  failed:"❌ 未通过",
+  vetoed:"🐾 被猫的否决权拦下",
+  mine:"📝 提出自己的议题",
+  pause:"⏸ 咖啡休息",
+  resume:"▶ 继续开会",
+  hLog:"决议记录",
+  note:"讽刺作品。氛围安全理事会及其成员和决议均属虚构。与现实中的理事会如有雷同，纯属巧合，但我们乐见其成。",
+  verbs:["紧急谴责","深表关切：","成立跨部门委员会，研究","推迟到休假之后：","一读通过","发给每位公民"],
+  objs:["三合一咖啡短缺","4号窗口前的队伍","警报之后的寂静","法律承诺的休假","温暖车站里的猫","本可以写成一封信的会议","加辣酱的方便面","一次就办成的证明","不需要证明的拥抱","越过菜园线的奶牛"],
+  lines:["我提议加一条关于饼干的。","喵。","拖拉机代表团不予置评。","燕子飞回家。我们也是。","这事不能发封信吗？","我只提醒一下咖啡。","各位同事，说重点。重点在咖啡。","奶牛反对，因为今天是星期一。","我要发言。我沉默。","猫趴在了麦克风上。"]
 }};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN=LN==="ru"?"uk":"en";
 function T(k,v){var x=TX[LN][k];if(v&&typeof x==="string")for(var q in v)x=x.split("{"+q+"}").join(v[q]);return x;}
@@ -162,9 +204,9 @@ function beat(){if(paused||!cur)return;
 function paintLog(){var L=$("log");L.innerHTML="";log.slice(0,12).forEach(function(e){var li=document.createElement("li");li.textContent="№ "+e.n+": "+e.t;var s=document.createElement("small");s.textContent="#"+e.m;li.appendChild(s);L.appendChild(li);});}
 $("pause").onclick=function(){paused=!paused;this.textContent=paused?T("resume"):T("pause");if(paused)$("bub").setAttribute("opacity","0");tap("tick");};
 $("mine").onclick=function(){var X=TX[LN],q=prompt(X.mine,pick(X.verbs)+" "+pick(X.objs));if(!q)return;newItem(q.slice(0,90));tap("light");};
-function paint(){document.documentElement.lang=LN;$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");$("mine").textContent=T("mine");$("pause").textContent=paused?T("resume"):T("pause");
+function paint(){document.documentElement.lang=LN;document.documentElement.dir=LN==="ar"?"rtl":"ltr";$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");$("mine").textContent=T("mine");$("pause").textContent=paused?T("resume"):T("pause");
   $("hLog").textContent=T("hLog");$("note").textContent=T("note");drawStage();if(cur){$("aNo").textContent=T("no",{n:meet});paintVotes();}paintLog();
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();newItem();};L.appendChild(b);});}
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();newItem();};L.appendChild(b);});}
 paint();newItem();clock=setInterval(beat,1700);
 window.VV_RADBEZ={state:function(){return {meet:meet,resN:resN,cur:cur};}};
 })();

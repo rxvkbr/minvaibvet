@@ -2912,37 +2912,73 @@ const w5Left = (page, l, skip) => page.evaluate(([l, skip]) => { const bad = l =
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentElement; if (!p || p.closest(OUT)) continue; if (bad.test(n.nodeValue)) out.push(n.nodeValue.trim().slice(0, 70)); }
   for (const e of document.querySelectorAll('[aria-label],[aria-valuetext],[title],[placeholder],[alt]')) { if (e.closest(OUT)) continue; for (const a of ['aria-label', 'aria-valuetext', 'title', 'placeholder', 'alt']) { const v = e.getAttribute(a); if (v && bad.test(v)) out.push(a + '=' + v.slice(0, 70)); } }
   if (bad.test(document.title)) out.push('title=' + document.title); return [...new Set(out)]; }, [l, skip || '']);
-/* per page: a heading to pin, its Ukrainian and English, what to press so the scripts write their texts too, and where the way back points in Arabic (to the right) */
+/* per page: a heading to pin, its Ukrainian and English, what to press so the scripts write their texts too, and where the way back points in Arabic (to the right);
+   menu: the languages are one drop-down list instead of eight buttons — the kaleidoscope keeps every touch target at 44 px and fits one screen */
+const w5NoCam = page => page.addInitScript(() => { try { Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new Error('no camera')) }, configurable: true }); } catch (e) {} });
 const W5 = {
   shi: { h: '.logo', uk: '🤝 ШІ-перемовини', en: '🤝 AI talks', skip: '.m .t, .m .x', back: () => getComputedStyle(document.querySelector('.top a')).transform.startsWith('matrix(-1') ? '→' : '←', act: async page => { await page.waitForTimeout(400); } },
-  kaleidoskop: { h: 'h1', uk: 'Калейдоскоп', en: 'Kaleidoscope', back: () => document.getElementById('back').textContent.trim()[0], act: async page => { for (let i = 0; i < 14; i++) await page.locator('#pads button').nth(i % 8).click(); await page.locator('#disc').click(); await page.locator('#necro').click(); await page.locator('#more').click(); await page.waitForTimeout(150); } },
+  kaleidoskop: { h: 'h1', uk: 'Калейдоскоп', en: 'Kaleidoscope', menu: true, back: () => document.getElementById('back').textContent.trim()[0], act: async page => { for (let i = 0; i < 14; i++) await page.locator('#pads button').nth(i % 8).click(); await page.locator('#disc').click(); await page.locator('#necro').click(); await page.locator('#more').click(); await page.waitForTimeout(150); } },
   dudka: { h: '#ih', uk: 'Курити цифрову дудку', en: 'Smoking the digital pipe', back: () => document.getElementById('back').textContent.trim()[0], act: async page => { if (await page.locator('#intro').isVisible()) { await page.locator('#go').click(); await page.waitForTimeout(400); if (await page.locator('#intro').isVisible()) await page.locator('#nomic').click(); }
       await page.locator('#blow').dispatchEvent('pointerdown'); await page.waitForTimeout(250); await page.locator('#blow').dispatchEvent('pointerup'); await page.waitForTimeout(150); } },
+  /* the coupon: every drink, the barista's screen, and what leaves the page — the saved picture and the shared text */
+  kava: { h: 'h1', uk: 'Талон на безкоштовну каву', en: 'A coupon for a free coffee', back: () => document.getElementById('back').textContent.trim()[0],
+    act: async page => { await page.fill('#who', 'Олена'); for (const v of ['ESP', 'AMR', 'LAT', 'FLW', '3V1', 'TEA', 'CAP']) { await page.selectOption('#what', v); await page.locator('#showb').click(); await page.locator('#close').click(); }
+      await page.fill('#who', ''); await page.locator('#showb').click(); await page.locator('#close').click(); await page.locator('#new').click(); },
+    more: async (page, l) => { const UA = /МІНВАЙБКЕТ|Мінвайбкет|світі|українц|Пригостиш|безкоштовну/;      // words only Ukrainian has: «Талон» is Russian too
+      await page.evaluate(() => { window.__ft = []; window.__sh = null; const f = CanvasRenderingContext2D.prototype.fillText; if (!f.__spy) { const g = function (t, x) { window.__ft.push({ t: String(t), x, dir: this.direction, w: this.canvas.width, mw: this.measureText(String(t)).width }); return f.apply(this, arguments); }; g.__spy = 1; CanvasRenderingContext2D.prototype.fillText = g; }
+        navigator.canShare = () => false; navigator.share = d => { window.__sh = d; return Promise.resolve(); }; });
+      await page.locator('#share').click(); await page.waitForFunction(() => window.__sh && window.__ft.length > 5);
+      const r = await page.evaluate(() => ({ ft: window.__ft.filter(x => x.w === 900), sh: window.__sh })), out = [];
+      for (const x of r.ft) { if (UA.test(x.t)) out.push('на картинці: ' + x.t.slice(0, 40)); if (x.mw > 722) out.push('рядок ширший за талон: ' + Math.round(x.mw) + ' ' + x.t.slice(0, 24)); if (l === 'ar' && /[\u0600-\u06FF]/.test(x.t) && !(x.dir === 'rtl' && x.x > 450)) out.push('арабський рядок не від правого краю: ' + x.t.slice(0, 30) + ' ' + x.dir + ' ' + x.x); }
+      if (UA.test(r.sh.title + ' ' + r.sh.text)) out.push('поділитися: ' + r.sh.title + ' | ' + r.sh.text);
+      const g = await page.evaluate(() => { const q = document.querySelector('.stamp').getBoundingClientRect(); return { stamp: (q.left + q.right) / 2 > innerWidth / 2 ? 'right' : 'left', barista: getComputedStyle(document.getElementById('tbarista')).direction }; });
+      if (g.stamp !== (l === 'ar' ? 'left' : 'right')) out.push('печатка з того боку, звідки починається текст'); if (g.barista !== 'ltr') out.push('рядок для баристи не зліва направо'); return out; } },
+  /* the two conductors: no camera in the test, so both fall back to the pointer and say so */
+  dyryhent: { h: '#intro h1', uk: 'Безкінечний диригент', en: 'Endless Conductor', fresh: true, back: () => document.getElementById('back').textContent.trim()[0], init: w5NoCam,
+    act: async page => { await page.locator('#start').click(); await page.waitForTimeout(250); for (const id of ['#key', '#mode', '#arp', '#auto']) await page.locator(id).click(); },
+    more: async (page, l) => { const out = await page.evaluate(() => [...document.querySelectorAll('#forms button')].filter(b => { b.scrollIntoView({ inline: 'center', block: 'nearest' }); const q = b.getBoundingClientRect(); return !(q.width && q.left >= 0 && q.right <= innerWidth); }).map(b => 'кнопка форми руки за краєм: ' + b.textContent));
+      if (l !== 'en') return out; await page.waitForTimeout(3600); return out.concat((await page.locator('#msg').isVisible()) ? ['повідомлення про камеру не сховалося: ' + await page.locator('#msg').textContent()] : []); } },
+  maestro: { h: '#intro h1', uk: 'Маестро', en: 'Maestro', fresh: true, back: () => document.getElementById('back').textContent.trim()[0], init: w5NoCam,
+    act: async (page, l) => { await page.evaluate(() => { window.__ft = []; const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t) { if (window.__ft.length < 400) window.__ft.push(String(t)); return f.apply(this, arguments); }; });
+      await page.locator('#startc').click(); await page.waitForTimeout(250);
+      for (let i = 0; i < (l === 'en' ? 66 : 6); i++) { await page.keyboard.press('Space'); await page.waitForTimeout(25); }      // the whole Ode once, in English: the applause screen has texts of its own
+      if (l === 'en') await page.locator('#bravo').waitFor({ state: 'visible', timeout: 9000 }).catch(() => {}); else await page.waitForTimeout(200); },
+    more: async (page, l) => { const want = { en: 'Violas', nl: 'Altviolen', de: 'Bratschen', pl: 'Altówki', ru: 'Альты', ar: 'الفيولات', zh: '中提琴' }[l], ft = await page.evaluate(() => window.__ft), out = [];
+      if (!ft.includes(want)) out.push('оркестр на полотні без «' + want + '»: ' + [...new Set(ft)].slice(0, 9).join(', ')); if (ft.includes('Альти')) out.push('на полотні лишилися «Альти»');
+      if (l === 'en' && !(await page.locator('#bravo').isVisible())) out.push('твір не дограно'); return out; } },
 };
 for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: ' + file + ' говорить усіма вісьмома мовами, і мова міняється на місці', async ({ page }) => {
   test.setTimeout(150000);
   const errs = []; page.on('pageerror', e => errs.push(String(e)));
   await standInBroker([page]);
   await page.setViewportSize({ width: 320, height: 640 });
+  if (P.init) await P.init(page);
+  const LAB = c => ({ ar: 'ع', zh: '中' }[c] || c.toUpperCase());
+  const mova = P.menu ? { labels: () => page.locator('select.vv-mova option').allTextContents(), now: () => page.locator('select.vv-mova').evaluate(s => s.options[s.selectedIndex].textContent), pick: c => page.selectOption('select.vv-mova', c),
+      shape: () => page.locator('select.vv-mova').evaluate(s => { const q = s.getBoundingClientRect(); return q.width >= 44 && q.height >= 44 ? 0 : 1; }) }
+    : { labels: () => page.locator('.vv-mova button').allTextContents(), now: () => page.locator('.vv-mova button[aria-pressed="true"]').textContent(), pick: c => page.locator('.vv-mova button', { hasText: LAB(c) }).click(),
+      shape: () => page.evaluate(() => { const b = [...document.querySelectorAll('.vv-mova button')].map(x => Math.round(x.getBoundingClientRect().top)); return Math.max(...b) - Math.min(...b); }) };
   await page.goto('/' + file + '.html');
   for (const l of W5_ALL) {
     await page.evaluate(x => { localStorage.setItem('lang', x); }, l); await page.reload();
-    await P.act(page);
+    await P.act(page, l);
     expect(await w5Left(page, l, P.skip), file + ' ' + l + ': лишилось українською').toEqual([]);
+    if (P.more) expect(await P.more(page, l), file + ' ' + l).toEqual([]);
     expect(await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir]), file + ' ' + l).toEqual([l, l === 'ar' ? 'rtl' : 'ltr']);
-    expect(await page.locator('.vv-mova button').allTextContents(), file).toEqual(['UK', 'EN', 'NL', 'DE', 'PL', 'RU', 'ع', '中']);
-    await expect(page.locator('.vv-mova button[aria-pressed="true"]')).toHaveText({ ar: 'ع', zh: '中' }[l] || l.toUpperCase());
+    expect(await mova.labels(), file).toEqual(['UK', 'EN', 'NL', 'DE', 'PL', 'RU', 'ع', '中']);
+    expect(await mova.now(), file + ' ' + l + ': позначено обрану мову').toBe(LAB(l));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), file + ' ' + l + ': не ширшає').toBeLessThanOrEqual(0);
-    expect(await page.evaluate(() => { const b = [...document.querySelectorAll('.vv-mova button')].map(x => Math.round(x.getBoundingClientRect().top)); return Math.max(...b) - Math.min(...b); }), file + ' ' + l + ': кнопки мов в один рядок').toBe(0);
+    expect(await mova.shape(), file + ' ' + l + (P.menu ? ': список мов не менший за 44 px' : ': кнопки мов в один рядок')).toBe(0);
     expect(await page.evaluate(P.back), file + ' ' + l + ': куди показує «назад»').toBe(l === 'ar' ? '→' : '←');
     if (l === 'ar') expect(await page.evaluate(() => { const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentElement; if (!p || !/[\u0600-\u06FF]/.test(n.nodeValue)) continue; const s = getComputedStyle(p).letterSpacing; if (s !== 'normal' && parseFloat(s) !== 0) out.push(n.nodeValue.trim().slice(0, 30) + ' ' + s); } return out; }), file + ': арабські літери не розсунуто').toEqual([]);
   }
-  await page.locator('.vv-mova button', { hasText: 'EN' }).click();                  // on the spot, no reload: English, back to Ukrainian exactly as written, then German
+  if (P.fresh) await page.reload();                                                  // a full-screen instrument keeps its language buttons on the intro card
+  await mova.pick('en');                                                             // on the spot, no reload: English, back to Ukrainian exactly as written, then German
   await expect(page.locator(P.h)).toHaveText(P.en);
-  await page.locator('.vv-mova button', { hasText: 'UK' }).click();
+  await mova.pick('uk');
   await expect(page.locator(P.h)).toHaveText(P.uk);
   expect(await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, localStorage.getItem('lang')])).toEqual(['uk', 'ltr', 'uk']);
-  await page.locator('.vv-mova button', { hasText: 'DE' }).click();
+  await mova.pick('de');
   await expect(page.locator(P.h)).not.toHaveText(P.uk); expect(await w5Left(page, 'de', P.skip)).toEqual([]);
   expect(await page.evaluate(() => { const D = JSON.parse(document.getElementById('i18n').textContent), k = l => Object.keys(D[l]).sort().join('\n'); return Object.keys(D).every(l => k(l) === k('en')) ? Object.keys(D).sort().join() : 'ключі різняться'; })).toBe('ar,de,en,nl,pl,ru,zh');
   expect(errs).toEqual([]);

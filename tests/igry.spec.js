@@ -1920,3 +1920,72 @@ test('Нагороди: ім’я пам’ятається, файл має н�
   expect(dl2.suggestedFilename()).toBe('hramota-minvaibvet-shch.png');
   expect(await page.locator('#nm').getAttribute('maxlength')).toBe('40');
 });
+
+/* Досягнення на спарених пристроях: the same pairing as Котобанк, the counters ride in its sealed snapshot */
+const achPut = (page, slot, legacy) => page.evaluate(([s, l]) => { localStorage.removeItem('vv-ach-seeded'); localStorage.setItem('vv-ach:w5', JSON.stringify(s)); /* as if counted before: the next page notes the levels quietly */ for (const k in l) localStorage.setItem(k, l[k]); }, [slot, legacy || {}]);
+const pairBanks = async (A, B) => {
+  await A.goto('/kotobank.html'); await B.goto('/kotobank.html');
+  await A.locator('#syShow').click();
+  const code = await A.locator('#syncBox .code').textContent();
+  await B.locator('#syEnter').click(); await B.locator('#syIn').fill(code); await B.locator('#syGo').click();
+  await expect.poll(() => B.evaluate(() => VV_KOTOSYNC.status().devices)).toBe(2);
+  await expect.poll(() => A.evaluate(() => VV_KOTOSYNC.status().devices)).toBe(2);
+};
+
+test('Досягнення: два спарені пристрої бачать суму, повторний обмін нічого не додає', async ({ browser }) => {
+  const ctxA = await browser.newContext(), ctxB = await browser.newContext(), A = await ctxA.newPage(), B = await ctxB.newPage();
+  const errs = []; for (const p of [A, B]) p.on('pageerror', e => errs.push(String(e)));
+  await standInBroker([A, B]);
+  await A.goto('/privacy.html'); await B.goto('/privacy.html');
+  await achPut(A, { c: { btn: 60, shch: 2 }, st: { news: 1800 }, read: ['a1', 'b2'], got: {} });
+  await achPut(B, { c: { btn: 70, shch: 3 }, st: {}, read: ['b2', 'c3'], got: {} }, { 'vv-listen-881': '2400', 'pet-strokes': '8', 'col-seen': '["k1","k2"]' });
+  await pairBanks(A, B);
+  const sum = p => p.evaluate(() => { const s = VV_ACH.state(), o = {}; s.forEach(x => { o[x.id] = x.n; }); return o; });
+  const both = { radio: 4200, waves: 2, gazeta: 3, kolonka: 2, btn: 130, shch: 5, pet: 8, vibe: 0 };
+  await expect.poll(() => sum(A).then(o => ({ ...o, btn: o.btn >= 130 ? 130 : o.btn }))).toEqual(both);     // A's own presses in the bank keep adding to btn; the rest is exact
+  await expect.poll(() => sum(B).then(o => ({ ...o, btn: o.btn >= 130 ? 130 : o.btn }))).toEqual(both);
+  expect(await achToasts(A)).toEqual([]); expect(await achToasts(B)).toEqual([]);                           // a level reached through the other device's share comes quietly
+  expect(await A.evaluate(() => VV_ACH.state().find(x => x.id === 'btn').got)).toBe(1);                    // …but it is reached
+  const before = [await sum(A), await sum(B)];
+  await A.evaluate(() => VV_KOTOSYNC.touch()); await B.evaluate(() => VV_KOTOSYNC.touch());                // a second exchange
+  await A.reload(); await B.reload();                                                                      // and a third, from scratch: the retained snapshots arrive again
+  await expect.poll(() => A.evaluate(() => VV_KOTOSYNC.status().online)).toBe(true);
+  await A.waitForTimeout(1500);
+  expect(await sum(A)).toEqual(before[0]); expect(await sum(B)).toEqual(before[1]);
+  await A.goto('/dosiahnennia.html');                                                                      // the achievements page says so, and exchanges too
+  await expect(A.locator('#sync')).toContainText('Спарено пристроїв: 2');
+  await B.evaluate(() => VV_ACH.bump('shch', 7));
+  await expect(A.locator('.ach[data-id="shch"] .n')).toHaveText('12');
+  expect(errs).toEqual([]);
+  await ctxA.close(); await ctxB.close();
+});
+
+test('Досягнення: пристрій зі старою версією, що не знає про досягнення, спарюється як раніше', async ({ browser }) => {
+  const ctxA = await browser.newContext(), ctxB = await browser.newContext(), A = await ctxA.newPage(), B = await ctxB.newPage();
+  const errs = []; for (const p of [A, B]) p.on('pageerror', e => errs.push(String(e)));
+  await standInBroker([A, B]);
+  await B.route('**/vendor/dosiah.js', r => r.fulfill({ contentType: 'application/javascript', body: '/* an older app: no achievements here */' }));
+  await A.goto('/privacy.html'); await achPut(A, { c: { btn: 60, shch: 2 }, st: {}, read: [], got: {} });
+  await pairBanks(A, B);
+  expect(await B.evaluate(() => typeof window.VV_ACH)).toBe('undefined');
+  expect((await ach(A, 'shch')).n).toBe(2);                                                                // nothing arrives from a device that counts nothing
+  expect(await A.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('vv-ach-peers') || '{}')).length)).toBe(0);
+  expect(errs).toEqual([]);
+  await ctxA.close(); await ctxB.close();
+});
+
+test('Досягнення: чужий знімок зливається, а сміття в ньому нічого не дає', async ({ page }) => {
+  const errs = watch(page);
+  await achOn(page);
+  const r = await page.evaluate(() => { const n = () => { const o = {}; VV_ACH.state().forEach(x => { o[x.id] = x.n; }); return o; }, out = [];
+    out.push(VV_ACH.absorb({ c: { btn: 1e15, shch: -3 }, st: { x: 'y' }, read: 'z', col: 7, pet: 'NaN', vibe: {} }, 'aaaaaaaa'), n().btn);   // rubbish: nothing
+    out.push(VV_ACH.absorb({ c: { btn: 5 } }, 'not a device'), VV_ACH.absorb({ c: { btn: 5 } }, VV_ACH.device()), VV_ACH.absorb(null, 'aaaaaaaa'), n().btn);   // no such device; myself; nothing at all
+    out.push(VV_ACH.absorb({ c: { btn: 5, shch: 1 }, st: { news: 90 }, read: ['a1'], col: ['k1'], pet: 4, vibe: 2 }, 'bbbbbbbb'), JSON.stringify(n()));
+    out.push(VV_ACH.absorb({ c: { btn: 5, shch: 1 }, st: { news: 90 }, read: ['a1'], col: ['k1'], pet: 4, vibe: 2 }, 'bbbbbbbb'), VV_ACH.absorb({ c: { btn: 3 } }, 'bbbbbbbb'), n().btn);   // the same again, then an older one: no change
+    out.push(VV_ACH.absorb({ c: { btn: 9 } }, 'bbbbbbbb'), n().btn, JSON.stringify(VV_ACH.snapshot()));                                       // a newer one: the difference only; my own snapshot carries none of it
+    return out; });
+  expect(r).toEqual([false, 0, false, false, false, 0, true, '{"radio":90,"waves":1,"gazeta":1,"kolonka":1,"btn":5,"shch":1,"pet":4,"vibe":2}', false, false, 5, true, 9,
+    '{"v":1,"c":{"btn":0,"shch":0},"st":{},"read":[],"col":[],"pet":0,"vibe":0}']);
+  expect(await achToasts(page)).toEqual([]);
+  expect(errs).toEqual([]);
+});

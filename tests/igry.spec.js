@@ -1632,3 +1632,41 @@ test('Досягнення: зіпсований запис не ламає й �
   expect((await ach(page, 'btn')).n).toBe(1);
   expect(errs).toEqual([]);
 });
+
+/* a real press: a button with a child at the top-left corner, a plain block under it; inside an open modal dialog if the page shows one */
+const pressProbe = page => page.evaluate(() => { const host = document.querySelector('dialog[open]') || document.body, d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:0;top:0;width:60px;z-index:2147483647';
+  d.innerHTML = '<button type="button" id="vvt-b" style="display:block;width:60px;height:60px;padding:0"><span style="display:block;width:60px;height:60px">т</span></button><div id="vvt-n" style="width:60px;height:60px;background:#888"></div>';
+  host.appendChild(d); });
+const btnN = page => page.evaluate(() => VV_ACH.state().find(x => x.id === 'btn').n);
+
+test('Досягнення: натискання рахується на кожній сторінці', async ({ page }) => {
+  test.setTimeout(240000);
+  const errs = watch(page), fs = require('fs'), path = require('path');
+  const pages = fs.readdirSync(path.join(__dirname, '..')).filter(f => f.endsWith('.html')).sort();
+  expect(pages.length).toBeGreaterThanOrEqual(39);
+  const bad = [];
+  for (const pg of pages) {
+    await page.goto('/' + pg);
+    if (!(await page.evaluate(() => !!window.VV_ACH))) { bad.push(pg + ': no script'); continue; }
+    await pressProbe(page);
+    const before = await btnN(page);
+    await page.mouse.click(30, 30);                                    // lands on the button's child: a press
+    await page.mouse.click(30, 90);                                    // lands on a plain block: not a press
+    await page.evaluate(() => document.getElementById("vvt-b").click());  // a click made by a script is nobody's finger
+    await page.waitForTimeout(550);
+    const n = (await btnN(page)) - before;
+    if (n !== 1) bad.push(pg + ': counted ' + n);
+  }
+  expect(bad).toEqual([]);
+  expect(errs).toEqual([]);
+});
+
+test('Досягнення: швидкі натискання не губляться, коли сторінку закривають', async ({ page }) => {
+  await page.goto('/kava.html');
+  await pressProbe(page);
+  const before = await btnN(page);
+  for (let i = 0; i < 25; i++) await page.mouse.click(30, 30);
+  await page.goto('/merch.html');                                      // left at once, before the counter had its pause to write
+  expect((await btnN(page)) - before).toBe(25);
+});

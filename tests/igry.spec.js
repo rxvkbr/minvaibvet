@@ -2197,3 +2197,67 @@ test('кружечки: нові підписи перекладені всім�
     expect(got.filter(x => x.cut).map(x => x.t), l + ': підпис лізе на сусідній кружечок').toEqual([]);   // a circle is 70 wide with 14 between
   }
 });
+
+/* ---------- Вигляд: світломузика ---------- */
+const lightShow = page => page.evaluate(() => { const e = document.getElementById('svitlo'); if (!e) return null; const st = getComputedStyle(e);
+  let ink = 0, hue = [0, 0, 0]; try { const d = e.getContext('2d').getImageData(0, 0, e.width, e.height).data; for (let i = 0; i < d.length; i += 4) { ink += d[i + 3]; hue[0] += d[i] * d[i + 3]; hue[1] += d[i + 1] * d[i + 3]; hue[2] += d[i + 2] * d[i + 3]; } hue = hue.map(v => Math.round(v / (ink || 1))); } catch (x) {}
+  return { on: document.documentElement.classList.contains('svitlo'), shown: st.display !== 'none', opacity: +st.opacity, behind: +st.zIndex < 0, fixed: st.position, ptr: st.pointerEvents, ink, hue, sig: hue.join(',') + '/' + ink, body: getComputedStyle(document.body).backgroundColor }; });
+
+test('світломузика: мовчить без звуку, світиться й плаває зі звуком, гасне з вимкненням', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/index.html?app');
+  let s = await lightShow(page);
+  expect(s).toMatchObject({ on: false, opacity: 0, fixed: 'fixed', ptr: 'none', behind: true, ink: 0 });   // a layer behind the page that takes no taps and paints nothing yet
+  await soundOn(page);
+  await expect.poll(async () => (await lightShow(page)).opacity, { timeout: 8000 }).toBeGreaterThan(.95);
+  s = await lightShow(page);
+  expect(s.on).toBe(true); expect(s.ink).toBeGreaterThan(50000);                                         // there is light on it
+  expect(s.body).toMatch(/rgba\(.*,\s*0\)|transparent/);                                                  // and the page background lets it through
+  await page.waitForTimeout(1500);
+  expect((await lightShow(page)).sig).not.toBe(s.sig);                                                    // it drifts
+  await page.locator('#sound').click();
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(async () => (await lightShow(page)).opacity, { timeout: 8000 }).toBe(0);
+  expect((await lightShow(page)).on).toBe(false);
+  await expect.poll(async () => (await lightShow(page)).body).not.toMatch(/rgba\(.*,\s*0\)|transparent/);   // the page is solid again
+  const idle = await page.evaluate(() => window.VV_SVITLO.frames()); await page.waitForTimeout(2600);
+  expect(await page.evaluate(() => window.VV_SVITLO.frames()) - idle).toBeLessThanOrEqual(1);              // and it stops drawing: no work while the radio is silent
+  expect(errs).toEqual([]);
+});
+
+test('світломузика: бере колір станції й дихає в такт ефіру', async ({ page }) => {
+  await page.goto('/index.html?app');
+  await soundOn(page);
+  await expect.poll(async () => (await lightShow(page)).opacity, { timeout: 8000 }).toBeGreaterThan(.95);
+  const far = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  const main = (await lightShow(page)).hue;
+  await page.locator('.preset[data-s="akva"]').click();                                                   // 97.7: a green lamp
+  await expect.poll(async () => far((await lightShow(page)).hue, main), { timeout: 8000 }).toBeGreaterThan(60);
+  await expect.poll(async () => { const h = (await lightShow(page)).hue; return h[1] - h[0]; }, { timeout: 8000 }).toBeGreaterThan(30);   // and settles greener than red
+  await expect.poll(() => page.evaluate(() => window.VV_SVITLO.level()), { timeout: 20000 }).toBeGreaterThan(.03);   // it hears the station
+  expect(await page.evaluate(() => window.VV_SVITLO.level())).toBeLessThanOrEqual(1);
+});
+
+test('світломузика: її нема в «Спокійно», у чорно-білій версії та коли система просить менше руху', async ({ browser }) => {
+  for (const [name, init, media] of [['calm', () => localStorage.setItem('vv-ui', JSON.stringify({ calm: true })), null], ['mono', () => localStorage.setItem('mono', '1'), null], ['reduce', () => {}, { reducedMotion: 'reduce' }]]) {
+    const ctx = await browser.newContext(media || {}), page = await ctx.newPage();
+    await page.addInitScript(() => { try { localStorage.setItem('vv-welcome', '1'); } catch (e) {} }); await page.addInitScript(init);
+    await page.goto('/index.html?app'); await soundOn(page); await page.waitForTimeout(1200);
+    const s = await lightShow(page);
+    expect(s.on, name).toBe(false); expect(s.shown, name).toBe(false); expect(s.body, name).not.toMatch(/rgba\(.*,\s*0\)|transparent/);
+    await ctx.close();
+  }
+});
+
+test('світломузика: «Спокійно», увімкнене посеред ефіру, гасить її одразу, а «Повний вайб» повертає', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openConstructor(page);
+  await page.evaluate(() => document.getElementById('sound').click());
+  await expect.poll(async () => (await lightShow(page)).on).toBe(true);
+  const dopa = page.locator('#s-nalashtuvannia .seg button');
+  await dopa.filter({ hasText: 'Спокійно' }).click();
+  await expect.poll(async () => { const s = await lightShow(page); return s.on || s.shown; }).toBe(false);
+  await dopa.filter({ hasText: 'Повний вайб' }).click();
+  await expect.poll(async () => (await lightShow(page)).on).toBe(true);
+});

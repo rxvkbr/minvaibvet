@@ -2662,3 +2662,138 @@ test('мови, хвиля 3: Бібліотека говорить російс
   }
   expect(errs).toEqual([]);
 });
+
+/* ---------- Безкінечний діджей: більше джерел і більше керування ---------- */
+const djState = page => page.evaluate(() => VV_DJ.state());
+const djLang = async (page, l) => { await page.evaluate(x => { try { localStorage.setItem('lang', x); } catch (e) {} }, l); await page.reload(); };
+
+test('Безкінечний діджей: на кожній деці вісім станцій і свій файл, і кожна з п’яти нових справді звучить', async ({ page }) => {
+  test.setTimeout(120000);
+  const errs = watch(page);
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'uk'); } catch (e) {} });
+  await page.goto('/dj.html');
+  for (const k of ['A', 'B']) expect(await page.locator('#s' + k + ' option').evaluateAll(o => o.map(x => x.value))).toEqual(['sumishi', 'vals', 'son', 'akvavita', 'ledi', 'soul', 'divy', 'perehavorka', 'file']);
+  const names = await page.locator('#sA option').allTextContents();
+  for (const [i, re] of [[2, /^92\.3 · Відбій/], [3, /^97\.7 · Аква віта/], [4, /^99\.3 · Леді/], [5, /^101\.1 · Соул/], [6, /^104\.5 · Діви/]]) expect(names[i]).toMatch(re);
+  await page.locator('#play').click();
+  await page.locator('#xf').evaluate(e => { e.value = '1000'; e.dispatchEvent(new Event('input', { bubbles: true })); });   // the fader fully on deck B: only B reaches its meter
+  for (const s of ['son', 'akvavita', 'ledi', 'soul', 'divy']) {
+    await page.locator('#sB').selectOption(s);
+    expect((await djState(page)).src.B).toBe(s);
+    await expect(page.locator('#iB'), s).toContainText(' · ');                       // the engine reports its section and key: it is writing music
+    await expect.poll(() => page.evaluate(() => parseFloat(document.getElementById('mB').style.width) || 0), { timeout: 20000, message: s + ' мовчить' }).toBeGreaterThan(1);
+  }
+  expect(errs).toEqual([]);
+});
+
+test('Безкінечний діджей: еквалайзер кнопками — дотик зрізає смугу деки, другий повертає, і зрізане до старту лишається зрізаним', async ({ page }) => {
+  const errs = watch(page);
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'uk'); } catch (e) {} });
+  await page.goto('/dj.html');
+  const eq = k => page.locator('#d' + k + ' .eq button'), gain = async (k, i) => (await djState(page)).gain[k][i];
+  await expect(eq('A')).toHaveCount(3); await expect(eq('B')).toHaveCount(3);
+  expect(await eq('A').allTextContents()).toEqual(['низ', 'сер.', 'верх']);
+  await eq('A').nth(0).click();                                                     // before Start there is no sound yet: the choice is kept
+  await expect(eq('A').nth(0)).toHaveAttribute('aria-pressed', 'true');
+  expect((await djState(page)).eq).toEqual({ A: [true, false, false], B: [false, false, false] });
+  await page.locator('#play').click();
+  await expect.poll(() => gain('A', 0)).toBeLessThan(-20);                           // decibels on the real filter of deck A's lows
+  expect(Math.abs(await gain('A', 1)) + Math.abs(await gain('A', 2))).toBeLessThan(.5);
+  expect((await djState(page)).gain.B.map(Math.abs).reduce((a, b) => a + b)).toBeLessThan(.5);
+  await eq('B').nth(2).click();
+  await expect.poll(() => gain('B', 2)).toBeLessThan(-20);
+  await eq('A').nth(0).click();
+  await expect(eq('A').nth(0)).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(() => gain('A', 0)).toBeGreaterThan(-1);
+  await page.locator('#sB').selectOption('soul');                                    // another station on the deck: the deck's equaliser stays as set
+  await expect(eq('B').nth(2)).toHaveAttribute('aria-pressed', 'true');
+  expect(await gain('B', 2)).toBeLessThan(-20);
+  expect(errs).toEqual([]);
+});
+
+test('Безкінечний діджей: авто-діджей міняє деки рідко, звично чи часто і так, як обрано — фільтром, обміном басом чи ехом', async ({ page }) => {
+  test.setTimeout(90000);
+  const errs = watch(page);
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'uk'); } catch (e) {} });
+  await page.goto('/dj.html');
+  const pace = page.locator('#pace'), style = page.locator('#style');
+  expect(await pace.locator('option').evaluateAll(o => o.map(x => x.value))).toEqual(['rare', 'norm', 'often']);
+  expect(await style.locator('option').evaluateAll(o => o.map(x => x.value))).toEqual(['mix', 'filter', 'bass', 'echo']);
+  expect([await pace.inputValue(), await style.inputValue()]).toEqual(['norm', 'mix']);
+  await page.locator('#play').click();
+  let s = await djState(page); expect(s.left).toBeGreaterThan(37); expect(s.left).toBeLessThan(81);
+  await pace.selectOption('often'); s = await djState(page); expect(s.left).toBeGreaterThan(13); expect(s.left).toBeLessThan(31);
+  await pace.selectOption('rare'); s = await djState(page); expect(s.left).toBeGreaterThan(87); expect(s.left).toBeLessThan(151);
+  await pace.selectOption('often'); await style.selectOption('bass');
+  await page.locator('#next').click();                                              // not waiting for the hold to run out
+  await expect.poll(async () => (await djState(page)).phase).toBe('mix');
+  s = await djState(page); expect(s.styleNow).toBe('bass'); expect(s.mixLen).toBeGreaterThanOrEqual(6); expect(s.mixLen).toBeLessThanOrEqual(9);
+  await expect(page.locator('#now')).toContainText('обмін басом');
+  await expect.poll(async () => { const q = await djState(page); return q.hp.B > 150 && q.hp.A < 40; }, { timeout: 2500 }).toBe(true);   // the deck coming in starts without its lows, the one going out still has them
+  await expect.poll(async () => { const q = await djState(page); return q.hp.A > 150 && q.hp.B < 40; }, { timeout: 9000 }).toBe(true);   // past the middle they have traded
+  await expect.poll(async () => (await djState(page)).phase, { timeout: 12000 }).toBe('hold');
+  expect((await djState(page)).xf).toBeGreaterThan(.95);
+  await expect.poll(async () => (await djState(page)).hp.A, { timeout: 4000 }).toBeLessThan(40);   // and the deck that went out has its lows back for next time
+  await style.selectOption('echo'); await page.locator('#next').click();
+  await expect.poll(async () => (await djState(page)).phase).toBe('mix');
+  expect((await djState(page)).styleNow).toBe('echo'); await expect(page.locator('#now')).toContainText('ехо');
+  await expect.poll(async () => (await djState(page)).phase, { timeout: 12000 }).toBe('hold');
+  await style.selectOption('filter'); await page.locator('#next').click();
+  await expect.poll(async () => (await djState(page)).phase).toBe('mix');
+  expect((await djState(page)).styleNow).toBe('filter'); await expect(page.locator('#now')).toContainText('фільтр');
+  await style.selectOption('mix');
+  await expect.poll(async () => (await djState(page)).phase, { timeout: 12000 }).toBe('hold');
+  await page.locator('#next').click();
+  await expect.poll(async () => (await djState(page)).phase).toBe('mix');
+  expect(['filter', 'bass', 'echo']).toContain((await djState(page)).styleNow);     // "all mixed" draws one of the three
+  expect(errs).toEqual([]);
+});
+
+test('Безкінечний діджей: темп є лише у свого треку, від −8 до +8 %', async ({ page }) => {
+  const errs = watch(page);
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'uk'); } catch (e) {} });
+  await page.goto('/dj.html');
+  await expect(page.locator('#tA')).toBeHidden(); await expect(page.locator('#tB')).toBeHidden();
+  const sr = 8000, n = sr, wav = Buffer.alloc(44 + n * 2);                           // one second of a plain tone, made here: no file in the repository
+  wav.write('RIFF', 0); wav.writeUInt32LE(36 + n * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(sr, 24); wav.writeUInt32LE(sr * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) wav.writeInt16LE(Math.round(Math.sin(i / sr * 2 * Math.PI * 440) * 12000), 44 + i * 2);
+  await page.locator('#fA').setInputFiles({ name: 'мій трек.wav', mimeType: 'audio/wav', buffer: wav });
+  await expect(page.locator('#tA')).toBeVisible(); await expect(page.locator('#tB')).toBeHidden();
+  await page.setViewportSize({ width: 320, height: 640 });                           // the slider and its label must not push the decks apart on a narrow phone
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'з власним треком сторінка не ширшає').toBeLessThanOrEqual(0);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.eq button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)), 'підписи смуг уміщаються').toEqual([]);
+  const sl = page.locator('#tA input'), set = v => sl.evaluate((e, x) => { e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); }, String(v));
+  expect([await sl.getAttribute('min'), await sl.getAttribute('max')]).toEqual(['-8', '8']);
+  await set(8);
+  expect((await djState(page)).rate.A).toBeCloseTo(1.08, 5);                         // the rate of the real audio element
+  await expect(page.locator('#tA')).toContainText('+8 %');
+  await page.locator('#play').click();
+  expect((await djState(page)).rate.A).toBeCloseTo(1.08, 5);
+  await set(-8);
+  expect((await djState(page)).rate.A).toBeCloseTo(.92, 5);
+  await expect(page.locator('#tA')).toContainText('−8 %');
+  await page.locator('#sA').selectOption('vals');                                    // a station plays at its own tempo: no slider for it
+  await expect(page.locator('#tA')).toBeHidden();
+  expect(errs).toEqual([]);
+});
+
+test('Безкінечний діджей: нові станції, еквалайзер і перемикачі підписані всіма шістьма мовами, і на вузькому телефоні сторінка не ширшає', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/dj.html');
+  const own = {};
+  for (const l of ['uk', 'en', 'nl', 'de', 'pl', 'ru']) {
+    await djLang(page, l);
+    const t = await page.evaluate(() => ({ src: [...document.querySelectorAll('#sA option')].map(o => o.textContent), eq: [...document.querySelectorAll('#dA .eq button')].map(b => b.textContent),
+      opts: [...document.querySelectorAll('#pace option, #style option, label[for=pace], label[for=style], #next')].map(e => e.textContent), aria: document.querySelector('#dA .eq').getAttribute('aria-label') || '', wide: document.documentElement.scrollWidth - innerWidth }));
+    const all = [...t.src, ...t.eq, ...t.opts, t.aria];
+    expect(t.src.length, l).toBe(9); expect(t.eq.length, l).toBe(3); expect(t.opts.length, l).toBe(10);
+    expect(all.filter(x => !x.trim()), l).toEqual([]);
+    if (l !== 'uk' && l !== 'ru') expect(all.filter(x => /[а-яіїєґ]/i.test(x)), l).toEqual([]);            // nothing left in Ukrainian
+    if (l === 'ru') expect(all.filter(x => /[іїєґ]/i.test(x)), l).toEqual([]);
+    expect(t.wide, l + ': не ширшає').toBeLessThanOrEqual(0);
+    own[l] = JSON.stringify(t.opts);
+  }
+  expect(new Set(Object.values(own)).size).toBe(6);                                  // each language has its own words for the switches
+  expect(errs).toEqual([]);
+});

@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#0b0b0d">
 <script src="vendor/huchnist.js"></script><script src="vendor/taptic.js"></script>
 <script src="vendor/sumishi.js"></script><script src="vendor/vals.js"></script><script src="vendor/perehavorka.js"></script>
+<script src="vendor/son.js"></script><script src="vendor/akvavita.js"></script><script src="vendor/ledi.js"></script><script src="vendor/soul.js"></script><script src="vendor/divy.js"></script>
 <style>
 :root{--bg:#0b0b0d;--card:#1b1b1f;--card2:#26262c;--tx:#f5f5f7;--dim:#9a9aa3;--a:#ff5f6d;--b:#4aa3ff;--gold:#ffc371}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.45 -apple-system,Inter,system-ui,sans-serif}
@@ -15,8 +16,8 @@ body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-are
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}.top a{text-decoration:none;color:var(--tx);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
 .logo{font:800 20px system-ui}.langs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
 .lead{color:var(--dim);margin:0 2px 14px}
-.decks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.deck{background:var(--card);border-radius:20px;padding:12px;text-align:center;transition:box-shadow .4s}
+.decks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.deck{background:var(--card);border-radius:20px;padding:12px;text-align:center;transition:box-shadow .4s;min-width:0}
 .deck.live{box-shadow:0 0 0 2px var(--c),0 0 30px -6px var(--c)}
 .deck.a{--c:var(--a)}.deck.b{--c:var(--b)}
 .vinyl{width:100%;max-width:170px;aspect-ratio:1;margin:4px auto 8px;display:block}
@@ -33,6 +34,13 @@ body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-are
 .now{margin-top:14px;background:var(--card);border-radius:16px;padding:12px 14px;font-size:14px;color:var(--dim);min-height:3em}
 .now b{color:var(--tx)}
 .note{color:var(--dim);font-size:12px;margin-top:16px}.note a{color:var(--gold)}
+/* the deck's equaliser: three bands, a tap cuts one, another tap brings it back */
+.eq{display:flex;gap:4px;margin-top:8px}.eq button{flex:1;min-width:0;border:0;border-radius:10px;padding:10px 0;font:700 12px system-ui;background:var(--card2);color:var(--tx);cursor:pointer;touch-action:manipulation}
+.eq button[aria-pressed=true]{background:#0e0e11;color:var(--dim);text-decoration:line-through;box-shadow:inset 0 0 0 1px #ffffff1c}
+.tempo{display:flex;align-items:center;gap:6px;margin-top:8px;font:700 12px system-ui;color:var(--dim);white-space:nowrap}.tempo input{flex:1;min-width:0;accent-color:var(--c)}.tempo[hidden]{display:none}
+.opts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;margin-top:12px;background:var(--card);border-radius:16px;padding:12px 14px;font-size:13px;color:var(--dim)}
+.opts select{width:100%;min-width:0;background:#0e0e11;border:1px solid #ffffff1c;color:var(--tx);border-radius:10px;padding:8px;font:600 13px system-ui}
+.opts button{grid-column:1/-1;border:0;border-radius:12px;padding:11px 8px;font:800 14px system-ui;background:var(--card2);color:var(--tx);cursor:pointer}
 </style>
 <script src="vendor/dosiah.js" defer></script>
 </head>
@@ -41,13 +49,16 @@ body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-are
 <p class="lead" id="lead"></p>
 <div class="decks">
   <div class="deck a" id="dA"><svg class="vinyl" viewBox="0 0 100 100"><g><circle cx="50" cy="50" r="48" fill="#111"/><circle cx="50" cy="50" r="40" fill="none" stroke="#222" stroke-width="1"/><circle cx="50" cy="50" r="32" fill="none" stroke="#222" stroke-width="1"/><circle cx="50" cy="50" r="17" fill="#ff5f6d"/><path d="M50 36 v6" stroke="#fff" stroke-width="2"/><circle cx="50" cy="50" r="2.5" fill="#0b0b0d"/></g></svg>
-    <select id="sA"></select><input type="file" id="fA" accept="audio/*" hidden><small id="iA"></small><div class="meter"><i id="mA"></i></div></div>
+    <select id="sA"></select><input type="file" id="fA" accept="audio/*" hidden><small id="iA"></small><div class="meter"><i id="mA"></i></div>
+    <div class="eq" id="eA" role="group"></div><label class="tempo" id="tA" hidden><span></span><input type="range" min="-8" max="8" step="1" value="0"></label></div>
   <div class="deck b" id="dB"><svg class="vinyl" viewBox="0 0 100 100"><g><circle cx="50" cy="50" r="48" fill="#111"/><circle cx="50" cy="50" r="40" fill="none" stroke="#222" stroke-width="1"/><circle cx="50" cy="50" r="32" fill="none" stroke="#222" stroke-width="1"/><circle cx="50" cy="35" r="17" fill="#0057b7"/><path d="M33 50 a17 17 0 0 0 34 0 Z" fill="#ffd700"/><circle cx="50" cy="50" r="17" fill="none"/><path d="M50 36 v6" stroke="#fff" stroke-width="2"/><circle cx="50" cy="50" r="2.5" fill="#0b0b0d"/></g></svg>
-    <select id="sB"></select><input type="file" id="fB" accept="audio/*" hidden><small id="iB"></small><div class="meter"><i id="mB"></i></div></div>
+    <select id="sB"></select><input type="file" id="fB" accept="audio/*" hidden><small id="iB"></small><div class="meter"><i id="mB"></i></div>
+    <div class="eq" id="eB" role="group"></div><label class="tempo" id="tB" hidden><span></span><input type="range" min="-8" max="8" step="1" value="0"></label></div>
 </div>
 <div class="xf"><span style="color:var(--a)">A</span><input type="range" id="xf" min="0" max="1000" value="0" aria-label="crossfader"><span style="color:var(--b)">B</span></div>
 <div class="row"><button class="go" id="play" type="button"></button><button id="auto" type="button" class="on"></button></div>
 <div class="row"><button id="echo" type="button"></button><button id="sweep" type="button"></button></div>
+<div class="opts"><label for="pace" id="lPace"></label><select id="pace"></select><label for="style" id="lStyle"></label><select id="style"></select><button id="next" type="button"></button></div>
 <div class="now" id="now"></div>
 <p class="note" id="note"></p>
 <script>
@@ -56,30 +67,31 @@ body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-are
 var $=function(i){return document.getElementById(i);};
 var TX={
 uk:{ttl:"🎧 Безкінечний діджей",lead:"Дві наші станції грають одночасно, а діджей безкінечно переводить одну в іншу: фільтр, ехо, плавний кросфейд. Кожен перехід новий, бо обидві станції пишуть музику наживо.",
- src:{sumishi:"88.1 · Суміші (Рахманінов × Бах)",vals:"90.5 · Туман і вальс",perehavorka:"🪩 Перегаворка (хайперпоп → подіум)",file:"🎵 Свій трек з телефону…"},play:"▶ Старт",stop:"■ Стоп",auto:"🤖 Авто-діджей",echo:"🌀 Ехо",sweep:"🌊 Фільтр",
+ src:{sumishi:"88.1 · Суміші (Рахманінов × Бах)",vals:"90.5 · Туман і вальс",perehavorka:"🪩 Перегаворка (хайперпоп → подіум)",son:"92.3 · Відбій (для сну, без ритму)",akvavita:"97.7 · Аква віта (нейровайб у 7/8)",ledi:"99.3 · Леді (Holiday × Franklin)",soul:"101.1 · Соул (Winehouse × RAYE)",divy:"104.5 · Діви (Carey × Spears)",file:"🎵 Свій трек з телефону…"},play:"▶ Старт",stop:"■ Стоп",auto:"🤖 Авто-діджей",echo:"🌀 Ехо",sweep:"🌊 Фільтр",eq:["низ", "сер.", "верх"],eqA:"Еквалайзер деки: торкнись смуги, щоб зрізати її",pace:"Зміна дек",paces:{rare:"рідко",norm:"звично",often:"часто"},style:"Перехід",styles:{mix:"усе впереміш",filter:"фільтр",bass:"обмін басом",echo:"ехо"},next:"⏭ Перехід зараз",tempo:"темп",
  hold:"Грає {d}. Наступний перехід за {s} с.",mix:"Перехід: {a} → {b}…",manual:"Ручний режим: кросфейдер твій.",idle:"Натисни «Старт», і діджей стане за пульт.",
  note:"Spotify, Apple Music і YouTube Music не дозволяють міксувати свої треки в чужих застосунках, а звук у них захищений, тож підключити їх як деки не можна. Декою може бути наша станція або твій власний файл. Наш «Туман і вальс» є і на "},
 en:{ttl:"🎧 Endless DJ",lead:"Both of our stations play at once and the DJ keeps blending one into the other forever: filter, echo, a smooth crossfade. Every transition is new, because both stations write their music live.",
- src:{sumishi:"88.1 · Blends (Rachmaninoff × Bach)",vals:"90.5 · Mist and Waltz",perehavorka:"🪩 Meeting Room (hyperpop → runway)",file:"🎵 My own track…"},play:"▶ Start",stop:"■ Stop",auto:"🤖 Auto-DJ",echo:"🌀 Echo",sweep:"🌊 Filter",
+ src:{sumishi:"88.1 · Blends (Rachmaninoff × Bach)",vals:"90.5 · Mist and Waltz",perehavorka:"🪩 Meeting Room (hyperpop → runway)",son:"92.3 · Lights Out (for sleep, no beat)",akvavita:"97.7 · Aqua Vita (neurovibe in 7/8)",ledi:"99.3 · Ladies (Holiday × Franklin)",soul:"101.1 · Soul (Winehouse × RAYE)",divy:"104.5 · Divas (Carey × Spears)",file:"🎵 My own track…"},play:"▶ Start",stop:"■ Stop",auto:"🤖 Auto-DJ",echo:"🌀 Echo",sweep:"🌊 Filter",eq:["low", "mid", "high"],eqA:"Deck equaliser: tap a band to cut it",pace:"Deck change",paces:{rare:"rarely",norm:"normal",often:"often"},style:"Transition",styles:{mix:"all mixed",filter:"filter",bass:"bass swap",echo:"echo"},next:"⏭ Transition now",tempo:"tempo",
  hold:"Playing {d}. Next transition in {s} s.",mix:"Transition: {a} → {b}…",manual:"Manual mode: the crossfader is yours.",idle:"Press Start and the DJ takes the decks.",
  note:"Spotify, Apple Music and YouTube Music don't allow mixing their tracks in other apps, and their audio is protected, so they can't be loaded as decks. A deck can be one of our stations or your own file. Our «Mist and Waltz» is also on "},
 nl:{ttl:"🎧 Eindeloze dj",lead:"Onze twee zenders spelen tegelijk en de dj mixt ze eindeloos in elkaar over: filter, echo, een zachte crossfade. Elke overgang is nieuw, want beide zenders schrijven hun muziek live.",
- src:{sumishi:"88.1 · Mengsels (Rachmaninov × Bach)",vals:"90.5 · Mist en wals",perehavorka:"🪩 Vergaderzaal (hyperpop → catwalk)",file:"🎵 Mijn eigen nummer…"},play:"▶ Start",stop:"■ Stop",auto:"🤖 Auto-dj",echo:"🌀 Echo",sweep:"🌊 Filter",
+ src:{sumishi:"88.1 · Mengsels (Rachmaninov × Bach)",vals:"90.5 · Mist en wals",perehavorka:"🪩 Vergaderzaal (hyperpop → catwalk)",son:"92.3 · Lichten uit (om te slapen, zonder beat)",akvavita:"97.7 · Aqua Vita (neurovibe in 7/8)",ledi:"99.3 · Dames (Holiday × Franklin)",soul:"101.1 · Soul (Winehouse × RAYE)",divy:"104.5 · Diva's (Carey × Spears)",file:"🎵 Mijn eigen nummer…"},play:"▶ Start",stop:"■ Stop",auto:"🤖 Auto-dj",echo:"🌀 Echo",sweep:"🌊 Filter",eq:["laag", "mid", "hoog"],eqA:"Equalizer van het deck: tik op een band om hem weg te draaien",pace:"Deckwissel",paces:{rare:"zelden",norm:"gewoon",often:"vaak"},style:"Overgang",styles:{mix:"alles door elkaar",filter:"filter",bass:"baswissel",echo:"echo"},next:"⏭ Nu overgaan",tempo:"tempo",
  hold:"Speelt {d}. Volgende overgang over {s} s.",mix:"Overgang: {a} → {b}…",manual:"Handmatig: de crossfader is van jou.",idle:"Druk op Start en de dj neemt de draaitafels over.",
  note:"Spotify, Apple Music en YouTube Music staan niet toe dat hun nummers in andere apps gemixt worden, en hun geluid is beveiligd, dus ze kunnen geen deck zijn. Een deck kan een van onze zenders zijn of je eigen bestand. Onze «Mist en wals» staat ook op "},
 de:{ttl:"🎧 Endloser DJ",lead:"Unsere beiden Sender spielen gleichzeitig, und der DJ blendet endlos vom einen in den anderen: Filter, Echo, sanfter Crossfade. Jeder Übergang ist neu, weil beide Sender ihre Musik live schreiben.",
- src:{sumishi:"88.1 · Mischungen (Rachmaninow × Bach)",vals:"90.5 · Nebel und Walzer",perehavorka:"🪩 Besprechungsraum (Hyperpop → Laufsteg)",file:"🎵 Mein eigener Track…"},play:"▶ Start",stop:"■ Stopp",auto:"🤖 Auto-DJ",echo:"🌀 Echo",sweep:"🌊 Filter",
+ src:{sumishi:"88.1 · Mischungen (Rachmaninow × Bach)",vals:"90.5 · Nebel und Walzer",perehavorka:"🪩 Besprechungsraum (Hyperpop → Laufsteg)",son:"92.3 · Zapfenstreich (zum Einschlafen, ohne Beat)",akvavita:"97.7 · Aqua vita (Neurovibe im 7/8)",ledi:"99.3 · Ladys (Holiday × Franklin)",soul:"101.1 · Soul (Winehouse × RAYE)",divy:"104.5 · Diven (Carey × Spears)",file:"🎵 Mein eigener Track…"},play:"▶ Start",stop:"■ Stopp",auto:"🤖 Auto-DJ",echo:"🌀 Echo",sweep:"🌊 Filter",eq:["Tief", "Mitte", "Hoch"],eqA:"Equalizer des Decks: Tippe ein Band an, um es herauszunehmen",pace:"Deckwechsel",paces:{rare:"selten",norm:"normal",often:"oft"},style:"Übergang",styles:{mix:"alles gemischt",filter:"Filter",bass:"Basstausch",echo:"Echo"},next:"⏭ Jetzt überblenden",tempo:"Tempo",
  hold:"Es läuft {d}. Nächster Übergang in {s} s.",mix:"Übergang: {a} → {b}…",manual:"Manuell: der Crossfader gehört dir.",idle:"Drück Start, und der DJ übernimmt die Plattenteller.",
  note:"Spotify, Apple Music und YouTube Music erlauben nicht, ihre Titel in anderen Apps zu mixen, und ihr Ton ist geschützt, daher können sie kein Deck sein. Ein Deck kann einer unserer Sender oder deine eigene Datei sein. Unser «Nebel und Walzer» ist auch auf "},
 pl:{
   ttl:"🎧 Nieskończony didżej",
   lead:"Dwie nasze stacje grają jednocześnie, a didżej bez końca przechodzi z jednej w drugą: filtr, echo, płynny crossfade. Każde przejście jest nowe, bo obie stacje piszą muzykę na żywo.",
-  src:{sumishi:"88.1 · Mieszanki (Rachmaninow × Bach)",vals:"90.5 · Mgła i walc",perehavorka:"🪩 Perehaworka (hyperpop → wybieg)",file:"🎵 Własny utwór z telefonu…"},
+  src:{sumishi:"88.1 · Mieszanki (Rachmaninow × Bach)",vals:"90.5 · Mgła i walc",perehavorka:"🪩 Perehaworka (hyperpop → wybieg)",son:"92.3 · Capstrzyk (do snu, bez rytmu)",akvavita:"97.7 · Aqua vitae (neurovibe na 7/8)",ledi:"99.3 · Damy (Holiday × Franklin)",soul:"101.1 · Soul (Winehouse × RAYE)",divy:"104.5 · Diwy (Carey × Spears)",file:"🎵 Własny utwór z telefonu…"},
   play:"▶ Start",
   stop:"■ Stop",
   auto:"🤖 Auto-didżej",
   echo:"🌀 Echo",
   sweep:"🌊 Filtr",
+  eq:["dół", "śr.", "góra"],eqA:"Korektor decka: stuknij pasmo, żeby je wyciąć",pace:"Zmiana decków",paces:{rare:"rzadko",norm:"zwykle",often:"często"},style:"Przejście",styles:{mix:"wszystko na zmianę",filter:"filtr",bass:"zamiana basu",echo:"echo"},next:"⏭ Przejście teraz",tempo:"tempo",
   hold:"Gra {d}. Następne przejście za {s} s.",
   mix:"Przejście: {a} → {b}…",
   manual:"Tryb ręczny: crossfader jest twój.",
@@ -89,12 +101,13 @@ pl:{
 ru:{
   ttl:"🎧 Бесконечный диджей",
   lead:"Две наши станции играют одновременно, а диджей бесконечно переводит одну в другую: фильтр, эхо, плавный кроссфейд. Каждый переход новый, потому что обе станции пишут музыку вживую.",
-  src:{sumishi:"88.1 · Смеси (Рахманинов × Бах)",vals:"90.5 · Туман и вальс",perehavorka:"🪩 Переговорка (хайперпоп → подиум)",file:"🎵 Свой трек с телефона…"},
+  src:{sumishi:"88.1 · Смеси (Рахманинов × Бах)",vals:"90.5 · Туман и вальс",perehavorka:"🪩 Переговорка (хайперпоп → подиум)",son:"92.3 · Отбой (для сна, без ритма)",akvavita:"97.7 · Аква вита (нейровайб в 7/8)",ledi:"99.3 · Леди (Holiday × Franklin)",soul:"101.1 · Соул (Winehouse × RAYE)",divy:"104.5 · Дивы (Carey × Spears)",file:"🎵 Свой трек с телефона…"},
   play:"▶ Старт",
   stop:"■ Стоп",
   auto:"🤖 Авто-диджей",
   echo:"🌀 Эхо",
   sweep:"🌊 Фильтр",
+  eq:["низ", "сер.", "верх"],eqA:"Эквалайзер деки: коснись полосы, чтобы срезать её",pace:"Смена дек",paces:{rare:"редко",norm:"обычно",often:"часто"},style:"Переход",styles:{mix:"всё вперемешку",filter:"фильтр",bass:"обмен басом",echo:"эхо"},next:"⏭ Переход сейчас",tempo:"темп",
   hold:"Играет {d}. Следующий переход через {s} с.",
   mix:"Переход: {a} → {b}…",
   manual:"Ручной режим: кроссфейдер твой.",
@@ -106,16 +119,24 @@ function T(k,v){var x=TX[LN][k];if(v)for(var q in v)x=x.split("{"+q+"}").join(v[
 function tap(k){try{window.VV_TAPTIC&&VV_TAPTIC(k);}catch(e){}}
 
 /* ===== audio graph: deck → filter → fader → master, with an echo send ===== */
-var ctx=null,master,echoIn,decks={A:{src:"sumishi"},B:{src:"vals"}},timer=null,running=false,auto=true,xf=0;
+/* every station that writes its music live is a deck source: they all answer to make(ctx,out), schedule(now), stop() and info() */
+var ENG={sumishi:"VV_SUMISHI",vals:"VV_VALS",son:"VV_SON",akvavita:"VV_AKVAVITA",ledi:"VV_LEDI",soul:"VV_SOUL",divy:"VV_DIVY",perehavorka:"VV_PEREHAVORKA"},
+    ORDER=["sumishi","vals","son","akvavita","ledi","soul","divy","perehavorka","file"];
+var CUT=[-32,-26,-32];   /* decibels a cut band drops by: lows, mids, highs */
+var ctx=null,master,echoIn,decks={A:{src:"sumishi",cut:[false,false,false],rate:0},B:{src:"vals",cut:[false,false,false],rate:0}},timer=null,running=false,auto=true,xf=0;
 function deckChain(d){d.in=ctx.createGain();d.hp=ctx.createBiquadFilter();d.hp.type="highpass";d.hp.frequency.value=20;
+  d.eqn=[["lowshelf",180],["peaking",1100],["highshelf",4200]].map(function(f,i){var n=ctx.createBiquadFilter();n.type=f[0];n.frequency.value=f[1];if(f[0]==="peaking")n.Q.value=.8;n.gain.value=d.cut[i]?CUT[i]:0;return n;});
   d.lp=ctx.createBiquadFilter();d.lp.type="lowpass";d.lp.frequency.value=18000;d.fader=ctx.createGain();d.send=ctx.createGain();d.send.gain.value=0;
   d.an=ctx.createAnalyser();d.an.fftSize=256;d.buf=new Uint8Array(d.an.fftSize);
-  d.in.connect(d.hp);d.hp.connect(d.lp);d.lp.connect(d.fader);d.fader.connect(master);d.fader.connect(d.an);d.lp.connect(d.send);d.send.connect(echoIn);}
+  d.in.connect(d.eqn[0]);d.eqn[0].connect(d.eqn[1]);d.eqn[1].connect(d.eqn[2]);d.eqn[2].connect(d.hp);d.hp.connect(d.lp);d.lp.connect(d.fader);d.fader.connect(master);d.fader.connect(d.an);d.lp.connect(d.send);d.send.connect(echoIn);}
 function load(d){if(d.eng){try{d.eng.stop();}catch(e){}d.eng=null;}if(d.audio){try{d.audio.pause();}catch(e){}}
-  if(d.src==="sumishi"&&window.VV_SUMISHI)d.eng=VV_SUMISHI.make(ctx,d.in);
-  else if(d.src==="vals"&&window.VV_VALS)d.eng=VV_VALS.make(ctx,d.in);
-  else if(d.src==="perehavorka"&&window.VV_PEREHAVORKA)d.eng=VV_PEREHAVORKA.make(ctx,d.in);
-  else if(d.src==="file"&&d.audio){if(!d.node){d.node=ctx.createMediaElementSource(d.audio);d.node.connect(d.in);}d.audio.play().catch(function(){});}}
+  var E=ENG[d.src];
+  if(E&&window[E])d.eng=window[E].make(ctx,d.in);
+  else if(d.src==="file"&&d.audio){if(!d.node){d.node=ctx.createMediaElementSource(d.audio);d.node.connect(d.in);}setRate(d);d.audio.play().catch(function(){});}}
+/* the equaliser: a cut band glides down and back, so a tap never clicks */
+function setEq(d,i,cut){d.cut[i]=cut;if(d.eqn)d.eqn[i].gain.setTargetAtTime(cut?CUT[i]:0,ctx.currentTime,.04);}
+/* tempo belongs to your own track only: a station plays at the tempo it writes in */
+function setRate(d){if(d.audio){var r=1+d.rate/100;d.audio.defaultPlaybackRate=r;d.audio.playbackRate=r;}}
 function build(){var C=window.AudioContext||window.webkitAudioContext;ctx=new C();master=ctx.createGain();master.gain.value=.9;
   var comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
   echoIn=ctx.createGain();var dl=ctx.createDelay(2),fb=ctx.createGain(),ef=ctx.createBiquadFilter();dl.delayTime.value=.42;fb.gain.value=.48;ef.type="lowpass";ef.frequency.value=3200;
@@ -126,16 +147,27 @@ function setXf(v,ramp){xf=v;var t=ctx.currentTime,a=Math.cos(v*Math.PI/2),b=Math
   decks.A.fader.gain.setTargetAtTime(a,t,ramp||.03);decks.B.fader.gain.setTargetAtTime(b,t,ramp||.03);$("xf").value=Math.round(v*1000);paintLive();}
 function paintLive(){$("dA").classList.toggle("live",xf<.5);$("dB").classList.toggle("live",xf>=.5);}
 
-/* ===== the auto-DJ: hold one deck 40–80 s, then a 12–16 s transition with a filter sweep and an echo throw ===== */
+/* ===== the auto-DJ: hold one deck, then a transition. How long each lasts is the pace; how the decks trade places is the style =====
+   pace: [hold from, hold spread, transition from, transition spread], seconds */
+var PACE={rare:[90,60,20,8],norm:[40,40,12,4],often:[15,15,6,3]},pace="norm",style="mix",styleNow="filter";
 var phase="hold",phaseEnd=0,mixFrom=0,mixTo=1,mixStart=0,mixLen=14;
 function name(k){var d=decks[k];return d.src==="file"?(d.fileName||"🎵"):T("src")[d.src].split(" · ")[0];}
-function plan(now){phase="hold";phaseEnd=now+40+Math.random()*40;}
+function plan(now){var P=PACE[pace];phase="hold";phaseEnd=now+P[0]+Math.random()*P[1];}
 function dj(now){if(!auto)return;
-  if(phase==="hold"&&now>=phaseEnd){phase="mix";mixFrom=xf<.5?0:1;mixTo=1-mixFrom;mixStart=now;mixLen=12+Math.random()*4;
-    var out=mixFrom===0?decks.A:decks.B,inn=mixFrom===0?decks.B:decks.A,t=ctx.currentTime;
-    inn.hp.frequency.cancelScheduledValues(t);inn.hp.frequency.setValueAtTime(900,t);inn.hp.frequency.exponentialRampToValueAtTime(20,t+mixLen);
-    out.lp.frequency.cancelScheduledValues(t);out.lp.frequency.setValueAtTime(18000,t);out.lp.frequency.exponentialRampToValueAtTime(380,t+mixLen*.9);out.lp.frequency.setValueAtTime(18000,t+mixLen+.5);
-    if(Math.random()<.7)throwEcho(out,mixLen*.55);tap("tick");}
+  if(phase==="hold"&&now>=phaseEnd){var P=PACE[pace];phase="mix";mixFrom=xf<.5?0:1;mixTo=1-mixFrom;mixStart=now;mixLen=P[2]+Math.random()*P[3];
+    styleNow=style==="mix"?["filter","bass","echo"][Math.floor(Math.random()*3)]:style;
+    var out=mixFrom===0?decks.A:decks.B,inn=mixFrom===0?decks.B:decks.A,t=ctx.currentTime,mid=t+mixLen*.5;
+    [inn.hp,out.hp,out.lp].forEach(function(f){f.frequency.cancelScheduledValues(t);});inn.hp.frequency.setValueAtTime(20,t);out.hp.frequency.setValueAtTime(20,t);out.lp.frequency.setValueAtTime(18000,t);
+    if(styleNow==="filter"){   /* the new deck opens up from thin to full while the old one sinks under a closing filter */
+      inn.hp.frequency.setValueAtTime(900,t);inn.hp.frequency.exponentialRampToValueAtTime(20,t+mixLen);
+      out.lp.frequency.exponentialRampToValueAtTime(380,t+mixLen*.9);out.lp.frequency.setValueAtTime(18000,t+mixLen+.5);
+      if(Math.random()<.7)throwEcho(out,mixLen*.55);}
+    else if(styleNow==="bass"){   /* two basses never fight: the new deck comes in without its lows, and in the middle the decks trade them */
+      inn.hp.frequency.setValueAtTime(260,t);inn.hp.frequency.setValueAtTime(260,mid);inn.hp.frequency.exponentialRampToValueAtTime(20,mid+.4);
+      out.hp.frequency.setValueAtTime(20,mid);out.hp.frequency.exponentialRampToValueAtTime(260,mid+.4);out.hp.frequency.setValueAtTime(20,t+mixLen+.6);}
+    else{   /* no filters: the old deck leaves in two echo throws */
+      throwEcho(out,mixLen*.4);throwEcho(out,mixLen*.75);}
+    tap("tick");}
   if(phase==="mix"){var p=Math.min(1,(now-mixStart)/mixLen),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;setXf(mixFrom+(mixTo-mixFrom)*e,.08);
     if(p>=1){plan(now);tap("success");}}}
 function throwEcho(d,at){var t=ctx.currentTime+(at||0);d.send.gain.cancelScheduledValues(t);d.send.gain.setValueAtTime(0,t);d.send.gain.linearRampToValueAtTime(.8,t+.15);d.send.gain.setTargetAtTime(0,t+1.6,.6);}
@@ -146,7 +178,7 @@ function tick(){if(!running)return;var now=ctx.currentTime;["A","B"].forEach(fun
   dj(now);meter(decks.A,$("mA"));meter(decks.B,$("mB"));
   var N=$("now");if(!auto)N.textContent=T("manual");
   else if(phase==="hold")N.textContent=T("hold",{d:name(xf<.5?"A":"B"),s:Math.max(0,Math.round(phaseEnd-now))});
-  else N.textContent=T("mix",{a:name(mixFrom===0?"A":"B"),b:name(mixTo===0?"A":"B")});}
+  else N.textContent=T("mix",{a:name(mixFrom===0?"A":"B"),b:name(mixTo===0?"A":"B")})+" · "+T("styles")[styleNow];}
 function start(){if(!ctx)build();if(ctx.state!=="running")ctx.resume();load(decks.A);load(decks.B);running=true;plan(ctx.currentTime);
   timer=setInterval(tick,100);document.body.classList.add("playing");$("play").textContent=T("stop");tap("success");}
 function stop(){running=false;clearInterval(timer);["A","B"].forEach(function(k){var d=decks[k];if(d.eng){d.eng.stop();d.eng=null;}if(d.audio)d.audio.pause();});
@@ -159,17 +191,31 @@ $("xf").oninput=function(){if(!ctx)return;auto=false;$("auto").classList.remove(
 $("echo").onclick=function(){if(!running)return;throwEcho(xf<.5?decks.A:decks.B,0);tap("light");};
 $("sweep").onclick=function(){if(!running)return;var d=xf<.5?decks.A:decks.B,t=ctx.currentTime;d.lp.frequency.cancelScheduledValues(t);d.lp.frequency.setValueAtTime(18000,t);
   d.lp.frequency.exponentialRampToValueAtTime(500,t+2);d.lp.frequency.exponentialRampToValueAtTime(18000,t+4);tap("light");};
+$("pace").onchange=function(){pace=this.value;if(running&&phase==="hold")plan(ctx.currentTime);tap("tick");};
+$("style").onchange=function(){style=this.value;tap("tick");};
+/* no waiting for the hold to run out: the transition starts now (and the auto-DJ takes the decks back if the fader was yours) */
+$("next").onclick=function(){if(!running||phase==="mix")return;auto=true;$("auto").classList.add("on");phase="hold";phaseEnd=0;tap("light");};
+function tempoPaint(k){var d=decks[k],L=$("t"+k),v=d.rate;L.hidden=d.src!=="file";L.querySelector("input").value=v;L.querySelector("span").textContent=T("tempo")+" "+(v>0?"+":v<0?"−":"")+Math.abs(v)+" %";}
 ["A","B"].forEach(function(k){var S=$("s"+k),F=$("f"+k),d=decks[k];
-  S.onchange=function(){if(S.value==="file"){F.click();S.value=d.src;return;}d.src=S.value;if(running&&ctx)load(d);};
+  $("t"+k).querySelector("input").oninput=function(){d.rate=Math.max(-8,Math.min(8,parseInt(this.value,10)||0));setRate(d);tempoPaint(k);};
+  S.onchange=function(){if(S.value==="file"){F.click();S.value=d.src;return;}d.src=S.value;tempoPaint(k);if(running&&ctx)load(d);};
   F.onchange=function(){var f=F.files&&F.files[0];if(!f)return;if(!d.audio){d.audio=new Audio();d.audio.loop=true;d.audio.crossOrigin="anonymous";}
-    d.audio.src=URL.createObjectURL(f);d.fileName="🎵 "+f.name.replace(/\.[^.]+$/,"").slice(0,30);d.src="file";paint();if(running&&ctx)load(d);};});
+    d.audio.src=URL.createObjectURL(f);d.fileName="🎵 "+f.name.replace(/\.[^.]+$/,"").slice(0,30);d.src="file";setRate(d);paint();if(running&&ctx)load(d);};});
 function paint(){document.documentElement.lang=LN;$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");
-  ["A","B"].forEach(function(k){var S=$("s"+k),d=decks[k];S.innerHTML="";["sumishi","vals","perehavorka","file"].forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=v==="file"&&d.fileName?d.fileName:T("src")[v];S.appendChild(o);});S.value=d.src;});
+  ["A","B"].forEach(function(k){var S=$("s"+k),d=decks[k];S.innerHTML="";ORDER.forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=v==="file"&&d.fileName?d.fileName:T("src")[v];S.appendChild(o);});S.value=d.src;
+    var E=$("e"+k);E.innerHTML="";E.setAttribute("aria-label",T("eqA"));T("eq").forEach(function(w,i){var b=document.createElement("button");b.type="button";b.textContent=w;b.setAttribute("aria-pressed",String(d.cut[i]));
+      b.onclick=function(){setEq(d,i,!d.cut[i]);b.setAttribute("aria-pressed",String(d.cut[i]));tap("light");};E.appendChild(b);});
+    tempoPaint(k);});
+  $("lPace").textContent=T("pace");$("lStyle").textContent=T("style");$("next").textContent=T("next");
+  [["pace",["rare","norm","often"],T("paces"),pace],["style",["mix","filter","bass","echo"],T("styles"),style]].forEach(function(q){var S=$(q[0]);S.innerHTML="";q[1].forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=q[2][v];S.appendChild(o);});S.value=q[3];});
   $("play").textContent=running?T("stop"):T("play");$("auto").textContent=T("auto");$("echo").textContent=T("echo");$("sweep").textContent=T("sweep");if(!running)$("now").textContent=T("idle");
   var n=$("note");n.textContent=T("note");var a=document.createElement("a");a.href="https://soundcloud.com/user-897685701/tuman-i-vals-sonyachna-versiya";a.target="_blank";a.rel="noopener";a.textContent="SoundCloud ↗";n.appendChild(a);
   var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});}
 paint();
-window.VV_DJ={state:function(){return {running:running,auto:auto,xf:xf,phase:phase};}};
+function per(f){return {A:f(decks.A),B:f(decks.B)};}
+window.VV_DJ={state:function(){return {running:running,auto:auto,xf:xf,phase:phase,pace:pace,style:style,styleNow:styleNow,mixLen:mixLen,left:running&&phase==="hold"?phaseEnd-ctx.currentTime:0,
+  src:per(function(d){return d.src;}),eq:per(function(d){return d.cut.slice();}),gain:per(function(d){return d.eqn?d.eqn.map(function(n){return n.gain.value;}):d.cut.map(function(c,i){return c?CUT[i]:0;});}),
+  hp:per(function(d){return d.hp?d.hp.frequency.value:20;}),rate:per(function(d){return d.audio?d.audio.playbackRate:1;})};}};
 })();
 </script>
 </body>

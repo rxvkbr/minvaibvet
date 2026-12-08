@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uk" dir="ltr">
+<head>
+<meta charset="utf-8">
+<script src="vendor/huchnist.js"></script><script src="vendor/taptic.js"></script>
+<script src="vendor/hvylyna.js"></script>
+<script src="vendor/vkladky.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Досягнення · Вайбкет FM</title>
+<meta name="description" content="Довідки, грамоти й медалі Мінвайбкету за вислугу вайбу: години радіо, прочитане в газеті, натиснуті кнопки й почутий «Щедрик». Усе рахується тільки на твоїх пристроях.">
+<meta property="og:title" content="Досягнення · Вайбкет FM">
+<meta property="og:description" content="Довідки, грамоти й медалі за вислугу вайбу.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://minvaibvet.pp.ua/dosiahnennia">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#1a100b;--panel:#2b1a11;--edge:#4a2f1f;--ivory:#f2e3bd;--dim:#b9a47f;--amber:#f0a93a;--coral:#ff5d47;--mint:#58c9b9;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 90% 40% at 50% 0,#3a2114 0,transparent 70%),var(--bg);color:var(--ivory);font:17px/1.55 "PT Serif",Georgia,serif}
+.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(var(--bg) 70%,#1a100b00)}
+.top a,.lang button{border:1px solid var(--edge);background:var(--panel);border-radius:999px;color:var(--ivory);text-decoration:none;font:13px "PT Mono",monospace}
+.top a{padding:9px 15px}
+.lang{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.lang button{min-width:42px;min-height:36px;padding:0 9px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:6px 18px calc(80px + env(safe-area-inset-bottom))}
+.kicker{font:12px "PT Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+h1{font:400 clamp(34px,8vw,58px)/1.05 "Yeseva One",Georgia,serif;margin:10px 0 10px;overflow-wrap:anywhere}
+.lead{font-size:18px;font-style:italic;color:#fff3d6;margin:0 0 14px;max-width:40em}
+.sync{margin:0 0 20px;font:13px/1.5 "PT Mono",monospace;color:var(--dim)}
+.sync a{color:var(--mint)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ach{background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:16px;min-width:0}
+.hd{display:flex;align-items:flex-start;gap:12px}
+.hd .ic{font-size:30px;line-height:1.1}
+.hd .tt{flex:1;min-width:0}
+.ach b{display:block;font:400 22px/1.15 "Yeseva One",Georgia,serif;overflow-wrap:anywhere}
+.ach p{margin:3px 0 0;font-size:14.5px;line-height:1.4;color:var(--dim)}
+.ach .n{font:400 24px/1.1 "Yeseva One",Georgia,serif;color:var(--amber);white-space:nowrap;text-align:end}
+.track{height:10px;margin:14px 0 6px;border-radius:999px;background:#0006;overflow:hidden}
+.bar{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--amber),var(--coral));transition:width .5s}
+.nx{font:12px/1.4 "PT Mono",monospace;letter-spacing:.04em;color:var(--dim)}
+.lvs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lv{flex:1 1 auto;min-width:0;min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid #c79a3c;background:#fbf3dc;color:#3a1f10;font:700 12.5px/1.2 "PT Mono",monospace;cursor:pointer;overflow-wrap:anywhere}
+.lv[aria-disabled="true"]{background:none;border:1px dashed var(--edge);color:var(--dim);font-weight:400;cursor:default}
+.foot{margin-top:26px;font:12px/1.6 "PT Mono",monospace;color:var(--dim)}
+@media (max-width:380px){main{padding-left:12px;padding-right:12px}.ach{padding:13px}.ach .n{font-size:20px}.lv{font-size:11.5px;padding:6px 4px}}
+</style>
+<script src="vendor/dosiah.js" defer></script>
+<script src="vendor/dosiah-text.js" defer></script>
+</head>
+<body>
+<div class="top"><a href="index.html#more" id="back"></a><div class="lang" id="lang"></div></div>
+<main>
+  <div class="kicker" id="kicker"></div>
+  <h1 id="h1"></h1>
+  <p class="lead" id="lead"></p>
+  <p class="sync" id="sync"></p>
+  <div class="grid" id="grid"></div>
+  <div class="foot" id="foot"></div>
+</main>
+<script>
+/* Досягнення: the page only shows what vendor/dosiah.js has counted; the words are in vendor/dosiah-text.js */
+document.addEventListener("DOMContentLoaded",function(){
+  var A=window.VV_ACH,$=function(id){return document.getElementById(id);},grid=$("grid"),langs=$("lang"),ICON={1:"📄",2:"📜",3:"🏅"};
+  if(!A)return;
+  /* a count as the reader sees it: radio in hours and minutes, the rest as they are */
+  function show(id,n){if(id!=="radio")return String(n);var h=Math.floor(n/3600),m=Math.floor(n%3600/60);return h?A.tx("hm",{h:h,m:m}):A.tx("mi",{m:m});}
+  A.LANGS.forEach(function(l){var b=document.createElement("button");b.type="button";b.dataset.l=l;b.lang=l;b.textContent=A.NAMES[l];
+    b.addEventListener("click",function(){try{localStorage.setItem("lang",l);}catch(e){}paint();});langs.appendChild(b);});
+  A.state().forEach(function(s){
+    var c=document.createElement("section");c.className="ach";c.dataset.id=s.id;
+    c.innerHTML='<div class="hd"><span class="ic"></span><div class="tt"><b></b><p></p></div><span class="n"></span></div><div class="track"><div class="bar"></div></div><div class="nx"></div><div class="lvs"></div>';
+    c.querySelector(".ic").textContent=s.icon;
+    [1,2,3].forEach(function(l){var b=document.createElement("button");b.type="button";b.className="lv";b.dataset.l=l;c.querySelector(".lvs").appendChild(b);});
+    grid.appendChild(c);
+  });
+  function paint(){
+    var L=A.lang(),de=document.documentElement;de.lang=L;de.dir=L==="ar"?"rtl":"ltr";
+    document.title=A.tx("title")+" · Вайбкет FM";
+    [].forEach.call(langs.children,function(b){b.setAttribute("aria-pressed",b.dataset.l===L?"true":"false");});
+    $("back").textContent=A.tx("back");$("kicker").textContent=A.tx("kicker");$("h1").textContent=A.tx("title");$("lead").textContent=A.tx("lead");$("foot").textContent=A.tx("foot");
+    var sy=$("sync");sy.innerHTML='<a href="kotobank.html"></a>';sy.firstChild.textContent=A.tx("sync_off");
+    A.state().forEach(function(s){
+      var c=grid.querySelector('.ach[data-id="'+s.id+'"]');if(!c)return;
+      c.dataset.n=s.n;c.querySelector("b").textContent=A.tx("a_"+s.id);c.querySelector("p").textContent=A.tx("d_"+s.id);c.querySelector(".n").textContent=show(s.id,s.n);
+      var from=s.level?s.levels[s.level-1]:0,p=s.next===null?100:Math.max(0,Math.min(100,Math.round((s.n-from)/(s.next-from)*100))),bar=c.querySelector(".bar");
+      bar.dataset.p=p;bar.style.width=p+"%";
+      c.querySelector(".nx").textContent=s.next===null?A.tx("done"):A.tx("next",{l:A.tx("lv"+(s.level+1)),n:show(s.id,s.next-s.n)});
+      [].forEach.call(c.querySelectorAll(".lv"),function(b){var l=+b.dataset.l;b.textContent=ICON[l]+" "+A.tx("lv"+l);b.setAttribute("aria-disabled",s.level>=l?"false":"true");});
+    });
+  }
+  A.on(paint);paint();
+});
+</script>
+</body>
+</html>

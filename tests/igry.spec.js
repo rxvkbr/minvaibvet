@@ -1771,3 +1771,79 @@ test('Досягнення: «Щедрик» чути в трьох місцях
   expect(await shch()).toBe(3);
   expect(errs).toEqual([]);
 });
+
+const achSeed = page => page.addInitScript(() => { try { if (!localStorage.getItem('vv-ach-seeded')) { localStorage.setItem('pet-strokes', '150'); localStorage.setItem('vv-listen-881', '4000');
+  localStorage.setItem('vv-ach:w5', JSON.stringify({ c: { btn: 250, shch: 12 }, st: { news: 120 }, read: ['a1', 'b2', 'c3'], got: {} })); } } catch (e) {} });
+
+test('Досягнення: сторінка показує всі вісім із числами й прогресом', async ({ page }) => {
+  const errs = watch(page);
+  await achSeed(page);
+  await page.goto('/dosiahnennia.html');
+  await expect(page.locator('h1')).toHaveText('Досягнення');
+  await expect(page.locator('.ach')).toHaveCount(8);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.ach')].map(c => c.dataset.id))).toEqual(['radio', 'waves', 'gazeta', 'kolonka', 'btn', 'shch', 'pet', 'vibe']);
+  const card = id => page.locator('.ach[data-id="' + id + '"]');
+  await expect(card('btn').locator('.n')).toHaveText('250');
+  await expect(card('btn').locator('.lv[data-l="1"]')).toHaveAttribute('aria-disabled', 'false');
+  await expect(card('btn').locator('.lv[data-l="2"]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(card('btn').locator('.bar')).toHaveAttribute('data-p', '17');          // 250 is a sixth of the way from 100 to 1000
+  await expect(card('btn').locator('.nx')).toContainText('750');                      // and 750 short of the Грамота
+  await expect(card('radio').locator('.n')).toHaveText('1 год 8 хв');                 // 4000 s on 88.1 and 120 s on 89.3
+  await expect(card('waves').locator('.n')).toHaveText('2');
+  await expect(card('shch').locator('.lv[data-l="2"]')).toHaveAttribute('aria-disabled', 'false');
+  await expect(card('pet').locator('.n')).toHaveText('150');
+  await expect(card('vibe').locator('.bar')).toHaveAttribute('data-p', '0');
+  await page.evaluate(() => VV_ACH.bump('btn', 750));                                 // the page follows the counter while it is open
+  await expect(card('btn').locator('.n')).toHaveText('1000');
+  await expect(card('btn').locator('.lv[data-l="2"]')).toHaveAttribute('aria-disabled', 'false');
+  expect(errs).toEqual([]);
+});
+
+test('Досягнення: вісім мов, жодного порожнього рядка й жодної кирилиці там, де її не має бути', async ({ page }) => {
+  const errs = watch(page);
+  await achSeed(page);
+  for (const l of ['uk', 'en', 'nl', 'de', 'pl', 'ar', 'zh', 'ru']) {
+    await page.evaluate(x => { try { localStorage.setItem('lang', x); } catch (e) {} }, l).catch(() => {});
+    await page.addInitScript(x => { try { localStorage.setItem('lang', x); } catch (e) {} }, l);
+    await page.goto('/dosiahnennia.html');
+    await expect(page.locator('html')).toHaveAttribute('lang', l);
+    await expect(page.locator('html')).toHaveAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
+    await expect(page.locator('#lang button')).toHaveCount(8);
+    await expect(page.locator('#lang button[aria-pressed="true"]')).toHaveAttribute('data-l', l);
+    const r = await page.evaluate(() => { const T = VV_ACH.TX, keys = Object.keys(T.uk), l = document.documentElement.lang;
+      const texts = [...document.querySelectorAll('main *')].filter(e => e.offsetParent && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())).map(e => e.textContent.trim());
+      return { missing: keys.filter(k => !T[l] || !String(T[l][k] || '').trim()), extra: Object.keys(T[l] || {}).filter(k => !(k in T.uk)), n: keys.length,
+        cyr: texts.filter(t => /[А-Яа-яЇїІіЄєҐґ]/.test(t)), braces: texts.filter(t => /[{}]/.test(t)), empty: [...document.querySelectorAll('.ach b, .ach p, .ach .n, .lv')].filter(e => !e.textContent.trim()).length }; });
+    expect(r.n, l).toBeGreaterThan(40);
+    expect(r.missing, l).toEqual([]); expect(r.extra, l).toEqual([]); expect(r.braces, l).toEqual([]); expect(r.empty, l).toBe(0);
+    if (l !== 'uk' && l !== 'ru') expect(r.cyr, l).toEqual([]);
+  }
+  expect(errs).toEqual([]);
+});
+
+test('Досягнення: плитка в «Ще» відкриває сторінку, «назад» повертає', async ({ page }) => {
+  await page.goto('/index.html?app');
+  await page.evaluate(() => { location.hash = 'more'; });
+  const tile = page.locator('.mtile[data-go="dosiahnennia"]');
+  await expect(tile.locator('b')).toHaveText('Досягнення');
+  expect(await page.evaluate(() => window.VV_TILES.find(x => x.go === 'dosiahnennia'))).toMatchObject({ kind: 'page', g: 'koryst' });
+  await tile.click();
+  await expect(page).toHaveURL(/dosiahnennia\.html$/);
+  await page.locator('#back').click();
+  await expect(page).toHaveURL(/index\.html/);
+  await expect(page.locator('html')).toHaveAttribute('data-scr', 'more');
+});
+
+test('Досягнення: на 320 px нічого не обрізано й сторінка не ширша за екран', async ({ page }) => {
+  await achSeed(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const l of ['uk', 'de', 'ar']) {
+    await page.addInitScript(x => { try { localStorage.setItem('lang', x); } catch (e) {} }, l);
+    await page.goto('/dosiahnennia.html');
+    await expect(page.locator('.ach')).toHaveCount(8);
+    const r = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth,
+      cut: [...document.querySelectorAll('main *, .top *')].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').map(e => e.className + ':' + e.textContent.trim().slice(0, 20)),
+      off: [...document.querySelectorAll('main *, .top *')].filter(e => { const q = e.getBoundingClientRect(); return q.width && (q.right > innerWidth + 1 || q.left < -1); }).map(e => e.className + ':' + e.textContent.trim().slice(0, 20)) }));
+    expect(r.wide, l).toBeLessThanOrEqual(0); expect(r.cut, l).toEqual([]); expect(r.off, l).toEqual([]);
+  }
+});

@@ -2544,3 +2544,41 @@ test('парування: Котобанк показує, яка дорога �
   await expect(none.A.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✗ · 8081 ✗');
   await none.ctxA.close(); await none.ctxB.close();
 });
+
+/* ---------- Вавилон, хвиля 2: Бібліотека польською ---------- */
+test('мови, хвиля 2: Бібліотека говорить польською — інтерфейс і всі твори, а чотири кнопки мов не розширюють телефон', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'pl'); } catch (e) {} });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const CYR = /[А-Яа-яЇїІіЄєҐґ]/, wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const grab = () => page.evaluate(() => [...document.querySelectorAll('#line .it')].map(d => ({ b: d.querySelector('b').textContent, p: d.querySelector('.more p').textContent, a: d.querySelector('a').href })));
+  const chrome = () => page.evaluate(() => ['#h1', '#sub', '#note', '#tabs', '#flt', '#kN'].map(s => document.querySelector(s).textContent).concat([...document.querySelectorAll('.era, .it a, .it button, .card .btns')].map(e => e.textContent)).join(' | '));
+  await page.goto('/biblioteka.html');
+  await expect(page.locator('#h1')).toHaveText('Biblioteka kultury ludzkości');
+  expect(await page.locator('#lang button').allTextContents()).toEqual(['UK', 'EN', 'DE', 'PL']);
+  await expect(page.locator('#lang button[aria-pressed="true"]')).toHaveText('PL');
+  expect(await page.locator('#tabs button').allTextContents()).toEqual(['🎵 Muzyka', '📚 Literatura', '🃏 Autorki']);
+  expect(await page.locator('#flt button').allTextContents()).toEqual(['wszystko', '🇺🇦 ukraińska', '🌍 światowa', 'rosyjska']);
+  await expect(page.locator('#kN')).toHaveText(/^otwarto \d+ z 61$/);
+  const music = await grab(); expect(await chrome()).not.toMatch(CYR); expect(await wide()).toBeLessThanOrEqual(0);
+  await page.locator('#line .it b').first().click();                                // a work opened for the first time pays, and says so in Polish
+  await expect(page.locator('#toast')).toHaveText('+1 🐾 za nową wiedzę');
+  await page.locator('#tabs button').nth(1).click();
+  const lit = await grab(); expect(await chrome()).not.toMatch(CYR); expect(await wide()).toBeLessThanOrEqual(0);
+  expect(await page.locator('.era').allTextContents()).toEqual(expect.arrayContaining(['Starożytność', 'Średniowiecze', 'Renesans', 'XIX wiek', 'XX wiek', 'XXI wiek']));
+  const all = music.concat(lit);
+  expect(all.length).toBe(61);
+  expect(all.filter(x => CYR.test(x.b + x.p)).map(x => x.b)).toEqual([]);            // every title and description has its Polish
+  expect(all.map(x => x.b)).toEqual(expect.arrayContaining(['Jezioro łabędzie', 'Szczedryk (Carol of the Bells)', 'Symfonia nr 9 („Oda do radości”)', 'Pieśń lasu', 'Kobziarz', 'Internat']));
+  expect(all.every(x => x.a.startsWith('https://pl.wikipedia.org/'))).toBe(true);
+  expect(all.map(x => decodeURIComponent(x.a)).filter(a => /[А-Яа-яЇїІіЄєҐґ«»„“”]/.test(a))).toEqual([]);   // the search carries neither the Ukrainian author nor any quotation marks into the Polish wiki
+  await page.locator('#tabs button').nth(2).click();                                // the author cards: their buttons are Polish too
+  await expect(page.locator('.card .btns button').first()).toHaveText('Otwórz za 3 🐾');
+  expect(await chrome()).not.toMatch(CYR); expect(await wide()).toBeLessThanOrEqual(0);
+  await page.locator('#lang button', { hasText: 'EN' }).click();                     // against the English: no Polish description is the English one shown for want of a translation
+  await page.locator('#tabs button').nth(0).click(); const enM = await grab();
+  await page.locator('#tabs button').nth(1).click(); const en = enM.concat(await grab());
+  expect(en.length).toBe(61);
+  expect(all.filter((x, i) => x.p === en[i].p).map(x => x.b)).toEqual([]);
+  expect(errs).toEqual([]);
+});

@@ -111,6 +111,33 @@ pl:{
   note:"Wszystkie twarze są tu narysowane, nie ma ani jednego prawdziwego zdjęcia. Prawdziwych ludzi nie oceniamy bez ich zgody.",
   kinds:["wojak","kot","krowa","babcia","studentka"],
   photo:"zdjęcie"
+},
+ru:{
+  logo:"📸 Фоторедакция",
+  edT:"Редактор Вестника ждёт снимки",
+  edS:"На первую полосу идёт только чёткое и улыбчивое. Как и всё в Минвайбкете.",
+  round:"Раунд {a}/{b}",
+  score:"Очки: {a}",
+  best:"Рекорд: {a}",
+  sharp:"От самого чёткого до самого размытого",
+  sharpH:"Нажимай на снимки по очереди: 1 — самый чёткий.",
+  smile:"От самого улыбчивого до самого грустного",
+  smileH:"1 — самая широкая улыбка, последний — тот, кому нужны объятия.",
+  front:"Выбери один снимок на первую полосу",
+  frontH:"Нужен и чёткий, и улыбчивый. Размытая радость тоже не годится.",
+  undo:"↺ отменить",
+  next:"Следующий раунд →",
+  finish:"Итог →",
+  perfect:"Идеально! Редактор плачет от счастья. +{k} котобакса",
+  okk:"{a} из {b} на своих местах. Правильный порядок подсвечен.",
+  frontOk:"Именно это фото и пошло на полосу! +{k} котобакса",
+  frontNo:"Редактор взял другое: подсвеченное золотом.",
+  endT:"Номер свёрстан!",
+  endS:"Ты набрал {a} очков из {b}.",
+  again:"Ещё один номер",
+  note:"Все лица здесь нарисованы, ни одного настоящего фото. Настоящих людей без их согласия мы не оцениваем.",
+  kinds:["вояка","кот","корова","бабушка","студентка"],
+  photo:"фото"
 }};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN=(LN==="ru"?"uk":"en");
 function T(k,v){var x=TX[LN][k];if(v)for(var q in v)x=x.split("{"+q+"}").join(v[q]);return x;}
@@ -204,7 +231,7 @@ $("undo").onclick=function(){if(done||!order.length)return;order.pop();paintMark
 $("next").onclick=function(){next();};
 function paintStatic(){document.documentElement.lang=LN;$("logo").innerHTML="";$("logo").appendChild(document.createTextNode(T("logo")));$("logo").insertAdjacentHTML("beforeend",'<span class="uaf" aria-hidden="true"></span>');
   $("edT").textContent=T("edT");$("edS").textContent=T("edS");$("undo").textContent=T("undo");$("note").textContent=T("note");
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));
     b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paintStatic();if(cur&&$("grid"))paintRound();};L.appendChild(b);});}
 paintStatic();start();
 window.VV_FOTORED={state:function(){return {round:round,score:score,cur:cur,order:order};}};

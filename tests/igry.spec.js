@@ -2546,7 +2546,7 @@ test('парування: Котобанк показує, яка дорога �
 });
 
 /* ---------- Вавилон, хвиля 2: Бібліотека польською ---------- */
-test('мови, хвиля 2: Бібліотека говорить польською — інтерфейс і всі твори, а чотири кнопки мов не розширюють телефон', async ({ page }) => {
+test('мови, хвиля 2: Бібліотека говорить польською — інтерфейс і всі твори, а кнопки мов не розширюють телефон', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(String(e)));
   await page.addInitScript(() => { try { localStorage.setItem('lang', 'pl'); } catch (e) {} });
   await page.setViewportSize({ width: 320, height: 640 });
@@ -2555,7 +2555,7 @@ test('мови, хвиля 2: Бібліотека говорить польсь
   const chrome = () => page.evaluate(() => ['#h1', '#sub', '#note', '#tabs', '#flt', '#kN'].map(s => document.querySelector(s).textContent).concat([...document.querySelectorAll('.era, .it a, .it button, .card .btns')].map(e => e.textContent)).join(' | '));
   await page.goto('/biblioteka.html');
   await expect(page.locator('#h1')).toHaveText('Biblioteka kultury ludzkości');
-  expect(await page.locator('#lang button').allTextContents()).toEqual(['UK', 'EN', 'DE', 'PL']);
+  expect(await page.locator('#lang button').allTextContents()).toEqual(['UK', 'EN', 'DE', 'PL', 'RU']);
   await expect(page.locator('#lang button[aria-pressed="true"]')).toHaveText('PL');
   expect(await page.locator('#tabs button').allTextContents()).toEqual(['🎵 Muzyka', '📚 Literatura', '🃏 Autorki']);
   expect(await page.locator('#flt button').allTextContents()).toEqual(['wszystko', '🇺🇦 ukraińska', '🌍 światowa', 'rosyjska']);
@@ -2604,5 +2604,61 @@ test('Чарівна школа: зайвий пробіл після десят
   for (let i = 0; i < 12; i++) { await page.keyboard.press(' '); await page.waitForTimeout(30); }   // back on the finished mat: it says so and counts nothing more
   expect((await st()).trains).toBe(1);
   await expect(page.locator('#train')).toBeHidden();
+  expect(errs).toEqual([]);
+});
+
+/* ---------- Вавилон, хвиля 3: російська на восьми сторінках ---------- */
+test('мови, хвиля 3: Аудіотека, Діджей, Фоторедакція, Тестовий політ, Рада безпеки вайбу, Сцени Променя і Справи говорять російською', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await standInBroker([page]);
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'ru'); } catch (e) {} });
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const [file, words] of [['audioteka', ['Слушай чтения и напевы']], ['dj', ['Бесконечный диджей', 'Авто-диджей']], ['fotored', ['Фоторедакция', 'Редактор Вестника ждёт снимки']], ['polit', ['Тестовый полёт', 'Взлетаем']],
+    ['radbez', ['Совет безопасности вайба', 'Перерыв на кофе']], ['sceny', ['Сцены Проминя']], ['spravy', ['Умный дофамин', 'Добавить дело']]]) {
+    await page.goto('/' + file + '.html'); await page.waitForTimeout(300);
+    const body = await page.locator('body').innerText();
+    for (const w of words) expect(body, file).toContain(w);
+    expect(await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.textContent.trim().toUpperCase() === 'RU' && b.getAttribute('aria-pressed') === 'true').length), file + ': кнопка RU').toBe(1);
+    expect(await page.evaluate(() => { const T = window.TX; if (!T) return true; const c = o => typeof o === 'string' ? 1 : Object.keys(o).reduce((a, k) => a + c(o[k]), 0); return c(T.uk) === c(T.ru); }), file + ': усі рядки').toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), file + ': не ширшає').toBeLessThanOrEqual(0);
+  }
+  expect(errs).toEqual([]);
+});
+
+test('мови, хвиля 3: Бібліотека говорить російською — інтерфейс і всі твори, а п’ять кнопок мов не розширюють телефон', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'ru'); } catch (e) {} });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const UKR = /[ІіЇїЄєҐґ]/, wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);                 // letters only Ukrainian has: a line left untranslated shows them
+  const grab = () => page.evaluate(() => [...document.querySelectorAll('#line .it')].map(d => ({ b: d.querySelector('b').textContent, p: d.querySelector('.more p').textContent, a: d.querySelector('a').href })));
+  const chrome = () => page.evaluate(() => ['#h1', '#sub', '#note', '#tabs', '#flt', '#kN'].map(s => document.querySelector(s).textContent).concat([...document.querySelectorAll('.era, .it a, .it button, .card .btns')].map(e => e.textContent)).join(' | '));
+  const tab = async i => { await page.locator('#tabs button').nth(i).click(); return grab(); };
+  await page.goto('/biblioteka.html');
+  await expect(page.locator('#h1')).toHaveText('Библиотека культуры человечества');
+  expect(await page.locator('#lang button').allTextContents()).toEqual(['UK', 'EN', 'DE', 'PL', 'RU']);
+  await expect(page.locator('#lang button[aria-pressed="true"]')).toHaveText('RU');
+  expect(await page.locator('#tabs button').allTextContents()).toEqual(['🎵 Музыка', '📚 Литература', '🃏 Авторки']);
+  expect(await page.locator('#flt button').allTextContents()).toEqual(['всё', '🇺🇦 украинская', '🌍 мировая', 'русская']);
+  await expect(page.locator('#kN')).toHaveText(/^открыто \d+ из 61$/);
+  expect(await page.locator('#kN').evaluate(e => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).fontSize)), 'лічильник в один рядок').toBeLessThan(1.7);   // five buttons leave it no room beside them: it moves down whole, not broken in two
+  const music = await grab(); expect(await chrome()).not.toMatch(UKR); expect(await wide()).toBeLessThanOrEqual(0);
+  await page.locator('#line .it b').first().click();
+  await expect(page.locator('#toast')).toHaveText('+1 🐾 за новое знание');
+  const lit = await tab(1); expect(await chrome()).not.toMatch(UKR); expect(await wide()).toBeLessThanOrEqual(0);
+  expect(await page.locator('.era').allTextContents()).toEqual(expect.arrayContaining(['Древность', 'Средневековье', 'Возрождение', 'XIX век', 'XX век', 'XXI век']));
+  const all = music.concat(lit);
+  expect(all.length).toBe(61);
+  expect(all.filter(x => UKR.test(x.b + x.p)).map(x => x.b)).toEqual([]);            // every title and description has its Russian
+  expect(all.map(x => x.b)).toEqual(expect.arrayContaining(['«Лебединое озеро»', '«Щедрик»', 'Симфония № 9 («Ода к радости»)', '«Лесная песня»', '«Кобзарь»', '«Интернат»']));
+  expect(all.every(x => x.a.startsWith('https://ru.wikipedia.org/'))).toBe(true);
+  expect(all.map(x => decodeURIComponent(x.a)).filter(a => /[«»„“”]/.test(a))).toEqual([]);
+  await page.locator('#tabs button').nth(2).click();
+  await expect(page.locator('.card .btns button').first()).toHaveText('Открыть за 3 🐾');
+  expect(await chrome()).not.toMatch(UKR); expect(await wide()).toBeLessThanOrEqual(0);
+  for (const other of ['EN', 'UK']) {                                               // neither the English shown for want of a Russian, nor the Ukrainian copied over
+    await page.locator('#lang button', { hasText: other }).click();
+    const o = (await tab(0)).concat(await tab(1)); expect(o.length).toBe(61);
+    expect(all.filter((x, i) => x.p === o[i].p).map(x => x.b), other).toEqual([]);
+  }
   expect(errs).toEqual([]);
 });

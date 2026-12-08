@@ -95,6 +95,34 @@ pl:{
   bird:"Bocian machnął skrzydłem. Przepuszczamy ✨",
   laugh:"Chmurka śmiechu! 😂",
   near:"Lotnisko blisko!"
+},
+ru:{
+  ttl:"Тестовый полёт",
+  title:"Тестовый полёт",
+  intro:"Единственный разрешённый детям симулятор полёта. Кот в наушниках летит на маленьком самолётике и собирает звуки: ноты, смех и котобаксы. Держи палец на экране, чтобы подняться, отпусти, чтобы плавно снизиться. А можно подниматься смехом: чем громче смеёшься, тем выше летишь.",
+  fly:"Взлетаем ✈️",
+  mic:"😂 Смехом",
+  micOn:"😂 Смех слушаю",
+  hold:"👆 Пальцем",
+  micNote:"Микрофон только измеряет громкость: ничего не записывается и никуда не уходит.",
+  micErr:"Микрофон не разрешён. Можно летать пальцем.",
+  vet:"🎖 Ветеранский режим",
+  vetT:"Ветеранский режим: сброс по старой памяти. Только сбрасываем подарки: чай, тапочки, цветы и корм для котов.",
+  vetBuy:"Открыть за 100 🐾",
+  vetHave:"Включить 🎖",
+  vetNo:"Не хватает котобаксов. Их дают в Делах и на Верфи.",
+  drop:"🎁 Сброс",
+  land:"Посадка!",
+  landT:"Тестовый полёт пройден ✅",
+  landP:"Ты собрал(-а) {n} нот и {b} котобаксов. Вот твоя мелодия полёта:",
+  again:"Ещё раз",
+  play:"▶ Мелодия",
+  gifts:["чай","тапочки","цветы","корм"],
+  hit:{gran:"Бабушка получила {g} 💛",cat:"Кот на крыше получил {g} 🐈",bench:"Дедушка на лавочке получил {g} 🫶"},
+  miss:"Подарок мягко приземлился в траву 🌼",
+  bird:"Аист махнул крылом. Пропускаем ✨",
+  laugh:"Облачко смеха! 😂",
+  near:"Аэродром близко!"
 }};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN=LN==="ru"?"uk":"en";
 function T(){return TX[LN];}
@@ -204,7 +232,7 @@ function intro(){
   var own=false;try{own=localStorage.getItem("polit-vet")==="1";}catch(e){}
   card('<div class="big">🐈✈️🎵</div><h1>'+esc(T().title)+'</h1><p>'+esc(T().intro)+'</p><small>'+esc(T().micNote)+'</small><button class="go" id="go">'+esc(T().fly)+'</button>'+
     '<p style="margin-top:14px"><b>'+esc(T().vet)+'</b><br><small>'+esc(T().vetT)+'</small><button class="alt" id="vetB">'+esc(own?(vet?"✓ "+T().vetHave:T().vetHave):T().vetBuy)+'</button></p>'+
-    '<div class="lang">'+["uk","en","nl","de","pl"].map(function(l){return '<button data-l="'+l+'" aria-pressed="'+(l===LN)+'">'+l.toUpperCase()+'</button>';}).join("")+'</div>');
+    '<div class="lang">'+["uk","en","nl","de","pl","ru"].map(function(l){return '<button data-l="'+l+'" aria-pressed="'+(l===LN)+'">'+l.toUpperCase()+'</button>';}).join("")+'</div>');
   [].forEach.call(document.querySelectorAll(".lang button"),function(b){b.onclick=function(){LN=b.dataset.l;try{localStorage.setItem("lang",LN);}catch(e){}paint();intro();};});
   $("vetB").onclick=function(){
     if(own){vet=!vet;try{localStorage.setItem("polit-vet-on",vet?"1":"0");}catch(e){}feel("click");paint();intro();return;}

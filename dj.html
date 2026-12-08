@@ -85,6 +85,21 @@ pl:{
   manual:"Tryb ręczny: crossfader jest twój.",
   idle:"Naciśnij „Start”, a didżej stanie za konsoletą.",
   note:"Spotify, Apple Music i YouTube Music nie pozwalają miksować swoich utworów w cudzych aplikacjach, a dźwięk jest u nich chroniony, więc nie da się ich podłączyć jako decków. Deckiem może być nasza stacja albo twój własny plik. Nasza „Mgła i walc” jest też na "
+},
+ru:{
+  ttl:"🎧 Бесконечный диджей",
+  lead:"Две наши станции играют одновременно, а диджей бесконечно переводит одну в другую: фильтр, эхо, плавный кроссфейд. Каждый переход новый, потому что обе станции пишут музыку вживую.",
+  src:{sumishi:"88.1 · Смеси (Рахманинов × Бах)",vals:"90.5 · Туман и вальс",perehavorka:"🪩 Переговорка (хайперпоп → подиум)",file:"🎵 Свой трек с телефона…"},
+  play:"▶ Старт",
+  stop:"■ Стоп",
+  auto:"🤖 Авто-диджей",
+  echo:"🌀 Эхо",
+  sweep:"🌊 Фильтр",
+  hold:"Играет {d}. Следующий переход через {s} с.",
+  mix:"Переход: {a} → {b}…",
+  manual:"Ручной режим: кроссфейдер твой.",
+  idle:"Нажми «Старт», и диджей встанет за пульт.",
+  note:"Spotify, Apple Music и YouTube Music не разрешают микшировать свои треки в чужих приложениях, а звук у них защищён, поэтому подключить их как деки нельзя. Декой может быть наша станция или твой собственный файл. Наш «Туман и вальс» есть и на "
 }};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN=LN==="ru"?"uk":"en";
 function T(k,v){var x=TX[LN][k];if(v)for(var q in v)x=x.split("{"+q+"}").join(v[q]);return x;}
@@ -152,7 +167,7 @@ function paint(){document.documentElement.lang=LN;$("ttl").textContent=T("ttl");
   ["A","B"].forEach(function(k){var S=$("s"+k),d=decks[k];S.innerHTML="";["sumishi","vals","perehavorka","file"].forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=v==="file"&&d.fileName?d.fileName:T("src")[v];S.appendChild(o);});S.value=d.src;});
   $("play").textContent=running?T("stop"):T("play");$("auto").textContent=T("auto");$("echo").textContent=T("echo");$("sweep").textContent=T("sweep");if(!running)$("now").textContent=T("idle");
   var n=$("note");n.textContent=T("note");var a=document.createElement("a");a.href="https://soundcloud.com/user-897685701/tuman-i-vals-sonyachna-versiya";a.target="_blank";a.rel="noopener";a.textContent="SoundCloud ↗";n.appendChild(a);
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});}
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});}
 paint();
 window.VV_DJ={state:function(){return {running:running,auto:auto,xf:xf,phase:phase};}};
 })();

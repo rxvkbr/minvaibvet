@@ -54,6 +54,7 @@ test('Фоторедакція: wrong order is caught and shown', async ({ page 
 });
 
 test('motto: the vibecat either is or isn\'t, in every language', async ({ page }) => {
+  test.setTimeout(90000);                                                     // twelve loads of the front page: on a busy machine thirty seconds is not enough
   const want = { uk: 'вайбкіт або є', en: 'either is or isn', ar: 'قطّ الفايب', zh: '氛围猫', de: 'die Vibekatze ist da oder nicht', ru: 'вайбкот либо есть' };
   for (const [l, t] of Object.entries(want)) {
     await page.addInitScript(x => localStorage.setItem('lang', x), l);
@@ -1153,11 +1154,11 @@ test('Колонка: the newest blocks come first, the rest follow, every line 
   await page.goto('/index.html');
   const q = page.locator('#colq'), next = page.locator('#colnext');
   const read = async () => ({ b: await q.getAttribute('data-b'), ed: +(await q.getAttribute('data-ed')), t: await q.textContent() });
-  const total = 43, seen = [await read()];
+  const total = 44, seen = [await read()];
   for (let i = 1; i < total; i++) { await next.click(); seen.push(await read()); }
   expect(new Set(seen.map(x => x.t)).size).toBe(total);                       // one full deck: each line exactly once
   const eds = seen.map(x => x.ed);
-  expect(eds.filter(e => e === 2).length).toBe(16);
+  expect(eds.filter(e => e === 2).length).toBe(17);
   expect(eds.lastIndexOf(2)).toBeLessThan(eds.indexOf(1));                    // all of the new edition before anything older
   const a = seen.findIndex(x => x.t.includes('Я сказав йому «push»'));       // a four-line block keeps its lines together and in order
   expect(seen[a + 1].t).toContain('fetch'); expect(seen[a + 2].t).toContain('ЛАСТІВКА'); expect(seen[a + 3].t).toContain('ГТА');
@@ -2274,13 +2275,20 @@ test('газета: дві новини про оновлення стоять �
   }
 });
 
-test('Колонка: новий випуск про сліпу пляму показують першим, і він перекладений', async ({ page }) => {
+test('Колонка: запис про сліпу пляму чекає першим на того, хто решту вже читав, і він перекладений', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const q = page.locator('#colq'), next = page.locator('#colnext');
   await lang(page, 'uk'); await page.goto('/index.html');
-  await expect(page.locator('#colq')).toHaveAttribute('data-b', 'oko');
-  await expect(page.locator('#colq')).toContainText('сліпу пляму');
-  await lang(page, 'nl'); await page.goto('/index.html');
-  await expect(page.locator('#colq')).toHaveAttribute('data-b', 'oko');
-  expect(await page.locator('#colq').textContent()).toMatch(/blinde vlek/);
+  const ids = new Set([await q.getAttribute('data-b')]);
+  for (let i = 1; i < 44; i++) { await next.click(); ids.add(await q.getAttribute('data-b')); }
+  expect(ids.has('oko')).toBe(true);
+  await page.evaluate(a => localStorage.setItem('col-seen', JSON.stringify(a)), [...ids].filter(x => x !== 'oko'));   // read everything but the new one
+  await page.reload();
+  await expect(q).toHaveAttribute('data-b', 'oko'); await expect(q).toHaveAttribute('data-ed', '2');
+  await expect(q).toContainText('сліпу пляму');
+  await lang(page, 'nl'); await page.reload();
+  await expect(q).toHaveAttribute('data-b', 'oko');
+  expect(await q.textContent()).toMatch(/blinde vlek/);
 });
 
 test('Бібліотека: серед авторок є Тетяна Калитенко з «Агонією»', async ({ page }) => {

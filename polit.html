@@ -15,7 +15,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8ff;font-family:ui
 .dock button{border:0;border-radius:18px;padding:13px 16px;font:800 15px ui-rounded,system-ui;background:#ffffffd8;color:#14324a;box-shadow:0 4px 0 #9cc7e3;cursor:pointer}
 .dock button.on{background:linear-gradient(#ffd86b,#ffb347);box-shadow:0 4px 0 #d98a1e}
 #drop{display:none}
-#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#bfe6ffd0;z-index:9;padding:18px;backdrop-filter:blur(3px)}
+/* a card taller than the screen starts at the top and scrolls, instead of losing its head and its button beyond the edges */
+#ov{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;background:#bfe6ffd0;z-index:9;padding:18px;backdrop-filter:blur(3px);overflow:auto}
+#ov .card{margin:auto}
 .card{max-width:440px;background:#fff;border-radius:24px;padding:22px;text-align:center;box-shadow:0 14px 50px #2a6c9a40}
 .card h1{margin:4px 0 8px;font:800 25px ui-rounded,system-ui}.card p{line-height:1.45;margin:8px 0}.card .big{font-size:48px}
 .card button.go{font:800 17px ui-rounded,system-ui;background:linear-gradient(#ffd86b,#ffb347);color:#3a2100;border:0;border-radius:14px;padding:12px 20px;margin:10px 4px 0;box-shadow:0 4px 0 #d98a1e;cursor:pointer}

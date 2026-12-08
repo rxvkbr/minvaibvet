@@ -2904,3 +2904,46 @@ test('мови, хвиля 4: Бібліотека говорить нідерл
   }
   expect(errs).toEqual([]);
 });
+
+/* ---------- Вавилон, хвиля 5: сторінки, написані українською просто в розмітці (vendor/vavylon.js) ---------- */
+const W5_ALL = ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh'];
+/* what is still Ukrainian on the page: text nodes, spoken attributes and the title; for Russian, the letters only Ukrainian has */
+const w5Left = (page, l, skip) => page.evaluate(([l, skip]) => { const bad = l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яЇїІіЄєҐґ]/, out = [], OUT = '[data-noi18n], script, style, noscript' + (skip ? ', ' + skip : '');
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentElement; if (!p || p.closest(OUT)) continue; if (bad.test(n.nodeValue)) out.push(n.nodeValue.trim().slice(0, 70)); }
+  for (const e of document.querySelectorAll('[aria-label],[aria-valuetext],[title],[placeholder],[alt]')) { if (e.closest(OUT)) continue; for (const a of ['aria-label', 'aria-valuetext', 'title', 'placeholder', 'alt']) { const v = e.getAttribute(a); if (v && bad.test(v)) out.push(a + '=' + v.slice(0, 70)); } }
+  if (bad.test(document.title)) out.push('title=' + document.title); return [...new Set(out)]; }, [l, skip || '']);
+/* per page: a heading to pin, its Ukrainian and English, what to press so the scripts write their texts too, and where the way back points in Arabic (to the right) */
+const W5 = {
+  shi: { h: '.logo', uk: '🤝 ШІ-перемовини', en: '🤝 AI talks', skip: '.m .t, .m .x', back: () => getComputedStyle(document.querySelector('.top a')).transform.startsWith('matrix(-1') ? '→' : '←', act: async page => { await page.waitForTimeout(400); } },
+  kaleidoskop: { h: 'h1', uk: 'Калейдоскоп', en: 'Kaleidoscope', back: () => document.getElementById('back').textContent.trim()[0], act: async page => { for (let i = 0; i < 14; i++) await page.locator('#pads button').nth(i % 8).click(); await page.locator('#disc').click(); await page.locator('#necro').click(); await page.locator('#more').click(); await page.waitForTimeout(150); } },
+  dudka: { h: '#ih', uk: 'Курити цифрову дудку', en: 'Smoking the digital pipe', back: () => document.getElementById('back').textContent.trim()[0], act: async page => { if (await page.locator('#intro').isVisible()) { await page.locator('#go').click(); await page.waitForTimeout(400); if (await page.locator('#intro').isVisible()) await page.locator('#nomic').click(); }
+      await page.locator('#blow').dispatchEvent('pointerdown'); await page.waitForTimeout(250); await page.locator('#blow').dispatchEvent('pointerup'); await page.waitForTimeout(150); } },
+};
+for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: ' + file + ' говорить усіма вісьмома мовами, і мова міняється на місці', async ({ page }) => {
+  test.setTimeout(150000);
+  const errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await standInBroker([page]);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/' + file + '.html');
+  for (const l of W5_ALL) {
+    await page.evaluate(x => { localStorage.setItem('lang', x); }, l); await page.reload();
+    await P.act(page);
+    expect(await w5Left(page, l, P.skip), file + ' ' + l + ': лишилось українською').toEqual([]);
+    expect(await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir]), file + ' ' + l).toEqual([l, l === 'ar' ? 'rtl' : 'ltr']);
+    expect(await page.locator('.vv-mova button').allTextContents(), file).toEqual(['UK', 'EN', 'NL', 'DE', 'PL', 'RU', 'ع', '中']);
+    await expect(page.locator('.vv-mova button[aria-pressed="true"]')).toHaveText({ ar: 'ع', zh: '中' }[l] || l.toUpperCase());
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), file + ' ' + l + ': не ширшає').toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => { const b = [...document.querySelectorAll('.vv-mova button')].map(x => Math.round(x.getBoundingClientRect().top)); return Math.max(...b) - Math.min(...b); }), file + ' ' + l + ': кнопки мов в один рядок').toBe(0);
+    expect(await page.evaluate(P.back), file + ' ' + l + ': куди показує «назад»').toBe(l === 'ar' ? '→' : '←');
+    if (l === 'ar') expect(await page.evaluate(() => { const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentElement; if (!p || !/[\u0600-\u06FF]/.test(n.nodeValue)) continue; const s = getComputedStyle(p).letterSpacing; if (s !== 'normal' && parseFloat(s) !== 0) out.push(n.nodeValue.trim().slice(0, 30) + ' ' + s); } return out; }), file + ': арабські літери не розсунуто').toEqual([]);
+  }
+  await page.locator('.vv-mova button', { hasText: 'EN' }).click();                  // on the spot, no reload: English, back to Ukrainian exactly as written, then German
+  await expect(page.locator(P.h)).toHaveText(P.en);
+  await page.locator('.vv-mova button', { hasText: 'UK' }).click();
+  await expect(page.locator(P.h)).toHaveText(P.uk);
+  expect(await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, localStorage.getItem('lang')])).toEqual(['uk', 'ltr', 'uk']);
+  await page.locator('.vv-mova button', { hasText: 'DE' }).click();
+  await expect(page.locator(P.h)).not.toHaveText(P.uk); expect(await w5Left(page, 'de', P.skip)).toEqual([]);
+  expect(await page.evaluate(() => { const D = JSON.parse(document.getElementById('i18n').textContent), k = l => Object.keys(D[l]).sort().join('\n'); return Object.keys(D).every(l => k(l) === k('en')) ? Object.keys(D).sort().join() : 'ключі різняться'; })).toBe('ar,de,en,nl,pl,ru,zh');
+  expect(errs).toEqual([]);
+});

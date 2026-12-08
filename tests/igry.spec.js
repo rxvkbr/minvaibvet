@@ -1616,12 +1616,13 @@ test('Досягнення: дві сторінки рахують разом', 
   const A = await context.newPage(), B = await context.newPage();
   await achOn(A); await achOn(B);
   for (let i = 0; i < 4; i++) { await A.evaluate(() => VV_ACH.bump('btn', 5)); await B.evaluate(() => VV_ACH.bump('btn', 5)); }
-  expect((await ach(A, 'btn')).n).toBe(40); expect((await ach(B, 'btn')).n).toBe(40);   // no increment is lost between the radio frame and a page frame
+  await expect.poll(async () => (await ach(A, 'btn')).n).toBe(40);     // no increment is lost between the radio frame and a page frame,
+  await expect.poll(async () => (await ach(B, 'btn')).n).toBe(40);     // and each page learns of the other's within a moment
 });
 
 test('Досягнення: зіпсований запис не ламає й не відкриває рівнів', async ({ page }) => {
   const errs = watch(page);
-  await page.addInitScript(() => { try { localStorage.setItem('vv-ach', '{"c":{"btn":"x","shch":-5},"st":{"a":1e15,"b":null,"<i>":5},"read":7,"got":"all","peers":[1,2]}'); localStorage.setItem('col-seen', '{oops'); localStorage.setItem('pet-strokes', 'NaN'); } catch (e) {} });
+  await page.addInitScript(() => { try { localStorage.setItem('vv-ach:w0', '{"c":{"btn":"x","shch":-5},"st":{"a":1e15,"b":null,"<i>":5},"read":7,"got":"all"}'); localStorage.setItem('vv-ach:w1', '{oops'); localStorage.setItem('vv-ach-peers', '[1,2]'); localStorage.setItem('col-seen', '{oops'); localStorage.setItem('pet-strokes', 'NaN'); } catch (e) {} });
   await achOn(page);
   const s = await ach(page);
   expect(s.every(x => Number.isInteger(x.n) && x.n >= 0 && x.n <= 1e9 && x.level >= 0 && x.level <= 3)).toBe(true);
@@ -1669,4 +1670,16 @@ test('Досягнення: швидкі натискання не гублят�
   for (let i = 0; i < 25; i++) await page.mouse.click(30, 30);
   await page.goto('/merch.html');                                      // left at once, before the counter had its pause to write
   expect((await btnN(page)) - before).toBe(25);
+});
+
+test('Досягнення: сторінка, з якої пішли, звільняє своє місце й забирає його, коли до неї повертаються', async ({ context }) => {
+  const A = await context.newPage(); await achOn(A);
+  const held = async () => (await A.evaluate(async () => (await navigator.locks.query()).held.map(l => l.name))).filter(n => n.indexOf('vv-ach-w') === 0);
+  await expect.poll(held).toEqual(['vv-ach-w0']);
+  await A.evaluate(() => { VV_ACH.bump('btn', 2); window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); });   // off to the back-forward cache: a held lock would keep the page out of it
+  await expect.poll(held).toEqual([]);
+  await A.evaluate(() => { VV_ACH.bump('btn', 3); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });   // and back again
+  await expect.poll(held).toEqual(['vv-ach-w0']);
+  await expect.poll(async () => (await ach(A, 'btn')).n).toBe(5);
+  expect(await A.evaluate(() => JSON.parse(localStorage.getItem('vv-ach:w0')).c.btn)).toBe(5);
 });

@@ -1,7 +1,7 @@
 /* Досягнення: один спільний лічильник на всі сторінки Вайбкет FM.
    Рахує години радіо, прочитане в газеті, натиснуті кнопки й почутого «Щедрика»; старі лічильники (погладжування, вайби,
    колонка, секунди на 88.1) читає, як вони є, і нічого в них не пише. На кожне досягнення три рівні: Довідка → Грамота → Медаль.
-   Усе живе в localStorage цього пристрою (ключ vv-ach). На спарених у Котобанку пристроях внески складаються (див. snapshot/absorb):
+   Усе живе в localStorage цього пристрою (ключі vv-ach:w0…w7, vv-ach-peers, vv-ach-seeded). На спарених у Котобанку пристроях внески складаються (див. snapshot/absorb):
    у кожного пристрою свій внесок, що тільки росте; спільне число — сума внесків, прочитане й станції об'єднуються.
    Скрипт стоїть на кожній сторінці, тож не має права ні кинути виняток, ні піти в мережу.
 
@@ -24,23 +24,48 @@
     ru:{a_radio:"Радио",a_waves:"Все волны",a_gazeta:"Газета",a_kolonka:"Колонка",a_btn:"Кнопки",a_shch:"Щедрик",a_pet:"Гладить",a_vibe:"Вайб",lv1:"Справка",lv2:"Грамота",lv3:"Медаль",toast:"новое достижение"}
   };
 
-  /* ---- storage that may be missing, full or spoiled ---- */
-  var mem=null;                                   /* this visit's copy, for when the storage refuses */
-  function ls(k){try{return localStorage.getItem(k);}catch(e){return k===LS?mem:null;}}
+  /* ---- storage that may be missing, full or spoiled ----
+     Two pages of the app can be open at once (in «Вайбкет Офіс» the radio and a page live side by side), and localStorage gives no
+     way to add to a shared number without one page overwriting the other. So every open page takes a slot of its own
+     (vv-ach:w0 … w7, held through a Web Lock for as long as the page lives) and writes only there; the device's share is the sum
+     of the slots. Without Web Locks everyone shares slot 0, as carefully as that allows. */
+  var mem={},SLOTS=8,slot=null,buf=null,free=null;         /* mem: this visit's copy, for when the storage refuses; buf: counted before the slot was known */
+  function ls(k){try{var v=localStorage.getItem(k);return v;}catch(e){return mem[k]===undefined?null:mem[k];}}
+  function put(k,v){mem[k]=v;try{localStorage.setItem(k,v);}catch(e){}}
   function num(v){v=Math.floor(+v);return v>0&&v<=CAP?v:0;}                /* a whole number from 1 to a billion, anything else is rubbish and counts as nothing */
   function obj(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}
+  function json(k){var o=null;try{o=JSON.parse(ls(k)||"null");}catch(e){}return obj(o);}
   function secs(o){var r={};Object.keys(obj(o)).slice(0,40).forEach(function(k){var v=num(o[k]);if(v&&/^[a-z0-9_-]{1,20}$/.test(k))r[k]=v;});return r;}
   function ids(a,re,max){var seen={},r=[];(Array.isArray(a)?a:[]).slice(0,max).forEach(function(h){if(typeof h==="string"&&re.test(h)&&!seen[h]){seen[h]=1;r.push(h);}});return r;}
   var HASH=/^[a-z0-9]{1,8}$/,COL=/^[^\s]{1,40}$/;
-  function share(o){o=obj(o);var c=obj(o.c);return {c:{btn:num(c.btn),shch:num(c.shch)},st:secs(o.st),read:ids(o.read,HASH,5000),col:ids(o.col,COL,500),pet:num(o.pet),vibe:num(o.vibe)};}
-  function load(){
-    var o=null;try{o=JSON.parse(ls(LS)||"null");}catch(e){}
-    o=obj(o);var s=share(o),got={},peers={},g=obj(o.got),p=obj(o.peers);
-    DEFS.forEach(function(d){var l=num(g[d[0]]);if(l)got[d[0]]=Math.min(l,3);});
-    Object.keys(p).slice(0,20).forEach(function(d){if(/^[a-z0-9]{8}$/.test(d))peers[d]=share(p[d]);});
-    return {v:1,c:s.c,st:s.st,read:s.read,got:got,peers:peers,seeded:o.seeded?1:0};
+  function levels(g){var r={};g=obj(g);DEFS.forEach(function(d){var l=num(g[d[0]]);if(l)r[d[0]]=Math.min(l,3);});return r;}
+  function share(o){o=obj(o);var c=obj(o.c);return {c:{btn:num(c.btn),shch:num(c.shch)},st:secs(o.st),read:ids(o.read,HASH,5000),col:ids(o.col,COL,500),pet:num(o.pet),vibe:num(o.vibe),got:levels(o.got)};}
+  function key(i){return LS+":w"+i;}
+  function into(a,b){a.c.btn=num(a.c.btn+b.c.btn);a.c.shch=num(a.c.shch+b.c.shch);
+    Object.keys(b.st).forEach(function(k){a.st[k]=num((a.st[k]||0)+b.st[k]);});
+    b.read.forEach(function(h){if(a.read.indexOf(h)<0)a.read.push(h);});
+    Object.keys(b.got).forEach(function(k){if(b.got[k]>(a.got[k]||0))a.got[k]=b.got[k];});return a;}
+  function peersNow(){var p=json(LS+"-peers"),r={};Object.keys(p).slice(0,20).forEach(function(d){if(/^[a-z0-9]{8}$/.test(d))r[d]=share(p[d]);});return r;}
+  function load(){                                 /* everything this device has counted, in every slot, plus what the paired devices brought */
+    var s=share(null);for(var i=0;i<SLOTS;i++)into(s,share(json(key(i))));
+    if(buf)into(s,buf);
+    return {v:1,c:s.c,st:s.st,read:s.read,got:s.got,peers:peersNow(),seeded:ls(LS+"-seeded")?1:0};
   }
-  function save(s){var str=JSON.stringify(s);mem=str;try{localStorage.setItem(LS,str);}catch(e){}}
+  function write(fn){                              /* only this page's own slot is ever written */
+    if(slot===null){buf=buf||share(null);fn(buf);return;}
+    var s=share(json(key(slot)));if(buf){into(s,buf);buf=null;}
+    fn(s);put(key(slot),JSON.stringify({c:s.c,st:s.st,read:s.read,got:s.got}));
+  }
+  function claim(i){
+    if(i>=SLOTS){slot=0;write(function(){});return;}
+    navigator.locks.request(LS+"-w"+i,{ifAvailable:true},function(lock){
+      if(!lock){claim(i+1);return;}
+      slot=i;write(function(){});emit();return new Promise(function(res){free=res;});   /* kept while the page is on screen */
+    }).catch(function(){});
+  }
+  /* a page left for the back-forward cache gives its slot up (a held lock would keep it out of that cache) and takes one again on return */
+  function leave(){if(free){var f=free;free=null;slot=null;f();}}
+  function back(){if(slot===null&&!free)try{claim(0);}catch(e){slot=0;}}
   function legacy(){var col=[];try{col=JSON.parse(ls("col-seen")||"[]");}catch(e){}
     return {pet:num(ls("pet-strokes")),vibe:num(ls("vibe-total")),col:ids(col,COL,500),s881:num(ls("vv-listen-881"))};}
   /* this device's own share: the new counters plus the old ones as they stand */
@@ -65,10 +90,11 @@
   /* ---- a level reached: remembered, and announced unless it came quietly (first run, another device's share) ---- */
   var fns=[];
   function emit(){fns.forEach(function(f){try{f();}catch(e){}});}
-  function check(s,quiet){var t=totals(s),news=[];
-    DEFS.forEach(function(d){var l=levelOf(t[d[0]],d[1]);if(l>(s.got[d[0]]||0)){s.got[d[0]]=l;news.push([d[0],l,d[2]]);}});
+  function check(quiet){var s=load(),t=totals(s),news=[];
+    DEFS.forEach(function(d){var l=levelOf(t[d[0]],d[1]);if(l>(s.got[d[0]]||0))news.push([d[0],l,d[2]]);});
+    if(news.length)write(function(w){news.forEach(function(n){w.got[n[0]]=n[1];});});
     return quiet?[]:news;}
-  function commit(fn,quiet){var s=load();fn(s);var news=check(s,quiet);s.seeded=1;save(s);news.forEach(function(n){toast(n[0],n[1],n[2]);});emit();}
+  function commit(fn,quiet){write(fn);var news=check(quiet);news.forEach(function(n){toast(n[0],n[1],n[2]);});emit();}
 
   /* ---- words ---- */
   function lang(){var l=ls("lang")||"uk";return TX[l]?l:l==="ru"?"uk":"en";}
@@ -120,13 +146,15 @@
   try{
     document.addEventListener("click",function(e){var t=e.target;if(e.isTrusted===false||!t||!t.closest)return;
       if(t.closest('button,a[href],summary,[role="button"],input[type="button"],input[type="submit"]')){pend++;if(!ft)ft=setTimeout(flush,400);}},true);
-    window.addEventListener("pagehide",flush);
+    window.addEventListener("pagehide",function(){flush();if(navigator.locks&&navigator.locks.request)leave();});
+    window.addEventListener("pageshow",function(e){if(e.persisted&&navigator.locks&&navigator.locks.request)back();});
     document.addEventListener("visibilitychange",function(){if(document.hidden)flush();});
   }catch(e){}
 
   /* the first visit after the counters appeared: what was earned before is noted without fanfare */
-  try{var s0=load();if(!s0.seeded){check(s0,true);s0.seeded=1;save(s0);}}catch(e){}
-  try{window.addEventListener("storage",function(e){if(!e.key||e.key===LS)emit();});}catch(e){}
+  try{if(!ls(LS+"-seeded")){check(true);put(LS+"-seeded","1");}}catch(e){}
+  try{if(navigator.locks&&navigator.locks.request)claim(0);else slot=0;}catch(e){slot=0;}
+  try{window.addEventListener("storage",function(e){if(!e.key||e.key.indexOf(LS)===0)emit();});}catch(e){}
 
   window.VV_ACH={bump:bump,listen:listen,seen:seen,state:state,on:function(f){if(typeof f==="function")fns.push(f);},
     tx:tx,lang:lang,device:device,LANGS:LANGS,NAMES:{uk:"УКР",en:"EN",nl:"NL",de:"DE",pl:"PL",ar:"عربي",zh:"中文",ru:"РУС"},TX:TX,DEFS:DEFS};

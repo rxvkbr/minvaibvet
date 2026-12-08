@@ -1,4 +1,4 @@
-/* «Чарівна школа: двері» — every line of the game in the six languages of Вайбкет FM. */
+/* «Чарівна школа: двері» — every line of the game in seven languages of Вайбкет FM. */
 window.SHKOLA_TEXT={
 uk:{
  tapKeys:"👆 Тапни, куди йти · тапни на персонажа, щоб поговорити<br>💬 говорити й брати · 📋 що ще треба",
@@ -305,5 +305,57 @@ ru:{
   trener:{n:"Тренер Прыгунец",hi:["Эй, чемпион! Я тренер Прыгунец!","Пройди все четыре тренировки на матах: прыжки, отжимания, приседания и бег на месте! И слушай тело: если устал, отдых — тоже тренировка."],wait:"Ещё не все тренировки пройдены. Ищи маты в зале!",
    thanks:"Вот это сила! Ты теперь самый спортивный волшебник школы! Держи карточку чемпиона."}
  }
-}
-};
+},
+de:{
+ tapKeys:"👆 Tippe, wohin du gehen willst · tippe auf eine Figur, um zu reden<br>💬 reden und nehmen · 📋 was noch fehlt",
+ title:"Zauberschule: die Tür",
+ back:"← zurück",
+ intro1:"In der Zauberschule ist Weihnachten: Es schneit, die Lichterketten blinken, in der Halle stehen ein Tannenbaum und das Denkmal der Hüterin des Geistes von Schtschedryk. Hier wohnen acht lustige Bewohner, überall liegen Bohnen mit seltsamen Geschmäckern, und Zauberkarten sind versteckt.",
+ intro2:"Finde alle <b>12 Karten</b>, sammle <b>40 Bohnen</b>, schaffe <b>4 Trainings</b> und freunde dich mit <b>allen</b> an. Dann öffnet sich die Tür in der Halle.",
+ keys:"<kbd>←↑↓→</kbd> oder <kbd>WASD</kbd> gehen<br><kbd>E</kbd> / <kbd>Leertaste</kbd> reden und nehmen<br><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Antwort wählen<br><kbd>Tab</kbd> was noch zu tun ist",
+ hint:"<kbd>←↑↓→</kbd> oder <kbd>WASD</kbd> — gehen · <kbd>E</kbd> oder <kbd>Leertaste</kbd> — reden, nehmen · <kbd>Tab</kbd> — was noch fehlt",
+ start:"Los! (Enter)",
+ firstTip:"Fang bei Direktor Bart an: Er steht hier, in der Halle 🧙",
+ rooms:{lib:"Bibliothek",hol:"Halle",vezha:"Turm",sad:"Garten",kukhnia:"Küche",zal:"Turnhalle"},
+ pocket:"in der Tasche",
+ exit:"AUSGANG",
+ next:"E / Leertaste — weiter",
+ choose:"wähle eine Antwort (1, 2, 3…)",
+ talkTo:"E — ",
+ doorOpen:"🚪 Die Tür in der Halle hat sich geöffnet! Du kannst gehen.",
+ newCard:"🃏 Neue Karte: „{n}“!",
+ bean:"🫘 Bohne {f}!",
+ glasses:"👓 Brille gefunden! Bring sie Frau Eule in die Bibliothek.",
+ button:"🔘 Knopf gefunden! Bring ihn dem Gespenst Knopf in den Turm.",
+ water:"💧 Das Blümchen hat getrunken!",
+ matDone:"Dieses Training ist schon geschafft 💪",
+ trainerFirst:"Begrüß zuerst Trainer Hüpfer!",
+ trainDone:"💪 „{n}“ geschafft! Der Trainer applaudiert 👏",
+ todoCards:"🃏 noch {n} Karten",
+ todoBeans:"🫘 noch {n} Bohnen",
+ todoTrain:"💪 noch {n} Trainings",
+ todoFriends:"💛 anfreunden: {n}",
+ todoAll:"Alles erledigt! Geh zur Tür in der Halle 🚪",
+ friendLines:["Wie schön, dass du vorbeikommst! 💛","Du bist der beste Schüler dieser Schule, zweifle nicht daran!","Umarmung? Umarmung! 🤗","Frohe Weihnachten! 🎄 Einen reichen Abend!"],
+ statue:"🔔 Die Hüterin des Geistes von Schtschedryk singt „Schtschedryk“. Die Schneeflocken tanzen.",
+ plaque:"Hüterin des Geistes von Schtschedryk",
+ doorClosed:"🚪 Die Tür hat sich geschlossen.",
+ shrugged:"Alle zuckten mit den Schultern.",
+ returned:"…und kehrten zu ihren gewohnten Dingen zurück.",
+ endT:"Ende",
+ endP1:"Du hast alle 12 Karten gefunden, 40 Bohnen gesammelt, 4 Trainings geschafft und dich mit allen acht Bewohnern der Schule angefreundet. Und du kannst „nein“ sagen, „genug“ hören und du selbst sein.",
+ endP2:"Dann bist du durch die Tür hinausgegangen. Die Tür hat sich geschlossen. Alle zuckten mit den Schultern und kehrten zu ihren gewohnten Dingen zurück.",
+ min:"Min",
+ sec:"s",
+ again:"Noch einmal spielen",
+ give:"{n} Bohnen geben 🫘",
+ later:"Ich suche noch",
+ handOver:"Fund abgeben",
+ purr:["mrr…","mrrr-mrrrr","MRRRRR 💛"],
+ catEnough:"Murtschyk ist weggegangen und hat sich abseits hingesetzt. Er sagt „genug“. Wenn jemand „genug“ sagt, hören wir auf. Genau das ist Respekt 💛",
+ trainings:{jump:"Sprünge",push:"Liegestütze",squat:"Kniebeugen",run:"Laufen auf der Stelle"},
+ trainHelp:{jump:"Drück die <kbd>Leertaste</kbd>, um zu springen! 10 Sprünge.",push:"Drück abwechselnd <kbd>↑</kbd> und <kbd>↓</kbd>: hoch und runter! 10 Liegestütze.",squat:"Drück abwechselnd <kbd>W</kbd> und <kbd>S</kbd>: aufstehen und hinhocken! 10 Kniebeugen.",run:"Drück abwechselnd <kbd>←</kbd> und <kbd>→</kbd>, ganz schnell! 30 Schritte."},
+ flavors:["mit Erdbeergeschmack","mit Sockengeschmack 🧦","mit Regenbogengeschmack 🌈","mit Eisgeschmack","mit Regengeschmack","mit Mandarinengeschmack 🍊","mit dem Geschmack von Omas Marmelade","mit Lebkuchengeschmack 🎄","mit Popcorngeschmack","mit Wölkchengeschmack","mit Seifengeschmack 🫧","mit Limonadengeschmack","mit Dinogeschmack 🦕","mit Schneegeschmack ❄️","mit Käsegeschmack","mit Glücksgeschmack 💛"],
+ cards:["Zauberin Wölkchen","Magier Sockus","Hexlein Johannisbeere","Drachlein Flausch","Weiser Kaktus","Frau Windmühle","Ritter Quarkküchlein","Zauberer Maiskolben","Fee Pfütze","Zwerg Wecker","Sterneneule","Astronomenkater"],
+ npc:{sova:{n:"Frau Eule",hi:["Oh, hallo! Ich bin Frau Eule, die Bibliothekarin. Frohe Weihnachten!","Ich habe meine Brille verloren und lese die Bücher jetzt kopfüber. Hast du sie nicht gesehen? Ich glaube, ich war im Garten spazieren…"],wait:"Die Brille ist irgendwo im Garten. Such am Teich!",thanks:"Oh! Jetzt stehen die Buchstaben wieder an ihrem Platz! Danke für deine Hilfe. Übrigens: Um Hilfe zu bitten ist auch mutig, ich habe ja dich gebeten. Hier, eine Zauberkarte."},boroda:{n:"Direktor Bart-bis-zu-den-Fersen",hi:["Willkommen in unserer Schule und frohe Weihnachten! Ich bin der Direktor.","In unserer Schule darf jeder er selbst sein. Erzähl, was magst du gern, auch wenn es seltsam ist?"],opts:["In der Badewanne aus voller Kehle singen 🎤","Lustige Steinchen sammeln 🪨","Mit der Katze tanzen 🐈"],thanks:"Wunderbar! Seltsam ist einfach besonders. Hab keine Angst, du selbst zu sein, hier mag man dich dafür. Hier ist eine Karte für dich."},petryk:{n:"Schüler Petryk",hi:["Hallo! Ich bin Petryk, ich lerne hier schon im dritten Jahr.","Ich habe mein Frühstück vergessen! Gib mir ALLE deine Bohnen!"],wait:"Na, wenigstens ein paar Bohnen… Hier liegen so viele in der ganzen Schule herum!",optsBoundary:"Ich kann dir 3 geben, den Rest behalte ich 🙂",optsAll:"Alles hergeben",thanksBoundary:"Gerecht! Danke, dass du ehrlich gesagt hast, wie viel du geben kannst. So gehört es sich. Hier, meine beste Karte!",thanksAll:"Oh, und für dich? Das Eigene ist auch wichtig! Nimm sie zurück, ich nehme nur 3. Beim nächsten Mal darfst du sagen: „So viel kann ich geben, der Rest gehört mir.“ Hier ist die Karte!"},gudzyk:{n:"Gespenst Knopf",hi:["Buh-u-u! Darf ich dich noch einmal erschrecken? Buh!"],opts:["Ich mag es nicht, wenn man mich erschreckt. Spielen wir lieber Verstecken?","Stopp, bitte. Das ist mir unangenehm."],heard:"Oh, gut, dass du es gesagt hast! Das wusste ich nicht. Ich erschrecke dich nicht mehr. Hör mal, ich habe meinen Knopf verloren, er ist irgendwo in die Küche gerollt…",wait:"Mein Knopf ist in der Küche. Er ist klein und rund, so wie ich!",thanks:"Mein Knopf! Jetzt geht der Umhang wieder zu! Danke, dass du mir damals „Stopp“ gesagt hast und nicht einfach weggelaufen bist. Hier ist eine Karte, etwas durchsichtig, aber echt."},romashka:{n:"Gärtnerin Kamille",hi:["Hallo, mein Sonnenschein! Ich bin Kamille. Sag, wie fühlst du dich heute?"],opts:["Fröhlich 😊","Ein bisschen traurig 😔","Wütend 😠","Ich weiß nicht 🤷"],feel:["Freude ist wie Sonne für die Blumen. Teil sie mit anderen!","Traurig sein ist normal. Auch Blumen lassen manchmal die Köpfchen hängen, und dann strecken sie sich wieder zur Sonne.","Wütend sein ist auch normal. Man kann tief einatmen wie ein Blümchen und mit Worten sagen, was nicht stimmt.","„Ich weiß nicht“ ist auch eine ehrliche Antwort. Gefühle verstecken sich manchmal wie Samen in der Erde."],task:"Danke, dass du es gesagt hast. Und jetzt hilf mir: Meine Blümchen haben Durst. Geh zu jedem Topf und drück E. Es sind drei.",wait:"Noch haben nicht alle Blümchen getrunken. Drei Töpfe im Garten!",thanks:"Die Blumen strahlen richtig! Und ich auch! Hier, eine Karte mit Minzduft."},pyrizhok:{n:"Koch Pirogge",hi:["Wer kommt denn da dem Duft nach? Ich bin Koch Pirogge! Ich backe den Weihnachtskuchen!","Gestern ist mir der Kuchen verbrannt. Nicht schlimm: Fehler darf man machen, ich backe einfach einen neuen! Bring mir 5 Bohnen für die Füllung."],wait:"Ich brauche 5 Bohnen für den Kuchen.",thanks:"Der Kuchen wird fluffig wie ein Wölkchen! Hier ist eine Karte für dich, noch warm."},murchyk:{n:"Kater Murtschyk",hi:["Miau.","(Murtschyk schaut dich an, als hätte er schon lange darauf gewartet, gestreichelt zu werden. Drück E zum Streicheln.)"],thanks:"Mrrrr. Murtschyk hat dir eine Karte zwischen den Zähnen gebracht. Sie ist etwas nass, aber von Herzen."},trener:{n:"Trainer Hüpfer",hi:["Hey, Champion! Ich bin Trainer Hüpfer!","Schaff alle vier Trainings auf den Matten: Sprünge, Liegestütze, Kniebeugen und Laufen auf der Stelle! Und hör auf deinen Körper: Wenn du müde bist, ist Ausruhen auch Training."],wait:"Noch sind nicht alle Trainings geschafft. Such die Matten in der Turnhalle!",thanks:"Das ist Kraft! Du bist jetzt der sportlichste Zauberer der Schule! Hier, die Karte des Champions."}}
+}};

@@ -11,10 +11,10 @@
 html,body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body{padding:calc(10px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
 a{color:inherit}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
 .top a.back{text-decoration:none;background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
 .logo{font:800 22px -apple-system,Inter,system-ui;letter-spacing:-.5px}.logo span{color:var(--acc)}
-.langs{margin-left:auto;display:flex;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}
+.langs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}
 .langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
 .cardx{position:relative;border-radius:26px;padding:20px;min-height:200px;overflow:hidden;background:linear-gradient(135deg,#ff5f6d 0%,#ffc371 48%,#7b5cff 100%);color:#140b12;box-shadow:0 18px 50px #ff5f6d33}
 .cardx::after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:#ffffff26}
@@ -49,10 +49,10 @@ h2{font:800 19px -apple-system,Inter,system-ui;margin:22px 4px 10px;letter-spaci
 .chain .blk b{color:var(--tx)}
 .note{color:var(--dim);font-size:12px;text-align:center;margin:18px 8px}
 .kurtka-stage{margin-top:8px}
-.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .it{background:var(--card);border:0;border-radius:20px;padding:12px 8px;color:var(--tx);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .it .e{font-size:30px;width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--card2)}
-.it b{font-size:12px;line-height:1.2}.it small{font:750 12px system-ui;color:var(--gold)}.it.own small{color:var(--ok)}.it.on{outline:2px solid var(--gold)}
+.it b{font-size:12px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}html[lang="de"] .it b{-webkit-hyphens:auto;hyphens:auto}.it small{font:750 12px system-ui;color:var(--gold)}.it.own small{color:var(--ok)}.it.on{outline:2px solid var(--gold)}
 .mycat{position:relative;background:var(--card);border-radius:22px;height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px}
 .mycat .c{font-size:86px;position:relative}.mycat .w{position:absolute;font-size:38px}
 .mycat .w.hat{left:50%;top:-34px;transform:translateX(-30%)}.mycat .w.gl{left:50%;top:20px;transform:translateX(-35%);font-size:30px}.mycat .w.sc{left:50%;top:62px;transform:translateX(-40%);font-size:32px}.mycat .w.hp{left:50%;top:-6px;transform:translateX(-40%);font-size:44px}
@@ -166,7 +166,40 @@ zh:{name:"猫猫卡 · 朝霞色，像新的一天",cur:"猫币",earn:"小鱼",p
  outT:"提现猫币",outP:"完成！猫币被带出去……散步了 🐈。饿了就会回来。它不能提到银行账户：这是游戏。",
  fish:"为氛围送小鱼",petR:"摸了摸猫",noMoney:"猫币不够。猫理解地看着你。",empty:"还很安静。点「小鱼」领取第一笔猫币。",
  jarNames:["买鱼","买外套","去塞浦路斯"],put:"存 10",kurtT:"猫猫银行——说服大家回去拿外套的那家银行",trThanks:"谢谢！翻译奖励 +20 猫币",
- phrases:["只有好消息：我们找了很久。","集合取消。可以继续睡。","暖和车站上的猫让大家都慢下来。","船从零造好了，我们去喝茶。","猫猫银行——说服大家回去拿外套的那家银行。"]}};
+ phrases:["只有好消息：我们找了很久。","集合取消。可以继续睡。","暖和车站上的猫让大家都慢下来。","船从零造好了，我们去喝茶。","猫猫银行——说服大家回去拿外套的那家银行。"]},
+de:{
+  name:"KATZENKARTE · MORGENROT, WIE EIN NEUER TAG",
+  cur:"Katzenbucks",
+  earn:"Fisch",
+  pet:"Streicheln",
+  out:"Ausführen",
+  kurt:"Jacke holen",
+  jars:"Spardosen",
+  tr:"Übersetzungen in jede Sprache der Welt",
+  trP:"Übersetze einen Satz von Vibecat in deine Sprache — und erhalte 20 Katzenbucks. Die besten Übersetzungen kommen auf die Website.",
+  trLang:"Sprache (zum Beispiel: Polnisch, Català, Kiswahili)",
+  trTxt:"Deine Übersetzung",
+  trGo:"Absenden und 🐾 20 erhalten",
+  trNote:"Es öffnet sich GitHub: Dort sehen alle die Übersetzung und fügen sie der Website hinzu. Man braucht ein GitHub-Konto.",
+  feed:"Verlauf",
+  chain:"Blockchain, wie es die Ahnen wollten",
+  verify:"Kette prüfen",
+  ok:"✅ Die Kette ist intakt: {n} Blöcke, keine Katze hat etwas gefälscht",
+  bad:"⚠️ Die Kette ist beschädigt. Jemand hat die Pfote auf einen Block gelegt.",
+  disc:"Katzenbucks sind ein Spiel. Sie haben keinerlei Wert: Man kann sie nicht kaufen, verkaufen, tauschen oder auszahlen. Die Blockkette lebt nur auf deinen Geräten: auf diesem und auf denen, die du selbst gekoppelt hast.",
+  jar:"Das echte Spendenglas des MinVibeCat ↗",
+  outT:"Katzenbucks ausführen",
+  outP:"Fertig! Die Katzenbucks wurden ausgeführt… zum Spaziergang 🐈. Sie kommen zurück, wenn sie Hunger haben. Auf Konten lassen sie sich nicht auszahlen: Das ist ein Spiel.",
+  fish:"Fisch für den Vibe",
+  petR:"Katze gestreichelt",
+  noMoney:"Die Katzenbucks reichen nicht. Die Katze schaut verständnisvoll.",
+  empty:"Noch ist es still. Drück „Fisch“, um die ersten Katzenbucks zu bekommen.",
+  jarNames:["Für Fisch","Für die Jacke","Für Zypern"],
+  put:"10 einlegen",
+  kurtT:"Katzenbank — die Bank, die alle überredet hat, die Jacke zu holen",
+  trThanks:"Danke! +20 Katzenbucks für die Übersetzung",
+  phrases:["Nur gute Nachrichten: Wir haben lange nach ihnen gesucht.","Das Antreten ist abgesagt. Man kann weiterschlafen.","Die Katze an der warmen Haltestelle bremst alle aus.","Das Schiff ist von Grund auf gebaut, und wir gehen Tee trinken.","Katzenbank — die Bank, die alle überredet hat, die Jacke zu holen."]
+}};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN="en";
 function T(){return TX[LN];}
 function toast(s){var t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on");},1900);}
@@ -178,7 +211,7 @@ function jarSave(v){try{localStorage.setItem("kotobank-jars",JSON.stringify(v));
 var phraseI=Math.floor(Math.random()*5);
 function fmtN(n){return n.toLocaleString(LN==="ar"?"ar":LN==="zh"?"zh-CN":LN,{maximumFractionDigits:0});}
 function render(){
-  var X=T();document.documentElement.lang=LN;document.querySelector(".logo").innerHTML={uk:"Кото<span>банк</span>",ru:"Кото<span>банк</span>",en:"Cat<span>bank</span>",nl:"Katten<span>bank</span>",ar:"بنك <span>القطط</span>",zh:"猫猫<span>银行</span>"}[LN]||"Cat<span>bank</span>";document.body.dir=LN==="ar"?"rtl":"ltr";
+  var X=T();document.documentElement.lang=LN;document.querySelector(".logo").innerHTML={uk:"Кото<span>банк</span>",ru:"Кото<span>банк</span>",en:"Cat<span>bank</span>",nl:"Katten<span>bank</span>",de:"Katzen<span>bank</span>",ar:"بنك <span>القطط</span>",zh:"猫猫<span>银行</span>"}[LN]||"Cat<span>bank</span>";document.body.dir=LN==="ar"?"rtl":"ltr";
   $("cardName").textContent=X.name;$("cur").textContent=X.cur;$("bal").textContent=fmtN(K.balance());
   [["aEarn","earn"],["aPet","pet"],["aOut","out"],["aKurt","kurt"]].forEach(function(p){$(p[0]).querySelector("span").textContent=X[p[1]];});
   $("hJars").textContent=X.jars;$("hTr").textContent=X.tr;$("trP").textContent=X.trP;$("trSrc").textContent=X.phrases[phraseI];
@@ -199,7 +232,7 @@ function render(){
   var ch=$("chain");ch.innerHTML="";K.chain().slice(-6).reverse().forEach(function(b){var d=document.createElement("div");d.className="blk";
     d.innerHTML="<b>#"+b.i+"</b> · "+(b.a>=0?"+":"")+b.a+" 🐾<br>hash "+String(b.h).slice(0,32)+"…<br>prev "+String(b.p).slice(0,32)+"…";ch.appendChild(d);});
   renderShop();payPaint();cbPaint();syncPaint();if(S)S.touch();
-  $("langs").innerHTML="";["uk","en","nl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={uk:"УК",en:"EN",nl:"NL",ru:"РУ",ar:"ع",zh:"中"}[l];
+  $("langs").innerHTML="";["uk","en","nl","de","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={uk:"УК",en:"EN",nl:"NL",de:"DE",ru:"РУ",ar:"ع",zh:"中"}[l];
     b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}VV_TAPTIC&&VV_TAPTIC("tick");render();};$("langs").appendChild(b);});
 }
 
@@ -214,7 +247,36 @@ var MN={
  nl:{shop:"Virtuele merch",skin_nich:"Kaart «Nachtdienst»",skin_ukr:"Kaart «Blauw-geel»",skin_burshtyn:"Kaart «Barnsteen»",skin_fag:"Kaart «Bacteriofaag»",b_phage:"Pluche faag T4",a_obiimy:"Attest voor één knuffel (1 u op 88.1)",a_sumnyi:"Droevige merch met vibe (10 u op 88.1)",a_medal:"Medaille «100 uur op 88.1»",skin_zelen:"Kaart «Lente»",w_hp:"Koptelefoon",w_hat:"Hoge hoed",w_crown:"Kroon van de kattenkoning",w_gl:"Zonnebril «Zonsopgang»",w_sc:"Sjaal «Sjtsjedryk»",b_jacket:"Speldje «Jas»",b_ship:"Scheepje",b_bell:"Belletje van Sjtsjedryk",b_fish:"Eeuwig visje",b_globe:"Vertalersspeldje",b_tea:"Waterkoker van David",own:"van jou",on:"aan",buy:"Gekocht: ",equip:"Aangedaan: ",off:"Uitgedaan: ",badges:"speldjes"},
  ru:{shop:"Виртуальный мерч",skin_nich:"Карта «Ночная смена»",skin_ukr:"Карта «Сине-жёлтая»",skin_burshtyn:"Карта «Янтарь»",skin_fag:"Карта «Бактериофаг»",b_phage:"Плюшевый фаг T4",a_obiimy:"Справка на одни объятия (1 ч на 88.1)",a_sumnyi:"Грустный мерч с вайбом (10 ч на 88.1)",a_medal:"Медаль «100 часов на 88.1»",skin_zelen:"Карта «Весна»",w_hp:"Наушники",w_hat:"Цилиндр",w_crown:"Корона котокороля",w_gl:"Очки «Рассвет»",w_sc:"Шарф «Щедрик»",b_jacket:"Значок «Куртка»",b_ship:"Миниатюра корабля",b_bell:"Колокольчик Щедрика",b_fish:"Вечная рыбка",b_globe:"Значок переводчика",b_tea:"Чайник Давида",own:"твоё",on:"надето",buy:"Куплено: ",equip:"Надето: ",off:"Снято: ",badges:"значков"},
  ar:{shop:"منتجات افتراضية",skin_nich:"بطاقة «النوبة الليلية»",skin_ukr:"بطاقة «أزرق وأصفر»",skin_burshtyn:"بطاقة «كهرمان»",skin_fag:"بطاقة «العاثية»",b_phage:"عاثية T4 من القطيفة",a_obiimy:"شهادة لعناق واحد (ساعة على 88.1)",a_sumnyi:"منتجات حزينة بفايب (10 ساعات على 88.1)",a_medal:"ميدالية «100 ساعة على 88.1»",skin_zelen:"بطاقة «ربيع»",w_hp:"سماعات",w_hat:"قبعة عالية",w_crown:"تاج ملك القطط",w_gl:"نظارة «الفجر»",w_sc:"وشاح «شيدريك»",b_jacket:"شارة «السترة»",b_ship:"سفينة مصغّرة",b_bell:"جرس شيدريك",b_fish:"سمكة أبدية",b_globe:"شارة المترجم",b_tea:"غلّاية داود",own:"لك",on:"ترتديه",buy:"اشتريت: ",equip:"ارتديت: ",off:"خلعت: ",badges:"شارات"},
- zh:{shop:"虚拟周边",skin_nich:"「夜班」卡面",skin_ukr:"「蓝黄」卡面",skin_burshtyn:"「琥珀」卡面",skin_fag:"「噬菌体」卡面",b_phage:"T4 噬菌体毛绒玩具",a_obiimy:"一个拥抱证明（88.1 收听 1 小时）",a_sumnyi:"有氛围的忧伤周边（88.1 收听 10 小时）",a_medal:"「88.1 收听 100 小时」勋章",skin_zelen:"「春天」卡面",w_hp:"耳机",w_hat:"礼帽",w_crown:"猫王王冠",w_gl:"「朝霞」墨镜",w_sc:"「Shchedryk」围巾",b_jacket:"「外套」徽章",b_ship:"船模",b_bell:"Shchedryk 铃铛",b_fish:"永恒小鱼",b_globe:"译者徽章",b_tea:"大卫的水壶",own:"已拥有",on:"已穿戴",buy:"已购买：",equip:"已穿戴：",off:"已取下：",badges:"枚徽章"}};
+ zh:{shop:"虚拟周边",skin_nich:"「夜班」卡面",skin_ukr:"「蓝黄」卡面",skin_burshtyn:"「琥珀」卡面",skin_fag:"「噬菌体」卡面",b_phage:"T4 噬菌体毛绒玩具",a_obiimy:"一个拥抱证明（88.1 收听 1 小时）",a_sumnyi:"有氛围的忧伤周边（88.1 收听 10 小时）",a_medal:"「88.1 收听 100 小时」勋章",skin_zelen:"「春天」卡面",w_hp:"耳机",w_hat:"礼帽",w_crown:"猫王王冠",w_gl:"「朝霞」墨镜",w_sc:"「Shchedryk」围巾",b_jacket:"「外套」徽章",b_ship:"船模",b_bell:"Shchedryk 铃铛",b_fish:"永恒小鱼",b_globe:"译者徽章",b_tea:"大卫的水壶",own:"已拥有",on:"已穿戴",buy:"已购买：",equip:"已穿戴：",off:"已取下：",badges:"枚徽章"},
+de:{
+  shop:"Virtueller Merch",
+  skin_nich:"Karte „Nachtschicht“",
+  skin_ukr:"Karte „Blau-Gelb“",
+  skin_burshtyn:"Karte „Bernstein“",
+  skin_fag:"Karte „Bakteriophage“",
+  b_phage:"Plüsch-Phage T4",
+  a_obiimy:"Bescheinigung für eine Umarmung (1 Std. auf 88.1)",
+  a_sumnyi:"Trauriger Merch mit Vibe (10 Std. auf 88.1)",
+  a_medal:"Medaille „100 Stunden auf 88.1“",
+  skin_zelen:"Karte „Frühling“",
+  w_hp:"Kopfhörer",
+  w_hat:"Zylinder",
+  w_crown:"Krone des Katzenkönigs",
+  w_gl:"Brille „Morgenrot“",
+  w_sc:"Schal „Schtschedryk“",
+  b_jacket:"Abzeichen „Jacke“",
+  b_ship:"Schiffsminiatur",
+  b_bell:"Schtschedryk-Glöckchen",
+  b_fish:"Ewiger Fisch",
+  b_globe:"Übersetzerabzeichen",
+  b_tea:"Davids Teekessel",
+  own:"deins",
+  on:"angezogen",
+  buy:"Gekauft: ",
+  equip:"Angezogen: ",
+  off:"Abgelegt: ",
+  badges:"Abzeichen"
+}};
 function M(){return MN[LN]||MN.en;}
 function mLoad(){try{return JSON.parse(localStorage.getItem("kotobank-merch")||'{"own":[],"skin":"svitanok","wear":{}}');}catch(e){return {own:[],skin:"svitanok",wear:{}};}}
 function mSave(v){try{localStorage.setItem("kotobank-merch",JSON.stringify(v));}catch(e){}}
@@ -241,7 +303,24 @@ function renderShop(){
     sh.appendChild(b);});
 }
 
-var PAY={"uk": {"jarT": "Банка Андрійка", "jarS": "справжні гривні на домен, застосунок і каву", "jarB": "Кинути ↗", "pay": "Перекази QR і штрихкодом", "in": "📥 Мій код", "out": "📤 Надіслати", "inNote": "Покажи QR чи штрихкод другові: він сканує, і котобакси прилітають сюди.", "scanNote": "Наведи камеру на QR друга або введи його код із 6 знаків.", "code": "Код друга", "amt": "Скільки котобаксів", "send": "Надіслати", "sent": "📤 Надіслано {a} 🐾 на {c}", "got": "📲 +{a} 🐾 від {c}", "bad": "Перевір код і суму.", "nocam": "Камера недоступна. Введи код вручну."}, "en": {"jarT": "Andriiko's jar", "jarS": "real hryvnias for the domain, the app and coffee", "jarB": "Chip in ↗", "pay": "Transfers by QR and barcode", "in": "📥 My code", "out": "📤 Send", "inNote": "Show the QR or barcode to a friend: they scan it, and catbucks fly in here.", "scanNote": "Point the camera at your friend's QR or type their 6-character code.", "code": "Friend's code", "amt": "How many catbucks", "send": "Send", "sent": "📤 Sent {a} 🐾 to {c}", "got": "📲 +{a} 🐾 from {c}", "bad": "Check the code and the amount.", "nocam": "No camera. Type the code instead."}, "nl": {"jarT": "Andriiko's pot", "jarS": "echte hryvnja's voor domein, app en koffie", "jarB": "Doneer ↗", "pay": "Overmaken met QR en barcode", "in": "📥 Mijn code", "out": "📤 Versturen", "inNote": "Laat de QR of barcode aan een vriend zien: die scant, en de kattenbucks vliegen hierheen.", "scanNote": "Richt de camera op de QR van je vriend of typ de code van 6 tekens.", "code": "Code van je vriend", "amt": "Hoeveel kattenbucks", "send": "Versturen", "sent": "📤 {a} 🐾 verstuurd naar {c}", "got": "📲 +{a} 🐾 van {c}", "bad": "Controleer code en bedrag.", "nocam": "Geen camera. Typ de code."}, "ru": {"jarT": "Банка Андрийка", "jarS": "настоящие гривны на домен, приложение и кофе", "jarB": "Кинуть ↗", "pay": "Переводы QR и штрихкодом", "in": "📥 Мой код", "out": "📤 Отправить", "inNote": "Покажи QR или штрихкод другу: он сканирует, и котобаксы прилетают сюда.", "scanNote": "Наведи камеру на QR друга или введи его код из 6 знаков.", "code": "Код друга", "amt": "Сколько котобаксов", "send": "Отправить", "sent": "📤 Отправлено {a} 🐾 на {c}", "got": "📲 +{a} 🐾 от {c}", "bad": "Проверь код и сумму.", "nocam": "Камера недоступна. Введи код вручную."}};
+var PAY={"uk": {"jarT": "Банка Андрійка", "jarS": "справжні гривні на домен, застосунок і каву", "jarB": "Кинути ↗", "pay": "Перекази QR і штрихкодом", "in": "📥 Мій код", "out": "📤 Надіслати", "inNote": "Покажи QR чи штрихкод другові: він сканує, і котобакси прилітають сюди.", "scanNote": "Наведи камеру на QR друга або введи його код із 6 знаків.", "code": "Код друга", "amt": "Скільки котобаксів", "send": "Надіслати", "sent": "📤 Надіслано {a} 🐾 на {c}", "got": "📲 +{a} 🐾 від {c}", "bad": "Перевір код і суму.", "nocam": "Камера недоступна. Введи код вручну."}, "en": {"jarT": "Andriiko's jar", "jarS": "real hryvnias for the domain, the app and coffee", "jarB": "Chip in ↗", "pay": "Transfers by QR and barcode", "in": "📥 My code", "out": "📤 Send", "inNote": "Show the QR or barcode to a friend: they scan it, and catbucks fly in here.", "scanNote": "Point the camera at your friend's QR or type their 6-character code.", "code": "Friend's code", "amt": "How many catbucks", "send": "Send", "sent": "📤 Sent {a} 🐾 to {c}", "got": "📲 +{a} 🐾 from {c}", "bad": "Check the code and the amount.", "nocam": "No camera. Type the code instead."}, "nl": {"jarT": "Andriiko's pot", "jarS": "echte hryvnja's voor domein, app en koffie", "jarB": "Doneer ↗", "pay": "Overmaken met QR en barcode", "in": "📥 Mijn code", "out": "📤 Versturen", "inNote": "Laat de QR of barcode aan een vriend zien: die scant, en de kattenbucks vliegen hierheen.", "scanNote": "Richt de camera op de QR van je vriend of typ de code van 6 tekens.", "code": "Code van je vriend", "amt": "Hoeveel kattenbucks", "send": "Versturen", "sent": "📤 {a} 🐾 verstuurd naar {c}", "got": "📲 +{a} 🐾 van {c}", "bad": "Controleer code en bedrag.", "nocam": "Geen camera. Typ de code."}, "ru": {"jarT": "Банка Андрийка", "jarS": "настоящие гривны на домен, приложение и кофе", "jarB": "Кинуть ↗", "pay": "Переводы QR и штрихкодом", "in": "📥 Мой код", "out": "📤 Отправить", "inNote": "Покажи QR или штрихкод другу: он сканирует, и котобаксы прилетают сюда.", "scanNote": "Наведи камеру на QR друга или введи его код из 6 знаков.", "code": "Код друга", "amt": "Сколько котобаксов", "send": "Отправить", "sent": "📤 Отправлено {a} 🐾 на {c}", "got": "📲 +{a} 🐾 от {c}", "bad": "Проверь код и сумму.", "nocam": "Камера недоступна. Введи код вручную."},
+de:{
+  jarT:"Andrijkos Glas",
+  jarS:"echte Hrywnja für Domain, App und Kaffee",
+  jarB:"Einwerfen ↗",
+  pay:"Überweisungen per QR und Barcode",
+  in:"📥 Mein Code",
+  out:"📤 Senden",
+  inNote:"Zeig einem Freund den QR- oder Barcode: Er scannt, und die Katzenbucks fliegen hierher.",
+  scanNote:"Halte die Kamera auf den QR-Code des Freundes oder gib seinen Code mit 6 Zeichen ein.",
+  code:"Code des Freundes",
+  amt:"Wie viele Katzenbucks",
+  send:"Senden",
+  sent:"📤 {a} 🐾 an {c} gesendet",
+  got:"📲 +{a} 🐾 von {c}",
+  bad:"Prüf Code und Betrag.",
+  nocam:"Kamera nicht verfügbar. Gib den Code von Hand ein."
+}};
 function PX(){return PAY[LN]||PAY.en;}
 var SYN={
  uk:{h:"Один Котобанк на всіх пристроях",lead:"Спаруй телефон і планшет: баланс, скарбнички й мерч стануть спільними. Зароблене на кожному пристрої складеться, нічого не зникне.",show:"🔗 Показати код",enter:"📷 Ввести код",
@@ -263,7 +342,30 @@ var SYN={
   codeNote:"На втором устройстве открой Котобанк → «Ввести код» и наведи камеру или набери эти 16 знаков. Код никому не показывай: с ним виден твой Котобанк.",scanNote:"Наведи камеру на QR с первого устройства или введи код из 16 знаков.",ph:"КОД СВЯЗКИ",go:"Связать",
   on:"Связано",wait:"Код готов, жду второе устройство",devs:"устройств: {n}",at:"обновлено в {t}",offline:"нет связи, сойдётся позже",off:"Отвязать это устройство",sure:"Точно отвязать?",
   bad:"В коде 16 знаков. Проверь ещё раз.",done:"🔗 Связано. Котобанки сходятся.",came:"🔗 Пришло с другого устройства",un:"Это устройство отвязано. Котобаксы остались.",na:"На этом устройстве связка недоступна.",
-  how:"Идёт тем же каналом, что и Рация, но зашифровано твоим кодом: ретранслятор видит только шум."}};
+  how:"Идёт тем же каналом, что и Рация, но зашифровано твоим кодом: ретранслятор видит только шум."},
+de:{
+  h:"Eine Katzenbank auf allen Geräten",
+  lead:"Kopple Telefon und Tablet: Kontostand, Spardosen und Merch werden gemeinsam. Was du auf jedem Gerät verdient hast, wird zusammengezählt, nichts geht verloren.",
+  show:"🔗 Code anzeigen",
+  enter:"📷 Code eingeben",
+  codeNote:"Öffne auf dem zweiten Gerät die Katzenbank → „Code eingeben“ und halte die Kamera darauf oder tippe diese 16 Zeichen ein. Zeig den Code niemandem: Mit ihm sieht man deine Katzenbank.",
+  scanNote:"Halte die Kamera auf den QR-Code des ersten Geräts oder gib den Code mit 16 Zeichen ein.",
+  ph:"KOPPLUNGSCODE",
+  go:"Koppeln",
+  on:"Gekoppelt",
+  wait:"Der Code ist bereit, ich warte auf das zweite Gerät",
+  devs:"Geräte: {n}",
+  at:"aktualisiert um {t}",
+  offline:"keine Verbindung, gleicht sich später ab",
+  off:"Dieses Gerät entkoppeln",
+  sure:"Wirklich entkoppeln?",
+  bad:"Der Code hat 16 Zeichen. Prüf noch einmal.",
+  done:"🔗 Gekoppelt. Die Katzenbanken gleichen sich ab.",
+  came:"🔗 Vom anderen Gerät angekommen",
+  un:"Dieses Gerät ist entkoppelt. Die Katzenbucks sind geblieben.",
+  na:"Auf diesem Gerät ist das Koppeln nicht verfügbar.",
+  how:"Es läuft über denselben Kanal wie der Funk, aber verschlüsselt mit deinem Code: Das Relais sieht nur Rauschen."
+}};
 function SX(){return SYN[LN]||SYN.en;}
 var S=window.VV_KOTOSYNC,syncOpen="";
 function syncPaint(){
@@ -308,7 +410,19 @@ $("pOut").onclick=function(){closeScan();var P=window.VV_KOTOPAY;if(!P)return;va
 if(window.VV_KOTOPAY){VV_KOTOPAY.onIncoming(function(m){toast(PX().got.replace("{a}",m.a).replace("{c}",m.f));render();});VV_KOTOPAY.connect();}
 window.addEventListener("pagehide",closeScan);
 
-var CBX={"uk": {"h": "🏛 Котоцентробанк", "meet": "Засідання ради № {n} · тиждень до {d}", "rate": "Ставка (на тиждень)", "idx": "Індекс рибки", "head": "Голова ради, кіт Франкфурт", "pay": "Відсотки по скарбничках", "hint": "Ціни мерчу множаться на індекс рибки. Скарбнички щопонеділка отримують відсотки за ставкою.", "up": ["Рибка подорожчала: коти забагато мріяли.", "Інфляція. Рада радить менше купувати й більше гладити.", "Рибний ринок перегрівся, ставку піднято."], "dn": ["Дефляція! Мерч дешевшає, саме час обновити шарф.", "Рибка дешевшає: на складі знайшли ще одне море.", "Ціни падають, рада задоволено муркоче."], "flat": ["Стабільність. Рада поспала й нічого не змінила.", "Без змін. Кіт-голова каже: «Мрр»."]}, "en": {"h": "🏛 Cat Central Bank", "meet": "Board meeting No. {n} · week until {d}", "rate": "Rate (per week)", "idx": "Fish index", "head": "Chair of the board, Frankfurt the cat", "pay": "Interest on jars", "hint": "Merch prices are multiplied by the fish index. Jars earn interest at the rate every Monday.", "up": ["Fish got pricier: the cats dreamed too much.", "Inflation. The board advises buying less and petting more.", "The fish market overheated, the rate is up."], "dn": ["Deflation! Merch is cheaper, time for a new scarf.", "Fish is cheaper: another sea was found in the warehouse.", "Prices are falling, the board purrs contentedly."], "flat": ["Stability. The board napped and changed nothing.", "No change. The chair says: «Mrrr»."]}, "nl": {"h": "🏛 Katten-Centrale Bank", "meet": "Bestuursvergadering nr. {n} · week tot {d}", "rate": "Rente (per week)", "idx": "Visindex", "head": "Voorzitter, kat Frankfurt", "pay": "Rente op spaarpotten", "hint": "Merchprijzen worden vermenigvuldigd met de visindex. Spaarpotten krijgen elke maandag rente.", "up": ["Vis werd duurder: de katten droomden te veel.", "Inflatie. Het bestuur raadt aan minder te kopen en meer te aaien.", "De vismarkt is oververhit, de rente gaat omhoog."], "dn": ["Deflatie! Merch wordt goedkoper, tijd voor een nieuwe sjaal.", "Vis wordt goedkoper: er is nog een zee in het magazijn gevonden.", "De prijzen dalen, het bestuur spint tevreden."], "flat": ["Stabiliteit. Het bestuur deed een dutje en veranderde niets.", "Geen wijziging. De voorzitter zegt: «Mrrr»."]}, "ru": {"h": "🏛 Котоцентробанк", "meet": "Заседание совета № {n} · неделя до {d}", "rate": "Ставка (в неделю)", "idx": "Индекс рыбки", "head": "Председатель совета, кот Франкфурт", "pay": "Проценты по копилкам", "hint": "Цены мерча умножаются на индекс рыбки. Копилки каждый понедельник получают проценты по ставке.", "up": ["Рыбка подорожала: коты слишком много мечтали.", "Инфляция. Совет советует меньше покупать и больше гладить.", "Рыбный рынок перегрелся, ставку подняли."], "dn": ["Дефляция! Мерч дешевеет, самое время обновить шарф.", "Рыбка дешевеет: на складе нашли ещё одно море.", "Цены падают, совет довольно мурчит."], "flat": ["Стабильность. Совет поспал и ничего не изменил.", "Без изменений. Кот-председатель говорит: «Мрр»."]}};
+var CBX={"uk": {"h": "🏛 Котоцентробанк", "meet": "Засідання ради № {n} · тиждень до {d}", "rate": "Ставка (на тиждень)", "idx": "Індекс рибки", "head": "Голова ради, кіт Франкфурт", "pay": "Відсотки по скарбничках", "hint": "Ціни мерчу множаться на індекс рибки. Скарбнички щопонеділка отримують відсотки за ставкою.", "up": ["Рибка подорожчала: коти забагато мріяли.", "Інфляція. Рада радить менше купувати й більше гладити.", "Рибний ринок перегрівся, ставку піднято."], "dn": ["Дефляція! Мерч дешевшає, саме час обновити шарф.", "Рибка дешевшає: на складі знайшли ще одне море.", "Ціни падають, рада задоволено муркоче."], "flat": ["Стабільність. Рада поспала й нічого не змінила.", "Без змін. Кіт-голова каже: «Мрр»."]}, "en": {"h": "🏛 Cat Central Bank", "meet": "Board meeting No. {n} · week until {d}", "rate": "Rate (per week)", "idx": "Fish index", "head": "Chair of the board, Frankfurt the cat", "pay": "Interest on jars", "hint": "Merch prices are multiplied by the fish index. Jars earn interest at the rate every Monday.", "up": ["Fish got pricier: the cats dreamed too much.", "Inflation. The board advises buying less and petting more.", "The fish market overheated, the rate is up."], "dn": ["Deflation! Merch is cheaper, time for a new scarf.", "Fish is cheaper: another sea was found in the warehouse.", "Prices are falling, the board purrs contentedly."], "flat": ["Stability. The board napped and changed nothing.", "No change. The chair says: «Mrrr»."]}, "nl": {"h": "🏛 Katten-Centrale Bank", "meet": "Bestuursvergadering nr. {n} · week tot {d}", "rate": "Rente (per week)", "idx": "Visindex", "head": "Voorzitter, kat Frankfurt", "pay": "Rente op spaarpotten", "hint": "Merchprijzen worden vermenigvuldigd met de visindex. Spaarpotten krijgen elke maandag rente.", "up": ["Vis werd duurder: de katten droomden te veel.", "Inflatie. Het bestuur raadt aan minder te kopen en meer te aaien.", "De vismarkt is oververhit, de rente gaat omhoog."], "dn": ["Deflatie! Merch wordt goedkoper, tijd voor een nieuwe sjaal.", "Vis wordt goedkoper: er is nog een zee in het magazijn gevonden.", "De prijzen dalen, het bestuur spint tevreden."], "flat": ["Stabiliteit. Het bestuur deed een dutje en veranderde niets.", "Geen wijziging. De voorzitter zegt: «Mrrr»."]}, "ru": {"h": "🏛 Котоцентробанк", "meet": "Заседание совета № {n} · неделя до {d}", "rate": "Ставка (в неделю)", "idx": "Индекс рыбки", "head": "Председатель совета, кот Франкфурт", "pay": "Проценты по копилкам", "hint": "Цены мерча умножаются на индекс рыбки. Копилки каждый понедельник получают проценты по ставке.", "up": ["Рыбка подорожала: коты слишком много мечтали.", "Инфляция. Совет советует меньше покупать и больше гладить.", "Рыбный рынок перегрелся, ставку подняли."], "dn": ["Дефляция! Мерч дешевеет, самое время обновить шарф.", "Рыбка дешевеет: на складе нашли ещё одно море.", "Цены падают, совет довольно мурчит."], "flat": ["Стабильность. Совет поспал и ничего не изменил.", "Без изменений. Кот-председатель говорит: «Мрр»."]},
+de:{
+  h:"🏛 Katzenzentralbank",
+  meet:"Ratssitzung Nr. {n} · Woche bis {d}",
+  rate:"Zins (pro Woche)",
+  idx:"Fischindex",
+  head:"Ratsvorsitzender, Kater Frankfurt",
+  pay:"Zinsen auf die Spardosen",
+  hint:"Die Merch-Preise werden mit dem Fischindex multipliziert. Die Spardosen bekommen jeden Montag Zinsen zum Leitzins.",
+  up:["Der Fisch ist teurer geworden: Die Katzen haben zu viel geträumt.","Inflation. Der Rat rät, weniger zu kaufen und mehr zu streicheln.","Der Fischmarkt ist überhitzt, der Zins wurde angehoben."],
+  dn:["Deflation! Der Merch wird billiger, höchste Zeit für einen neuen Schal.","Der Fisch wird billiger: Im Lager hat man noch ein Meer gefunden.","Die Preise fallen, der Rat schnurrt zufrieden."],
+  flat:["Stabilität. Der Rat hat geschlafen und nichts geändert.","Keine Änderung. Der Vorsitzende Kater sagt: „Mrr“."]
+}};
 function CX(){return CBX[LN]||CBX.en;}
 /* the Cat Central Bank: every Monday a new meeting; rate and fish index are the same for everyone (derived from the week number) */
 var MON0=Date.UTC(1970,0,5);function weekNo(t){var d=new Date(t);d.setUTCHours(0,0,0,0);var day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return Math.round((d.getTime()-MON0)/6048e5);}

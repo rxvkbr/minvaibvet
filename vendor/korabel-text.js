@@ -1,4 +1,4 @@
-/* «Верф: залізний корабель» — every line of the game in six languages.
+/* «Верф: залізний корабель» — every line of the game in seven languages.
    Девід, добрий моряк, talks; Андрійко shows up with varenyky. Keys: ui, st (stage: name, button, start line, done line), tea, ... */
 window.KORABEL_TEXT={
 uk:{
@@ -156,4 +156,32 @@ zh:{
   final:"「{n}」号下水了！🎉",stats:"铆钉：{r} · 用时：{t}",nameL:"船名",again:"再造一艘",
   finalLine:"大卫：我们从零把她造了出来。现在她自己航行，我们去喝茶。",
   names:["好大卫","饺子号","Vibecat-1","玛萨拉茶","肋骨号"],onWater:"🚢 下水了！",pct:"完成"
+},
+de:{
+  title:"Werft: das eiserne Schiff",
+  back:"← zurück",
+  start:"Zur Werft ⚓",
+  intro:"Mit David, dem guten Seemann, bauen wir ein eisernes Schiff von Grund auf: Kiel, Spanten, Maschine, Beplankung, Deck, Schraube, Brücke, Schornstein, Farbe und Stapellauf. Tippe auf das Schiff oder auf den großen Knopf. Zieh mit dem Finger, um es zu drehen.",
+  st:{keel:["Kiel","🔩 Kiel legen","David: Alles beginnt mit dem Kiel. Er ist das Rückgrat des Schiffes, gerade und ruhig.","Der Kiel liegt gerade. Auf ihn kann man sich stützen."],frames:["Spanten","🦴 Spant setzen","David: Jetzt die Rippen. Jeder Spant hält die Form, so wie gute Freunde dich halten.","Das Skelett ist fertig. Man sieht schon: ein Schiff, kein Zaun."],engine:["Maschine","⚙️ Maschine einbauen","David: Das Herz setzen wir jetzt ein, solange man noch hineinkommt. Später deckt das Deck es zu.","Die Maschine ist an ihrem Platz. Hörst du? Sie atmet."],plating:["Beplankung","🔨 Platte nieten","David: Platte an Platte, Niete an Niete. Keine Eile. Oder doch, beeil dich, das macht Spaß!","Die Bordwand ist dicht. Das Wasser bleibt draußen, der Tee drinnen."],deck:["Deck","🪵 Deck verlegen","David: Das Deck ist der Boden zum Tanzen und für den Tee.","Das Deck ist eben. Man kann barfuß gehen."],prop:["Schraube und Ruder","🌀 Schraube setzen","David: Die Schraube schiebt, das Ruder lenkt. Wie Motivation und gesunder Menschenverstand.","Die Schraube dreht sich, das Ruder gehorcht."],bridge:["Brücke","🏠 Brücke bauen","David: Von der Brücke sieht man weit. Und dort steht der Teekessel.","Die Brücke steht. Man sieht bis zum Horizont."],funnel:["Schornstein","🏭 Schornstein setzen","David: Der Schornstein ist dafür da, dass alle sehen: Hier wird etwas gekocht.","Der Rauch ist weiß. Also ist alles gut."],paint:["Farbe","🎨 Streichen","David: Wähl eine Farbe. Unter Wasser wird es rot, so ist es Brauch.","Die Farbe trocknet. Du kannst das Spiel verlassen: Ich rufe dich, wenn sie trocken ist."],launch:["Stapellauf","🍾 Flasche Uswar zerschlagen","David: Eine Flasche Uswar an den Bug — und ab ins Wasser. Mit guten Wünschen.",""]},
+  colors:["Himmelblau","Sonnengelb","Seegras","Weiß wie eine Möwe"],
+  drying:"Die Farbe trocknet · {t}",
+  tea:"☕ Tee mit David",
+  dry:"Die Farbe ist trocken! ✨",
+  next:"⛵ Zum Stapellauf",
+  teaLines:["David: Einmal stand ich die ganze Nacht auf Wache. Nichts ist passiert. Es war eine wunderbare Wache.","David: Das Meer mag keine Eile, aber es mag die, die kommen.","David: Noch ein Schluck, und die Farbe trocknet von selbst, vor Neid.","David: Ein Schiff ist wie ein Mensch: zuerst der Kiel, dann alles andere."],
+  notifT:"Werft: Die Farbe ist trocken 🎨",
+  notifB:"David wartet: Zeit, das Schiff zu Wasser zu lassen.",
+  car:"Plötzlich. Das Licht fällt von links. Aus der Dunkelheit tritt Andrijko mit einem Teller Wareniki mit saurer Sahne.",
+  carQ:"Womit?",
+  fill:["🥔 mit Kartoffeln und Zwiebeln","🍒 mit Kirschen","🧀 mit Quark"],
+  eaten:"David: Lekker! Die Kraft der Wareniki: Die nächsten zehn Tipper zählen doppelt.",
+  x2:"×2 Wareniki",
+  final:"Das Schiff „{n}“ ist im Wasser! 🎉",
+  stats:"Nieten: {r} · Zeit: {t}",
+  nameL:"Name des Schiffes",
+  again:"Noch eins bauen",
+  finalLine:"David: Wir haben es von Grund auf gebaut. Jetzt fährt es allein, und wir gehen Tee trinken.",
+  names:["Guter David","Warenik","Vibecat-1","Masala-Chai","Spant"],
+  onWater:"🚢 Im Wasser!",
+  pct:"fertig"
 }};

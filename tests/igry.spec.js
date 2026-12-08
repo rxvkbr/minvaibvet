@@ -2163,3 +2163,37 @@ test('світла тема: файл vendor/svitla-tema.css відповіда�
   expect(fresh.length).toBeGreaterThan(20000);
   expect(fresh === require('fs').readFileSync(OUT, 'utf8'), 'стилі головної змінилися: запусти node tools/svitla-tema.js').toBe(true);
 });
+
+/* ---------- Вигляд: кружечки під «Вайбкет» ---------- */
+test('кружечки: під вивіскою сімнадцять, нові ведуть до досягнень, Котобанку, школи, бібліотеки й календаря', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/index.html?app');
+  const st = page.locator('.stories .story');
+  await expect(st).toHaveCount(17);
+  expect(await st.evaluateAll(a => a.map(b => b.dataset.k))).toEqual(['новини', 'мамі', 'котик', 'медалі', 'Котобанк', 'прогноз', 'меню', 'хіт-парад', 'музика', 'Нідерландщина', 'Холостяк', 'Колонка', 'школа', 'бібліотека', 'календар', 'стрім', 'покликати']);
+  for (const [k, url] of [['медалі', /dosiahnennia\.html$/], ['Котобанк', /kotobank\.html$/], ['школа', /shkola\.html$/], ['бібліотека', /biblioteka\.html$/]]) {
+    await page.goto('/index.html?app');
+    await page.locator('.story[data-k="' + k + '"]').click();
+    // pages that can live over the radio open in the overlay, so the music goes on; the rest are plain navigation
+    await expect.poll(async () => url.test(page.url().split('?')[0]) || await page.evaluate(() => { const f = document.querySelector('.vv-ovl iframe, .ovl iframe'); return f ? f.src.split('?')[0] : ''; }).then(u => url.test(u))).toBe(true);
+  }
+  await page.goto('/index.html?app');
+  await page.locator('.story[data-k="календар"]').click();
+  await expect(page.locator('#s-kalendar')).toHaveClass(/\bon\b/);
+  await expect(page.locator('.story[data-k="календар"]')).toHaveClass(/seen/);     // an opened circle dims like the old ones do
+  expect(errs).toEqual([]);
+});
+
+test('кружечки: нові підписи перекладені всіма мовами й не обрізані', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const want = { uk: ['медалі', 'Котобанк', 'школа', 'бібліотека', 'календар'], en: ['medals', 'Catbank', 'school', 'library', 'calendar'], de: ['Medaillen', 'Katzenbank', 'Schule', 'Bibliothek', 'Kalender'], ar: ['ميداليات', 'بنك القطط', 'مدرسة', 'مكتبة', 'تقويم'] };
+  for (const l of ['uk', 'en', 'nl', 'pl', 'ar', 'zh', 'ru', 'de']) {
+    await lang(page, l); await page.goto('/index.html?app');
+    const got = await page.evaluate(() => ['медалі', 'Котобанк', 'школа', 'бібліотека', 'календар'].map(k => { const b = document.querySelector('.story[data-k="' + k + '"]'), lb = b && b.querySelector('.lb'); return lb ? { t: lb.textContent.trim(), cut: lb.getBoundingClientRect().width > 84 } : null; }));
+    expect(got.every(x => x && x.t.length > 1), l).toBe(true);
+    if (want[l]) expect(got.map(x => x.t), l).toEqual(want[l]);
+    if (l !== 'uk' && l !== 'ru') expect(got.map(x => x.t).filter(t => /[а-яіїєґ]/i.test(t)), l).toEqual([]);   // nothing left in Ukrainian
+    expect(got.filter(x => x.cut).map(x => x.t), l + ': підпис лізе на сусідній кружечок').toEqual([]);   // a circle is 70 wide with 14 between
+  }
+});

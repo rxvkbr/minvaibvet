@@ -76,7 +76,7 @@ html,body{margin:0;height:100%;background:#bfe6ff;color:#14324a;font-family:ui-r
 <script>
 (function(){
 "use strict";
-var TX=window.KORABEL_TEXT,LANGS=["uk","en","nl","de","ru","ar","zh"],LN="uk";
+var TX=window.KORABEL_TEXT,LANGS=["uk","en","nl","de","pl","ru","ar","zh"],LN="uk";
 try{LN=localStorage.getItem("lang")||"uk";}catch(e){}
 if(!TX[LN])LN="en";
 function T(){return TX[LN];}
@@ -465,7 +465,7 @@ function loop(now){
 function card(html){$("card").innerHTML=html;$("ov").style.display="flex";dirs();}
 function intro(){
   card('<div class="big">⚓🚢🔨</div><h1>'+esc(T().title)+'</h1><p>'+esc(T().intro)+'</p><button class="go" id="go">'+esc(T().start)+'</button><div class="lang">'+
-    LANGS.map(function(l){return '<button data-l="'+l+'" aria-pressed="'+(l===LN)+'">'+{uk:"УКР",en:"EN",nl:"NL",de:"DE",ru:"РУС",ar:"عربي",zh:"中文"}[l]+'</button>';}).join("")+'</div>');
+    LANGS.map(function(l){return '<button data-l="'+l+'" aria-pressed="'+(l===LN)+'">'+{uk:"УКР",en:"EN",nl:"NL",de:"DE",pl:"PL",ru:"РУС",ar:"عربي",zh:"中文"}[l]+'</button>';}).join("")+'</div>');
   [].forEach.call(document.querySelectorAll("#ov .lang button"),function(b){b.onclick=function(){LN=b.dataset.l;try{localStorage.setItem("lang",LN);}catch(e){}feel("tick");intro();hud();if(STAGES[S.stage]==="paint")paintCols();};});
   $("go").onclick=function(){wake();feel("success");arp(523.25,[0,4,7,12],.07,.11);$("ov").style.display="none";stageStart();};
 }

@@ -200,6 +200,39 @@ de:{
   kurtT:"Katzenbank — die Bank, die alle überredet hat, die Jacke zu holen",
   trThanks:"Danke! +20 Katzenbucks für die Übersetzung",
   phrases:["Nur gute Nachrichten: Wir haben lange nach ihnen gesucht.","Das Antreten ist abgesagt. Man kann weiterschlafen.","Die Katze an der warmen Haltestelle bremst alle aus.","Das Schiff ist von Grund auf gebaut, und wir gehen Tee trinken.","Katzenbank — die Bank, die alle überredet hat, die Jacke zu holen."]
+},
+pl:{
+  name:"KOTOKARTA · ŚWITOWA, JAK NOWY DZIEŃ",
+  cur:"kotobaksów",
+  earn:"Rybka",
+  pet:"Pogłaskać",
+  out:"Wyprowadzić",
+  kurt:"Po kurtkę",
+  jars:"Skarbonki",
+  tr:"Tłumaczenia na dowolny język świata",
+  trP:"Przetłumacz frazę Vibecat na swój język — i odbierz 20 kotobaksów. Najlepsze tłumaczenia trafią na stronę.",
+  trLang:"Język (na przykład: polski, Català, Kiswahili)",
+  trTxt:"Twoje tłumaczenie",
+  trGo:"Wyślij i odbierz 🐾 20",
+  trNote:"Otworzy się GitHub: tam tłumaczenie zobaczą wszyscy i dodadzą je na stronę. Potrzebne jest konto GitHub.",
+  feed:"Historia",
+  chain:"Blockchain, jak przykazano",
+  verify:"Sprawdź łańcuch",
+  ok:"✅ Łańcuch jest cały: {n} bloków, żaden kot niczego nie podrobił",
+  bad:"⚠️ Łańcuch uszkodzony. Ktoś położył łapę na bloku.",
+  disc:"Kotobaksy to gra. Nie mają żadnej wartości: nie da się ich kupić, sprzedać, wymienić ani wypłacić. Łańcuch bloków żyje tylko na twoich urządzeniach: na tym i na tych, które sam sparowałeś.",
+  jar:"Prawdziwy słoik MinVibeCat na datki ↗",
+  outT:"Wyprowadzić kotobaksy",
+  outP:"Gotowe! Kotobaksy wyprowadzono… na spacer 🐈. Wrócą, kiedy zgłodnieją. Na konta się ich nie wypłaca: to gra.",
+  fish:"Rybka za vibe",
+  petR:"Pogłaskano kota",
+  noMoney:"Brakuje kotobaksów. Kot patrzy ze zrozumieniem.",
+  empty:"Na razie cicho. Naciśnij „Rybka”, żeby dostać pierwsze kotobaksy.",
+  jarNames:["Na rybkę","Na kurtkę","Na Cypr"],
+  put:"Włożyć 10",
+  kurtT:"Kotobank — ten bank, który przekonał wszystkich, żeby poszli po kurtkę",
+  trThanks:"Dziękujemy! +20 kotobaksów za tłumaczenie",
+  phrases:["Wiadomości są tylko dobre: długo ich szukaliśmy.","Apel odwołany. Można spać dalej.","Kot na ciepłym przystanku hamuje wszystkich.","Statek zbudowany od zera, a my idziemy na herbatę.","Kotobank — ten bank, który przekonał wszystkich, żeby poszli po kurtkę."]
 }};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN="en";
 function T(){return TX[LN];}
@@ -212,7 +245,7 @@ function jarSave(v){try{localStorage.setItem("kotobank-jars",JSON.stringify(v));
 var phraseI=Math.floor(Math.random()*5);
 function fmtN(n){return n.toLocaleString(LN==="ar"?"ar":LN==="zh"?"zh-CN":LN,{maximumFractionDigits:0});}
 function render(){
-  var X=T();document.documentElement.lang=LN;document.querySelector(".logo").innerHTML={uk:"Кото<span>банк</span>",ru:"Кото<span>банк</span>",en:"Cat<span>bank</span>",nl:"Katten<span>bank</span>",de:"Katzen<span>bank</span>",ar:"بنك <span>القطط</span>",zh:"猫猫<span>银行</span>"}[LN]||"Cat<span>bank</span>";document.body.dir=LN==="ar"?"rtl":"ltr";
+  var X=T();document.documentElement.lang=LN;document.querySelector(".logo").innerHTML={uk:"Кото<span>банк</span>",ru:"Кото<span>банк</span>",en:"Cat<span>bank</span>",nl:"Katten<span>bank</span>",de:"Katzen<span>bank</span>",pl:"Koto<span>bank</span>",ar:"بنك <span>القطط</span>",zh:"猫猫<span>银行</span>"}[LN]||"Cat<span>bank</span>";document.body.dir=LN==="ar"?"rtl":"ltr";
   $("cardName").textContent=X.name;$("cur").textContent=X.cur;$("bal").textContent=fmtN(K.balance());
   [["aEarn","earn"],["aPet","pet"],["aOut","out"],["aKurt","kurt"]].forEach(function(p){$(p[0]).querySelector("span").textContent=X[p[1]];});
   $("hJars").textContent=X.jars;$("hTr").textContent=X.tr;$("trP").textContent=X.trP;$("trSrc").textContent=X.phrases[phraseI];
@@ -233,7 +266,7 @@ function render(){
   var ch=$("chain");ch.innerHTML="";K.chain().slice(-6).reverse().forEach(function(b){var d=document.createElement("div");d.className="blk";
     d.innerHTML="<b>#"+b.i+"</b> · "+(b.a>=0?"+":"")+b.a+" 🐾<br>hash "+String(b.h).slice(0,32)+"…<br>prev "+String(b.p).slice(0,32)+"…";ch.appendChild(d);});
   renderShop();payPaint();cbPaint();syncPaint();if(S)S.touch();
-  $("langs").innerHTML="";["uk","en","nl","de","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={uk:"УК",en:"EN",nl:"NL",de:"DE",ru:"РУ",ar:"ع",zh:"中"}[l];
+  $("langs").innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={uk:"УК",en:"EN",nl:"NL",de:"DE",pl:"PL",ru:"РУ",ar:"ع",zh:"中"}[l];
     b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}VV_TAPTIC&&VV_TAPTIC("tick");render();};$("langs").appendChild(b);});
 }
 
@@ -277,6 +310,35 @@ de:{
   equip:"Angezogen: ",
   off:"Abgelegt: ",
   badges:"Abzeichen"
+},
+pl:{
+  shop:"Wirtualny merch",
+  skin_nich:"Karta „Nocna zmiana”",
+  skin_ukr:"Karta „Niebiesko-żółta”",
+  skin_burshtyn:"Karta „Bursztyn”",
+  skin_fag:"Karta „Bakteriofag”",
+  b_phage:"Pluszowy fag T4",
+  a_obiimy:"Zaświadczenie na jeden uścisk (1 godz. na 88.1)",
+  a_sumnyi:"Smutny merch z vibe’em (10 godz. na 88.1)",
+  a_medal:"Medal „100 godzin na 88.1”",
+  skin_zelen:"Karta „Wiosna”",
+  w_hp:"Słuchawki",
+  w_hat:"Cylinder",
+  w_crown:"Korona kociego króla",
+  w_gl:"Okulary „Świt”",
+  w_sc:"Szalik „Szczedryk”",
+  b_jacket:"Znaczek „Kurtka”",
+  b_ship:"Miniatura statku",
+  b_bell:"Dzwoneczek Szczedryka",
+  b_fish:"Wieczna rybka",
+  b_globe:"Znaczek tłumacza",
+  b_tea:"Czajnik Davida",
+  own:"twoje",
+  on:"założone",
+  buy:"Kupiono: ",
+  equip:"Założono: ",
+  off:"Zdjęto: ",
+  badges:"znaczków"
 }};
 function M(){return MN[LN]||MN.en;}
 function mLoad(){try{return JSON.parse(localStorage.getItem("kotobank-merch")||'{"own":[],"skin":"svitanok","wear":{}}');}catch(e){return {own:[],skin:"svitanok",wear:{}};}}
@@ -321,6 +383,23 @@ de:{
   got:"📲 +{a} 🐾 von {c}",
   bad:"Prüf Code und Betrag.",
   nocam:"Kamera nicht verfügbar. Gib den Code von Hand ein."
+},
+pl:{
+  jarT:"Słoik Andrijka",
+  jarS:"prawdziwe hrywny na domenę, aplikację i kawę",
+  jarB:"Wrzucić ↗",
+  pay:"Przelewy kodem QR i kreskowym",
+  in:"📥 Mój kod",
+  out:"📤 Wyślij",
+  inNote:"Pokaż przyjacielowi kod QR albo kreskowy: on skanuje, a kotobaksy przylatują tutaj.",
+  scanNote:"Skieruj aparat na kod QR przyjaciela albo wpisz jego kod z 6 znaków.",
+  code:"Kod przyjaciela",
+  amt:"Ile kotobaksów",
+  send:"Wyślij",
+  sent:"📤 Wysłano {a} 🐾 na {c}",
+  got:"📲 +{a} 🐾 od {c}",
+  bad:"Sprawdź kod i kwotę.",
+  nocam:"Aparat niedostępny. Wpisz kod ręcznie."
 }};
 function PX(){return PAY[LN]||PAY.en;}
 var SYN={
@@ -366,6 +445,29 @@ de:{
   un:"Dieses Gerät ist entkoppelt. Die Katzenbucks sind geblieben.",
   na:"Auf diesem Gerät ist das Koppeln nicht verfügbar.",
   how:"Es läuft über denselben Kanal wie der Funk, aber verschlüsselt mit deinem Code: Das Relais sieht nur Rauschen."
+},
+pl:{
+  h:"Jeden Kotobank na wszystkich urządzeniach",
+  lead:"Sparuj telefon i tablet: saldo, skarbonki i merch staną się wspólne. To, co zarobisz na każdym urządzeniu, zsumuje się, nic nie zniknie.",
+  show:"🔗 Pokaż kod",
+  enter:"📷 Wpisz kod",
+  codeNote:"Na drugim urządzeniu otwórz Kotobank → „Wpisz kod” i skieruj aparat albo wpisz te 16 znaków. Nikomu nie pokazuj kodu: widać z nim twój Kotobank.",
+  scanNote:"Skieruj aparat na kod QR z pierwszego urządzenia albo wpisz kod z 16 znaków.",
+  ph:"KOD PAROWANIA",
+  go:"Sparuj",
+  on:"Sparowano",
+  wait:"Kod gotowy, czekam na drugie urządzenie",
+  devs:"urządzeń: {n}",
+  at:"zaktualizowano o {t}",
+  offline:"brak łączności, zejdzie się później",
+  off:"Rozparuj to urządzenie",
+  sure:"Na pewno rozparować?",
+  bad:"Kod ma 16 znaków. Sprawdź jeszcze raz.",
+  done:"🔗 Sparowano. Kotobanki się schodzą.",
+  came:"🔗 Przyszło z drugiego urządzenia",
+  un:"To urządzenie rozparowano. Kotobaksy zostały.",
+  na:"Na tym urządzeniu parowanie jest niedostępne.",
+  how:"Idzie tym samym kanałem co Krótkofalówka, ale zaszyfrowane twoim kodem: przekaźnik widzi tylko szum."
 }};
 function SX(){return SYN[LN]||SYN.en;}
 var S=window.VV_KOTOSYNC,syncOpen="";
@@ -423,6 +525,18 @@ de:{
   up:["Der Fisch ist teurer geworden: Die Katzen haben zu viel geträumt.","Inflation. Der Rat rät, weniger zu kaufen und mehr zu streicheln.","Der Fischmarkt ist überhitzt, der Zins wurde angehoben."],
   dn:["Deflation! Der Merch wird billiger, höchste Zeit für einen neuen Schal.","Der Fisch wird billiger: Im Lager hat man noch ein Meer gefunden.","Die Preise fallen, der Rat schnurrt zufrieden."],
   flat:["Stabilität. Der Rat hat geschlafen und nichts geändert.","Keine Änderung. Der Vorsitzende Kater sagt: „Mrr“."]
+},
+pl:{
+  h:"🏛 Kotocentrobank",
+  meet:"Posiedzenie rady nr {n} · tydzień do {d}",
+  rate:"Stopa (tygodniowa)",
+  idx:"Indeks rybki",
+  head:"Przewodniczący rady, kot Frankfurt",
+  pay:"Odsetki od skarbonek",
+  hint:"Ceny merchu mnoży się przez indeks rybki. Skarbonki w każdy poniedziałek dostają odsetki według stopy.",
+  up:["Rybka podrożała: koty za dużo marzyły.","Inflacja. Rada radzi mniej kupować, a więcej głaskać.","Rynek rybny się przegrzał, stopę podniesiono."],
+  dn:["Deflacja! Merch tanieje, w sam raz, żeby odświeżyć szalik.","Rybka tanieje: w magazynie znalazło się jeszcze jedno morze.","Ceny spadają, rada mruczy z zadowoleniem."],
+  flat:["Stabilność. Rada się przespała i niczego nie zmieniła.","Bez zmian. Kot-przewodniczący mówi: „Mrr”."]
 }};
 function CX(){return CBX[LN]||CBX.en;}
 /* the Cat Central Bank: every Monday a new meeting; rate and fish index are the same for everyone (derived from the week number) */

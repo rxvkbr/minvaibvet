@@ -104,6 +104,33 @@ de:{
   boss:"Achtung: die Kommission!",
   time:"Zeit",
   stars:"Haus heil zu"
+},
+pl:{
+  title:"Legion: obrona domu",
+  intro:"Od bram urzędu do twojego domu suną zaświadczenia, raporty i kolejki. Na koniec przyjdzie Komisja. Stawiaj wieże na kółkach, stukaj w bohaterów, trzymaj dom.<br><br>💀 Andrijko-Nekromanta z zaświatów: pieczęć i szkielet-blokada.<br>⚓ David, dobry marynarz: sztorm i herbata dla wszystkich.<br><br>8 fal, jakieś 10 minut. Dźwięk mile widziany.",
+  start:"Rozpocząć obronę",
+  back:"← wstecz",
+  wave:"Fala",
+  next:"▶ Fala",
+  won:"Urlop zatwierdzony!",
+  wonp:"Dom wytrzymał wszystkie 8 fal. Komisja poszła na obiad i nie wróciła. MinVibeCat jest dumny.",
+  lost:"Zaświadczenia się przedarły",
+  lostp:"Dom tymczasowo okupują papiery. Nekromanta już go podnosi. Spróbuj jeszcze raz.",
+  again:"Jeszcze raz",
+  lh:"Latarnia",
+  kt:"Czajnik",
+  cat:"Kot",
+  up:"Wzmocnić",
+  seal:"pieczęć",
+  skel:"szkielet",
+  storm:"sztorm",
+  tea:"herbata",
+  aim:"Stuknij w mapę, gdzie położyć pieczęć",
+  noGold:"Brakuje vibe’u",
+  cleared:"Fala odparta! +bonus",
+  boss:"Uwaga: Komisja!",
+  time:"Czas",
+  stars:"Dom cały w"
 }};
 T.ru={title:"Легион: оборона дома",intro:"От ворот ЦНАПа к твоему дому идут справки, рапорты и очереди. В конце придёт Комиссия. Ставь башни на кружочках, тыкай героев, держи дом.<br><br>💀 Андрийко-Некромант с того света: печать и скелет-блокатор.<br>⚓ Дэвид, добрый моряк: шторм и чай для всех.<br><br>8 волн, минут 10. Звук желателен.",
   start:"Начать оборону",back:"← назад",wave:"Волна",next:"▶ Волна",won:"Отпуск утверждён!",wonp:"Дом выстоял все 8 волн. Комиссия ушла на обед и не вернулась. Минвайбкет гордится.",
@@ -285,7 +312,7 @@ function draw(T){
 /* ============ screens ============ */
 function card(h){$("card").innerHTML=h;$("ov").style.display="flex";}
 function intro(){
-  var langs=[["uk","УКР"],["en","EN"],["nl","NL"],["de","DE"],["ar","عربي"],["zh","中文"],["ru","РУС"]];
+  var langs=[["uk","УКР"],["en","EN"],["nl","NL"],["de","DE"],["pl","PL"],["ar","عربي"],["zh","中文"],["ru","РУС"]];
   card("<div style='font-size:42px'>💀⚓</div><h1>"+W.title+"</h1><p>"+W.intro+"</p><div class='lang'>"+langs.map(function(l){return "<button data-l='"+l[0]+"' aria-pressed='"+(LANG===l[0])+"'>"+l[1]+"</button>";}).join("")+"</div><button id='st'>"+W.start+"</button>");
   document.querySelectorAll("#card .lang button").forEach(function(b){b.onclick=function(){try{localStorage.setItem("lang",b.dataset.l);}catch(e){}location.reload();};});
   $("st").onclick=function(){ac();$("ov").style.display="none";say("nekromant","select");setTimeout(function(){say("moriak","select");},1900);};

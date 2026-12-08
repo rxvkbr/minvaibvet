@@ -465,7 +465,7 @@ function ending(dt){
 /* ================= start ================= */
 function card(h){$("card").innerHTML=h;$("ov").style.display="flex";}
 reset();fit();
-var LGS=[["uk","УКР"],["en","EN"],["nl","NL"],["de","DE"],["ar","عربي"],["zh","中文"],["ru","РУС"]];
+var LGS=[["uk","УКР"],["en","EN"],["nl","NL"],["de","DE"],["pl","PL"],["ar","عربي"],["zh","中文"],["ru","РУС"]];
 card("<div style='font-size:48px'>🎄🧙‍♂️🃏🫘</div><h1>"+L.title+"</h1><p>"+L.intro1+"</p><p>"+L.intro2+"</p><div class='keys'>"+(TOUCH&&L.tapKeys?L.tapKeys:L.keys)+"</div><br><div class='lang'>"+LGS.map(function(l){return "<button class='lb' data-l='"+l[0]+"'"+(l[0]===LANG?" style='background:#7a3db8;color:#fff'":" style='background:#f3ead6'")+">"+l[1]+"</button>";}).join(" ")+"</div><button id='go'>"+L.start+"</button>");
 document.querySelectorAll("#card .lb").forEach(function(b){b.style.fontSize="13px";b.style.padding="5px 10px";b.onclick=function(){try{localStorage.setItem("lang",b.dataset.l);}catch(e){}location.reload();};});
 $("go").onclick=function(){ac();$("ov").style.display="none";S.t0=performance.now();toast(L.firstTip,3000);};

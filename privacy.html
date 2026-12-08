@@ -33,7 +33,7 @@ a{color:var(--amber)}
 <main>
   <p class="meta">Вайбкет FM · Vibecat FM</p>
   <h1>Політика конфіденційності · Privacy policy</h1>
-  <p class="meta">Оновлено 27 листопада 2026 · Updated 27 November 2026</p>
+  <p class="meta">Оновлено 8 грудня 2026 · Updated 8 December 2026</p>
   <nav><a href="#uk">Українською</a><a href="#en">English</a></nav>
 
   <section id="uk" lang="uk">
@@ -83,7 +83,7 @@ a{color:var(--amber)}
     <ul>
       <li><b>GitHub, Inc.</b> (США) — хостинг сайту й оновлень вмісту; бачить IP-адресу. Передача — на підставі EU-US Data Privacy Framework, до якого приєднано GitHub/Microsoft.</li>
       <li><b>Публічний MQTT-ретранслятор broker.emqx.io</b> (EMQ Technologies) — Рація, котоперекази, «Сова». Отримує IP-адресу й зміст повідомлень: номер фрази, випадковий позивний, час. Розташування серверів може бути поза ЄЕЗ; повідомлення не містять імен, контактів чи вільного тексту. Якщо ви самі спарували свої пристрої в Котобанку, через ретранслятор іде ще знімок вашого Котобанку (історія котобаксів, скарбнички, мерч), зашифрований ключем із вашого коду спарювання: код і ключ лишаються на ваших пристроях, ретранслятор бачить лише шум.</li>
-      <li><b>Другий публічний MQTT-ретранслятор mqtt.eclipseprojects.io</b> (Eclipse Foundation) — запасна дорога для Рації та спарених пристроїв на звичайному порту 443: деякі мережі не пускають до першого. Отримує те саме, що й перший: IP-адресу, фрази Рації (номер, позивний, час) і зашифрований знімок Котобанку разом із лічильниками досягнень. Розташування серверів може бути поза ЄЕЗ. Котоперекази й «Сова» цією дорогою не ходять.</li>
+      <li><b>Другий публічний MQTT-ретранслятор test.mosquitto.org</b> (проєкт Eclipse Mosquitto) — запасна дорога для Рації та спарених пристроїв на іншому порту, 8081: деякі мережі не пускають до першого. Отримує те саме, що й перший: IP-адресу, фрази Рації (номер, позивний, час) і зашифрований знімок Котобанку разом із лічильниками досягнень. Розташування серверів може бути поза ЄЕЗ. Котоперекази й «Сова» цією дорогою не ходять.</li>
       <li><b>jsDelivr</b> — лише в Диригенті й Маестро, щоб завантажити модель розпізнавання руки; бачить IP-адресу.</li>
       <li><b>SoundCloud</b> — програвач в Аудіотеці вмикається тільки після натискання «Слухати»; до того сторінка до SoundCloud не звертається.</li>
     </ul>
@@ -140,7 +140,7 @@ a{color:var(--amber)}
     <ul>
       <li><b>GitHub, Inc.</b> (USA) — hosting of the site and content updates; sees your IP address. Transfers rely on the EU-US Data Privacy Framework, which GitHub/Microsoft has joined.</li>
       <li><b>Public MQTT broker broker.emqx.io</b> (EMQ Technologies) — walkie-talkie, cat-bucks transfers, «Sova». Receives your IP address and the message content: a phrase number, a random call sign, a time. Its servers may be outside the EEA; messages contain no names, contacts or free text. If you pair your own devices in Catbank, a snapshot of your Catbank (cat-bucks history, jars, merch) also travels through the broker, encrypted with a key derived from your pairing code: the code and the key stay on your devices, the broker sees only noise.</li>
-      <li><b>Second public MQTT broker mqtt.eclipseprojects.io</b> (Eclipse Foundation) — a spare road for the walkie-talkie and paired devices on the ordinary port 443, because some networks do not let the first one through. Receives the same as the first: your IP address, walkie-talkie phrases (number, call sign, time) and the encrypted Catbank snapshot together with the achievement counters. Its servers may be outside the EEA. Cat-bucks transfers and «Sova» do not use this road.</li>
+      <li><b>Second public MQTT broker test.mosquitto.org</b> (the Eclipse Mosquitto project) — a spare road for the walkie-talkie and paired devices on a different port, 8081, because some networks do not let the first one through. Receives the same as the first: your IP address, walkie-talkie phrases (number, call sign, time) and the encrypted Catbank snapshot together with the achievement counters. Its servers may be outside the EEA. Cat-bucks transfers and «Sova» do not use this road.</li>
       <li><b>jsDelivr</b> — only in the Conductor and Maestro, to load the hand-tracking model; sees your IP address.</li>
       <li><b>SoundCloud</b> — the player in the Audio Library loads only after you tap “Listen”; until then the page does not contact SoundCloud.</li>
     </ul>

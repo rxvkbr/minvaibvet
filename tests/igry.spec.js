@@ -2301,7 +2301,7 @@ test('Бібліотека: серед авторок є Тетяна Калит
   expect(errs).toEqual([]);
 });
 
-/* ---------- Дві дороги: другий сервер обміну на звичайному порту ---------- */
+/* ---------- Дві дороги: другий сервер обміну ---------- */
 const twoBanks = async (browser, down) => {
   const ctxA = await browser.newContext(), ctxB = await browser.newContext(), A = await ctxA.newPage(), B = await ctxB.newPage();
   const errs = []; for (const p of [A, B]) p.on('pageerror', e => errs.push(String(e)));
@@ -2314,14 +2314,14 @@ const twoBanks = async (browser, down) => {
   return { A, B, errs, both, ctxA, ctxB };
 };
 
-test('парування: мережа не пускає до першого сервера обміну — Котобанки сходяться через другий, на звичайному порту', async ({ browser }) => {
+test('парування: мережа не пускає до першого сервера обміну — Котобанки сходяться через другий', async ({ browser }) => {
   const { A, B, errs, both, ctxA, ctxB } = await twoBanks(browser, 'emqx');
   await pairBanks(A, B);
   await expect.poll(() => A.evaluate(() => VV_KOTO.balance())).toBe(both);
   await expect.poll(() => B.evaluate(() => VV_KOTO.balance())).toBe(both);
   const dialled = await B.evaluate(() => window.__dialled);
   expect(dialled.some(u => /broker\.emqx\.io:8084/.test(u))).toBe(true);
-  expect(dialled.some(u => /^wss:\/\/[^/]+:443\//.test(u))).toBe(true);                 // the second road is plain HTTPS port, the one no network closes
+  expect(dialled.some(u => /^wss:\/\/test\.mosquitto\.org:8081\//.test(u))).toBe(true);   // the second road: a server seen answering, on a port that a network closing 8084 was seen to let through
   expect(await B.evaluate(() => VV_KOTOSYNC.status().online)).toBe(true);
   await expect(B.locator('#sync')).not.toContainText('немає зв');
   expect(errs).toEqual([]); await ctxA.close(); await ctxB.close();
@@ -2517,19 +2517,30 @@ test('мови, хвиля 2: Аудіотека, Діджей, Фотореда
   expect(errs).toEqual([]);
 });
 
+/* ---------- Дві дороги й політика приватності: названо кожен сервер, яким іде обмін ---------- */
+test('дороги обміну: політика приватності називає кожен сервер, яким вони йдуть, і жодного, яким не йдуть', async ({ page }) => {
+  await page.goto('/kotobank.html');
+  const hosts = await page.evaluate(() => window.VV_ROADS.map(u => new URL(u).hostname));
+  expect(hosts.length).toBeGreaterThan(1);
+  await page.goto('/privacy.html');
+  const named = await page.evaluate(() => [...document.querySelectorAll('li > b')].map(b => b.textContent).filter(t => /MQTT/.test(t)).map(t => (t.match(/[a-z0-9-]+(?:\.[a-z0-9-]+)+/) || [''])[0]));   // each relay is an entry of its own, headed by its host
+  for (const h of hosts) expect(named.filter(n => n === h).length, h).toBe(2);                         // once in Ukrainian, once in English
+  for (const n of named) expect(hosts, 'названо сервер, яким дороги не йдуть').toContain(n);
+});
+
 /* ---------- Дві дороги видно: яка з них жива ---------- */
 test('парування: Котобанк показує, яка дорога обміну жива, а яку мережа не пускає', async ({ browser }) => {
   const { A, B, ctxA, ctxB } = await twoBanks(browser, 'emqx');
   await pairBanks(A, B);
-  await expect(B.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✗ · 443 ✓');
+  await expect(B.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✗ · 8081 ✓');
   expect(await B.evaluate(() => VV_KOTOSYNC.status().roads)).toEqual([false, true]);
   await ctxA.close(); await ctxB.close();
   const two = await twoBanks(browser, '');
   await pairBanks(two.A, two.B);
-  await expect(two.A.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✓ · 443 ✓');
+  await expect(two.A.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✓ · 8081 ✓');
   await two.ctxA.close(); await two.ctxB.close();
   const none = await twoBanks(browser, '.');
   await none.A.locator('#syShow').click();
-  await expect(none.A.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✗ · 443 ✗');
+  await expect(none.A.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✗ · 8081 ✗');
   await none.ctxA.close(); await none.ctxB.close();
 });

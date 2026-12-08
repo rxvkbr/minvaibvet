@@ -2213,7 +2213,7 @@ test('світломузика: мовчить без звуку, світить
   let s = await lightShow(page);
   expect(s).toMatchObject({ on: false, opacity: 0, fixed: 'fixed', ptr: 'none', behind: true, ink: 0 });   // a layer behind the page that takes no taps and paints nothing yet
   await soundOn(page);
-  await expect.poll(async () => (await lightShow(page)).opacity, { timeout: 8000 }).toBeGreaterThan(.95);
+  await expect.poll(async () => (await lightShow(page)).opacity, { timeout: 8000 }).toBeGreaterThan(.2);   // as strong as the skin allows, see «не з'їдає текст»
   s = await lightShow(page);
   expect(s.on).toBe(true); expect(s.ink).toBeGreaterThan(50000);                                         // there is light on it
   expect(s.body).toMatch(/rgba\(.*,\s*0\)|transparent/);                                                  // and the page background lets it through
@@ -2232,7 +2232,7 @@ test('світломузика: мовчить без звуку, світить
 test('світломузика: бере колір станції й дихає в такт ефіру', async ({ page }) => {
   await page.goto('/index.html?app');
   await soundOn(page);
-  await expect.poll(async () => (await lightShow(page)).opacity, { timeout: 8000 }).toBeGreaterThan(.95);
+  await expect.poll(async () => (await lightShow(page)).opacity, { timeout: 8000 }).toBeGreaterThan(.2);   // as strong as the skin allows, see «не з'їдає текст»
   const far = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
   const main = (await lightShow(page)).hue;
   await page.locator('.preset[data-s="akva"]').click();                                                   // 97.7: a green lamp
@@ -2392,4 +2392,46 @@ test('Рація у фоні мовчить сама: дзенькає й сту
   expect((await taps())[0]).toBe(false);                                                      // opened as a page, it is its own master
   await page.goto('/racia.html#bg'); await page.reload();
   expect(await taps()).toEqual([true, 0]);
+});
+
+/* ---------- Світломузика не з'їдає текст ---------- */
+/* the worst the page background gets under the light at full loudness: the brightest spot on a dark skin, the darkest on a light one */
+const underLight = page => page.evaluate(() => { const cv = document.getElementById('svitlo'), st = getComputedStyle(cv), op = +st.opacity, root = getComputedStyle(document.documentElement);
+  const px = document.createElement('canvas'); px.width = px.height = 1; const g = px.getContext('2d');
+  const rgb = c => { g.clearRect(0, 0, 1, 1); g.fillStyle = '#000'; g.fillStyle = c.trim(); g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  const b = rgb(root.getPropertyValue('--bakelite')), dark = lum(b) < .3, d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let worst = lum(b);
+  for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255 * op, L = lum([0, 1, 2].map(k => b[k] + (d[i + k] - b[k]) * a)); worst = dark ? Math.max(worst, L) : Math.min(worst, L); }
+  const vs = (name) => { const L = lum(rgb(root.getPropertyValue(name))); return +((Math.max(L, worst) + .05) / (Math.min(L, worst) + .05)).toFixed(2); };
+  return { op, dark, dim: vs('--ivory-dim'), text: vs('--ivory'), amber: vs('--amber'), mint: vs('--mint'), lit: Math.abs(worst - lum(b)) > .004 }; });
+
+test('світломузика не з\'їдає текст: на повній гучності текст і акценти на тлі сторінки читаються в кожній темі', async ({ page }) => {
+  test.setTimeout(180000);
+  for (const skin of ['', 'zona', 'nich', 'burshtyn', 'okop', 'pudra', 'pisok', 'fag', 'nekro', 'nekro-s', 'nekro-m']) {
+    await withSkin(page, skin);
+    await soundOn(page);
+    for (const st of ['main', 'soul', 'sumishi']) {                                              // a red, a pink and a yellow lamp
+      if (st !== 'main') await page.locator('.preset[data-s="' + st + '"]').click();
+      await page.evaluate(() => window.VV_SVITLO.level(1));
+      await expect.poll(async () => (await underLight(page)).op, { timeout: 8000 }).toBeGreaterThan(.05);
+      await page.waitForTimeout(1500);                                                           // let the lamp colour settle
+      const u = await underLight(page), tag = (skin || 'ефір') + ' / ' + st;
+      expect.soft(u.lit, tag + ': світло видно').toBe(true);
+      expect.soft(u.text, tag + ': текст').toBeGreaterThanOrEqual(5.5);
+      expect.soft(u.dim, tag + ': приглушений текст').toBeGreaterThanOrEqual(4.5);
+      expect.soft(u.amber, tag + ': акцент').toBeGreaterThanOrEqual(3);
+      expect.soft(u.mint, tag + ': посилання').toBeGreaterThanOrEqual(3);
+    }
+  }
+});
+
+test('світломузика на планшеті: у «Некро-ніч» на «Прогнозі відпусток» зі звуком нічого не зливається з тлом', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 1180, height: 820 });
+  const walk = async sound => { await withSkin(page, 'nekro'); if (sound) { await page.evaluate(() => { document.getElementById('sound').click(); document.querySelector('.preset[data-s="soul"]').click(); window.VV_SVITLO.level(1); }); await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'true'); }
+    await page.locator('[data-tab="more"]').click(); await page.waitForTimeout(500); await page.locator('.mtile[data-go="prognoz"]').first().click();
+    await expect(page.locator('#s-prognoz')).toHaveClass(/\bon\b/); await page.waitForTimeout(sound ? 3000 : 700); return weakText(page, 4.5, 2); };
+  const usual = new Set((await walk(false)).map(weakWhere));
+  expect((await walk(true)).filter(x => !usual.has(weakWhere(x)))).toEqual([]);
+  await expect(page.locator('html')).toHaveClass(/svitlo/);
 });

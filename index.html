@@ -4369,7 +4369,7 @@ document.addEventListener("click",function(e){
 <style id="svitlo-css">
 /* ---------- світломузика: while the radio plays, the page glows in the colour of the station ---------- */
 #svitlo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.6s ease}
-html.svitlo #svitlo{opacity:1}
+html.svitlo #svitlo{opacity:var(--sv,1)}   /* how strong the light may be is worked out from the skin, so that text on the page still reads */
 html.svitlo body{background-color:transparent}   /* the page lets the light through; its own soft glow at the top stays */
 html.calm #svitlo,html.mono #svitlo{display:none}
 @media (prefers-reduced-motion:reduce){#svitlo{display:none}}
@@ -4383,7 +4383,7 @@ html.calm #svitlo,html.mono #svitlo{display:none}
   var de=document.documentElement,btn=document.getElementById("sound");if(!btn||!document.body)return;
   var cv=document.createElement("canvas");cv.id="svitlo";cv.width=cv.height=96;cv.setAttribute("aria-hidden","true");document.body.insertBefore(cv,document.body.firstChild);
   var g=cv.getContext("2d");if(!g)return;
-  var raf=0,last=0,t0=0,an=null,buf=null,lvl=0,base=-1,want=null,wantAt=0,cur=null,offT=0,frames=0,reduce=false;
+  var raf=0,last=0,t0=0,an=null,buf=null,lvl=0,pin=-1,base=-1,want=null,wantAt=0,cur=null,offT=0,frames=0,reduce=false,theme=null,skin=null;
   try{reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
   /* centre x, centre y, radius, speed across, speed down, phase — all in shares of the canvas, speeds in radians a second */
   var SPOTS=[[.28,.26,.66,.17,.11,0],[.74,.3,.58,.12,.19,1.7],[.32,.76,.62,.15,.13,3.1],[.72,.74,.56,.1,.16,4.4]];
@@ -4392,10 +4392,26 @@ html.calm #svitlo,html.mono #svitlo{display:none}
     m=v.match(/[\d.]+/g)||[0,0,0];return [+m[0],+m[1],+m[2]];}
   function mix(a,b,k){return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];}
   function quiet(){return reduce||de.classList.contains("calm")||de.classList.contains("mono");}
+  function lum(c){function f(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);}return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]);}
+  /* Light behind text eats its contrast: a dark page turns mid-grey, a light one goes dull. Two things keep the words readable. While the light is on,
+     the muted text of the skin is pulled most of the way to the full text colour. And the light is held to a strength at which that text (4.6 to 1)
+     and the accents (3.2 to 1) still read on the brightest spot it can make on a dark skin, or the darkest on a light one. */
+  function retheme(){
+    de.style.removeProperty("--ivory-dim");skin=de.dataset.skin||"";
+    var cs=getComputedStyle(de),v=function(n){return rgb(cs.getPropertyValue(n));},dim=mix(v("--ivory-dim"),v("--ivory"),.65);
+    theme={b:v("--bakelite"),dim:dim,amber:v("--amber"),mint:v("--mint")};
+    de.style.setProperty("--ivory-dim","rgb("+dim.map(Math.round).join(",")+")");want=null;}
+  function fit(spots){
+    var b=theme.b,dark=lum(b)<.3,lo=0,hi=1,i,k,ok,acc=[lum(theme.amber),lum(theme.mint)];
+    var lim=dark?Math.min((lum(theme.dim)+.05)/4.6,(Math.min(acc[0],acc[1])+.05)/3.2)-.05:Math.max(4.6*(lum(theme.dim)+.05),3.2*(Math.max(acc[0],acc[1])+.05))-.05;
+    for(i=0;i<12;i++){k=(lo+hi)/2;ok=spots.every(function(c){var L=lum(mix(b,c,.9*k));return dark?L<=lim:L>=lim;});if(ok)lo=k;else hi=k;}   /* .9: the most the spots add up to where they overlap */
+    return lo;}
   function palette(now){
     if(want&&now-wantAt<350)return want;wantAt=now;
     var cs=getComputedStyle(document.body),lamp=rgb(cs.getPropertyValue("--lamp"));
+    if(!theme||(de.dataset.skin||"")!==skin)retheme();
     want=[lamp,mix(lamp,rgb(cs.getPropertyValue("--mint")),.45),mix(lamp,rgb(cs.getPropertyValue("--amber")),.45),mix(lamp,rgb(cs.getPropertyValue("--neon")),.5)];
+    cv.style.setProperty("--sv",fit(want).toFixed(3));
     return want;}
   function listen(){
     if(an)return;try{var T=window.VV_RADIO_TAP;if(!T)return;an=T.ctx.createAnalyser();an.fftSize=128;an.smoothingTimeConstant=.6;T.node.connect(an);buf=new Uint8Array(an.frequencyBinCount);}catch(e){an=null;}}
@@ -4403,7 +4419,8 @@ html.calm #svitlo,html.mono #svitlo{display:none}
     raf=requestAnimationFrame(frame);if(now-last<66)return;last=now;frames++;
     var t=(now-t0)/1000,W=cv.width,H=cv.height,tg=palette(now),i,s=0,v;
     if(an){an.getByteFrequencyData(buf);for(i=1;i<12;i++)s+=buf[i];s/=11;base=base<0?s:base+.02*(s-base);
-      v=Math.max(0,Math.min(1,.5+(s-base)/70));lvl+=(v>lvl?.3:.07)*(v-lvl);}   /* loudness against its own recent average: up quickly, down slowly — a breath, never a flash */
+      v=Math.max(0,Math.min(1,.5+(s-base)/70));lvl+=(v>lvl?.3:.07)*(v-lvl);}
+    if(pin>=0)lvl=pin;   /* loudness against its own recent average: up quickly, down slowly — a breath, never a flash */
     if(!cur)cur=tg.map(function(c){return c.slice();});
     g.clearRect(0,0,W,H);
     for(i=0;i<SPOTS.length;i++){
@@ -4413,12 +4430,13 @@ html.calm #svitlo,html.mono #svitlo{display:none}
       g.fillStyle=gr;g.fillRect(0,0,W,H);}
   }
   function mark(v){if(de.classList.contains("svitlo")!==v)de.classList.toggle("svitlo",v);}   /* touching classList always wakes the observer below, even when nothing changes */
-  function start(){clearTimeout(offT);offT=0;listen();mark(true);if(!raf){if(!t0)t0=performance.now();raf=requestAnimationFrame(frame);}}
-  function stop(){mark(false);if(!raf||offT)return;offT=setTimeout(function(){offT=0;cancelAnimationFrame(raf);raf=0;lvl=0;g.clearRect(0,0,cv.width,cv.height);},1700);}   /* draws on until it has faded */
+  function start(){clearTimeout(offT);offT=0;listen();if(!raf)retheme();mark(true);if(!raf){if(!t0)t0=performance.now();raf=requestAnimationFrame(frame);}}
+  function stop(){mark(false);if(!raf||offT)return;offT=setTimeout(function(){offT=0;cancelAnimationFrame(raf);raf=0;lvl=0;g.clearRect(0,0,cv.width,cv.height);de.style.removeProperty("--ivory-dim");theme=null;},1700);}   /* draws on until it has faded */
   function sync(){if(btn.getAttribute("aria-pressed")==="true"&&!quiet()&&!document.hidden)start();else stop();}
   try{new MutationObserver(sync).observe(btn,{attributes:true,attributeFilter:["aria-pressed"]});new MutationObserver(sync).observe(de,{attributes:true,attributeFilter:["class"]});}catch(e){}
   document.addEventListener("visibilitychange",sync);
-  window.VV_SVITLO={level:function(){return lvl;},frames:function(){return frames;},on:function(){return de.classList.contains("svitlo");}};
+  window.VV_SVITLO={level:function(v){if(v!==undefined)pin=+v;return lvl;},   /* a number pins the loudness: for checking the light at its strongest */
+    frames:function(){return frames;},on:function(){return de.classList.contains("svitlo");}};
   sync();
 })();
 </script>

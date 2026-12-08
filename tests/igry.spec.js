@@ -681,7 +681,7 @@ test('Слово дня: every word comes with IPA and a Ukrainian-letter transc
   const errs = watch(page);
   await page.goto('/index.html');
   const box = page.locator('#wod');
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 22; i++) {
     await expect(box.locator('.wod-list li small')).toHaveCount(6);
     const tr = await box.locator('.wod-list li small').allTextContents();
     for (const x of tr) expect(x).toMatch(/^\[.+\] · .+$/);
@@ -2471,3 +2471,29 @@ test('мови, хвиля 2: Котобанк, Чарівна школа, Ве�
   expect(await wide()).toBeLessThanOrEqual(0);
   expect(errs).toEqual([]);
 });
+
+/* ---------- Слово дня: ще шість слів; рядок, що біжить, на всю ширину ---------- */
+test('Слово дня: слів двадцять два, шість нових ідуть у черзі одразу після старих', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await lang(page, 'uk'); await page.goto('/index.html');
+  const box = page.locator('#wod'), seen = [];
+  for (let i = 0; i < 22; i++) { seen.push(await box.locator('.wod-list li[lang="uk"] b').textContent()); await box.locator('.wod-next').click(); }
+  expect(new Set(seen).size).toBe(22);
+  const at = seen.indexOf('ШІ-культурна революція'), after = n => seen[(at + n) % 22];
+  expect([1, 2, 3, 4, 5, 6].map(after)).toEqual(['рація', 'медаль', 'сліпа пляма', 'некромант', 'вислуга', "зв'язок"]);
+  expect(after(7)).toBe('довідка');                                                            // and then the round starts again
+  // each new word has its line of meaning in the reader's language
+  await lang(page, 'nl'); await page.goto('/index.html');
+  for (let i = 0; i < 22; i++) { if ((await box.locator('.wod-list li[lang="nl"] b').textContent()) === 'blinde vlek') break; await box.locator('.wod-next').click(); }
+  await expect(box.locator('.wod-def')).toContainText('Het brein tekent het erbij');
+});
+
+test('рядок, що біжить: тягнеться від краю до краю вікна на телефоні, планшеті й широкому екрані', async ({ page }) => {
+  for (const [w, h, url] of [[390, 844, '/index.html?app'], [1180, 820, '/index.html?app'], [1280, 800, '/index.html']]) {
+    await page.setViewportSize({ width: w, height: h }); await page.goto(url);
+    const edges = () => page.evaluate(() => { const b = document.querySelector('.marq').getBoundingClientRect(), cw = document.documentElement.clientWidth; return { left: Math.round(b.left), gap: Math.round(cw - b.right), over: Math.max(0, document.documentElement.scrollWidth - innerWidth) }; });
+    await expect.poll(async () => (await edges()).left, { message: w + ': лівий край' }).toBeLessThanOrEqual(0);   // the screen slides in for a moment after loading
+    const m = await edges(); expect(m.gap, w + ': правий край').toBeLessThanOrEqual(0); expect(m.over, w + ': сторінка не ширшає').toBe(0);
+  }
+});
+

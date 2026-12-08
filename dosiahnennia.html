@@ -46,10 +46,21 @@ h1{font:400 clamp(34px,8vw,58px)/1.05 "Yeseva One",Georgia,serif;margin:10px 0 1
 .lv{flex:1 1 auto;min-width:0;min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid #c79a3c;background:#fbf3dc;color:#3a1f10;font:700 12.5px/1.2 "PT Mono",monospace;cursor:pointer;overflow-wrap:anywhere}
 .lv[aria-disabled="true"]{background:none;border:1px dashed var(--edge);color:var(--dim);font-weight:400;cursor:default}
 .foot{margin-top:26px;font:12px/1.6 "PT Mono",monospace;color:var(--dim)}
+/* an award issued in one's own name */
+#award{position:fixed;inset:0;z-index:20;display:grid;place-items:start center;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));background:#0d0805e6}
+#award[hidden]{display:none}
+.aw{margin:auto;width:100%;max-width:620px;background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:14px}
+#cv{display:block;margin:0 auto;max-width:100%;max-height:56vh;width:auto;height:auto;border-radius:6px;box-shadow:0 14px 34px #000a}
+.aw label{display:block;margin:14px 0 6px;font:12px "PT Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.aw input{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--edge);background:#1a100b;color:var(--ivory);font:18px "PT Serif",Georgia,serif}
+.awb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.awb button{flex:1 1 auto;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--edge);background:var(--panel);color:var(--ivory);font:700 13px "PT Mono",monospace;cursor:pointer}
+.awb #dl{background:var(--amber);border-color:var(--amber);color:#1a100b}
 @media (max-width:380px){main{padding-left:12px;padding-right:12px}.ach{padding:13px}.ach .n{font-size:20px}.lv{font-size:11.5px;padding:6px 4px}}
 </style>
 <script src="vendor/dosiah.js" defer></script>
 <script src="vendor/dosiah-text.js" defer></script>
+<script src="vendor/nahorody.js" defer></script>
 </head>
 <body>
 <div class="top"><a href="index.html#more" id="back"></a><div class="lang" id="lang"></div></div>
@@ -61,6 +72,14 @@ h1{font:400 clamp(34px,8vw,58px)/1.05 "Yeseva One",Georgia,serif;margin:10px 0 1
   <div class="grid" id="grid"></div>
   <div class="foot" id="foot"></div>
 </main>
+<div id="award" hidden role="dialog" aria-modal="true">
+  <div class="aw">
+    <canvas id="cv" width="10" height="10"></canvas>
+    <label for="nm" id="nmL"></label>
+    <input id="nm" maxlength="40" autocomplete="off">
+    <div class="awb"><button type="button" id="dl"></button><button type="button" id="share"></button><button type="button" id="awClose"></button></div>
+  </div>
+</div>
 <script>
 /* Досягнення: the page only shows what vendor/dosiah.js has counted; the words are in vendor/dosiah-text.js */
 document.addEventListener("DOMContentLoaded",function(){
@@ -77,6 +96,29 @@ document.addEventListener("DOMContentLoaded",function(){
     [1,2,3].forEach(function(l){var b=document.createElement("button");b.type="button";b.className="lv";b.dataset.l=l;c.querySelector(".lvs").appendChild(b);});
     grid.appendChild(c);
   });
+  /* ---- an earned level issued in one's own name: довідка, грамота or медаль ---- */
+  var KINDS=["dovidka","hramota","medal"],aw=$("award"),cv=$("cv"),nm=$("nm"),cur=null;
+  try{nm.value=(localStorage.getItem("vv-ach-name")||"").slice(0,40);}catch(e){}
+  function drawAward(){
+    if(!cur||!window.VV_NAHORODY)return;
+    var s=A.state().filter(function(x){return x.id===cur.id;})[0];if(!s||s.level<cur.l){closeAward();return;}
+    VV_NAHORODY.draw(cv,{kind:KINDS[cur.l-1],name:nm.value,title:A.tx("a_"+s.id),line:A.tx("w_"+s.id,{n:show(s.id,s.n)}),date:new Date(),lang:A.lang(),icon:s.icon,id:s.id});
+  }
+  function closeAward(){cur=null;aw.hidden=true;}
+  grid.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".lv");if(!b||b.getAttribute("aria-disabled")!=="false")return;   /* a level not yet earned cannot be issued */
+    cur={id:b.closest(".ach").dataset.id,l:+b.dataset.l};aw.hidden=false;aw.scrollTop=0;drawAward();});
+  nm.addEventListener("input",function(){try{localStorage.setItem("vv-ach-name",nm.value);}catch(e){}drawAward();});
+  $("awClose").addEventListener("click",closeAward);
+  aw.addEventListener("click",function(e){if(e.target===aw)closeAward();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&cur)closeAward();});
+  function fileName(){return KINDS[cur.l-1]+"-minvaibvet-"+cur.id+".png";}
+  function save(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fileName();document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);}
+  $("dl").addEventListener("click",function(){if(cur)cv.toBlob(function(b){if(b&&cur)save(b);},"image/png");});
+  $("share").addEventListener("click",function(){if(!cur)return;cv.toBlob(function(b){if(!b||!cur)return;var f=null;try{f=new File([b],fileName(),{type:"image/png"});}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:A.tx("title")}).catch(function(){});else save(b);},"image/png");});
+  if(window.VV_NAHORODY)VV_NAHORODY.onReady(drawAward);
+  try{document.fonts.ready.then(drawAward);}catch(e){}
+
   function paint(){
     var L=A.lang(),de=document.documentElement;de.lang=L;de.dir=L==="ar"?"rtl":"ltr";
     document.title=A.tx("title")+" · Вайбкет FM";
@@ -89,8 +131,10 @@ document.addEventListener("DOMContentLoaded",function(){
       var from=s.level?s.levels[s.level-1]:0,p=s.next===null?100:Math.max(0,Math.min(100,Math.round((s.n-from)/(s.next-from)*100))),bar=c.querySelector(".bar");
       bar.dataset.p=p;bar.style.width=p+"%";
       c.querySelector(".nx").textContent=s.next===null?A.tx("done"):A.tx("next",{l:A.tx("lv"+(s.level+1)),n:show(s.id,s.next-s.n)});
-      [].forEach.call(c.querySelectorAll(".lv"),function(b){var l=+b.dataset.l;b.textContent=ICON[l]+" "+A.tx("lv"+l);b.setAttribute("aria-disabled",s.level>=l?"false":"true");});
+      [].forEach.call(c.querySelectorAll(".lv"),function(b){var l=+b.dataset.l,got=s.level>=l;b.textContent=ICON[l]+" "+A.tx("lv"+l);b.setAttribute("aria-disabled",got?"false":"true");b.title=got?A.tx("issue"):A.tx("locked");});
     });
+    $("nmL").textContent=A.tx("nm");nm.placeholder=A.tx("anon");$("dl").textContent=A.tx("dl");$("share").textContent=A.tx("share");$("awClose").textContent=A.tx("close");
+    drawAward();
   }
   A.on(paint);paint();
 });

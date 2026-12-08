@@ -1847,3 +1847,76 @@ test('Досягнення: на 320 px нічого не обрізано й с
     expect(r.wide, l).toBeLessThanOrEqual(0); expect(r.cut, l).toEqual([]); expect(r.off, l).toEqual([]);
   }
 });
+
+/* Нагороди: every level earned can be issued in one's own name — a ЦНАП form, a framed diploma, a medal on a ribbon */
+const awardOpen = async (page, id, l) => { await page.locator('.ach[data-id="' + id + '"] .lv[data-l="' + l + '"]').click(); await expect(page.locator('#award')).toBeVisible(); };
+const inkOf = page => page.evaluate(() => { const cv = document.getElementById('cv'), s = document.createElement('canvas'); s.width = s.height = 48; const g = s.getContext('2d'); g.drawImage(cv, 0, 0, 48, 48);
+  const d = g.getImageData(0, 0, 48, 48).data, seen = new Set(); let h = 0; for (let i = 0; i < d.length; i += 4) { const c = (d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4; seen.add(c); h = (h * 31 + c) >>> 0; }
+  return { w: cv.width, h: cv.height, colours: seen.size, hash: h }; });
+
+test('Нагороди: здобутий рівень можна виписати, нездобутий — ні', async ({ page }) => {
+  const errs = watch(page);
+  await achSeed(page);
+  await page.goto('/dosiahnennia.html');
+  await expect(page.locator('#award')).toBeHidden();
+  await page.locator('.ach[data-id="btn"] .lv[data-l="2"]').click({ force: true });   // 250 presses: the Грамота is not earned (the button says so to assistive tools, so the click is forced)
+  await expect(page.locator('#award')).toBeHidden();
+  await awardOpen(page, 'btn', 1);
+  expect(await inkOf(page)).toMatchObject({ w: 1748, h: 2480 });
+  await page.locator('#awClose').click();
+  await expect(page.locator('#award')).toBeHidden();
+  await page.keyboard.press('Tab');
+  await awardOpen(page, 'shch', 2);
+  await page.keyboard.press('Escape');                                               // Esc closes it as well
+  await expect(page.locator('#award')).toBeHidden();
+  expect(errs).toEqual([]);
+});
+
+test('Нагороди: довідка, грамота й медаль — три різні малюнки', async ({ page }) => {
+  await achSeed(page);
+  await page.goto('/dosiahnennia.html');
+  await page.evaluate(() => VV_ACH.bump('shch', 88));                                // 100 «Щедриків»: all three levels
+  const ink = {};
+  for (const [l, kind, w, h] of [[1, 'dovidka', 1748, 2480], [2, 'hramota', 3508, 2480], [3, 'medal', 2000, 2000]]) {
+    await awardOpen(page, 'shch', l);
+    await page.waitForFunction(() => document.fonts.status === 'loaded');
+    ink[kind] = await inkOf(page);
+    expect(ink[kind]).toMatchObject({ w, h });
+    expect(ink[kind].colours, kind).toBeGreaterThan(12);                             // a drawing, not a blank sheet
+    await page.locator('#awClose').click();
+  }
+  expect(new Set([ink.dovidka.hash, ink.hramota.hash, ink.medal.hash]).size).toBe(3);
+});
+
+test('Нагороди: довге ім’я й інші письма лишаються на аркуші', async ({ page }) => {
+  await achSeed(page);
+  await page.goto('/dosiahnennia.html');
+  await page.waitForFunction(() => window.VV_NAHORODY && document.fonts.status === 'loaded');
+  const r = await page.evaluate(() => {
+    const out = {}, band = (cv, kind) => { const g = cv.getContext('2d'), w = cv.width, h = cv.height, m = kind === 'medal' ? 40 : 100;   // the strip along the left and right edges, inside which no name may reach
+      return [...g.getImageData(0, 0, m, h).data, ...g.getImageData(w - m, 0, m, h).data].reduce((a, v, i) => (a * 33 + v + i) >>> 0, 7); };
+    for (const kind of ['dovidka', 'hramota', 'medal']) { const cv = document.createElement('canvas'), o = { kind, title: 'Кнопки', line: 'натиснутих кнопок: 250', date: new Date(2026, 11, 8), lang: 'uk', icon: '🔘', id: 'btn' };
+      const short = VV_NAHORODY.draw(cv, Object.assign({ name: 'Оля' }, o)), b0 = band(cv, kind);
+      const long = VV_NAHORODY.draw(cv, Object.assign({ name: 'Ж'.repeat(40) }, o)), b1 = band(cv, kind);
+      const ar = VV_NAHORODY.draw(cv, Object.assign({}, o, { name: 'عبد الرحمن بن عبد العزيز', lang: 'ar' })), zh = VV_NAHORODY.draw(cv, Object.assign({}, o, { name: '王小明', lang: 'zh' }));
+      const none = VV_NAHORODY.draw(cv, Object.assign({ name: '   ' }, o));
+      out[kind] = { same: b0 === b1, shrunk: long.fs < short.fs, fits: long.width <= long.max && ar.width <= ar.max && zh.width <= zh.max, anon: none.name }; }
+    return out; });
+  for (const kind of ['dovidka', 'hramota', 'medal']) expect(r[kind], kind).toEqual({ same: true, shrunk: true, fits: true, anon: 'Хтось хороший' });
+});
+
+test('Нагороди: ім’я пам’ятається, файл має назву виду й досягнення', async ({ page }) => {
+  await achSeed(page);
+  await page.goto('/dosiahnennia.html');
+  await awardOpen(page, 'btn', 1);
+  await expect(page.locator('#nm')).toHaveValue('');
+  await page.locator('#nm').fill('Андрійко');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#dl').click()]);
+  expect(dl.suggestedFilename()).toBe('dovidka-minvaibvet-btn.png');
+  await page.reload();
+  await awardOpen(page, 'shch', 2);
+  await expect(page.locator('#nm')).toHaveValue('Андрійко');
+  const [dl2] = await Promise.all([page.waitForEvent('download'), page.locator('#dl').click()]);
+  expect(dl2.suggestedFilename()).toBe('hramota-minvaibvet-shch.png');
+  expect(await page.locator('#nm').getAttribute('maxlength')).toBe('40');
+});

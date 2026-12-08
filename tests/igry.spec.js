@@ -1294,10 +1294,10 @@ test('Калейдоскоп: клавіша рахується один раз,
 const FAKE_MQTT = `(function(){var clients=[];
   function match(p,t){var a=p.split('/'),b=t.split('/');return a.length===b.length&&a.every(function(x,i){return x==='+'||x===b[i];});}
   function fire(c,t,p){if(c.dead)return;(c.h.message||[]).forEach(function(f){f(t,{length:p.length,toString:function(){return p;}});});}
-  window.mqtt={connect:function(){var h={},c={connected:false,subs:[],h:h,on:function(e,f){(h[e]=h[e]||[]).push(f);return c;},once:function(e,f){return c.on(e,f);},
+  window.mqtt={connect:function(u){(window.__dialled=window.__dialled||[]).push(String(u));var down=!!(window.__brokerDown&&window.__brokerDown.test(String(u)));var h={},c={connected:false,subs:[],h:h,on:function(e,f){(h[e]=h[e]||[]).push(f);return c;},once:function(e,f){return c.on(e,f);},
     subscribe:function(t,cb){c.subs.push(t);window.__brokerSub(t).then(function(list){if(cb)cb();list.forEach(function(m){fire(c,m[0],m[1]);});});},
     publish:function(t,p,o){window.__brokerPub(t,String(p),!!(o&&o.retain));},end:function(){c.connected=false;c.dead=true;}};
-    clients.push(c);setTimeout(function(){c.connected=true;(h.connect||[]).forEach(function(f){f();});},20);return c;}};
+    clients.push(c);setTimeout(function(){if(down){(h.close||[]).forEach(function(f){f();});(h.offline||[]).forEach(function(f){f();});return;}c.connected=true;(h.connect||[]).forEach(function(f){f();});},20);return c;}};
   window.__brokerIn=function(t,p){clients.forEach(function(c){if(c.subs.some(function(s){return match(s,t);}))fire(c,t,p);});};})();`;
 async function standInBroker(pages) {
   const retained = new Map(), seen = [];
@@ -2299,4 +2299,50 @@ test('Бібліотека: серед авторок є Тетяна Калит
   await expect(card).toBeVisible(); await expect(card.locator('.wk')).toHaveText('«Агонія» · 2024');
   expect(await page.evaluate(() => { const c = window.VV_AVTORKY.find(x => x.id === 'kalytenko'); return [/^https:\/\//.test(c.src), c.text.uk.length > 60, c.text.en.length > 60, c.name.en]; })).toEqual([true, true, true, 'Tania Kalytenko']);
   expect(errs).toEqual([]);
+});
+
+/* ---------- Дві дороги: другий сервер обміну на звичайному порту ---------- */
+const twoBanks = async (browser, down) => {
+  const ctxA = await browser.newContext(), ctxB = await browser.newContext(), A = await ctxA.newPage(), B = await ctxB.newPage();
+  const errs = []; for (const p of [A, B]) p.on('pageerror', e => errs.push(String(e)));
+  await standInBroker([A, B]);
+  if (down) for (const p of [A, B]) await p.addInitScript(d => { window.__brokerDown = new RegExp(d); }, down);
+  await A.goto('/kotobank.html'); await B.goto('/kotobank.html');
+  await A.evaluate(() => VV_KOTO.earn(7, 'перше', true)); await B.evaluate(() => VV_KOTO.earn(4, 'друге', true));
+  const both = (await A.evaluate(() => VV_KOTO.balance())) + 4;                     // what the two hold together: the welcome fish is one and the same on both
+  expect(await B.evaluate(() => VV_KOTO.balance())).toBe(both - 7);
+  return { A, B, errs, both, ctxA, ctxB };
+};
+
+test('парування: мережа не пускає до першого сервера обміну — Котобанки сходяться через другий, на звичайному порту', async ({ browser }) => {
+  const { A, B, errs, both, ctxA, ctxB } = await twoBanks(browser, 'emqx');
+  await pairBanks(A, B);
+  await expect.poll(() => A.evaluate(() => VV_KOTO.balance())).toBe(both);
+  await expect.poll(() => B.evaluate(() => VV_KOTO.balance())).toBe(both);
+  const dialled = await B.evaluate(() => window.__dialled);
+  expect(dialled.some(u => /broker\.emqx\.io:8084/.test(u))).toBe(true);
+  expect(dialled.some(u => /^wss:\/\/[^/]+:443\//.test(u))).toBe(true);                 // the second road is plain HTTPS port, the one no network closes
+  expect(await B.evaluate(() => VV_KOTOSYNC.status().online)).toBe(true);
+  await expect(B.locator('#sync')).not.toContainText('немає зв');
+  expect(errs).toEqual([]); await ctxA.close(); await ctxB.close();
+});
+
+test('парування: коли живі обидва сервери, ніщо не рахується двічі', async ({ browser }) => {
+  const { A, B, errs, both, ctxA, ctxB } = await twoBanks(browser, '');
+  await pairBanks(A, B);
+  await expect.poll(() => A.evaluate(() => VV_KOTO.balance())).toBe(both);
+  await A.evaluate(() => { VV_KOTO.earn(5, 'третє', true); VV_KOTOSYNC.touch(); });
+  await expect.poll(() => B.evaluate(() => VV_KOTO.balance())).toBe(both + 5);
+  await A.waitForTimeout(1500);
+  expect(await A.evaluate(() => VV_KOTO.balance())).toBe(both + 5);
+  expect(await B.evaluate(() => VV_KOTO.balance())).toBe(both + 5);
+  expect(errs).toEqual([]); await ctxA.close(); await ctxB.close();
+});
+
+test('парування: обидва сервери мовчать — так і сказано, а щойно один оживає, обмін іде', async ({ browser }) => {
+  const { A, B, ctxA, ctxB } = await twoBanks(browser, '.');
+  await A.locator('#syShow').click();
+  await expect(A.locator('#sync')).toContainText('немає зв');
+  expect(await A.evaluate(() => VV_KOTOSYNC.status().online)).toBe(false);
+  await ctxA.close(); await ctxB.close();
 });

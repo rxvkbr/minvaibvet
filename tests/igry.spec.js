@@ -78,12 +78,13 @@ test('Бібліотека: author card opens for 3, pays +1 for reading', async
   const bal = async () => page.evaluate(() => VV_KOTO.balance());
   const start = await bal();
   await page.getByRole('button', { name: '🃏 Авторки' }).click();
-  await expect(page.locator('.card.locked')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Відкрити за 3 🐾' }).click();
-  await expect(page.locator('.card .tx')).toHaveText('Тестовий опис.');
+  const card = page.locator('.card', { hasText: 'Тестова Авторка' });               // the real deck is dealt next to it
+  await expect(card).toHaveClass(/locked/);
+  await card.getByRole('button', { name: 'Відкрити за 3 🐾' }).click();
+  await expect(card.locator('.tx')).toHaveText('Тестовий опис.');
   expect(await bal()).toBe(start - 3);
-  await page.getByRole('button', { name: 'Прочитав ✓ +1 🐾' }).click();
-  await expect(page.getByRole('button', { name: 'прочитано ✓' })).toBeVisible();
+  await card.getByRole('button', { name: 'Прочитав ✓ +1 🐾' }).click();
+  await expect(card.getByRole('button', { name: 'прочитано ✓' })).toBeVisible();
   expect(await bal()).toBe(start - 2);
   expect(errs).toEqual([]);
 });
@@ -2261,4 +2262,33 @@ test('світломузика: «Спокійно», увімкнене пос�
   await expect.poll(async () => { const s = await lightShow(page); return s.on || s.shown; }).toBe(false);
   await dopa.filter({ hasText: 'Повний вайб' }).click();
   await expect.poll(async () => (await lightShow(page)).on).toBe(true);
+});
+
+/* ---------- Новини про оновлення, колонка про сліпу пляму, картка авторки ---------- */
+test('газета: дві новини про оновлення стоять першими й перекладені', async ({ page }) => {
+  for (const l of ['uk', 'en', 'de', 'ar', 'zh']) {
+    await lang(page, l); await page.goto('/index.html');
+    const top = await page.evaluate(() => [...document.querySelectorAll('#breaking article')].slice(0, 2).map(a => ({ h: a.querySelector('h3').textContent, body: a.textContent, link: (a.querySelector('a') || {}).href || '' })));
+    if (l === 'uk') { expect(top[0].h).toContain('узаконив некромантію'); expect(top[1].h).toContain('Вислугу вайбу'); expect(top[1].body).toContain('Глянути вислугу'); expect(top[1].link).toMatch(/dosiahnennia\.html$/); }
+    else expect(top.map(x => x.body).join(' ').match(/[а-яіїєґ]{3,}/gi) || [], l).toEqual([]);   // nothing left in Ukrainian
+  }
+});
+
+test('Колонка: новий випуск про сліпу пляму показують першим, і він перекладений', async ({ page }) => {
+  await lang(page, 'uk'); await page.goto('/index.html');
+  await expect(page.locator('#colq')).toHaveAttribute('data-b', 'oko');
+  await expect(page.locator('#colq')).toContainText('сліпу пляму');
+  await lang(page, 'nl'); await page.goto('/index.html');
+  await expect(page.locator('#colq')).toHaveAttribute('data-b', 'oko');
+  expect(await page.locator('#colq').textContent()).toMatch(/blinde vlek/);
+});
+
+test('Бібліотека: серед авторок є Тетяна Калитенко з «Агонією»', async ({ page }) => {
+  const errs = watch(page);
+  await lang(page, 'uk'); await page.goto('/biblioteka.html');
+  await page.getByRole('button', { name: '🃏 Авторки' }).click();
+  const card = page.locator('.card', { hasText: 'Тетяна Калитенко' });
+  await expect(card).toBeVisible(); await expect(card.locator('.wk')).toHaveText('«Агонія» · 2024');
+  expect(await page.evaluate(() => { const c = window.VV_AVTORKY.find(x => x.id === 'kalytenko'); return [/^https:\/\//.test(c.src), c.text.uk.length > 60, c.text.en.length > 60, c.name.en]; })).toEqual([true, true, true, 'Tania Kalytenko']);
+  expect(errs).toEqual([]);
 });

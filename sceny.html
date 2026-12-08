@@ -11,9 +11,9 @@
 :root{--bg:#0b0b0d;--card:#1b1b1f;--card2:#26262c;--tx:#f5f5f7;--dim:#9a9aa3;--gold:#ffc371;--acc:#ff5f6d}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.45 -apple-system,Inter,system-ui,sans-serif}
 body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.top a{text-decoration:none;color:var(--tx);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}.top a{text-decoration:none;color:var(--tx);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
 .logo{font:800 20px system-ui}.pro{background:linear-gradient(90deg,var(--acc),var(--gold));color:#1a0d0d;border-radius:8px;padding:2px 7px;font:800 12px system-ui;margin-left:6px;vertical-align:3px}
-.langs{margin-left:auto;display:flex;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+.langs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
 .lead{color:var(--dim);margin:0 2px 14px}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .sc{background:var(--card);border-radius:16px;overflow:hidden}.sc img{width:100%;display:block;aspect-ratio:5/3;object-fit:cover;background:#111}.sc div{padding:8px 11px}.sc small{color:var(--dim)}
@@ -66,7 +66,22 @@ de:{ttl:"🎬 Promin-Szenen",lead:"Promin ist unser kleiner Raytracer. Szenen we
  gT:"Das ist der Pro-Saal",gS:"Promin-Szenen öffnen sich mit dem Veteranen-Pro-Abo im „Testflug“ (bezahlt in Katzenbucks, kein echtes Geld).",gGo:"✈️ Zum Testflug",
  empty:"Die Galerie ist noch leer: die ersten Szenen rendern auf dem Laptop der Redaktion.",oT:"Eigene Szene bestellen",oName:"Name der Szene",oSend:"Bestellung senden ↗",oCopy:"Szene kopieren",copied:"Kopiert",
  oNote:"Die Bestellung öffnet sich auf GitHub. Andrii sieht sich die Szene an, und wenn er ja sagt, rendert der Laptop sie und sie erscheint hier. Keine Fotos, Gesichter oder echten Menschen: nur Kugeln, Kisten, Glas, Metall und Licht.",
- presets:["🧪 Labor","🌅 Sonnenuntergang am Meer","🇺🇦 Blau und Gelb","🐈 Katzenzimmer"]}};
+ presets:["🧪 Labor","🌅 Sonnenuntergang am Meer","🇺🇦 Blau und Gelb","🐈 Katzenzimmer"]},
+pl:{
+  ttl:"🎬 Sceny Promienia",
+  lead:"Promień to nasz mały ray tracer. Sceny nie rysują się na cudzych serwerach, tylko na laptopie redakcji: każda kula światła jest liczona uczciwie.",
+  gT:"To sala Pro",
+  gS:"Sceny Promienia otwierają się z weterańską subskrypcją Pro w „Locie testowym” (za kotobaksy, prawdziwe pieniądze nie są potrzebne).",
+  gGo:"✈️ Do Lotu testowego",
+  empty:"Galeria jest jeszcze pusta: pierwsze sceny już renderują się na laptopie redakcji.",
+  oT:"Zamów własną scenę",
+  oName:"Nazwa sceny",
+  oSend:"Wyślij zamówienie ↗",
+  oCopy:"Skopiuj scenę",
+  copied:"Skopiowano",
+  oNote:"Zamówienie otworzy się na GitHubie. Andrijko obejrzy scenę i jeśli powie „tak”, laptop ją narysuje, a ona pojawi się tutaj. Żadnych zdjęć, twarzy ani prawdziwych ludzi: tylko kule, pudełka, szkło, metal i światło.",
+  presets:["🧪 Laboratorium","🌅 Zachód nad morzem","🇺🇦 Niebiesko-żółta","🐈 Koci pokój"]
+}};
 var PRE=[
 "size 1200 720\nsamples 64\nbounces 8\ncamera  0 1.6 -6   0 0.7 0   40\nsky     0.02 0.02 0.04   0.05 0.04 0.06\nmaterial floor  diffuse 0.55 0.5 0.45\nmaterial gold   metal   0.95 0.75 0.35  0.05\nmaterial glass  glass   1 1 1  1.5\nmaterial lamp   light   1.0 0.6 0.3  8\nplane   0  floor\nsphere -1.2 0.8 0.5  0.8  gold\nsphere  0.6 0.7 -0.4 0.7  glass\nsphere  0 3 -1  0.5  lamp",
 "size 1200 720\nsamples 64\nbounces 6\ncamera  0 1 -7   0 1 0   45\nsky     0.25 0.3 0.6   1.0 0.55 0.3\nfog     0.02 1.0 0.7 0.5\nmaterial sea   metal   0.2 0.35 0.5  0.15\nmaterial sun   light   1.0 0.7 0.4  12\nplane   0  sea\nsphere  0 1.2 20  2.5  sun",
@@ -77,7 +92,7 @@ function T(k){return TX[LN][k];}
 function isPro(){try{return localStorage.getItem("polit-vet")==="1";}catch(e){return false;}}
 var list=[];
 function paint(){document.documentElement.lang=LN;$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});
   var pro=isPro();$("gate").hidden=pro;$("order").hidden=!pro;$("gT").textContent=T("gT");$("gS").textContent=T("gS");$("gGo").textContent=T("gGo");
   var G=$("gal");G.innerHTML="";
   if(!list.length){var e=document.createElement("div");e.className="empty";e.textContent=T("empty");G.appendChild(e);}

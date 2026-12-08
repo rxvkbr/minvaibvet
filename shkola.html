@@ -86,7 +86,8 @@ addEventListener("resize",fit);
 var AC=null;function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state==="suspended")AC.resume();return AC;}
 function tone(f,len,vol,type,delay,bend){var a=ac();if(!a)return;var t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(bend)o.frequency.exponentialRampToValueAtTime(f*bend,t+len);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.08,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+len+.02);}
-function shchedryk(){window.VV_TAPTIC&&VV_TAPTIC("success");var a=ac();if(!a)return;var q=.3,t=0,B=466.16,A=440,G=392,C=523.25,D=587.33;
+function shchedryk(){window.VV_TAPTIC&&VV_TAPTIC("success");var a=ac();if(!a)return;try{window.VV_ACH&&VV_ACH.bump("shch");}catch(e){}   /* Досягнення «Щедрик»: the Берегиня sang */
+  var q=.3,t=0,B=466.16,A=440,G=392,C=523.25,D=587.33;
   function motif(n1,n2,n3,n4,rep){for(var r=0;r<rep;r++){tone(n1,q*.95,.09,"triangle",t);tone(n2,q*.48,.08,"triangle",t+q);tone(n1,q*.48,.08,"triangle",t+q*1.5);tone(n4,q*.95,.09,"triangle",t+q*2);
     tone(n1*2,.9,.02,"sine",t);t+=q*3;}}
   motif(B,A,B,G,4);motif(C,B,C,A,2);motif(D,C,D,B,2);motif(B,A,B,G,2);

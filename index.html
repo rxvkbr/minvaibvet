@@ -1643,11 +1643,22 @@ body[data-st="music"]{--lamp:#ff4fae}
   var ctx=null,master=null,fx=null,noiseBuf=null,bed=null,on=false,btn=$("sound"),radioG=null;
   /* 88.1 listening awards: 1 h — a certificate for one hug, 10 h — sad merch with vibe, 100 h — a medal. Counted only while 88.1 actually plays. */
   var AW=[["a_obiimy", 3600, "🫂", "Довідка на одні обійми", "Година на 88.1! Видано довідку через ЦНАП на одні обійми, не відходячи від каси 🫂"], ["a_sumnyi", 36000, "🥲", "Сумний мерч з вайбом", "10 годин на 88.1! Тримай сумний мерч. Зате з вайбом 🥲"], ["a_medal", 360000, "🏅", "Медаль «100 годин на 88.1»", "100 годин на 88.1! Медаль за прослуховування. Рахманінов і мозок Баха аплодують 🏅"]];
-  setInterval(function(){if(!on||!bed||bed.name!=="sumishi"||!ctx||ctx.state!=="running"||document.hidden)return;
+  setInterval(function(){if(!on||!bed||!ctx||ctx.state!=="running"||document.hidden)return;
+    try{window.VV_ACH&&VV_ACH.listen(bed.name,10);}catch(e){}      /* Досягнення «Радіо» й «Усі хвилі»: any station, on the same terms */
+    if(bed.name!=="sumishi")return;
     var sec=0;try{sec=(+localStorage.getItem("vv-listen-881")||0)+10;localStorage.setItem("vv-listen-881",String(sec));}catch(e){return;}
     AW.forEach(function(a){if(sec<a[1])return;var m;try{m=JSON.parse(localStorage.getItem("kotobank-merch")||'{"own":[],"skin":"svitanok","wear":{}}');}catch(e){m={own:[],skin:"svitanok",wear:{}};}
       if(m.own.indexOf(a[0])>=0)return;m.own.push(a[0]);try{localStorage.setItem("kotobank-merch",JSON.stringify(m));}catch(e){}
       if(window.VV_TOAST)VV_TOAST(t(a[4]));try{var V=window.VV;V&&V.arp&&V.arp(523.25,[0,4,7,12],1,0.07);}catch(e){}});},10000);
+  /* Досягнення «Щедрик»: once for every time 101.1 comes round to its «Щедрик» section while it is really sounding.
+     Tuning in half-way does not count, nor does switching the sound off and on: the section has to be heard coming. */
+  var shSec="";
+  setInterval(function(){
+    if(!on||!bed||bed.name!=="soul"||!bed.eng||!ctx||ctx.state!=="running"||document.hidden){shSec="";return;}
+    var sec="";try{sec=bed.eng.info().section;}catch(e){}
+    if(sec==="Щедрик"&&shSec&&shSec!=="Щедрик"){try{window.VV_ACH&&VV_ACH.bump("shch");}catch(e){}}
+    shSec=sec;
+  },2000);
   /* the station's own volume, apart from interface sounds: low enough to keep on during a meeting */
   var rvol=.8;try{var rv=localStorage.getItem("radio-vol");if(rv!==null)rvol=Math.max(0,Math.min(1,+rv));}catch(e){}
   function curve(v){return v*v;}
@@ -4234,6 +4245,12 @@ document.addEventListener("click",function(e){
     known=units.map(key).filter(function(k){return !fresh[k];}).concat(tiles.map(function(t){return "tile:"+t.dataset.go;}).filter(function(k){return !fresh[k];}));
   }
   var set={};known.forEach(function(k){set[k]=1;});
+  /* Досягнення «Газета»: a piece that stayed on screen for two seconds (half of it, or half a screen of a long one) has been read */
+  try{var readT=new Map(),readIO=new IntersectionObserver(function(es){es.forEach(function(e){var u=e.target,
+      inView=e.isIntersecting&&(e.intersectionRatio>=.5||e.intersectionRect.height>=window.innerHeight*.5);
+      if(inView){if(!readT.has(u))readT.set(u,setTimeout(function(){readT.delete(u);readIO.unobserve(u);try{window.VV_ACH&&VV_ACH.seen(key(u));}catch(x){}},2000));}
+      else if(readT.has(u)){clearTimeout(readT.get(u));readT.delete(u);}});},{threshold:[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});
+    units.forEach(function(u){readIO.observe(u);});}catch(e){}
   function save(){try{localStorage.setItem(K,JSON.stringify(Object.keys(set)));}catch(e){}}
   save();
   function sectionOf(u){var s=u.closest("section[id]");return s?s.id:"";}

@@ -111,7 +111,7 @@
       cl.on("connect",function(){online=true;emit();
         cl.subscribe(TP+k.room+"/+",function(){subscribed=Date.now();push(true);
           (function wait(){if(Date.now()-subscribed>1200&&!pending)settle();else setTimeout(wait,150);})();});});   /* the others' snapshots arrive right after subscribing */
-      cl.on("close",function(){online=false;emit();});cl.on("error",function(){});
+      cl.on("close",function(){online=false;emit();});cl.on("error",function(){});cl.on("road",function(){emit();});
       cl.on("message",function(topic,buf){
         var d=String(topic).split("/").pop();if(d===K.device()||!buf||!buf.length||buf.length>900000)return;
         pending++;unseal(k,buf.toString()).then(function(msg){if(!msg||msg.d!==d)return 0;return absorb(msg);}).then(function(n){pending--;if(n)emit(n);push();},function(){pending--;});
@@ -135,7 +135,7 @@
     start:start,stop:stop,begin:begin,
     code:function(){return st.s?pretty(st.s):null;},
     qr:function(){return st.s?"VVSYNC:"+st.s:null;},
-    status:function(){return {paired:!!st.s,online:online,devices:1+Object.keys(st.peers||{}).length,at:st.at||0};},
+    status:function(){return {paired:!!st.s,online:online,devices:1+Object.keys(st.peers||{}).length,at:st.at||0,roads:cl&&cl.roads||null,ports:cl&&cl.ports||null};},   /* roads: which of the two exchange servers answers */
     ready:function(){return readyP||Promise.resolve();},
     touch:function(){push();},
     ride:ride,

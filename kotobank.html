@@ -480,6 +480,9 @@ function syncPaint(){
     var line=el("div","st"),dot=document.createElement("i");if(s.online)dot.className="on";line.appendChild(dot);
     line.appendChild(document.createTextNode(s.devices>1?X.on+" · "+X.devs.replace("{n}",s.devices):X.wait));
     el("p","",!s.online?X.offline:s.at?X.at.replace("{t}",new Date(s.at).toLocaleTimeString(LN==="ar"?"ar":LN==="zh"?"zh-CN":LN,{hour:"2-digit",minute:"2-digit"})):X.how);
+    /* which exchange road answers: a network that closes a port then explains itself on the screen */
+    if(s.roads&&s.ports){var RD={uk:"дороги обміну",en:"exchange roads",nl:"uitwisselwegen",de:"Austauschwege",pl:"drogi wymiany",ru:"дороги обмена",ar:"طرق التبادل",zh:"交换通道"};
+      el("p","roads",(RD[LN]||RD.en)+": "+s.ports.map(function(p,i){return p+" "+(s.roads[i]?"✓":"✗");}).join(" · "));}
   }else el("p","",X.lead);
   var two=el("div","two"),a=document.createElement("button"),b=document.createElement("button");a.id="syShow";b.id="syEnter";a.textContent=X.show;b.textContent=X.enter;two.appendChild(a);two.appendChild(b);
   a.onclick=function(){closeScan();syncOpen=syncOpen==="show"?"":"show";if(syncOpen)S.start();VV_TAPTIC&&VV_TAPTIC("tick");render();};

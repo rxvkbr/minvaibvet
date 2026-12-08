@@ -24,14 +24,16 @@
       end:function(){links.forEach(function(l){try{l.c.end();}catch(e){}});return api;}
     };
     Object.defineProperty(api,"connected",{get:any});
-    Object.defineProperty(api,"roads",{get:function(){return links.filter(function(l){return l.c.connected;}).length;}});
+    /* which roads are up, in the order of ROADS, and the port each one goes by: shown to the user, so a closed network explains itself */
+    Object.defineProperty(api,"roads",{get:function(){return links.map(function(l){return !!l.c.connected;});}});
+    api.ports=ROADS.map(function(u){var m=/:(\d+)\//.exec(u);return m?m[1]:"";});
     ROADS.forEach(function(u,i){
       var o={},k,c;for(k in opts)o[k]=opts[k];if(i&&o.clientId)o.clientId+="_"+i;
       try{c=mqtt.connect(u,o);}catch(e){return;}
       var l={c:c,subs:{}};links.push(l);
       c.on("connect",function(){l.subs={};emit("connect");});
       /* the page is told the link is gone only when the last road is */
-      c.on("close",function(){if(!any())emit("close");});
+      c.on("close",function(){emit("road");if(!any())emit("close");});   /* "road": one road changed, whatever the other does */
       c.on("offline",function(){if(!any())emit("offline");});
       c.on("reconnect",function(){if(!any())emit("reconnect");});
       c.on("error",function(e){emit("error",e);});

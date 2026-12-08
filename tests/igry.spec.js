@@ -2516,3 +2516,20 @@ test('мови, хвиля 2: Аудіотека, Діджей, Фотореда
   }
   expect(errs).toEqual([]);
 });
+
+/* ---------- Дві дороги видно: яка з них жива ---------- */
+test('парування: Котобанк показує, яка дорога обміну жива, а яку мережа не пускає', async ({ browser }) => {
+  const { A, B, ctxA, ctxB } = await twoBanks(browser, 'emqx');
+  await pairBanks(A, B);
+  await expect(B.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✗ · 443 ✓');
+  expect(await B.evaluate(() => VV_KOTOSYNC.status().roads)).toEqual([false, true]);
+  await ctxA.close(); await ctxB.close();
+  const two = await twoBanks(browser, '');
+  await pairBanks(two.A, two.B);
+  await expect(two.A.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✓ · 443 ✓');
+  await two.ctxA.close(); await two.ctxB.close();
+  const none = await twoBanks(browser, '.');
+  await none.A.locator('#syShow').click();
+  await expect(none.A.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✗ · 443 ✗');
+  await none.ctxA.close(); await none.ctxB.close();
+});

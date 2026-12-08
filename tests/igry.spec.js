@@ -2017,3 +2017,149 @@ test('застосунок: кожна сторінка, яку відкрива
   expect(pages.length).toBeGreaterThan(25);
   expect(pages.filter(f => !rule.test(f) && !single.includes(f))).toEqual([]);                  // a tile whose page is not in the bundle opens nothing in the app
 });
+
+/* ---------- Вигляд: некромантські теми ---------- */
+const NEKRO = [['nekro', 'Некро-ніч'], ['nekro-s', 'Некро-день'], ['nekro-m', 'Некро-мікс']];
+const lumOf = c => { const m = /^#([0-9a-f]{6})$/i.exec(c) ? [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)) : (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number); const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
+const contrast = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const paletteOf = (page, sel = 'html') => page.evaluate(s => { const st = getComputedStyle(document.querySelector(s)), o = {}; ['bakelite', 'panel', 'ivory', 'ivory-dim', 'amber', 'neon', 'mint', 'ink'].forEach(k => { o[k] = st.getPropertyValue('--' + k).trim(); }); return o; }, sel);
+const withSkin = async (page, skin, url = '/index.html?app') => { await page.addInitScript(s => { try { localStorage.setItem('vv-ui', JSON.stringify(s ? { skin: s } : {})); } catch (e) {} }, skin); await page.goto(url);
+  if (/^nekro-[sm]$/.test(skin)) await page.waitForFunction(() => [...document.styleSheets].some(x => { try { return /svitla-tema/.test(x.href || '') && x.cssRules.length > 100; } catch (e) { return false; } })); };   // the light half is a sheet of its own
+/* Text whose colour is too close to what is actually painted behind it. The page is photographed with the text hidden, so gradients and pictures count too. */
+const WEAK_HIDE = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}';
+const weakCollect = () => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true });
+  const rgba = c => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const vw = innerWidth, vh = innerHeight, out = [], bar = document.querySelector('.tbar'), barOn = !!bar && getComputedStyle(bar).display !== 'none' && bar.getBoundingClientRect().height > 0;
+  const top = 70, bottom = barOn ? vh - 150 : vh - 2;                                                             // the bars float over the page and shade what passes under them
+  const path = e => { const a = []; for (let n = e; n && n.nodeType === 1 && a.length < 4; n = n.parentElement) a.unshift(n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (n.classList.length ? '.' + [...n.classList].slice(0, 2).join('.') : '')); return a.join('>'); };
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    const s = n.nodeValue.replace(/\s+/g, ' ').trim(); if (s.length < 2 || !/[\p{L}\p{N}]/u.test(s)) continue;
+    const e = n.parentElement; if (!e || e.closest('script,style,noscript,svg')) continue;
+    const st = getComputedStyle(e); if (st.visibility !== 'visible' || st.display === 'none') continue;
+    let op = 1; for (let a = e; a; a = a.parentElement) op *= +getComputedStyle(a).opacity; if (op < .35) continue;
+    const fill = st.webkitTextFillColor, col = rgba(fill && fill !== 'currentcolor' ? fill : st.color); if (col[3] < .05) continue;   // headings painted with a clipped gradient
+    const r = document.createRange(); r.selectNodeContents(n);
+    for (const b of r.getClientRects()) { if (b.width < 6 || b.height < 6 || b.top < top || b.bottom > bottom || b.left < 0 || b.right > vw) continue;                                 // only lines that are wholly on screen
+      const at = (x, y) => { const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h) || h.contains(e)); };
+      if (!at(b.left + b.width / 2, b.top + b.height / 2) || !at(b.left + 2, b.top + 2) || !at(b.right - 2, b.bottom - 2)) continue;   // something else lies on top
+      out.push({ t: s.slice(0, 40), p: path(e), c: col, o: op, x: b.left, y: b.top, w: b.width, h: b.height }); break; }
+  }
+  return out;
+};
+const weakJudge = async ({ items, png, min }) => {
+  const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode(); const k = img.width / innerWidth;
+  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  const bad = [];
+  for (const it of items) { const x = Math.max(0, Math.round(it.x * k)), y = Math.max(0, Math.round(it.y * k)), w = Math.min(img.width - x, Math.round(it.w * k)), h = Math.min(img.height - y, Math.round(it.h * k)); if (w < 2 || h < 2) continue;
+    const d = cx.getImageData(x, y, w, h).data, R = [], G = [], B = [], step = Math.max(1, Math.floor(w * h / 400));
+    for (let i = 0; i < w * h; i += step) { R.push(d[i * 4]); G.push(d[i * 4 + 1]); B.push(d[i * 4 + 2]); }
+    const med = a => a.sort((p, q) => p - q)[a.length >> 1], bg = [med(R), med(G), med(B)], a = it.c[3] * Math.min(1, it.o), fg = [0, 1, 2].map(i => it.c[i] * a + bg[i] * (1 - a));
+    const l1 = lum(fg), l2 = lum(bg), r = (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05);
+    if (r < min) bad.push(r.toFixed(2) + ' ' + it.p + ' «' + it.t + '» ' + fg.map(Math.round).join(',') + ' on ' + bg.join(',')); }
+  return bad;
+};
+/* walks the open screen top to bottom, a screenful at a time */
+const weakText = async (page, min = 3, screens = 6) => { const seen = new Set();
+  await page.evaluate(() => scrollTo(0, 0));
+  for (let i = 0; i < screens; i++) {
+    const items = await page.evaluate(weakCollect), tag = await page.addStyleTag({ content: WEAK_HIDE }), png = (await page.screenshot()).toString('base64'); await tag.evaluate(n => n.remove());
+    (await page.evaluate(weakJudge, { items, png, min })).forEach(x => seen.add(x.replace(/^[\d.]+ /, '')));
+    if (!(await page.evaluate(() => { const y = scrollY; scrollBy(0, innerHeight - 300); return scrollY > y + 4; }))) break; await page.waitForTimeout(250); }
+  return [...seen]; };
+
+test('Конструктор: три некромантські теми стоять серед кольорів ефіру, вмикаються й запам\'ятовуються', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openConstructor(page);
+  const sw = page.locator('#s-nalashtuvannia .grp', { hasText: 'Колір ефіру' }).locator('.sw button');
+  await expect(sw).toHaveCount(11);
+  for (const [id, name] of NEKRO) {
+    await sw.filter({ hasText: name }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', id);
+    await expect(sw.filter({ hasText: name })).toHaveAttribute('aria-pressed', 'true');
+  }
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-skin', 'nekro-m');
+  expect(errs).toEqual([]);
+});
+
+test('теми: у кожній основний і приглушений текст та акценти читаються на своєму тлі', async ({ page }) => {
+  await page.goto('/index.html');
+  for (const skin of ['', 'zona', 'nich', 'burshtyn', 'okop', 'pudra', 'pisok', 'fag', 'nekro', 'nekro-s', 'nekro-m']) {
+    await page.evaluate(s => { if (s) document.documentElement.dataset.skin = s; else delete document.documentElement.dataset.skin; }, skin);
+    const p = await paletteOf(page), at = (a, b) => +contrast(p[a], p[b]).toFixed(2);
+    expect.soft(at('ivory', 'bakelite'), skin + ': текст на тлі').toBeGreaterThanOrEqual(7);
+    expect.soft(at('ivory', 'panel'), skin + ': текст на панелі').toBeGreaterThanOrEqual(7);
+    expect.soft(at('ivory-dim', 'panel'), skin + ': приглушений текст').toBeGreaterThanOrEqual(4.5);
+    expect.soft(at('amber', 'panel'), skin + ': акцент як текст').toBeGreaterThanOrEqual(4.5);
+    expect.soft(at('ink', 'amber'), skin + ': напис на кнопці').toBeGreaterThanOrEqual(4.5);
+    expect.soft(at('ink', 'ivory'), skin + ': напис на світлій плашці').toBeGreaterThanOrEqual(7);
+    expect.soft(at('mint', 'panel'), skin + ': посилання').toBeGreaterThanOrEqual(4.5);
+    expect.soft(at('neon', 'panel'), skin + ': сигнальний колір').toBeGreaterThanOrEqual(3);
+  }
+  // the three new ones really are what their names say
+  const pal = async s => { await page.evaluate(x => { document.documentElement.dataset.skin = x; }, s); return paletteOf(page); };
+  expect(lumOf((await pal('nekro')).bakelite)).toBeLessThan(.02);
+  expect(lumOf((await pal('nekro-s')).bakelite)).toBeGreaterThan(.6);
+  expect(lumOf((await pal('nekro-s')).ivory)).toBeLessThan(.05);
+  expect((await pal('nekro')).bakelite).not.toBe('#1a100b');
+});
+
+test('Некро-мікс: радіо й шапка темні, газета — світлий аркуш; у «ночі» газета темна', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSkin(page, 'nekro-m');
+  expect(lumOf((await paletteOf(page)).bakelite)).toBeLessThan(.02);                      // the page itself stays dark
+  const inPaper = await paletteOf(page, '#novyny');
+  expect(lumOf(inPaper.bakelite)).toBeGreaterThan(.6); expect(lumOf(inPaper.ivory)).toBeLessThan(.05);   // inside the paper the roles are flipped
+  await page.locator('[data-tab="gazeta"]').click();
+  const sheet = await page.evaluate(() => { const st = getComputedStyle(document.getElementById('novyny')); return { bg: st.backgroundColor, fg: st.color }; });
+  expect(lumOf(sheet.bg)).toBeGreaterThan(.6); expect(lumOf(sheet.fg)).toBeLessThan(.05);               // and it is painted, not only declared
+  await page.evaluate(() => { document.documentElement.dataset.skin = 'nekro'; });
+  expect(lumOf((await paletteOf(page, '#novyny')).bakelite)).toBeLessThan(.02);
+  expect(errs).toEqual([]);
+});
+
+/* Some text is weak in every skin on purpose or by chance (a red bar, a random sticky note); what matters is that a light skin adds none. */
+const weakWhere = x => x.split(' «')[0];
+const phoneWalk = async (page, skin) => { const out = [], add = async name => (await weakText(page)).forEach(x => out.push(x));
+  await withSkin(page, skin); await page.waitForTimeout(900); await add('ефір');
+  for (const tab of ['gazeta', 'kolonka', 'pet', 'more']) { await page.evaluate(() => scrollTo(0, 0)); await page.locator('[data-tab="' + tab + '"]').click(); await page.waitForTimeout(700); await add(tab); }
+  await page.evaluate(() => scrollTo(0, 0)); await page.locator('.mtile[data-go="nalashtuvannia"]').first().click(); await page.waitForTimeout(700); await add('конструктор');
+  for (const scr of ['prognoz', 'prohramy', 'liniia', 'hastrotur', 'dodomu', 'muzyka', 'nederland', 'holostiak', 'kalendar']) {
+    await page.evaluate(() => scrollTo(0, 0)); await page.locator('[data-tab="more"]').click(); await page.waitForTimeout(600);
+    await page.locator('.mtile[data-go="' + scr + '"]').first().click(); await expect(page.locator('#s-' + scr)).toHaveClass(/\bon\b/); await page.waitForTimeout(600); await add(scr); }
+  return out; };
+
+test('світлі теми: на екранах телефона нема тексту, що зливається з тлом', async ({ page }) => {
+  test.setTimeout(480000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const usual = new Set((await phoneWalk(page, '')).map(weakWhere));
+  for (const skin of ['nekro-s', 'nekro-m']) {
+    const bad = (await phoneWalk(page, skin)).filter(x => !usual.has(weakWhere(x)));
+    await expect(page.locator('html')).toHaveAttribute('data-skin', skin);
+    expect(bad, skin).toEqual([]);
+  }
+});
+
+test('Некро-день: на широкому екрані теж нема тексту, що зливається з тлом', async ({ page }) => {
+  test.setTimeout(180000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await withSkin(page, '', '/index.html'); await page.waitForTimeout(900);
+  const usual = new Set((await weakText(page, 3, 8)).map(weakWhere));
+  await withSkin(page, 'nekro-s', '/index.html'); await page.waitForTimeout(900);
+  expect((await weakText(page, 3, 8)).filter(x => !usual.has(weakWhere(x)))).toEqual([]);
+  // the radio set is an object, not paper: it looks the same in every skin
+  const radio = await paletteOf(page, '.radio');
+  expect(lumOf(radio.ivory)).toBeGreaterThan(.6); expect(lumOf(radio.ink)).toBeLessThan(.02);
+});
+
+test('світла тема: файл vendor/svitla-tema.css відповідає стилям головної', async ({ page, baseURL }) => {
+  const { generate, OUT } = require('../tools/svitla-tema.js');
+  const fresh = await generate(page, baseURL);
+  expect(fresh.length).toBeGreaterThan(20000);
+  expect(fresh === require('fs').readFileSync(OUT, 'utf8'), 'стилі головної змінилися: запусти node tools/svitla-tema.js').toBe(true);
+});

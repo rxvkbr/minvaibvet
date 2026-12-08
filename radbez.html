@@ -11,8 +11,8 @@
 :root{--bg:#0d1016;--card:#181c24;--card2:#232835;--tx:#f2f4f8;--dim:#98a0b0;--un:#5b92e5;--gold:#ffc371;--ok:#3ddc97;--no:#ff6b6b}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.45 -apple-system,Inter,system-ui,sans-serif}
 body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.top a{text-decoration:none;color:var(--tx);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
-.logo{font:800 19px system-ui}.langs{margin-left:auto;display:flex;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}.top a{text-decoration:none;color:var(--tx);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
+.logo{font:800 19px system-ui}.langs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
 .lead{color:var(--dim);margin:0 2px 12px}
 .room{position:relative;background:radial-gradient(ellipse at 50% 30%,#1f2a44,#0d1016 75%);border-radius:24px;padding:10px;overflow:hidden}
 .room svg{width:100%;display:block}
@@ -75,7 +75,28 @@ de:{ttl:"🇺🇳 Der Sicherheitsrat des Vibes",lead:"Ein eigener Verhandlungsti
  note:"Satire. Der Sicherheitsrat des Vibes, seine Mitglieder und Resolutionen sind erfunden. Ähnlichkeiten mit echten Räten sind zufällig, aber willkommen.",
  verbs:["Dringend verurteilen","Tiefe Besorgnis äußern über","Eine interministerielle Kommission einsetzen zu","Auf nach dem Urlaub verschieben","In erster Lesung annehmen","Jedem Bürger ausgeben:"],
  objs:["den Mangel an 3-in-1-Kaffee","die Schlange an Schalter 4","die Stille nach der Sirene","den gesetzlich versprochenen Urlaub","Katzen an beheizten Haltestellen","die Besprechung, die eine Mail hätte sein können","Instantnudeln mit scharfer Soße","eine Bescheinigung beim ersten Mal","Umarmungen ohne Bescheinigung","die Kuh, die die Gartenlinie überquerte"],
- lines:["Ich schlage einen Absatz über Kekse vor.","Miau.","Die Traktordelegation enthält sich jeden Kommentars.","Die Schwalben fliegen heim. Wir auch.","Geht das per Mail?","Nur eine Erinnerung an den Kaffee.","Kollegen, zur Sache. Die Sache ist Kaffee.","Die Kuh stimmt dagegen, es ist Montag.","Ich ergreife das Wort. Ich schweige.","Die Katze liegt auf dem Mikrofon."]}};
+ lines:["Ich schlage einen Absatz über Kekse vor.","Miau.","Die Traktordelegation enthält sich jeden Kommentars.","Die Schwalben fliegen heim. Wir auch.","Geht das per Mail?","Nur eine Erinnerung an den Kaffee.","Kollegen, zur Sache. Die Sache ist Kaffee.","Die Kuh stimmt dagegen, es ist Montag.","Ich ergreife das Wort. Ich schweige.","Die Katze liegt auf dem Mikrofon."]},
+pl:{
+  ttl:"🇺🇳 Rada Bezpieczeństwa Vibe’u",
+  lead:"Osobny stół negocjacyjny w Perehaworce. Czterech stałych członków obraduje bez przerwy, od 05:45 i dopóki ich nie wyproszą. Prawo weta ma tylko Kot: po prostu kładzie się na dokumencie.",
+  names:["Kot","Krowa","Traktor","Jaskółka"],
+  no:"Posiedzenie nr {n} · porządek obrad",
+  yes:"za",
+  nay:"przeciw",
+  abs:"wstrz.",
+  veto:"WETO (położył się na papierze)",
+  passed:"✅ Rezolucję nr {n} przyjęto",
+  failed:"❌ Nie przyjęto",
+  vetoed:"🐾 Zablokowane wetem Kota",
+  mine:"📝 Zgłosić własną sprawę",
+  pause:"⏸ Przerwa na kawę",
+  resume:"▶ Wznowić posiedzenie",
+  hLog:"Dziennik rezolucji",
+  note:"Satyra. Rada Bezpieczeństwa Vibe’u, jej członkowie i rezolucje są zmyśleni. Wszelkie podobieństwo do prawdziwych rad jest przypadkowe, ale pożądane.",
+  verbs:["Pilnie potępić","Wyrazić głębokie zaniepokojenie w sprawie","Powołać międzyresortową komisję ds.","Przełożyć na po urlopie","Przyjąć w pierwszym czytaniu","Wydać każdemu obywatelowi"],
+  objs:["brak kawy trzy w jednym","kolejki do okienka nr 4","ciszę po syrenie","urlop obiecany ustawą","koty na ciepłych przystankach","naradę, która mogła być mailem","zupkę chińską z ostrym sosem","zaświadczenie za pierwszym razem","uściski bez zaświadczenia","krowę, która przekroczyła linię ogródków"],
+  lines:["Proponuję dodać punkt o ciastkach.","Mrr.","Delegacja traktorów wstrzymuje się od komentarza.","Jaskółki lecą do domu. My też.","A nie dałoby się tego mailem?","Przypomnę tylko o kawie.","Koledzy, przejdźmy do sedna. Sedno jest w kawie.","Krowa jest przeciw, bo poniedziałek.","Zabieram głos. Milczę.","Kot położył się na mikrofonie."]
+}};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN=LN==="ru"?"uk":"en";
 function T(k,v){var x=TX[LN][k];if(v&&typeof x==="string")for(var q in v)x=x.split("{"+q+"}").join(v[q]);return x;}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
@@ -122,7 +143,7 @@ $("pause").onclick=function(){paused=!paused;this.textContent=paused?T("resume")
 $("mine").onclick=function(){var X=TX[LN],q=prompt(X.mine,pick(X.verbs)+" "+pick(X.objs));if(!q)return;newItem(q.slice(0,90));tap("light");};
 function paint(){document.documentElement.lang=LN;$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");$("mine").textContent=T("mine");$("pause").textContent=paused?T("resume"):T("pause");
   $("hLog").textContent=T("hLog");$("note").textContent=T("note");drawStage();if(cur){$("aNo").textContent=T("no",{n:meet});paintVotes();}paintLog();
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();newItem();};L.appendChild(b);});}
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();newItem();};L.appendChild(b);});}
 paint();newItem();clock=setInterval(beat,1700);
 window.VV_RADBEZ={state:function(){return {meet:meet,resN:resN,cur:cur};}};
 })();

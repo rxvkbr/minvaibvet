@@ -67,7 +67,35 @@ de:{ttl:"Testflug",title:"Testflug",intro:"Der einzige Flugsimulator, der für K
  vet:"🎖 Veteranenmodus",vetT:"Veteranenmodus: ein Abwurf, der alten Zeiten wegen. Abgeworfen werden nur Geschenke: Tee, Hausschuhe, Blumen und Katzenfutter.",vetBuy:"Für 100 🐾 freischalten",vetHave:"Einschalten 🎖",vetNo:"Nicht genug Katzenbucks. Die gibt es bei den Aufgaben und auf der Werft.",drop:"🎁 Abwurf",
  land:"Landung!",landT:"Testflug bestanden ✅",landP:"Du hast {n} Noten und {b} Katzenbucks gesammelt. Hier ist deine Flugmelodie:",again:"Nochmal",play:"▶ Melodie",
  gifts:["Tee","Hausschuhe","Blumen","Katzenfutter"],hit:{gran:"Oma bekam {g} 💛",cat:"Die Dachkatze bekam {g} 🐈",bench:"Opa auf der Bank bekam {g} 🫶"},miss:"Das Geschenk landete weich im Gras 🌼",
- bird:"Ein Storch winkte mit dem Flügel. Vorfahrt ✨",laugh:"Eine Lachwolke! 😂",near:"Der Flugplatz ist nah!"}};
+ bird:"Ein Storch winkte mit dem Flügel. Vorfahrt ✨",laugh:"Eine Lachwolke! 😂",near:"Der Flugplatz ist nah!"},
+pl:{
+  ttl:"Lot testowy",
+  title:"Lot testowy",
+  intro:"Jedyny symulator lotu dozwolony dla dzieci. Kot w słuchawkach leci małym samolocikiem i zbiera dźwięki: nuty, śmiech i kotobaksy. Trzymaj palec na ekranie, żeby się wznieść, puść, żeby łagodnie opaść. Można też wznosić się śmiechem: im głośniej się śmiejesz, tym wyżej lecisz.",
+  fly:"Startujemy ✈️",
+  mic:"😂 Śmiechem",
+  micOn:"😂 Słucham śmiechu",
+  hold:"👆 Palcem",
+  micNote:"Mikrofon mierzy tylko głośność: nic się nie nagrywa i nigdzie nie trafia.",
+  micErr:"Brak zgody na mikrofon. Można latać palcem.",
+  vet:"🎖 Tryb weterański",
+  vetT:"Tryb weterański: zrzut po staremu. Tyle że zrzucamy prezenty: herbatę, kapcie, kwiaty i karmę dla kotów.",
+  vetBuy:"Odblokuj za 100 🐾",
+  vetHave:"Włącz 🎖",
+  vetNo:"Brakuje kotobaksów. Dają je w Sprawach i w Stoczni.",
+  drop:"🎁 Zrzut",
+  land:"Lądowanie!",
+  landT:"Lot testowy zaliczony ✅",
+  landP:"Zebrałeś(-aś) {n} nut i {b} kotobaksów. Oto twoja melodia lotu:",
+  again:"Jeszcze raz",
+  play:"▶ Melodia",
+  gifts:["herbatę","kapcie","kwiaty","karmę"],
+  hit:{gran:"Babcia dostała {g} 💛",cat:"Kot na dachu dostał {g} 🐈",bench:"Dziadek na ławce dostał {g} 🫶"},
+  miss:"Prezent miękko wylądował w trawie 🌼",
+  bird:"Bocian machnął skrzydłem. Przepuszczamy ✨",
+  laugh:"Chmurka śmiechu! 😂",
+  near:"Lotnisko blisko!"
+}};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN=LN==="ru"?"uk":"en";
 function T(){return TX[LN];}
 function fmt(s,o){for(var k in o)s=s.split("{"+k+"}").join(o[k]);return s;}
@@ -176,7 +204,7 @@ function intro(){
   var own=false;try{own=localStorage.getItem("polit-vet")==="1";}catch(e){}
   card('<div class="big">🐈✈️🎵</div><h1>'+esc(T().title)+'</h1><p>'+esc(T().intro)+'</p><small>'+esc(T().micNote)+'</small><button class="go" id="go">'+esc(T().fly)+'</button>'+
     '<p style="margin-top:14px"><b>'+esc(T().vet)+'</b><br><small>'+esc(T().vetT)+'</small><button class="alt" id="vetB">'+esc(own?(vet?"✓ "+T().vetHave:T().vetHave):T().vetBuy)+'</button></p>'+
-    '<div class="lang">'+["uk","en","nl","de"].map(function(l){return '<button data-l="'+l+'" aria-pressed="'+(l===LN)+'">'+l.toUpperCase()+'</button>';}).join("")+'</div>');
+    '<div class="lang">'+["uk","en","nl","de","pl"].map(function(l){return '<button data-l="'+l+'" aria-pressed="'+(l===LN)+'">'+l.toUpperCase()+'</button>';}).join("")+'</div>');
   [].forEach.call(document.querySelectorAll(".lang button"),function(b){b.onclick=function(){LN=b.dataset.l;try{localStorage.setItem("lang",LN);}catch(e){}paint();intro();};});
   $("vetB").onclick=function(){
     if(own){vet=!vet;try{localStorage.setItem("polit-vet-on",vet?"1":"0");}catch(e){}feel("click");paint();intro();return;}

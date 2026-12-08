@@ -2494,6 +2494,25 @@ test('рядок, що біжить: тягнеться від краю до к�
     const edges = () => page.evaluate(() => { const b = document.querySelector('.marq').getBoundingClientRect(), cw = document.documentElement.clientWidth; return { left: Math.round(b.left), gap: Math.round(cw - b.right), over: Math.max(0, document.documentElement.scrollWidth - innerWidth) }; });
     await expect.poll(async () => (await edges()).left, { message: w + ': лівий край' }).toBeLessThanOrEqual(0);   // the screen slides in for a moment after loading
     const m = await edges(); expect(m.gap, w + ': правий край').toBeLessThanOrEqual(0); expect(m.over, w + ': сторінка не ширшає').toBe(0);
+    const air = await page.evaluate(() => { const q = document.querySelector('.marq'), r = e => e.getBoundingClientRect(), vis = e => e && !e.classList.contains('ui-hide') && r(e).height > 0; let up = q.previousElementSibling, dn = q.nextElementSibling; while (up && !vis(up)) up = up.previousElementSibling; while (dn && !vis(dn)) dn = dn.nextElementSibling;
+      return { above: up ? Math.round(r(q).top - r(up).bottom) : 99, below: dn ? Math.round(r(dn).top - r(q).bottom) : 99 }; });
+    expect(air.above, w + ': повітря над рядком').toBeGreaterThanOrEqual(16); expect(air.below, w + ': повітря під рядком').toBeGreaterThanOrEqual(16);   // a strip from edge to edge must not sit on the card below it
   }
 });
 
+test('мови, хвиля 2: Аудіотека, Діджей, Фоторедакція, Тестовий політ, Рада безпеки вайбу, Сцени Променя і Справи говорять польською', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await standInBroker([page]);
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'pl'); } catch (e) {} });
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const [file, words] of [['audioteka', ['Słuchaj czytań i przyśpiewek']], ['dj', ['Nieskończony didżej', 'Auto-didżej']], ['fotored', ['Fotoredakcja', 'Redaktor Wiadomości czeka na zdjęcia']], ['polit', ['Lot testowy', 'Startujemy']],
+    ['radbez', ['Rada Bezpieczeństwa Vibe’u', 'Przerwa na kawę']], ['sceny', ['Sceny Promienia']], ['spravy', ['Mądra dopamina', 'Dodaj sprawę']]]) {
+    await page.goto('/' + file + '.html'); await page.waitForTimeout(300);
+    const body = await page.locator('body').innerText();
+    for (const w of words) expect(body, file).toContain(w);
+    expect(await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.textContent.trim().toUpperCase() === 'PL' && b.getAttribute('aria-pressed') === 'true').length), file + ': кнопка PL').toBe(1);
+    expect(await page.evaluate(() => { const T = window.TX; if (!T) return true; const c = o => typeof o === 'string' ? 1 : Object.keys(o).reduce((a, k) => a + c(o[k]), 0); return c(T.uk) === c(T.pl); }), file + ': усі рядки').toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), file + ': не ширшає').toBeLessThanOrEqual(0);
+  }
+  expect(errs).toEqual([]);
+});

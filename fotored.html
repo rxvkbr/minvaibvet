@@ -12,11 +12,11 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
 .top a{text-decoration:none;color:var(--tx);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
 .logo{font:800 20px system-ui;letter-spacing:-.4px}
 .uaf{display:inline-block;width:18px;height:12px;border-radius:2px;background:linear-gradient(var(--ua1) 50%,var(--ua2) 50%);vertical-align:middle;margin-left:6px}
-.langs{margin-left:auto;display:flex;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+.langs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
 .desk{background:linear-gradient(135deg,#ff5f6d1f,#7b5cff1f);border:1px solid #ffffff12;border-radius:24px;padding:14px 16px;display:flex;gap:12px;align-items:center}
 .desk .ed{font-size:38px;flex:none}
 .desk b{display:block;font:800 17px/1.25 system-ui}.desk small{color:var(--dim);font-size:13px;display:block;margin-top:3px}
@@ -84,7 +84,34 @@ de:{logo:"📸 Fotoredaktion",edT:"Der Redakteur des Boten wartet auf Fotos",edS
  front:"Wähle ein Foto für die Titelseite",frontH:"Scharf und lächelnd. Verschwommene Freude zählt nicht.",undo:"↺ rückgängig",next:"Nächste Runde →",finish:"Ergebnis →",
  perfect:"Perfekt! Der Redakteur weint vor Glück. +{k} Katzenbucks",okk:"{a} von {b} am richtigen Platz. Die richtige Reihenfolge ist markiert.",frontOk:"Genau das kam auf die Titelseite! +{k} Katzenbucks",frontNo:"Der Redakteur nahm ein anderes: golden markiert.",
  endT:"Ausgabe gesetzt!",endS:"Du hast {a} von {b} Punkten.",again:"Noch eine Ausgabe",
- note:"Alle Gesichter hier sind gezeichnet, es gibt keine echten Fotos. Echte Menschen bewerten wir nicht ohne ihre Zustimmung.",kinds:["Soldat","Katze","Kuh","Oma","Studentin"],photo:"Foto"}};
+ note:"Alle Gesichter hier sind gezeichnet, es gibt keine echten Fotos. Echte Menschen bewerten wir nicht ohne ihre Zustimmung.",kinds:["Soldat","Katze","Kuh","Oma","Studentin"],photo:"Foto"},
+pl:{
+  logo:"📸 Fotoredakcja",
+  edT:"Redaktor Wiadomości czeka na zdjęcia",
+  edS:"Na pierwszą stronę idzie tylko to, co ostre i uśmiechnięte. Jak wszystko w MinVibeCat.",
+  round:"Runda {a}/{b}",
+  score:"Punkty: {a}",
+  best:"Rekord: {a}",
+  sharp:"Od najostrzejszego do najbardziej rozmytego",
+  sharpH:"Stukaj w zdjęcia po kolei: 1 — najostrzejsze.",
+  smile:"Od najbardziej uśmiechniętego do najsmutniejszego",
+  smileH:"1 — najszerszy uśmiech, ostatni — ten, kto potrzebuje uścisku.",
+  front:"Wybierz jedno zdjęcie na pierwszą stronę",
+  frontH:"Ma być i ostre, i uśmiechnięte. Rozmyta radość też się nie nadaje.",
+  undo:"↺ cofnij",
+  next:"Następna runda →",
+  finish:"Podsumowanie →",
+  perfect:"Idealnie! Redaktor płacze ze szczęścia. +{k} kotobaksy",
+  okk:"{a} z {b} na swoich miejscach. Właściwa kolejność jest podświetlona.",
+  frontOk:"Właśnie to zdjęcie poszło na pierwszą stronę! +{k} kotobaksy",
+  frontNo:"Redaktor wziął inne: podświetlone na złoto.",
+  endT:"Numer złożony!",
+  endS:"Masz {a} punktów z {b}.",
+  again:"Jeszcze jeden numer",
+  note:"Wszystkie twarze są tu narysowane, nie ma ani jednego prawdziwego zdjęcia. Prawdziwych ludzi nie oceniamy bez ich zgody.",
+  kinds:["wojak","kot","krowa","babcia","studentka"],
+  photo:"zdjęcie"
+}};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN=(LN==="ru"?"uk":"en");
 function T(k,v){var x=TX[LN][k];if(v)for(var q in v)x=x.split("{"+q+"}").join(v[q]);return x;}
 function tap(k){try{window.VV_TAPTIC&&VV_TAPTIC(k);}catch(e){}}
@@ -177,7 +204,7 @@ $("undo").onclick=function(){if(done||!order.length)return;order.pop();paintMark
 $("next").onclick=function(){next();};
 function paintStatic(){document.documentElement.lang=LN;$("logo").innerHTML="";$("logo").appendChild(document.createTextNode(T("logo")));$("logo").insertAdjacentHTML("beforeend",'<span class="uaf" aria-hidden="true"></span>');
   $("edT").textContent=T("edT");$("edS").textContent=T("edS");$("undo").textContent=T("undo");$("note").textContent=T("note");
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));
     b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paintStatic();if(cur&&$("grid"))paintRound();};L.appendChild(b);});}
 paintStatic();start();
 window.VV_FOTORED={state:function(){return {round:round,score:score,cur:cur,order:order};}};

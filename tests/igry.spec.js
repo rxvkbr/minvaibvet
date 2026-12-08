@@ -2582,3 +2582,27 @@ test('мови, хвиля 2: Бібліотека говорить польсь
   expect(all.filter((x, i) => x.p === en[i].p).map(x => x.b)).toEqual([]);
   expect(errs).toEqual([]);
 });
+
+/* ---------- Чарівна школа: після тренування персонаж слухається ---------- */
+test('Чарівна школа: зайвий пробіл після десятого стрибка не запускає тренування вдруге — персонаж ходить, мат зараховано раз', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'uk'); } catch (e) {} });
+  await page.goto('/shkola.html');
+  await page.locator('#go').click();
+  await page.evaluate(() => { const H = window.__shkola, S = H.S(), m = H.ITEMS.find(i => i.k === 'mat' && i.tr === 'jump'); H.NPC.find(n => n.id === 'trener').met = true; S.room = 'zal'; S.x = m.x * 40 + 20; S.y = m.y * 40 + 46; S.tgt = null; });
+  const st = () => page.evaluate(() => { const H = window.__shkola, S = H.S(); return { x: Math.round(S.x), trains: S.trains, card: getComputedStyle(document.getElementById('train')).display }; });
+  await page.keyboard.press(' ');                                                   // space is "act": on the mat it opens the training
+  await expect(page.locator('#train')).toBeVisible();
+  for (let i = 0; i < 11; i++) { await page.keyboard.press(' '); await page.waitForTimeout(40); }   // ten jumps, and one more press while the card is still closing: space is also the jump key, so mashing it is the natural thing
+  await expect(page.locator('#train')).toBeHidden();
+  await page.waitForTimeout(500);
+  const a = await st(); expect(a.trains).toBe(1);
+  await page.keyboard.down('ArrowRight'); await page.waitForTimeout(500); await page.keyboard.up('ArrowRight');
+  const z = await st(); expect(z.x, 'персонаж іде праворуч').toBeGreaterThan(a.x + 20);
+  expect(z.card).toBe('none');
+  await page.evaluate(() => { const H = window.__shkola, S = H.S(), m = H.ITEMS.find(i => i.k === 'mat' && i.tr === 'jump'); S.x = m.x * 40 + 20; S.y = m.y * 40 + 46; });
+  for (let i = 0; i < 12; i++) { await page.keyboard.press(' '); await page.waitForTimeout(30); }   // back on the finished mat: it says so and counts nothing more
+  expect((await st()).trains).toBe(1);
+  await expect(page.locator('#train')).toBeHidden();
+  expect(errs).toEqual([]);
+});

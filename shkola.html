@@ -226,13 +226,17 @@ var TRK={jump:[[" ","⤒"]],push:[["ArrowUp","⬆"],["ArrowDown","⬇"]],squat:[
 function startTrain(m){var d=TRAIN[m.tr];TR={m:m,d:d,n:0,k:0,anim:0};
   var kb=$("trK");kb.innerHTML="";TRK[m.tr].forEach(function(k){var b=document.createElement("button");b.textContent=k[1];b.addEventListener("pointerdown",function(e){e.preventDefault();trainKey(k[0]);});kb.appendChild(b);});$("trT").textContent="💪 "+m.name;$("trH").innerHTML=d.h;$("trN").textContent="0 / "+d.need;$("trB").style.width="0";$("train").style.display="flex";drawTrain();}
 function trainKey(key){
-  if(!TR)return;var want=TR.d.keys[TR.k%TR.d.keys.length],k=key.length===1?key.toLowerCase():key;
+  if(!TR||TR.over)return;var want=TR.d.keys[TR.k%TR.d.keys.length],k=key.length===1?key.toLowerCase():key;
   var alias={"ц":"w","і":"s","ы":"s"};k=alias[k]||k;
   if(k!==want){tone(160,.08,.04,"square");window.VV_TAPTIC&&VV_TAPTIC("warning");return;}
   TR.k++;if(TR.d.keys.length===1||TR.k%TR.d.keys.length===0){TR.n++;SND.hop();}else SND.step();
   TR.anim=1;$("trN").textContent=TR.n+" / "+TR.d.need;$("trB").style.width=(TR.n/TR.d.need*100)+"%";
-  if(TR.n>=TR.d.need){var m=TR.m;TR=null;setTimeout(function(){$("train").style.display="none";m.done=true;S.trains++;hud();SND.done();toast(fm(L.trainDone,{n:m.name}));
-    var tr=NPC.find(function(n){return n.id==="trener";});tr.mood=2;},350);}
+  /* The result is recorded at once; only the card lingers for a moment. While it does, the training still holds the keys:
+     space is both "jump" and "act", so an eleventh press used to reach the mat, find it unfinished and open a second training,
+     whose card the timer then hid, leaving the pupil frozen behind an invisible exercise. */
+  if(TR.n>=TR.d.need){var t=TR,m=t.m;t.over=true;m.done=true;S.trains++;hud();
+    setTimeout(function(){if(TR===t)TR=null;$("train").style.display="none";SND.done();toast(fm(L.trainDone,{n:m.name}));
+      var tr=NPC.find(function(n){return n.id==="trener";});tr.mood=2;},350);}
 }
 function drawTrain(){
   if(!TR)return;var g=$("trC").getContext("2d");g.clearRect(0,0,220,150);TR.anim*=.85;var a=TR.anim,ph=TR.k%2;

@@ -1989,3 +1989,20 @@ test('Досягнення: чужий знімок зливається, а с�
   expect(await achToasts(page)).toEqual([]);
   expect(errs).toEqual([]);
 });
+
+test('Досягнення: кожна з одинадцяти станцій рахується, тож «Усі хвилі» можна здобути до кінця', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.clock.install();
+  await page.goto('/index.html');
+  await page.clock.runFor(1500);
+  const stations = await page.evaluate(() => [...document.querySelectorAll('.preset')].map(b => b.dataset.s));
+  expect(stations.length).toBe(11);
+  for (const s of stations) { await page.locator('.preset[data-s="' + s + '"]').click(); await soundOn(page); await page.clock.runFor(12000); }   // one ten-second tick each is proof enough
+  expect(await page.evaluate(() => Object.keys(VV_ACH.snapshot().st).sort())).toEqual(stations.slice().sort());
+});
+
+test('Досягнення: є в бічному меню широкого сайту', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/index.html');
+  await expect(page.locator('.desknav a[href="dosiahnennia.html"]')).toHaveCount(1);
+});

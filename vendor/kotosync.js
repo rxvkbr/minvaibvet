@@ -11,7 +11,9 @@
      тиждень відсотків — пізніший.
    Котобакси — гра без цінності. Потрібні vendor/kotobank.js і mqtt.
 
-   VV_KOTOSYNC: available() · paired() · start(code?) → код · stop() · code() · qr() · status() · ready() → Promise · touch() · onChange(fn) · parse(text) */
+   Разом із Котобанком у тому самому знімку їдуть «пасажири» (досягнення): див. ride().
+
+   VV_KOTOSYNC: available() · paired() · start(code?) → код · stop() · code() · qr() · status() · ready() → Promise · touch() · ride(name,{snap,absorb}) · onChange(fn) · parse(text) */
 (function(){
   "use strict";
   if(window.VV_KOTOSYNC)return;
@@ -51,9 +53,16 @@
   function merchNow(){var m=get("kotobank-merch",null)||{};return {own:Array.isArray(m.own)?m.own.filter(function(x){return typeof x==="string";}):[],skin:typeof m.skin==="string"?m.skin:"svitanok",wear:m.wear&&typeof m.wear==="object"?m.wear:{}};}
   function look(m){return JSON.stringify([m.skin,Object.keys(m.wear).sort().map(function(k){return [k,m.wear[k]];})]);}
   function stamp(){var l=look(merchNow());if(st.look!==l){st.mt=st.look===undefined&&l==='["svitanok",[]]'?0:Date.now();st.look=l;set(LS,st);}return st.mt||0;}   /* a change of the card or the cat's outfit made here gets the time it was made */
+  /* ---- passengers: other small things of the owner's that paired devices should share ride in the same sealed snapshot, under x.<name>.
+     ride(name, {snap() → object or null, absorb(object, device) → true if it changed anything}). A device that does not know a passenger ignores it. */
+  var riders={};
+  function ride(name,h){if(!/^[a-z]{1,12}$/.test(String(name))||!h||typeof h.snap!=="function"||typeof h.absorb!=="function")return;riders[name]=h;push();}
   function snapshot(){
     var o=others(),m=merchNow();o[K.device()]=mineOf(o);stamp();
-    return {v:1,d:K.device(),tx:K.txs().map(function(x){return [x.u,x.t,x.a,x.r,x.k||0,x.g?1:0];}),j:o,m:{own:m.own.slice().sort(),skin:m.skin,wear:m.wear,mt:st.mt||0},w:+get("cb-week",0)||0};
+    var snap={v:1,d:K.device(),tx:K.txs().map(function(x){return [x.u,x.t,x.a,x.r,x.k||0,x.g?1:0];}),j:o,m:{own:m.own.slice().sort(),skin:m.skin,wear:m.wear,mt:st.mt||0},w:+get("cb-week",0)||0},x={},any=false;
+    Object.keys(riders).forEach(function(n){try{var v=riders[n].snap();if(v&&typeof v==="object"){x[n]=v;any=true;}}catch(e){}});
+    if(any)snap.x=x;
+    return snap;
   }
   /* ---- taking in another device's snapshot: union, never overwrite ---- */
   function absorb(msg){
@@ -74,6 +83,7 @@
         if(mch){set("kotobank-merch",m);ch=1;}
       }
       if(isFinite(msg.w)&&msg.w>w&&msg.w<1e5){try{localStorage.setItem("cb-week",String(Math.round(msg.w)));}catch(e){}}
+      if(msg.x&&typeof msg.x==="object")Object.keys(riders).forEach(function(n){var v=msg.x[n];if(v&&typeof v==="object"){try{if(riders[n].absorb(v,msg.d))ch=1;}catch(e){}}});
       st.peers=st.peers||{};st.peers[msg.d]=Date.now();st.at=Date.now();set(LS,st);
       return (r&&r.added||0)+ch;
     });
@@ -126,6 +136,7 @@
     status:function(){return {paired:!!st.s,online:online,devices:1+Object.keys(st.peers||{}).length,at:st.at||0};},
     ready:function(){return readyP||Promise.resolve();},
     touch:function(){push();},
+    ride:ride,
     onChange:function(f){fns.push(f);}
   };
 })();

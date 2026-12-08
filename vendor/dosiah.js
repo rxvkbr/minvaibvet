@@ -94,7 +94,24 @@
     DEFS.forEach(function(d){var l=levelOf(t[d[0]],d[1]);if(l>(s.got[d[0]]||0))news.push([d[0],l,d[2]]);});
     if(news.length)write(function(w){news.forEach(function(n){w.got[n[0]]=n[1];});});
     return quiet?[]:news;}
-  function commit(fn,quiet){write(fn);var news=check(quiet);news.forEach(function(n){toast(n[0],n[1],n[2]);});emit();}
+  function commit(fn,quiet){write(fn);var news=check(quiet);news.forEach(function(n){toast(n[0],n[1],n[2]);});emit();
+    try{window.VV_KOTOSYNC&&VV_KOTOSYNC.touch&&VV_KOTOSYNC.touch();}catch(e){}}        /* paired devices hear of it when the sync is running on this page */
+
+  /* ---- paired devices (the pairing is Котобанк's): each sends only its own share, and keeps the largest it has seen of every other ---- */
+  function snapshot(){var m=mine(load());return {v:1,c:m.c,st:m.st,read:m.read,col:m.col,pet:m.pet,vibe:m.vibe};}
+  function absorb(o,d){
+    if(!/^[a-z0-9]{8}$/.test(String(d))||d===device()||!o||typeof o!=="object")return false;
+    var inc=share(o),P=peersNow(),cur=P[d],ch=false;
+    if(!cur){if(Object.keys(P).length>=20)return false;cur=share(null);}
+    ["btn","shch"].forEach(function(k){if(inc.c[k]>cur.c[k]){cur.c[k]=inc.c[k];ch=true;}});
+    ["pet","vibe"].forEach(function(k){if(inc[k]>cur[k]){cur[k]=inc[k];ch=true;}});
+    Object.keys(inc.st).forEach(function(k){if(inc.st[k]>(cur.st[k]||0)){cur.st[k]=inc.st[k];ch=true;}});
+    ["read","col"].forEach(function(k){inc[k].forEach(function(h){if(cur[k].indexOf(h)<0){cur[k].push(h);ch=true;}});});
+    if(!ch)return false;
+    P[d]={c:cur.c,st:cur.st,read:cur.read,col:cur.col,pet:cur.pet,vibe:cur.vibe};put(LS+"-peers",JSON.stringify(P));
+    check(true);emit();return true;                 /* a level reached through another device's share comes without fanfare */
+  }
+  function ride(){try{if(window.VV_KOTOSYNC&&VV_KOTOSYNC.ride){VV_KOTOSYNC.ride("ach",{snap:snapshot,absorb:absorb});return true;}}catch(e){}return false;}
 
   /* ---- words ---- */
   function lang(){var l=ls("lang")||"uk";return TX[l]?l:l==="ru"?"uk":"en";}
@@ -156,6 +173,7 @@
   try{if(navigator.locks&&navigator.locks.request)claim(0);else slot=0;}catch(e){slot=0;}
   try{window.addEventListener("storage",function(e){if(!e.key||e.key.indexOf(LS)===0)emit();});}catch(e){}
 
-  window.VV_ACH={bump:bump,listen:listen,seen:seen,state:state,on:function(f){if(typeof f==="function")fns.push(f);},
+  if(!ride())try{window.addEventListener("load",ride);}catch(e){}
+  window.VV_ACH={bump:bump,listen:listen,seen:seen,state:state,snapshot:snapshot,absorb:absorb,on:function(f){if(typeof f==="function")fns.push(f);},
     tx:tx,lang:lang,device:device,LANGS:LANGS,NAMES:{uk:"УКР",en:"EN",nl:"NL",de:"DE",pl:"PL",ar:"عربي",zh:"中文",ru:"РУС"},TX:TX,DEFS:DEFS};
 })();

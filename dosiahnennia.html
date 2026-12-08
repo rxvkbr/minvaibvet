@@ -58,6 +58,7 @@ h1{font:400 clamp(34px,8vw,58px)/1.05 "Yeseva One",Georgia,serif;margin:10px 0 1
 .awb #dl{background:var(--amber);border-color:var(--amber);color:#1a100b}
 @media (max-width:380px){main{padding-left:12px;padding-right:12px}.ach{padding:13px}.ach .n{font-size:20px}.lv{font-size:11.5px;padding:6px 4px}}
 </style>
+<script src="vendor/kotobank.js" defer></script><script src="vendor/mqtt-5.16.1.min.js" defer></script><script src="vendor/kotosync.js" defer></script>
 <script src="vendor/dosiah.js" defer></script>
 <script src="vendor/dosiah-text.js" defer></script>
 <script src="vendor/nahorody.js" defer></script>
@@ -124,7 +125,9 @@ document.addEventListener("DOMContentLoaded",function(){
     document.title=A.tx("title")+" · Вайбкет FM";
     [].forEach.call(langs.children,function(b){b.setAttribute("aria-pressed",b.dataset.l===L?"true":"false");});
     $("back").textContent=A.tx("back");$("kicker").textContent=A.tx("kicker");$("h1").textContent=A.tx("title");$("lead").textContent=A.tx("lead");$("foot").textContent=A.tx("foot");
-    var sy=$("sync");sy.innerHTML='<a href="kotobank.html"></a>';sy.firstChild.textContent=A.tx("sync_off");
+    var sy=$("sync"),S=window.VV_KOTOSYNC;      /* shared with the devices paired in Котобанк, by the same code */
+    if(S&&S.paired&&S.paired())sy.textContent=A.tx("sync_on",{n:S.status().devices});
+    else{sy.innerHTML='<a href="kotobank.html"></a>';sy.firstChild.textContent=A.tx("sync_off");}
     A.state().forEach(function(s){
       var c=grid.querySelector('.ach[data-id="'+s.id+'"]');if(!c)return;
       c.dataset.n=s.n;c.querySelector("b").textContent=A.tx("a_"+s.id);c.querySelector("p").textContent=A.tx("d_"+s.id);c.querySelector(".n").textContent=show(s.id,s.n);
@@ -137,6 +140,7 @@ document.addEventListener("DOMContentLoaded",function(){
     drawAward();
   }
   A.on(paint);paint();
+  try{var KS=window.VV_KOTOSYNC;if(KS&&KS.available&&KS.available()&&KS.paired()){KS.onChange(paint);KS.begin();}}catch(e){}
 });
 </script>
 </body>

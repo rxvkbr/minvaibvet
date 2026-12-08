@@ -1446,3 +1446,29 @@ test('мови: Котобанк, Чарівна школа, Верф, Легі�
   expect(await wide()).toBeLessThanOrEqual(0);
   expect(errs).toEqual([]);
 });
+
+test('вертикальні екрани: на малому телефоні нічого не виїжджає за край і стартові картки гортаються', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('vv-welcome', '1'); } catch (e) {} });
+  const right = sel => page.evaluate(s => Math.round(document.querySelector(s).getBoundingClientRect().right) - innerWidth, sel);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/dudka.html'); expect(await right('#mic')).toBeLessThanOrEqual(0);              // «мікрофон» was cut by the right edge
+  await page.goto('/legion.html'); expect(await right('#go')).toBeLessThanOrEqual(0);              // so was «▶ Хвиля»
+  await page.goto('/office.html'); expect(await right('#bset')).toBeLessThanOrEqual(0);            // and the Office settings gear
+  await page.goto('/index.html?app');
+  await page.locator('.vvk').first().scrollIntoViewIfNeeded();
+  await page.locator('.vvk').first().click();
+  const tip = await page.evaluate(() => { const q = document.querySelector('.vvk .tip').getBoundingClientRect(); return [Math.round(q.left), Math.round(q.right) - innerWidth]; });
+  expect(tip[0]).toBeGreaterThanOrEqual(0); expect(tip[1]).toBeLessThanOrEqual(0);                 // the volume hint stays on the screen
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const pg of ['shkola', 'polit', 'korabel', 'legion']) {                                     // a start card taller than the screen: its top is visible and its button can be scrolled to
+    await page.goto('/' + pg + '.html');
+    const r = await page.evaluate(() => { const o = document.getElementById('ov'), c = o.querySelector('.card'), q = c.getBoundingClientRect(); return { top: Math.round(q.top), tall: q.height > innerHeight, scrolls: o.scrollHeight > o.clientHeight + 1 }; });
+    expect(r.top, pg).toBeGreaterThanOrEqual(0);
+    if (r.tall) expect(r.scrolls, pg).toBe(true);
+  }
+  for (const pg of ['maestro', 'dyryhent']) {                                                      // the first line of the intro is not hidden under the fixed buttons
+    await page.goto('/' + pg + '.html');
+    const r = await page.evaluate(() => { const bar = document.querySelector('.top').getBoundingClientRect().bottom, k = document.querySelector('#intro .card').firstElementChild.getBoundingClientRect(); return [Math.round(k.top), Math.round(bar)]; });
+    expect(r[0], pg).toBeGreaterThanOrEqual(r[1] - 2);
+  }
+});

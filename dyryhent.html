@@ -34,8 +34,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #trail i{font-style:normal;color:var(--ivory);opacity:.5}#trail i:last-child{opacity:1;color:var(--amber)}
 #forms{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(40px + env(safe-area-inset-bottom));z-index:5;display:none;gap:6px}
 body.pointer #forms{display:flex}
-#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 30%,#2b1a11,#120b08 70%);overflow:auto}
-#intro .card{max-width:560px;text-align:center}
+#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:start center;padding:calc(64px + env(safe-area-inset-top)) 20px 20px;background:radial-gradient(circle at 50% 30%,#2b1a11,#120b08 70%);overflow:auto}
+#intro .card{max-width:560px;text-align:center;margin:auto}
+@media (max-width:350px){#intro{padding-top:calc(100px + env(safe-area-inset-top))}}
 #intro .k{font:12px "PT Mono",monospace;letter-spacing:.2em;color:var(--amber);text-transform:uppercase}
 #intro h1{font:400 clamp(36px,8vw,56px)/1.05 "Yeseva One",Georgia,serif;margin:10px 0 14px}
 #intro p{color:var(--dim);margin:0 0 12px}

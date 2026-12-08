@@ -33,9 +33,9 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 @media (max-width:560px){.m{min-width:74px;padding:6px 8px;border-radius:12px}.m b{font-size:20px}.m small{font-size:9px;letter-spacing:.08em}}
 .bar{position:fixed;left:0;right:0;bottom:0;height:4px;z-index:4;background:#ffffff10}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--coral));transition:width .2s}
 #hint{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;font:15px "PT Mono",monospace;color:var(--ivory);background:#24160ee6;border:1px solid var(--edge);border-radius:14px;padding:10px 16px;text-align:center;max-width:88vw;pointer-events:none;transition:opacity .4s}
-#intro,#bravo{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 30%,#2b1a11f2,#0f0a07f8 70%);overflow:auto}
+#intro,#bravo{position:fixed;inset:0;z-index:10;display:grid;place-items:start center;padding:calc(64px + env(safe-area-inset-top)) 20px 20px;background:radial-gradient(circle at 50% 30%,#2b1a11f2,#0f0a07f8 70%);overflow:auto}
 #bravo{display:none}
-.card{max-width:600px;text-align:center}
+.card{max-width:600px;text-align:center;margin:auto}
 .k{font:12px "PT Mono",monospace;letter-spacing:.2em;color:var(--amber);text-transform:uppercase}
 h1{font:400 clamp(38px,8vw,60px)/1.05 "Yeseva One",Georgia,serif;margin:10px 0 12px}
 .card p{color:var(--dim);margin:0 0 12px}

@@ -71,16 +71,22 @@
   css.textContent=".vv-mova{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;margin:6px 0;font:700 11px/1 system-ui,-apple-system,sans-serif}"+
     ".vv-mova button{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 7px;border-radius:999px;background:rgba(128,128,128,.2);color:inherit;opacity:.72;font:inherit;touch-action:manipulation}"+
     ".vv-mova button[aria-pressed=true]{background:rgba(128,128,128,.5);opacity:1}.vv-mova button:focus-visible{outline:2px solid currentColor;outline-offset:1px}"+
+    /* одним списком — там, де сторінка тримає кожну кнопку не меншою за 44 px і вісім таких не вміщає */
+    "select.vv-mova{display:inline-block;-webkit-appearance:none;appearance:none;box-sizing:border-box;min-width:44px;height:44px;margin:0;padding:0 11px;border-radius:999px;border:1px solid rgba(128,128,128,.45);"+
+    "background:transparent;color:inherit;font:700 13px/1 system-ui,-apple-system,sans-serif;text-align:center;text-align-last:center;cursor:pointer}select.vv-mova option{color:#111;background:#fff}"+
     "html[lang=ar] body,html[lang=ar] body *{letter-spacing:0!important}";   /* розрядка рве арабські літери, які пишуться разом */
   document.head.appendChild(css);
   var box=null;
+  /* слот <… data-mova> каже, де перемикач стоїть; data-mova="select" — що це один список, а не вісім кнопок */
+  function pick(l){LN=l;try{localStorage.setItem("lang",l);}catch(e){}apply();}
   function sw(){
-    if(!box){box=document.createElement("div");box.className="vv-mova";box.setAttribute("data-noi18n","");box.setAttribute("role","group");box.setAttribute("aria-label","Мова · Language");
-      LANGS.forEach(function(l){if(l!=="uk"&&!D[l])return;var b=document.createElement("button");b.type="button";b.lang=l;b.dataset.l=l;b.textContent=LAB[l]||l.toUpperCase();
-        b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}apply();};box.appendChild(b);});
-      var slot=document.querySelector("[data-mova]"),top=document.querySelector(".top,header");
+    if(!box){var slot=document.querySelector("[data-mova]"),menu=!!slot&&slot.getAttribute("data-mova")==="select",top=document.querySelector(".top,header");
+      box=document.createElement(menu?"select":"div");box.className="vv-mova";box.setAttribute("data-noi18n","");box.setAttribute("aria-label","Мова · Language");if(!menu)box.setAttribute("role","group");
+      LANGS.forEach(function(l){if(l!=="uk"&&!D[l])return;var b=document.createElement(menu?"option":"button");b.lang=l;b.textContent=LAB[l]||l.toUpperCase();
+        if(menu)b.value=l;else{b.type="button";b.dataset.l=l;b.onclick=function(){pick(l);};}box.appendChild(b);});
+      if(menu)box.onchange=function(){pick(box.value);};
       if(slot)slot.appendChild(box);else if(top&&top.parentNode)top.parentNode.insertBefore(box,top.nextSibling);else document.body.insertBefore(box,document.body.firstChild);}
-    [].forEach.call(box.children,function(b){b.setAttribute("aria-pressed",String(b.dataset.l===LN));});}
+    if(box.tagName==="SELECT")box.value=LN;else [].forEach.call(box.children,function(b){b.setAttribute("aria-pressed",String(b.dataset.l===LN));});}
   function apply(){
     var de=document.documentElement;de.lang=LN;de.dir=LN==="ar"?"rtl":"ltr";
     if(LN!=="uk")watch();

@@ -27,9 +27,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:
 .lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;stroke:var(--line);transition:stroke .6s ease}
 .shell{position:relative;min-height:100vh;min-height:100dvh;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:var(--gap);
   padding:calc(12px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left))}
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
-.top .mova{flex:0 0 100%;min-width:0}.top .mova .vv-mova{margin:0}   /* the language buttons: a row of their own under the bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top-r{display:flex;align-items:center;gap:10px}
+.top-r [data-mova]{display:flex}.top-r select.vv-mova{border-color:var(--edge)}   /* the languages: one list, as large as the round buttons beside it */
 .top .vvk .tip{bottom:auto;top:calc(100% + 6px);left:auto;right:auto;inset-inline-end:0;transform:none;z-index:5}   /* opens towards the middle of the bar in Arabic too */
 .back{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--edge);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--sub)}
@@ -84,7 +84,7 @@ h1{margin:6px 0 0;font:italic 400 clamp(34px,min(9vw,11vh),76px)/1 "PT Serif",Ge
 @media (min-width:560px) and (min-aspect-ratio:1/1){
   .shell{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto auto auto auto 1fr;column-gap:48px;padding-inline:calc(48px + env(safe-area-inset-left)) calc(48px + env(safe-area-inset-right));
     grid-template-areas:"top top" ". stage" "head stage" "ctl stage" "pads stage" "go stage" ". stage"}
-  .top{grid-area:top}.top .mova{flex:0 1 auto;order:2}.top-r{order:3}.head{grid-area:head}.ctl{grid-area:ctl}.pads{grid-area:pads}.go{grid-area:go}.stage{grid-area:stage;align-self:center}
+  .top{grid-area:top}.head{grid-area:head}.ctl{grid-area:ctl}.pads{grid-area:pads}.go{grid-area:go}.stage{grid-area:stage;align-self:center}
   .lead{display:block}
   .disc-wrap{flex:none;min-height:0;container-type:normal}
   .disc-wrap .disc,.disc{width:min(100%,64vh,520px)}
@@ -117,12 +117,12 @@ h1{margin:6px 0 0;font:italic 400 clamp(34px,min(9vw,11vh),76px)/1 "PT Serif",Ge
   <div class="top">
     <a class="back" id="back" href="index.html#more">← назад</a>
     <div class="top-r" id="topr">
+      <span data-mova="select"></span>
       <button class="round" id="sound" type="button" aria-label="Звук" aria-pressed="true">
         <svg class="on" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg>
         <svg class="off" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9l5 6"/><path d="M21 9l-5 6"/></svg>
       </button>
     </div>
-    <div class="mova" data-mova></div>
   </div>
   <header class="head">
     <div class="eyebrow" id="eyebrow">Особистий нейровайб Андрійка</div>

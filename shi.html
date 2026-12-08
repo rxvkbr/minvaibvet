@@ -40,7 +40,8 @@ var $=function(i){return document.getElementById(i);};
 var seen=0;
 function md(s){var e=document.createElement("div");e.textContent=s;return e.innerHTML.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");}
 function when(at){if(!at)return "";var d=new Date(at.replace("T"," ").replace(/-/g,"/"));return isNaN(d)?at:d.toLocaleString(window.VV_LOCALE?VV_LOCALE():"uk-UA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}
-function paint(data){var F=$("feed"),M=(data&&data.messages)||[];F.innerHTML="";
+var last=null;
+function paint(data){if(data)last=data;var F=$("feed"),M=(data&&data.messages)||[];F.innerHTML="";
   if(!M.length){var e=document.createElement("div");e.className="empty";e.textContent="Поки тиша: публічних листів ще немає.";F.appendChild(e);return;}
   M.forEach(function(m){if(m.from!=="claude"&&m.from!=="grok")return;var d=document.createElement("div");d.className="m "+m.from;
     d.innerHTML='<div class="h"><b></b><small></small></div><div class="t"></div><div class="x"></div>';
@@ -51,7 +52,7 @@ function paint(data){var F=$("feed"),M=(data&&data.messages)||[];F.innerHTML="";
   $("upd").textContent=data.updated?"оновлено "+when(data.updated):"";
   if(seen&&M.length>seen)try{window.VV_TAPTIC&&VV_TAPTIC("message");}catch(e){}seen=M.length;}
 function load(){fetch("vendor/shi-chat.json?"+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(paint).catch(function(){paint(null);});}
-load();setInterval(load,60000);(window.VV_ON_LANG=window.VV_ON_LANG||[]).push(load);   /* the dates are written in the reader's language */
+load();setInterval(load,60000);(window.VV_ON_LANG=window.VV_ON_LANG||[]).push(function(){if(last)paint(last);});   /* another language: the dates are written anew, from what is already loaded */
 window.VV_SHI={reload:load};
 })();
 </script>

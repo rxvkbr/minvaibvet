@@ -96,6 +96,27 @@ pl:{
   verbs:["Pilnie potępić","Wyrazić głębokie zaniepokojenie w sprawie","Powołać międzyresortową komisję ds.","Przełożyć na po urlopie","Przyjąć w pierwszym czytaniu","Wydać każdemu obywatelowi"],
   objs:["brak kawy trzy w jednym","kolejki do okienka nr 4","ciszę po syrenie","urlop obiecany ustawą","koty na ciepłych przystankach","naradę, która mogła być mailem","zupkę chińską z ostrym sosem","zaświadczenie za pierwszym razem","uściski bez zaświadczenia","krowę, która przekroczyła linię ogródków"],
   lines:["Proponuję dodać punkt o ciastkach.","Mrr.","Delegacja traktorów wstrzymuje się od komentarza.","Jaskółki lecą do domu. My też.","A nie dałoby się tego mailem?","Przypomnę tylko o kawie.","Koledzy, przejdźmy do sedna. Sedno jest w kawie.","Krowa jest przeciw, bo poniedziałek.","Zabieram głos. Milczę.","Kot położył się na mikrofonie."]
+},
+ru:{
+  ttl:"🇺🇳 Совет безопасности вайба",
+  lead:"Отдельный переговорный стол в Переговорке. Четыре постоянных члена заседают непрерывно, с 05:45 и пока не попросят. Право вето есть только у Кота: он просто ложится на документ.",
+  names:["Кот","Корова","Трактор","Ласточка"],
+  no:"Заседание № {n} · повестка дня",
+  yes:"за",
+  nay:"против",
+  abs:"воздерж.",
+  veto:"ВЕТО (лёг на бумагу)",
+  passed:"✅ Резолюция № {n} принята",
+  failed:"❌ Не принята",
+  vetoed:"🐾 Заблокировано вето Кота",
+  mine:"📝 Внести свой вопрос",
+  pause:"⏸ Перерыв на кофе",
+  resume:"▶ Продолжить заседание",
+  hLog:"Журнал резолюций",
+  note:"Сатира. Совет безопасности вайба, его члены и резолюции вымышлены. Все совпадения с реальными советами случайны, но желательны.",
+  verbs:["Срочно осудить","Выразить глубокую обеспокоенность по поводу","Создать межведомственную комиссию по","Перенести на после отпуска","Принять в первом чтении","Выдать каждому гражданину"],
+  objs:["нехватку кофе три в одном","очереди к окну №4","тишину после сирены","отпуск, обещанный законом","котов на тёплых остановках","совещание, которое могло быть письмом","мивину с острым соусом","справку с первого раза","объятия без справки","корову, пересёкшую линию огородов"],
+  lines:["Предлагаю добавить пункт о печенье.","Мур.","Тракторная делегация воздерживается от комментариев.","Ласточки летят домой. Мы тоже.","А можно это письмом?","Я лишь напомню о кофе.","Коллеги, давайте к сути. Суть — в кофе.","Корова против, потому что понедельник.","Беру слово. Молчу.","Кот лёг на микрофон."]
 }};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN=LN==="ru"?"uk":"en";
 function T(k,v){var x=TX[LN][k];if(v&&typeof x==="string")for(var q in v)x=x.split("{"+q+"}").join(v[q]);return x;}
@@ -143,7 +164,7 @@ $("pause").onclick=function(){paused=!paused;this.textContent=paused?T("resume")
 $("mine").onclick=function(){var X=TX[LN],q=prompt(X.mine,pick(X.verbs)+" "+pick(X.objs));if(!q)return;newItem(q.slice(0,90));tap("light");};
 function paint(){document.documentElement.lang=LN;$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");$("mine").textContent=T("mine");$("pause").textContent=paused?T("resume"):T("pause");
   $("hLog").textContent=T("hLog");$("note").textContent=T("note");drawStage();if(cur){$("aNo").textContent=T("no",{n:meet});paintVotes();}paintLog();
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();newItem();};L.appendChild(b);});}
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();newItem();};L.appendChild(b);});}
 paint();newItem();clock=setInterval(beat,1700);
 window.VV_RADBEZ={state:function(){return {meet:meet,resN:resN,cur:cur};}};
 })();

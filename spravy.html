@@ -128,6 +128,37 @@ pl:{
   micro:["umyć 3 rzeczy","zawiązać worek przy drzwiach","wrzucić jedną rzecz do kosza","poprawić poduszkę","podlać jedną roślinę","uprzątnąć jedną powierzchnię","spisać listę","otworzyć notatki na 2 minuty"],
   cheer:["Dzyń! Mózg dostał rybkę 🐟","Brawo. Kot jest zadowolony.","Jeszcze jedna — i jesteś legendą.","Zrobione. Bez dramatów.","Minimum to dziś też maksimum."],
   reward:"Sprawa"
+},
+ru:{
+  logo:"Дела<span> · дофамин</span>",
+  title:"Умный дофамин",
+  sub:"Маленькие дела, большие «дзинь». Минимум — тоже победа.",
+  today:"Сегодня",
+  add:"Новое дело",
+  name:"Своё дело (видишь только ты)",
+  addB:"Добавить дело",
+  rep:["каждый день","будни","раз в неделю","один раз"],
+  size:["маленькое 🐾5","среднее 🐾10","большое 🐾20"],
+  done:"✓ Сделано",
+  mini:"⏱ 2 минуты",
+  miniT:"Двухминутная версия: ",
+  streak:"🔥 серия: {n} дн.",
+  bucks:"🐾 {n} котобаксов",
+  empty:"На сегодня всё. Можно просто быть.",
+  allDone:"Всё сделано! Дофамин заслужен 🎉",
+  radio:"📻 Сообщить своим:",
+  noFriends:"Добавь своих в Рации, и сможешь сообщать коротко, как по рации.",
+  openRacia:"Открыть Рацию",
+  sent:"📻 Отправлено: «{p}»",
+  rem:"Напоминать в 18:00",
+  remOn:"Включено",
+  remOff:"Включить",
+  remN:"Дела ждут 🐾 Одно маленькое — и уже дофамин.",
+  note:"Дела хранятся только на этом устройстве. Своим уходит лишь короткая готовая фраза через Рацию, без твоих заметок.",
+  pre:["Помыть посуду","Вынести мусор","Стирка","Застелить кровать","Полить цветы","Убраться 10 минут","Купить продукты","Учёба 25 минут"],
+  micro:["помыть 3 вещи","завязать пакет у двери","закинуть одну вещь в корзину","поправить подушку","полить одно растение","убрать одну поверхность","записать список","открыть конспект на 2 минуты"],
+  cheer:["Дзинь! Мозг получил рыбку 🐟","Красава. Кот доволен.","Ещё одно — и ты легенда.","Сделано. Без драм.","Минимум — тоже максимум сегодня."],
+  reward:"Дело"
 }};
 /* the phrases as Рація shows them (Ukrainian) — what actually travels is the id */
 var RP=["Посуд помито ✅","Сміття винесено ✅","Прання запущено 🧺","Ліжко застелено 🛏","Квіти полито 🪴","Прибрано 🧹","Продукти куплено 🛒","Вчуся, не відволікай 📚","Справу зроблено ✅","Візьму це на себе","Дякую, що зробив 💛","Допоможеш зі справами?"];
@@ -191,7 +222,7 @@ function render(){
     li.appendChild(d);});
   var pr=$("presets");pr.innerHTML="";PRE.forEach(function(p){var b=document.createElement("button");b.textContent=p.e+" "+X.pre[p.k];b.onclick=function(){addChore({k:p.k});};pr.appendChild(b);});
   seg("rep",X.rep,"rep");seg("size",X.size,"sz");
-  $("langs").innerHTML="";["uk","en","nl","de","pl"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}render();};$("langs").appendChild(b);});
+  $("langs").innerHTML="";["uk","en","nl","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}render();};$("langs").appendChild(b);});
   remPaint();
 }
 var form={rep:0,sz:1};

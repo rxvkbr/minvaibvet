@@ -81,6 +81,21 @@ pl:{
   copied:"Skopiowano",
   oNote:"Zamówienie otworzy się na GitHubie. Andrijko obejrzy scenę i jeśli powie „tak”, laptop ją narysuje, a ona pojawi się tutaj. Żadnych zdjęć, twarzy ani prawdziwych ludzi: tylko kule, pudełka, szkło, metal i światło.",
   presets:["🧪 Laboratorium","🌅 Zachód nad morzem","🇺🇦 Niebiesko-żółta","🐈 Koci pokój"]
+},
+ru:{
+  ttl:"🎬 Сцены Проминя",
+  lead:"Проминь — наш маленький трассировщик лучей. Сцены рисуются не на чужих серверах, а на ноутбуке редакции: каждый шар света считается честно.",
+  gT:"Это Pro-зал",
+  gS:"Сцены Проминя открываются с ветеранской Pro-подпиской в «Тестовом полёте» (за котобаксы, настоящих денег не нужно).",
+  gGo:"✈️ К Тестовому полёту",
+  empty:"Галерея пока пуста: первые сцены уже рендерятся на ноутбуке редакции.",
+  oT:"Заказать свою сцену",
+  oName:"Название сцены",
+  oSend:"Отправить заказ ↗",
+  oCopy:"Скопировать сцену",
+  copied:"Скопировано",
+  oNote:"Заказ откроется на GitHub. Андрийко посмотрит сцену, и если скажет «да», ноутбук нарисует её, и она появится здесь. Никаких фото, лиц или настоящих людей: только шары, коробки, стекло, металл и свет.",
+  presets:["🧪 Лаборатория","🌅 Закат над морем","🇺🇦 Сине-жёлтая","🐈 Кошачья комната"]
 }};
 var PRE=[
 "size 1200 720\nsamples 64\nbounces 8\ncamera  0 1.6 -6   0 0.7 0   40\nsky     0.02 0.02 0.04   0.05 0.04 0.06\nmaterial floor  diffuse 0.55 0.5 0.45\nmaterial gold   metal   0.95 0.75 0.35  0.05\nmaterial glass  glass   1 1 1  1.5\nmaterial lamp   light   1.0 0.6 0.3  8\nplane   0  floor\nsphere -1.2 0.8 0.5  0.8  gold\nsphere  0.6 0.7 -0.4 0.7  glass\nsphere  0 3 -1  0.5  lamp",
@@ -92,7 +107,7 @@ function T(k){return TX[LN][k];}
 function isPro(){try{return localStorage.getItem("polit-vet")==="1";}catch(e){return false;}}
 var list=[];
 function paint(){document.documentElement.lang=LN;$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});
   var pro=isPro();$("gate").hidden=pro;$("order").hidden=!pro;$("gT").textContent=T("gT");$("gS").textContent=T("gS");$("gGo").textContent=T("gGo");
   var G=$("gal");G.innerHTML="";
   if(!list.length){var e=document.createElement("div");e.className="empty";e.textContent=T("empty");G.appendChild(e);}

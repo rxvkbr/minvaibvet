@@ -114,6 +114,16 @@
   function device(){var d=ls("koto-dev");
     if(!/^[a-z0-9]{8}$/.test(d||"")){d="";while(d.length<8)d+=Math.random().toString(36).slice(2);d=d.slice(0,8);try{localStorage.setItem("koto-dev",d);}catch(e){}}return d;}
 
+  /* ---- every press of a button, a tile or a link, on whatever page: a finger's, not a script's ---- */
+  var pend=0,ft=0;
+  function flush(){clearTimeout(ft);ft=0;if(pend){var n=pend;pend=0;bump("btn",n);}}
+  try{
+    document.addEventListener("click",function(e){var t=e.target;if(e.isTrusted===false||!t||!t.closest)return;
+      if(t.closest('button,a[href],summary,[role="button"],input[type="button"],input[type="submit"]')){pend++;if(!ft)ft=setTimeout(flush,400);}},true);
+    window.addEventListener("pagehide",flush);
+    document.addEventListener("visibilitychange",function(){if(document.hidden)flush();});
+  }catch(e){}
+
   /* the first visit after the counters appeared: what was earned before is noted without fanfare */
   try{var s0=load();if(!s0.seeded){check(s0,true);s0.seeded=1;save(s0);}}catch(e){}
   try{window.addEventListener("storage",function(e){if(!e.key||e.key===LS)emit();});}catch(e){}

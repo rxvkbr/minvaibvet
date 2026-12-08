@@ -2346,3 +2346,50 @@ test('парування: обидва сервери мовчать — так 
   expect(await A.evaluate(() => VV_KOTOSYNC.status().online)).toBe(false);
   await ctxA.close(); await ctxB.close();
 });
+
+/* ---------- Рація: прийом у фоні, кнопкою у верхній панелі ---------- */
+test('Рація: кнопка у верхній панелі вмикає прийом у фоні, пам\'ятає вибір і вимикає його', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await standInBroker([page]);
+  await page.goto('/index.html?app');
+  const b = page.locator('.abar .arac');
+  await expect(b).toBeVisible(); await expect(b).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#racia-bg')).toHaveCount(0);                                   // off until asked: nothing is loaded, nobody is dialled
+  await b.click();
+  await expect(b).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#racia-bg')).toHaveCount(1);
+  const fr = page.frame({ url: /racia\.html#bg$/ });
+  await expect.poll(() => fr.evaluate(() => document.getElementById('net').classList.contains('on'))).toBe(true);   // the walkie-talkie itself, on the air, out of sight
+  await expect(page.locator('#racia-bg')).toBeHidden();
+  await page.reload();
+  await expect(b).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('#racia-bg')).toHaveCount(1);
+  await b.click();
+  await expect(b).toHaveAttribute('aria-pressed', 'false'); await expect(page.locator('#racia-bg')).toHaveCount(0);
+  expect(errs).toEqual([]);
+});
+
+test('Рація: нове повідомлення у фоні ставить цифру на кнопку, і тоді кнопка веде в Рацію', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await standInBroker([page]);
+  await page.goto('/index.html?app');
+  const b = page.locator('.abar .arac'), n = b.locator('i');
+  await b.click();
+  await expect(n).toBeHidden();
+  const fr = page.frame({ url: /racia\.html#bg$/ });
+  await fr.evaluate(() => localStorage.setItem('vv-racia-unread', JSON.stringify({ ABCD: 2 })));   // what the walkie-talkie writes when a friend calls
+  await expect(n).toBeVisible(); await expect(n).toHaveText('2');
+  await b.click();
+  await expect(page).toHaveURL(/racia\.html$/);                                               // someone is calling: the button answers instead of switching off
+  await page.goBack();
+  await expect(page.locator('.abar .arac')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Рація у фоні мовчить сама: дзенькає й стукає головна сторінка, а не схована', async ({ page }) => {
+  await standInBroker([page]);
+  const taps = () => page.evaluate(() => { let n = 0; try { navigator.vibrate = () => { n++; return true; }; } catch (e) {} if (window.VV_TAPTIC) VV_TAPTIC('message'); return [window.VV_RACIA_BG, n]; });
+  await page.goto('/racia.html');
+  expect((await taps())[0]).toBe(false);                                                      // opened as a page, it is its own master
+  await page.goto('/racia.html#bg'); await page.reload();
+  expect(await taps()).toEqual([true, 0]);
+});

@@ -41,6 +41,7 @@ How the engines work:
 ## How it is built
 
 - **No framework and no build step** for the site: hand-written HTML, CSS and JavaScript, served as static files.
+- **One generated file:** `vendor/svitla-tema.css`, the light half of the two light colour themes. The front page was drawn dark, so `node tools/svitla-tema.js` reads its styles in a browser and writes their light counterparts. Run it after changing styles in `index.html`; a test fails when the file is stale.
 - **Tests:** more than 70 Playwright tests cover the radio, the engines' musical rules, layouts on phone, tablet and desktop, translations and the apps' shell.
 - **Languages:** Ukrainian, English, Dutch, Polish, Arabic (right-to-left), Chinese and Russian.
 - **Mobile:** Capacitor shells for iOS and Android; a GitHub Actions workflow builds a content bundle on every push, and installed apps pick it up over the air.

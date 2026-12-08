@@ -2157,7 +2157,8 @@ test('Некро-день: на широкому екрані теж нема т
   expect(lumOf(radio.ivory)).toBeGreaterThan(.6); expect(lumOf(radio.ink)).toBeLessThan(.02);
 });
 
-test('світла тема: файл vendor/svitla-tema.css відповідає стилям головної', async ({ page, baseURL }) => {
+test('світла тема: файл vendor/svitla-tema.css відповідає стилям головної', async ({ page, baseURL, browserName }) => {
+  test.skip(browserName !== 'chromium', 'аркуш будується в Chromium: інші рушії записують ті самі правила іншими словами');
   const { generate, OUT } = require('../tools/svitla-tema.js');
   const fresh = await generate(page, baseURL);
   expect(fresh.length).toBeGreaterThan(20000);

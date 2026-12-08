@@ -2006,3 +2006,14 @@ test('Досягнення: є в бічному меню широкого са�
   await page.goto('/index.html');
   await expect(page.locator('.desknav a[href="dosiahnennia.html"]')).toHaveCount(1);
 });
+
+test('застосунок: кожна сторінка, яку відкриває плитка «Ще», потрапляє у вебзбірку для телефона й планшета', async ({ page }) => {
+  const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'app', 'scripts', 'web.js'), 'utf8');
+  const list = src.match(/if \(\/\^\((.+?)\)\\\.html\$\/\.test\(f\)\)/);                       // the pages app/scripts/web.js copies by name
+  expect(list, 'the page list in app/scripts/web.js').not.toBeNull();
+  const rule = new RegExp('^(' + list[1] + ')\\.html$'), single = [...src.matchAll(/path\.join\(site, "([\w-]+\.html)"\)/g)].map(m => m[1]);
+  await page.goto('/index.html?app');
+  const pages = await page.evaluate(() => window.VV_TILES.filter(x => x.kind === 'page').map(x => x.go + '.html'));
+  expect(pages.length).toBeGreaterThan(25);
+  expect(pages.filter(f => !rule.test(f) && !single.includes(f))).toEqual([]);                  // a tile whose page is not in the bundle opens nothing in the app
+});

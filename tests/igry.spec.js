@@ -1472,3 +1472,95 @@ test('вертикальні екрани: на малому телефоні н
     expect(r[0], pg).toBeGreaterThanOrEqual(r[1] - 2);
   }
 });
+
+/* «Ще»: 46 tiles used to be six phone screens of scrolling */
+const moreOpen = async (page, w, h) => {
+  await page.addInitScript(() => { try { localStorage.setItem('vv-welcome', '1'); } catch (e) {} });
+  await page.setViewportSize({ width: w, height: h });
+  await page.goto('/index.html?app');
+  await page.evaluate(() => { location.hash = 'more'; });
+  await expect(page.locator('html')).toHaveAttribute('data-scr', 'more');
+};
+const moreState = page => page.evaluate(() => {
+  const g = document.querySelector('.mgrid'), tiles = [...g.querySelectorAll('.mtile[data-go]:not(.ui-hide)')], shown = tiles.filter(x => x.offsetParent);   // .ui-hide: private tiles stay hidden until switched on in «Конструктор»
+  return { dense: g.classList.contains('dense'), cols: getComputedStyle(g).gridTemplateColumns.split(' ').length, all: tiles.length, shown: shown.map(x => x.dataset.go),
+    h: Math.round(g.getBoundingClientRect().height), vh: innerHeight, captions: shown.filter(x => x.querySelector('small').offsetParent).length,
+    cut: shown.filter(x => [...x.querySelectorAll('b,small')].some(y => y.offsetParent && y.scrollWidth > y.clientWidth + 1)).map(x => x.dataset.go),
+    heads: [...g.querySelectorAll('.mgh')].filter(x => x.offsetParent).map(x => x.textContent.trim()),
+    chips: [...document.querySelectorAll('.mcats button')].map(b => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')) };
+});
+
+test('Ще: «Усе» is a dense grid, about two phone screens instead of six, and every tile is still there', async ({ page }) => {
+  await moreOpen(page, 390, 844);
+  const r = await moreState(page);
+  expect(r.chips).toEqual(['Усе*', 'Ефір', 'Ігри', 'Читати', 'Користь', 'Пульт']);
+  expect(r.dense).toBe(true);
+  expect(r.cols).toBe(3);
+  expect(r.all).toBeGreaterThanOrEqual(44);
+  expect(r.shown.length).toBe(r.all);                              // nothing is hidden in «Усе»
+  expect(r.captions).toBe(0);                                      // only the icon and the name
+  expect(r.heads).toEqual(['Ефір', 'Ігри', 'Читати', 'Користь', 'Пульт']);
+  expect(r.cut).toEqual([]);
+  expect(r.h).toBeLessThanOrEqual(Math.round(r.vh * 2.5));         // was 6.2 screens
+  expect(await page.evaluate(() => window.VV_TILES.filter(x => !x.g).map(x => x.go))).toEqual([]);   // every tile belongs to a section
+});
+
+test('Ще: on an iPad held upright the whole menu fits one screen', async ({ page }) => {
+  await moreOpen(page, 820, 1180);
+  const r = await moreState(page);
+  expect(r.cols).toBe(6);
+  expect(r.shown.length).toBe(r.all);
+  expect(r.cut).toEqual([]);
+  expect(r.h).toBeLessThanOrEqual(r.vh);                           // was 3.6 screens
+});
+
+test('Ще: a section chip leaves only its own tiles, big and with their captions; «Усе» brings everything back', async ({ page }) => {
+  await moreOpen(page, 390, 844);
+  await page.locator('.mcats button', { hasText: 'Ігри' }).click();
+  let r = await moreState(page);
+  expect(r.chips).toContain('Ігри*');
+  expect(r.dense).toBe(false);
+  expect(r.cols).toBe(2);
+  expect(r.shown.sort()).toEqual(['fotored', 'korabel', 'legion', 'polit', 'secret', 'shkola', 'sova', 'zahubyvsia']);
+  expect(r.captions).toBe(r.shown.length);                         // the jokes live here
+  expect(r.heads).toEqual([]);
+  await expect(page.locator('.mtile[data-go="korabel"] small')).toHaveText("будуємо з Девідом з нуля · 3D · вареники");
+  await page.locator('.mcats button', { hasText: 'Пульт' }).click();
+  r = await moreState(page);
+  expect(r.shown.sort()).toEqual(['haptics', 'island', 'mono', 'nalashtuvannia', 'uisound', 'welcome']);
+  await page.locator('.mcats button', { hasText: 'Усе' }).click();
+  r = await moreState(page);
+  expect(r.dense).toBe(true);
+  expect(r.shown.length).toBe(r.all);
+});
+
+test('Ще: what was opened last comes first as «Нещодавні»; switches are not listed there', async ({ page }) => {
+  await moreOpen(page, 390, 844);
+  await expect(page.locator('.mgrid .mrec')).toHaveCount(0);       // nothing opened yet: no empty row
+  for (const go of ['prognoz', 'hastrotur', 'muzyka', 'liniia']) {
+    await page.locator('.mtile[data-go="' + go + '"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-scr', go);
+    await page.evaluate(() => { location.hash = 'more'; });
+    await expect(page.locator('html')).toHaveAttribute('data-scr', 'more');
+  }
+  await page.locator('.mtile[data-go="mono"]').click();            // a switch, not a place
+  await page.locator('.mtile[data-go="mono"]').click();
+  const rec = () => page.evaluate(() => [...document.querySelectorAll('.mgrid .mrec')].filter(x => x.offsetParent).map(x => x.dataset.rec));
+  expect(await rec()).toEqual(['liniia', 'muzyka', 'hastrotur']);  // the newest first, one row of three on a phone
+  expect(await page.evaluate(() => document.querySelector('.mgrid').firstElementChild.textContent.trim())).toBe('Нещодавні');
+  await page.locator('.mrec[data-rec="hastrotur"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-scr', 'hastrotur');
+  await page.reload();
+  await page.evaluate(() => { location.hash = 'more'; });
+  expect(await rec()).toEqual(['hastrotur', 'liniia', 'muzyka']);  // remembered on the device
+  await page.locator('.mcats button', { hasText: 'Ігри' }).click();
+  expect(await rec()).toEqual([]);                                 // a section shows only its own
+});
+
+test('Ще: the section chips speak the chosen language', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'de'); } catch (e) {} });
+  await moreOpen(page, 390, 844);
+  const r = await moreState(page);
+  expect(r.chips).toEqual(['Alles*', 'Sendung', 'Spiele', 'Lesen', 'Nützlich', 'Pult']);
+  expect(r.cut).toEqual([]);
+});

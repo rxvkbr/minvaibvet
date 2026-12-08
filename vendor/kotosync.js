@@ -105,7 +105,9 @@
     if(!ok()||!st.s||cl)return;
     readyP=new Promise(function(res){readyGo=res;});setTimeout(settle,6000);
     derive(st.s).then(function(k){
-      try{cl=mqtt.connect(BROKER,{protocolVersion:5,clientId:"ksync_"+K.device()+"_"+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,reconnectPeriod:5000,connectTimeout:8000});}catch(e){cl=null;settle();return;}
+      /* two roads when the page has them (vendor/dvi-dorohy.js): a network that closes port 8084 still lets the second one through */
+      var dial=window.VV_DIAL||function(o){return mqtt.connect(BROKER,o);};
+      try{cl=dial({protocolVersion:5,clientId:"ksync_"+K.device()+"_"+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,reconnectPeriod:5000,connectTimeout:8000});}catch(e){cl=null;settle();return;}
       cl.on("connect",function(){online=true;emit();
         cl.subscribe(TP+k.room+"/+",function(){subscribed=Date.now();push(true);
           (function wait(){if(Date.now()-subscribed>1200&&!pending)settle();else setTimeout(wait,150);})();});});   /* the others' snapshots arrive right after subscribing */

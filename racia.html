@@ -150,7 +150,7 @@ button{cursor:pointer;background:none;border:0}
     <div class="pad" id="pad" hidden><div class="cats" id="cats"></div><div class="ph" id="ph"></div></div>
   </main>
 </div>
-<script src="vendor/mqtt-5.16.1.min.js"></script>
+<script src="vendor/mqtt-5.16.1.min.js"></script><script src="vendor/dvi-dorohy.js"></script>
 <script>
 (function(){
 "use strict";
@@ -265,7 +265,8 @@ var SP="vaibvet/racia/v1s/";
 function setNet(on,t){$("net").classList.toggle("on",on);$("netl").textContent=T(t);}
 function connect(){
   if(!window.mqtt){setNet(false,"off");return;}
-  try{cl=mqtt.connect(BROKER,{protocolVersion:5,clientId:"racia_"+me.code+"_"+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:8000});}catch(e){setNet(false,"off");return;}
+  var dial=window.VV_DIAL||function(o){return mqtt.connect(BROKER,o);};   /* two roads: see vendor/dvi-dorohy.js */
+  try{cl=dial({protocolVersion:5,clientId:"racia_"+me.code+"_"+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:8000});}catch(e){setNet(false,"off");return;}
   cl.on("connect",function(){setNet(true,"on");subs={};cl.subscribe(TP+me.code+"/+");cl.subscribe(SP+me.code+"/+");sub();pubStatus();});
   cl.on("reconnect",function(){setNet(false,"re");});
   cl.on("offline",function(){setNet(false,"off");});

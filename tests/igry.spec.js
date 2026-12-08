@@ -2797,3 +2797,39 @@ test('Безкінечний діджей: нові станції, еквала
   expect(new Set(Object.values(own)).size).toBe(6);                                  // each language has its own words for the switches
   expect(errs).toEqual([]);
 });
+
+/* ---------- Рядок, що біжить: більше фраз, і «вайбкет» із «вайбкотом» не поруч ---------- */
+test('рядок, що біжить: шістнадцять фраз, «вайбкет» і «вайбкіт» стоять по різні боки кола, і біжить він не швидше, ніж досі', async ({ page }) => {
+  const errs = watch(page);
+  await lang(page, 'uk'); await page.goto('/index.html');
+  const r = await page.evaluate(() => { const box = document.querySelector('.marq > div'), sp = [...box.querySelectorAll('span')].map(s => s.textContent.trim()), half = sp.length / 2;
+    return { n: sp.length, seam: sp.slice(0, half).join('|') === sp.slice(half).join('|'), one: sp.slice(0, half), birds: box.querySelectorAll('svg').length, speed: box.scrollWidth / 2 / parseFloat(getComputedStyle(box).animationDuration) }; });
+  expect(r.n).toBe(32); expect(r.birds).toBe(32);
+  expect(r.seam, 'друга половина повторює першу: шов кола не видно').toBe(true);
+  expect(new Set(r.one).size).toBe(16);
+  const at = w => r.one.findIndex(t => t.startsWith(w)), around = (a, b) => { const d = Math.abs(a - b); return Math.min(d, 16 - d); };   // how many phrases apart, going round the loop
+  const ket = at('вайбкет '), kit = at('вайбкіт '), min = at('мінвайбкет ');
+  expect([ket, kit, min].every(i => i >= 0)).toBe(true);
+  expect(around(ket, kit), 'назва станції й девіз із котом').toBe(8);                 // a loop of sixteen allows no more
+  expect(around(min, ket)).toBeGreaterThanOrEqual(4); expect(around(min, kit)).toBeGreaterThanOrEqual(4);
+  for (const t of ['кава три в одному', 'вікно №4', 'кіт ліг на рапорт', 'відпустка обіцяна законом', 'новини тільки хороші', 'шикування скасовано', 'мівіна є', 'трактор мовчить']) expect(r.one.some(x => x.startsWith(t)), t).toBe(true);
+  expect(r.speed, 'пікселів за секунду: було 77').toBeGreaterThan(70); expect(r.speed).toBeLessThan(80);
+  expect(errs).toEqual([]);
+});
+
+test('рядок, що біжить: кожна з шістнадцяти фраз перекладена всіма мовами головної', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('/index.html');
+  const read = () => page.evaluate(() => { const sp = [...document.querySelectorAll('.marq > div span')].map(s => s.textContent.trim()); return sp.slice(0, sp.length / 2); });
+  const speak = async l => { await page.evaluate(x => { localStorage.setItem('lang', x); }, l); await page.reload(); };   // not an init script: that one would put its language back on every reload
+  await speak('uk');
+  const uk = await read(); expect(uk.length).toBe(16); expect(uk[0]).toBe('вайбкет літо, осінь, зима і ще раз зима');
+  for (const l of ['en', 'nl', 'pl', 'ar', 'zh', 'ru', 'de']) {
+    await speak(l);
+    await expect.poll(async () => (await read())[0], { message: l }).not.toBe(uk[0]);
+    const got = await read(); expect(got.length, l).toBe(16);
+    expect(got.filter((t, i) => t === uk[i]), l + ': лишились українською').toEqual([]);
+    if (l !== 'ru') expect(got.filter(t => /[а-яіїєґ]/i.test(t)), l).toEqual([]);
+    else expect(got.filter(t => /[іїєґ]/i.test(t)), l).toEqual([]);
+  }
+});

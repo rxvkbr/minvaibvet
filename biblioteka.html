@@ -10,15 +10,15 @@
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "PT Serif",Georgia,serif}
 body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}.top a{color:var(--tx);text-decoration:none;border:1px solid #ffffff22;border-radius:999px;padding:6px 11px;font:13px "PT Mono",monospace}
-.top .k{margin-left:auto;white-space:nowrap;font:700 13px "PT Mono",monospace;color:var(--gold)}
+.top .k{margin-inline-start:auto;white-space:nowrap;font:700 13px "PT Mono",monospace;color:var(--gold)}
 h1{font:700 30px/1.1 Georgia,serif;margin:6px 0 4px}.sub{color:var(--dim);margin:0 0 12px}
 .tabs,.flt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .tabs button,.flt button{border:1px solid #ffffff26;background:var(--card);color:var(--tx);border-radius:999px;padding:7px 13px;font:13px "PT Mono",monospace;cursor:pointer}
 .tabs button[aria-pressed=true],.flt button[aria-pressed=true]{background:var(--gold);color:#1a1208;border-color:var(--gold)}
-.line{position:relative;margin-top:14px;padding-left:22px}.line::before{content:"";position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:linear-gradient(var(--gold),#ffffff22)}
+.line{position:relative;margin-top:14px;padding-inline-start:22px}.line::before{content:"";position:absolute;inset-inline-start:7px;top:4px;bottom:4px;width:2px;background:linear-gradient(var(--gold),#ffffff22)}
 .era{font:700 12px "PT Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:18px 0 6px}
 .it{position:relative;background:var(--card);border:1px solid #ffffff14;border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
-.it::before{content:"";position:absolute;left:-20px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--dot,#fff);box-shadow:0 0 0 3px var(--bg)}
+.it::before{content:"";position:absolute;inset-inline-start:-20px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--dot,#fff);box-shadow:0 0 0 3px var(--bg)}
 .it .y{font:13px "PT Mono",monospace;color:var(--dim)}.it b{display:block;font-size:17px}.it .w{color:var(--dim);font-size:14px}
 .it .more{display:none;margin-top:8px}.it.open .more{display:block}.it.seen b::after{content:" ✓";color:var(--gold);font-size:13px}
 .it .more p{margin:0 0 8px}.it .btns{display:flex;gap:8px;flex-wrap:wrap}.it .btns a,.it .btns button{font:13px "PT Mono",monospace;border:1px solid #ffffff2a;background:var(--card2);color:var(--tx);border-radius:999px;padding:6px 11px;text-decoration:none;cursor:pointer}
@@ -191,6 +191,90 @@ ru:{
   new:"+1 🐾 за новое знание",
   eras:[[-9999,"Древность"],[500,"Средневековье"],[1450,"Возрождение"],[1600,"Барокко"],[1750,"Классицизм"],[1820,"XIX век"],[1900,"XX век"],[2000,"XXI век"]],
   k:"открыто {n} из {t}"
+},
+nl:{
+  cards:"🃏 Schrijfsters",
+  cOpen:"Openen voor 3 🐾",
+  cRead:"Gelezen ✓ +1 🐾",
+  cReadDone:"gelezen ✓",
+  cGift:"🎁 Cadeau doen aan een vriend",
+  cSrc:"🔎 Bron",
+  cNo:"Te weinig kattenbucks: verdien ze bij Klusjes of op de Fotoredactie.",
+  cOpened:"Kaart geopend!",
+  cAsk:"Portemonneecode van je vriend (6 tekens uit zijn Kattenbank):",
+  cSent:"Kaart cadeau gedaan! Je vriend krijgt hem zodra hij de app opent.",
+  cBad:"Niet gelukt: controleer de code en het saldo.",
+  cEmpty:"Het kaartspel wordt nog samengesteld. De redactie bereidt de eerste schrijfsterskaarten voor; na controle verschijnen ze hier.",
+  h1:"Bibliotheek van de menselijke cultuur",
+  sub:"Van het oudste tot het nieuwste. We zijn begonnen met muziek en literatuur: Oekraïens, wereld en Russisch. Nieuw werk geopend — +1 🐾.",
+  music:"🎵 Muziek",
+  lit:"📚 Literatuur",
+  all:"alles",
+  ua:"🇺🇦 Oekraïens",
+  world:"🌍 wereld",
+  ru:"Russisch",
+  listen:"🔎 Luisteren / lezen",
+  motif:"▶ Motief",
+  note:"De beschrijvingen zijn van ons, kort en in eigen woorden. Opnames of teksten staan hier niet: tik op ‘luisteren / lezen’. De motieven van ‘Sjtsjedryk’ en de ‘Ode an die Freude’ speelt een synthesizer; die melodieën zijn allang publiek domein.",
+  new:"+1 🐾 voor nieuwe kennis",
+  eras:[[-9999,"Oudheid"],[500,"Middeleeuwen"],[1450,"Renaissance"],[1600,"Barok"],[1750,"Classicisme"],[1820,"19e eeuw"],[1900,"20e eeuw"],[2000,"21e eeuw"]],
+  k:"{n} van {t} geopend"
+},
+ar:{
+  cards:"🃏 الكاتبات",
+  cOpen:"افتح مقابل 3 🐾",
+  cRead:"قرأتُها ✓ +1 🐾",
+  cReadDone:"قُرئت ✓",
+  cGift:"🎁 أهدِها لصديق",
+  cSrc:"🔎 المصدر",
+  cNo:"دولارات القطط لا تكفي: اكسبها في المهام أو في قسم الصور.",
+  cOpened:"فُتحت البطاقة!",
+  cAsk:"رمز محفظة صديقك (6 رموز من بنك القطط عنده):",
+  cSent:"أُهديت البطاقة! سيحصل عليها صديقك حالما يفتح التطبيق.",
+  cBad:"لم ينجح: تحقق من الرمز والرصيد.",
+  cEmpty:"المجموعة قيد الإعداد. هيئة التحرير تجهّز أولى بطاقات الكاتبات، وستظهر هنا بعد التدقيق.",
+  h1:"مكتبة الثقافة الإنسانية",
+  sub:"من الأقدم إلى الأحدث. بدأنا بالموسيقى والأدب: الأوكراني والعالمي والروسي. فتحتَ عملًا جديدًا — +1 🐾.",
+  music:"🎵 الموسيقى",
+  lit:"📚 الأدب",
+  all:"الكل",
+  ua:"🇺🇦 الأوكرانية",
+  world:"🌍 العالمية",
+  ru:"الروسية",
+  listen:"🔎 استمع / اقرأ",
+  motif:"▶ اللحن",
+  note:"الأوصاف من عندنا، قصيرة وبكلماتنا. لا تسجيلات ولا نصوص هنا: اضغط «استمع / اقرأ». لحنا «شيدريك» و«نشيد الفرح» يعزفهما مُركِّب صوتي، وهذان اللحنان في الملك العام منذ زمن.",
+  new:"+1 🐾 لمعرفة جديدة",
+  eras:[[-9999,"العصور القديمة"],[500,"العصور الوسطى"],[1450,"عصر النهضة"],[1600,"الباروك"],[1750,"الكلاسيكية"],[1820,"القرن 19"],[1900,"القرن 20"],[2000,"القرن 21"]],
+  k:"فُتح {n} من {t}"
+},
+zh:{
+  cards:"🃏 女作家",
+  cOpen:"花 3 🐾 打开",
+  cRead:"读过了 ✓ +1 🐾",
+  cReadDone:"已读 ✓",
+  cGift:"🎁 送给朋友",
+  cSrc:"🔎 出处",
+  cNo:"猫币不够：去做家务或到图片编辑部挣一些。",
+  cOpened:"卡片已打开！",
+  cAsk:"朋友的钱包代码（他猫猫银行里的 6 位字符）：",
+  cSent:"卡片已送出！朋友一打开应用就能收到。",
+  cBad:"没成功：检查一下代码和余额。",
+  cEmpty:"这副牌还在凑。编辑部正在准备第一批女作家卡片，核对之后就会出现在这里。",
+  h1:"人类文化图书馆",
+  sub:"从最古老的到最新的。我们从音乐和文学开始：乌克兰的、世界的和俄罗斯的。打开一部新作品 — +1 🐾。",
+  music:"🎵 音乐",
+  lit:"📚 文学",
+  all:"全部",
+  ua:"🇺🇦 乌克兰",
+  world:"🌍 世界",
+  ru:"俄罗斯",
+  listen:"🔎 去听 / 去读",
+  motif:"▶ 动机",
+  note:"介绍是我们自己写的，简短，用自己的话。这里没有录音，也没有原文：点「去听 / 去读」。《谢德里克》和《欢乐颂》的动机由合成器演奏，这些旋律早已进入公有领域。",
+  new:"+1 🐾 奖励新知识",
+  eras:[[-9999,"古代"],[500,"中世纪"],[1450,"文艺复兴"],[1600,"巴洛克"],[1750,"古典主义"],[1820,"19 世纪"],[1900,"20 世纪"],[2000,"21 世纪"]],
+  k:"已打开 {n} / {t}"
 }};
 /* German titles and descriptions of the works, keyed by sort year and Ukrainian title; a work missing here shows in English */
 var DE={
@@ -384,8 +468,198 @@ var RU={
   "1979:«Маруся Чурай»":["«Маруся Чурай»","Роман в стихах о легендарной песеннице из Полтавы, авторе «Ой не ходи, Грицю»."],
   "2017:«Інтернат»":["«Интернат»","Учитель идёт через войну на Донбассе забрать племянника из интерната. Три дня, которые не забываются."]
 };
+/* Dutch, Arabic and Chinese titles and descriptions of the works, keyed the same way */
+var NL={
+  "100:Епітафія Сейкіла":["Seikilos-epitaaf","Het oudste volledig bewaarde muziekstuk met notatie: een liedje op een grafsteen. ‘Zolang je leeft, straal, treur niet.’"],
+  "1000:Знаменний спів":["Znamenny-zang","Eenstemmige kerkzang, genoteerd met speciale tekens, ‘haken’. Hier begint het muziekschrift van onze streken."],
+  "1151:«Ordo Virtutum»":["Ordo Virtutum","Een muziekdrama van een non en componiste: de deugden strijden om de ziel. Een van de eerste bekende vrouwelijke componisten uit de geschiedenis."],
+  "1198:«Viderunt omnes»":["Viderunt omnes","Vierstemmigheid die je de adem beneemt: de kathedraal klinkt voor het eerst als een gebouw van klank met vele verdiepingen."],
+  "1365:«Меса Богоматері»":["Messe de Nostre Dame","De eerste mis die één auteur in haar geheel schreef. De middeleeuwen leren denken in een grote vorm."],
+  "1567:«Меса папи Марцелла»":["Missa Papae Marcelli","Doorzichtige meerstemmigheid waarin je elk woord verstaat. Volgens de legende heeft deze mis de kerkelijke polyfonie ‘gered’."],
+  "1607:«Орфей»":["L'Orfeo","Een van de eerste opera's die nog altijd wordt opgevoerd. Een zanger daalt af naar de onderwereld om zijn geliefde."],
+  "1675:«Граматика музикійська»":["Muzikale grammatica","Een Oekraïense componist schreef een leerboek compositie voor de meerstemmige partes-zang. Uit deze tekst leerde heel Oost-Europa muziek."],
+  "1721:Бранденбурзькі концерти":["Brandenburgse concerten","Zes concerten waarin elk instrument iets te zeggen heeft. Bach is het fundament waarop al het graniet rust."],
+  "1725:«Пори року»":["De vier jaargetijden","Vier vioolconcerten waarin je onweer, de slaap van een herder en glijden over het ijs hoort."],
+  "1775:«Не отвержи мене во время старості»":["Verwerp mij niet in de tijd van de ouderdom","Een koorconcert van een Oekraïner die tegelijk met Mozart werd toegelaten tot de Filharmonische Academie van Bologna."],
+  "1788:Симфонія № 40":["Symfonie nr. 40","Onrustig en licht tegelijk: het beroemdste g-klein uit de muziek."],
+  "1790:Хорові концерти":["Koorconcerten","Meer dan 35 koorconcerten van een Oekraïner uit Hloechiv. Ze noemden hem de ‘Oekraïense Orpheus’."],
+  "1795:Хорові концерти":["Koorconcerten","Een Kyivse componist in wiens muziek de barok het Oekraïense lied ontmoet."],
+  "1824:Симфонія № 9 («Ода до радості»)":["Symfonie nr. 9 (‘Ode an die Freude’)","Een dove componist schreef vreugde voor de hele mensheid. Nu is het de hymne van de Europese Unie."],
+  "1863:«Запорожець за Дунаєм»":["Zaporozjer voorbij de Donau","De eerste Oekraïense opera die nog altijd op het toneel staat. Een komedie over kozakken en heimwee."],
+  "1865:«Ще не вмерла Україна»":["Oekraïne is nog niet vergaan","Muziek van een priester-componist op een gedicht van een etnograaf. Nu is het het volkslied van Oekraïne."],
+  "1877:«Лебедине озеро»":["Het Zwanenmeer","Een ballet over een betoverde zwaanprinses. Tsjaikovski logeerde vaak in Kamjanka, in de regio Tsjerkasy."],
+  "1890:«Тарас Бульба»":["Taras Boelba","Een opera van de vader van de Oekraïense klassieke muziek, die bewust weigerde in een andere taal dan het Oekraïens te schrijven."],
+  "1905:«Море»":["La Mer","Drie symfonische schetsen waarin het orkest golven, wind en licht wordt."],
+  "1913:«Весна священна»":["Le Sacre du printemps","Bij de première brak er in de zaal een schandaal uit. Het ritme dat de twintigste eeuw veranderde. Een deel werd geschreven in Oestyloeh in Wolynië."],
+  "1916:«Щедрик»":["Sjtsjedryk (Carol of the Bells)","Vier noten die de wereld rondgingen. Sinds de tournee van het koor van Kosjyts in 1922 kent de wereld ze als ‘Carol of the Bells’."],
+  "1919:Симфонія № 1":["Symfonie nr. 1","De eerste grote symfonie van het Oekraïense modernisme. Later werd zijn muziek verboden wegens ‘formalisme’."],
+  "1970:«Червона рута»":["Tsjervona roeta","Het lied waarmee de Oekraïense popmuziek begon. Het hele land zong het."],
+  "1977:«Тихі пісні»":["Stille liederen","Een liedcyclus die bijna fluisterend wordt gespeeld en gezongen. Muziek die met je meeluistert."],
+  "2004:«Wild Dances»":["Wild Dances","De eerste overwinning van Oekraïne op het Songfestival: Hoetsoelse ritmes op het grote podium."],
+  "2016:«1944»":["1944","Een lied over de deportatie van de Krim-Tataren. De tweede overwinning van Oekraïne op het Songfestival."],
+  "2022:«Stefania»":["Stefania","Een lied over mama dat won tijdens de grote oorlog. Sopilka en rap samen."],
+  "-1800:«Епос про Гільгамеша»":["Het Gilgamesj-epos","Het oudste grote gedicht: een koning zoekt onsterfelijkheid en vindt vriendschap en de grenzen van de mens."],
+  "-750:«Іліада» й «Одіссея»":["Ilias en Odyssee","Oorlog en de weg naar huis. Iedereen die ooit is teruggekeerd, is een beetje Odysseus."],
+  "-441:«Антігона»":["Antigone","Een zus tegenover de koning: de wet van de staat of de wet van het geweten."],
+  "-19:«Енеїда»":["Aeneis","De Trojaan Aeneas zoekt een nieuw vaderland. Zeventien eeuwen later zal Kotljarevsky hem als kozak verkleden."],
+  "1113:«Повість минулих літ»":["Nestorkroniek","Een Kyivse kroniek: waar het land van de Roes vandaan kwam. Het belangrijkste boek over Kyiv als centrum."],
+  "1187:«Слово о полку Ігоревім»":["Het Igorlied","Een gedicht over de mislukte veldtocht van de vorst van Novhorod-Siversky en de klaagzang van Jaroslavna in Poetyvl."],
+  "1320:«Божественна комедія»":["De goddelijke komedie","Hel, Louteringsberg en Paradijs met Vergilius als gids. Hier komt ook onze eigen ‘Goddelijke komedie’ vandaan."],
+  "1353:«Декамерон»":["Decamerone","Tien mensen schuilen voor de pest en vertellen honderd verhalen. Lachen als medicijn."],
+  "1581:Острозька Біблія":["Bijbel van Ostroh","De eerste volledige gedrukte Bijbel in het Kerkslavisch. Ostroh was toen het Silicon Valley van het boek."],
+  "1601:«Гамлет»":["Hamlet","Een prins die te veel nadenkt. ‘Zijn of niet zijn’ is nog altijd een actuele vraag."],
+  "1605:«Дон Кіхот»":["Don Quichot","De eerste moderne roman: een ridder vecht tegen windmolens, omdat de wereld beter hoort te zijn."],
+  "1785:«Сад божественних пісень»":["De tuin der goddelijke liederen","Een rondtrekkende filosoof op wiens graf staat: ‘De wereld joeg op mij, maar ving mij niet.’"],
+  "1798:«Енеїда»":["Eneïda","De Trojanen van Vergilius werden kozakken. Het eerste boek in de nieuwe Oekraïense literaire taal."],
+  "1808:«Фауст» (ч. I)":["Faust (deel I)","Een geleerde sluit een pact met Mefistofeles omwille van kennis. De prijs blijkt menselijk."],
+  "1832:«Вечори на хуторі біля Диканьки»":["Avonden op een hoeve nabij Dikanka","Oekraïense avondfeesten, duivels en smeden. Gogol werd geboren in de regio Poltava en schreef er met liefde over."],
+  "1833:«Євгеній Онєгін»":["Jevgeni Onegin","Een roman in verzen over verveling, een brief en een liefde die te laat komt."],
+  "1840:«Кобзар»":["Kobzar","Het boek dat een heel volk een stem gaf. Sjevtsjenko was een voormalige lijfeigene, vrijgekocht door vrienden."],
+  "1857:«Пані Боварі»":["Madame Bovary","Dromen uit boeken tegenover het dagelijks leven in de provincie. Flaubert werd voor deze roman aangeklaagd, en hij won."],
+  "1866:«Злочин і кара»":["Misdaad en straf","Een student besluit dat hij meer mag dan anderen, en ontdekt dat dat niet zo is."],
+  "1869:«Війна і мир»":["Oorlog en vrede","Een reusachtige roman over de oorlog van 1812 en over hoe mensen leven tussen de veldslagen."],
+  "1880:«Хіба ревуть воли, як ясла повні?»":["Loeien de ossen als de kribbe vol is?","Een roman over hoe onrecht van een boer een rover maakt."],
+  "1904:«Вишневий сад»":["De kersentuin","De tuin wordt verkocht, en iedereen praat over iets anders. Tsjechov eiste dat het als komedie werd gespeeld."],
+  "1911:«Лісова пісня»":["Het boslied","Een feeëriek drama over een mavka uit het Wolynische woud. Geschreven in twaalf dagen."],
+  "1912:«Тіні забутих предків»":["Schaduwen van vergeten voorouders","Een Hoetsoelse Romeo en Julia tussen bergen, molfars en trembita's."],
+  "1922:«Улісс»":["Ulysses","Eén dag uit het leven van een Dubliner, geschreven als de ‘Odyssee’. Het moedigste boek van het modernisme."],
+  "1928:«Місто»":["De stad","Een jongen van het platteland verovert Kyiv. De eerste Oekraïense stadsroman. De auteur werd in 1937 doodgeschoten."],
+  "1949:«1984»":["1984","Grote Broer kijkt mee. Orwell schreef een voorwoord bij de Oekraïense uitgave van ‘Animal Farm’."],
+  "1967:«Майстер і Маргарита»":["De meester en Margarita","De duivel bezoekt het Sovjet-Moskou. Boelgakov is geboren en getogen in Kyiv."],
+  "1967.5:«Сто років самотності»":["Honderd jaar eenzaamheid","Zeven generaties van één familie in het stadje Macondo, waar wonderen heel gewoon zijn."],
+  "1918:«Сонячні кларнети»":["Zonneklarinetten","De eerste bundel van Tytsjyna: muziek in plaats van woorden, zon in plaats van oorlog. Het klarnetisme, dat is hij."],
+  "1977:«Палімпсести»":["Palimpsesten","Gedichten geschreven in gevangenschap: een mens die niet brak, en de taal die hem overeind hield."],
+  "1979:«Маруся Чурай»":["Maroesja Tsjoeraj","Een roman in verzen over de legendarische zangeres uit Poltava, de maakster van ‘Oj, ne chody, Hrytsjoe’."],
+  "2017:«Інтернат»":["Het internaat","Een leraar trekt door de oorlog in de Donbas om zijn neefje uit het internaat te halen. Drie dagen die je niet vergeet."]
+};
+var AR={
+  "100:Епітафія Сейкіла":["شاهدة سيكيلوس","أقدم عمل موسيقي مدوَّن وصلنا كاملًا: أغنية صغيرة على شاهد قبر. «ما دمتَ حيًّا فتألّق، ولا تحزن»."],
+  "1000:Знаменний спів":["الترتيل الزناميني","ترتيل كنسي بصوت واحد، يُكتب بعلامات خاصة تسمى «الكلاليب». من هنا تبدأ الكتابة الموسيقية في أراضينا."],
+  "1151:«Ordo Virtutum»":["«Ordo Virtutum»","دراما موسيقية لراهبة مؤلفة: الفضائل تتصارع على الروح. واحدة من أوائل المؤلفات الموسيقيات المعروفات في التاريخ."],
+  "1198:«Viderunt omnes»":["«Viderunt omnes»","أربعة أصوات تحبس الأنفاس: الكاتدرائية تبدو لأول مرة كبناء متعدد الطوابق من الصوت."],
+  "1365:«Меса Богоматері»":["«قدّاس نوتردام»","أول قدّاس كتبه مؤلف واحد كاملًا. العصور الوسطى تتعلم التفكير بالشكل الكبير."],
+  "1567:«Меса папи Марцелла»":["«قدّاس البابا مارسيلوس»","تعدد أصوات شفاف تُسمع فيه كل كلمة. تقول الأسطورة إن هذا القدّاس «أنقذ» البوليفونية الكنسية."],
+  "1607:«Орфей»":["«أورفيو»","واحدة من أوائل الأوبرات التي ما زالت تُعرض إلى اليوم. مغنٍّ ينزل إلى العالم السفلي من أجل حبيبته."],
+  "1675:«Граматика музикійська»":["«النحو الموسيقي»","مؤلف أوكراني كتب كتابًا تعليميًا في التأليف للغناء البارتيسي المتعدد الأصوات. من هذا النص تعلّم شرق أوروبا كله الموسيقى."],
+  "1721:Бранденбурзькі концерти":["كونشرتات براندنبورغ","ستة كونشرتات لكل آلة فيها ما تقوله. باخ هو الأساس الذي يقوم عليه الغرانيت كله."],
+  "1725:«Пори року»":["«الفصول الأربعة»","أربعة كونشرتات للكمان نسمع فيها العاصفة ونوم الراعي والتزلج على الجليد."],
+  "1775:«Не отвержи мене во время старості»":["«لا تطرحني في زمن الشيخوخة»","كونشرتو كورالي لأوكراني قُبل في أكاديمية بولونيا الفيلهارمونية مع موتسارت."],
+  "1788:Симфонія № 40":["السيمفونية رقم 40","قلقة ومضيئة في آن واحد: أشهر صول مينور في الموسيقى."],
+  "1790:Хорові концерти":["الكونشرتات الكورالية","أكثر من 35 كونشرتو كوراليًا لأوكراني من هلوخيف. كانوا يسمونه «أورفيوس الأوكراني»."],
+  "1795:Хорові концерти":["الكونشرتات الكورالية","مؤلف من كييف يلتقي في موسيقاه الباروك بالأغنية الأوكرانية."],
+  "1824:Симфонія № 9 («Ода до радості»)":["السيمفونية رقم 9 («نشيد الفرح»)","مؤلف أصمّ كتب الفرح للبشرية كلها. وهو اليوم نشيد الاتحاد الأوروبي."],
+  "1863:«Запорожець за Дунаєм»":["«زابوروجي وراء الدانوب»","أول أوبرا أوكرانية ما زالت على المسرح إلى اليوم. كوميديا عن القوزاق والحنين إلى البيت."],
+  "1865:«Ще не вмерла Україна»":["«لم تمت أوكرانيا بعد»","موسيقى كاهن مؤلف على قصيدة لعالم إثنوغرافيا. وهي اليوم النشيد الوطني لأوكرانيا."],
+  "1877:«Лебедине озеро»":["«بحيرة البجع»","باليه عن أميرة مسحورة تحولت إلى بجعة. كان تشايكوفسكي يزور كثيرًا كاميانكا في منطقة تشيركاسي."],
+  "1890:«Тарас Бульба»":["«تاراس بولبا»","أوبرا لأبي الموسيقى الكلاسيكية الأوكرانية، الذي رفض عن قصد أن يكتب بغير الأوكرانية."],
+  "1905:«Море»":["«البحر»","ثلاث لوحات سيمفونية تصير فيها الأوركسترا أمواجًا وريحًا وضوءًا."],
+  "1913:«Весна священна»":["«طقوس الربيع»","في العرض الأول انفجرت فضيحة في القاعة. الإيقاع الذي غيّر القرن العشرين. كُتب جزء منه في أوستيلوه في فولينيا."],
+  "1916:«Щедрик»":["«شيدريك»","أربع نغمات طافت العالم. بعد جولة جوقة كوشيتس عام 1922 صار العالم يعرفها باسم «Carol of the Bells»."],
+  "1919:Симфонія № 1":["السيمفونية رقم 1","أول سيمفونية كبيرة في الحداثة الأوكرانية. لاحقًا مُنعت موسيقاه بتهمة «الشكلانية»."],
+  "1970:«Червона рута»":["«تشيرفونا روتا»","الأغنية التي بدأت منها موسيقى البوب الأوكرانية. غنّاها البلد كله."],
+  "1977:«Тихі пісні»":["«أغانٍ هادئة»","دورة أغانٍ تُعزف وتُغنّى شبه همس. موسيقى تصغي معك."],
+  "2004:«Wild Dances»":["«Wild Dances»","أول فوز لأوكرانيا في يوروفيجن: إيقاعات هوتسولية على المسرح الكبير."],
+  "2016:«1944»":["«1944»","أغنية عن تهجير تتار القرم. الفوز الثاني لأوكرانيا في يوروفيجن."],
+  "2022:«Stefania»":["«Stefania»","أغنية عن الأم فازت في زمن الحرب الكبرى. سوبيلكا وراب معًا."],
+  "-1800:«Епос про Гільгамеша»":["«ملحمة جلجامش»","أقدم قصيدة كبرى: ملك يبحث عن الخلود فيجد الصداقة وحدود الإنسان."],
+  "-750:«Іліада» й «Одіссея»":["«الإلياذة» و«الأوديسة»","الحرب وطريق العودة إلى البيت. كل من عاد يومًا فيه شيء من أوديسيوس."],
+  "-441:«Антігона»":["«أنتيغون»","أخت في وجه الملك: قانون الدولة أم قانون الضمير."],
+  "-19:«Енеїда»":["«الإنيادة»","الطروادي إينياس يبحث عن وطن جديد. بعد سبعة عشر قرنًا سيُلبسه كوتلياريفسكي ثياب القوزاق."],
+  "1113:«Повість минулих літ»":["«حكاية السنين الماضية»","حوليات كييف: من أين جاءت أرض روس. أهم كتاب عن كييف بوصفها مركزًا."],
+  "1187:«Слово о полку Ігоревім»":["«كلمة عن حملة إيغور»","قصيدة عن الحملة الفاشلة لأمير نوفهورود-سيفيرسكي وعن نواح ياروسلافنا في بوتيفل."],
+  "1320:«Божественна комедія»":["«الكوميديا الإلهية»","الجحيم والمطهر والفردوس، وفيرجيل دليلًا. ومن هنا جاءت «الكوميديا الإلهية» التي عندنا."],
+  "1353:«Декамерон»":["«الديكاميرون»","عشرة أشخاص يختبئون من الطاعون ويروون مئة حكاية. الضحك دواءً."],
+  "1581:Острозька Біблія":["إنجيل أوستروه","أول كتاب مقدس مطبوع كاملًا باللغة السلافية الكنسية. كانت أوستروه وقتها وادي السيليكون للكتاب."],
+  "1601:«Гамлет»":["«هاملت»","أمير يفكر أكثر مما ينبغي. «أكون أو لا أكون» سؤال ما زال راهنًا."],
+  "1605:«Дон Кіхот»":["«دون كيخوته»","أول رواية حديثة: فارس يحارب طواحين الهواء، لأن العالم يجب أن يكون أفضل."],
+  "1785:«Сад божественних пісень»":["«حديقة الأغاني الإلهية»","فيلسوف جوّال كُتب على قبره: «طاردني العالم ولم يمسك بي»."],
+  "1798:«Енеїда»":["«الإنيادة»","طرواديو فيرجيل صاروا قوزاقًا. أول كتاب باللغة الأدبية الأوكرانية الجديدة."],
+  "1808:«Фауст» (ч. I)":["«فاوست» (الجزء الأول)","عالِم يعقد صفقة مع مفيستوفيليس من أجل المعرفة. والثمن يتبيّن أنه إنساني."],
+  "1832:«Вечори на хуторі біля Диканьки»":["«أمسيات في مزرعة قرب ديكانكا»","سهرات أوكرانية وشياطين وحدّادون. وُلد غوغول في منطقة بولتافا وكتب عنها بحب."],
+  "1833:«Євгеній Онєгін»":["«يفغيني أونيغين»","رواية شعرية عن الضجر ورسالة وحب جاء متأخرًا."],
+  "1840:«Кобзар»":["«كوبزار»","الكتاب الذي منح شعبًا كاملًا صوتًا. شيفتشينكو قنٌّ سابق افتداه أصدقاؤه."],
+  "1857:«Пані Боварі»":["«مدام بوفاري»","أحلام الكتب في مواجهة يوميات الريف. حوكم فلوبير بسبب هذه الرواية وكسب القضية."],
+  "1866:«Злочин і кара»":["«الجريمة والعقاب»","طالب يقرر أن له ما ليس لغيره، ثم يكتشف أن الأمر ليس كذلك."],
+  "1869:«Війна і мир»":["«الحرب والسلم»","رواية ضخمة عن حرب 1812 وعن حياة الناس بين المعارك."],
+  "1880:«Хіба ревуть воли, як ясла повні?»":["«هل تخور الثيران والمعلف ملآن؟»","رواية عن كيف يصنع الظلم من الفلاح قاطع طريق."],
+  "1904:«Вишневий сад»":["«بستان الكرز»","البستان يُباع، والجميع يتحدثون عن شيء آخر. كان تشيخوف يصرّ على أن تُعرض كوميديا."],
+  "1911:«Лісова пісня»":["«أغنية الغابة»","دراما خيالية عن مافكا من غابات فولينيا. كُتبت في اثني عشر يومًا."],
+  "1912:«Тіні забутих предків»":["«ظلال الأجداد المنسيين»","روميو وجولييت الهوتسوليان بين الجبال والمولفار والتريمبيتا."],
+  "1922:«Улісс»":["«عوليس»","يوم واحد من حياة رجل من دبلن، مكتوب على طريقة «الأوديسة». أجرأ كتب الحداثة."],
+  "1928:«Місто»":["«المدينة»","فتى من القرية يغزو كييف. أول رواية مدينية أوكرانية. أُعدم المؤلف رميًا بالرصاص عام 1937."],
+  "1949:«1984»":["«1984»","الأخ الأكبر يراقبك. كتب أورويل مقدمة الطبعة الأوكرانية من «مزرعة الحيوان»."],
+  "1967:«Майстер і Маргарита»":["«المعلم ومارغريتا»","الشيطان يزور موسكو السوفيتية. وُلد بولغاكوف ونشأ في كييف."],
+  "1967.5:«Сто років самотності»":["«مئة عام من العزلة»","سبعة أجيال من عائلة واحدة في بلدة ماكوندو، حيث المعجزات أمر عادي."],
+  "1918:«Сонячні кларнети»":["«كلارينيتات الشمس»","الديوان الأول لتيتشينا: موسيقى بدل الكلمات، شمس بدل الحرب. الكلارينيتية هي هو."],
+  "1977:«Палімпсести»":["«الطروس»","قصائد كُتبت في السجن: إنسان لم ينكسر، ولغة أمسكت به."],
+  "1979:«Маруся Чурай»":["«ماروسيا تشوراي»","رواية شعرية عن المغنية الأسطورية من بولتافا، صاحبة أغنية «أوي ني خودي هريتسيو»."],
+  "2017:«Інтернат»":["«المدرسة الداخلية»","معلّم يعبر الحرب في دونباس ليأخذ ابن أخته من المدرسة الداخلية. ثلاثة أيام لا تُنسى."]
+};
+var ZH={
+  "100:Епітафія Сейкіла":["塞基洛斯墓志铭","现存最古老的完整带谱作品：刻在墓碑上的一首小歌。「活着的时候就发光吧，不要忧伤。」"],
+  "1000:Знаменний спів":["兹纳缅尼圣咏","单声部的教堂圣咏，用一种叫「钩子」的特殊符号记谱。我们这片土地的音乐书写由此开始。"],
+  "1151:«Ordo Virtutum»":["《Ordo Virtutum》","一位修女作曲家的音乐戏剧：美德为灵魂而战。她是历史上最早留名的女作曲家之一。"],
+  "1198:«Viderunt omnes»":["《Viderunt omnes》","让人屏住呼吸的四声部：大教堂第一次听起来像一座用声音盖成的多层建筑。"],
+  "1365:«Меса Богоматері»":["《圣母弥撒》","第一部由一位作者完整写成的弥撒曲。中世纪开始学着用大形式思考。"],
+  "1567:«Меса папи Марцелла»":["《马塞勒斯教皇弥撒》","透明的复调，每个词都听得清。传说这部弥撒「拯救」了教堂复调音乐。"],
+  "1607:«Орфей»":["《奥菲欧》","最早的歌剧之一，至今仍在上演。歌手下到冥界去找他的爱人。"],
+  "1675:«Граматика музикійська»":["《音乐语法》","一位乌克兰作曲家为多声部的帕特斯合唱写了一本作曲教科书。整个东欧都用这本书学音乐。"],
+  "1721:Бранденбурзькі концерти":["勃兰登堡协奏曲","六首协奏曲，每件乐器都有话要说。巴赫是地基，整块花岗岩都立在上面。"],
+  "1725:«Пори року»":["《四季》","四首小提琴协奏曲，听得见暴风雨、牧人的睡梦和冰上的滑行。"],
+  "1775:«Не отвержи мене во время старості»":["《年老时求你不要丢弃我》","一位乌克兰人的合唱协奏曲，他和莫扎特一同被博洛尼亚爱乐学院接纳。"],
+  "1788:Симфонія № 40":["第 40 号交响曲","不安又明亮：音乐里最著名的 g 小调。"],
+  "1790:Хорові концерти":["合唱协奏曲","来自赫卢希夫的一位乌克兰人写下的 35 首以上合唱协奏曲。人们叫他「乌克兰的俄耳甫斯」。"],
+  "1795:Хорові концерти":["合唱协奏曲","一位基辅作曲家，巴洛克在他的音乐里与乌克兰歌谣相遇。"],
+  "1824:Симфонія № 9 («Ода до радості»)":["第 9 号交响曲（《欢乐颂》）","一位失聪的作曲家为全人类写下了欢乐。如今它是欧盟的盟歌。"],
+  "1863:«Запорожець за Дунаєм»":["《多瑙河彼岸的扎波罗热人》","第一部至今仍留在舞台上的乌克兰歌剧。一部关于哥萨克和思乡的喜剧。"],
+  "1865:«Ще не вмерла Україна»":["《乌克兰尚未毁灭》","一位神父作曲家为一位民族志学者的诗谱的曲。如今它是乌克兰国歌。"],
+  "1877:«Лебедине озеро»":["《天鹅湖》","一部关于被施了魔法的天鹅公主的芭蕾。柴可夫斯基常到切尔卡瑟地区的卡缅卡做客。"],
+  "1890:«Тарас Бульба»":["《塔拉斯·布尔巴》","乌克兰古典音乐之父的歌剧，他有意拒绝用乌克兰语以外的语言创作。"],
+  "1905:«Море»":["《大海》","三幅交响素描，乐队化作海浪、风和光。"],
+  "1913:«Весна священна»":["《春之祭》","首演时大厅里爆发了丑闻。改变了二十世纪的节奏。其中一部分写于沃伦的乌斯季卢格。"],
+  "1916:«Щедрик»":["《谢德里克》","传遍世界的四个音。1922 年科希茨合唱团巡演之后，世界把它叫作《Carol of the Bells》。"],
+  "1919:Симфонія № 1":["第 1 号交响曲","乌克兰现代主义的第一部大型交响曲。后来他的音乐因「形式主义」被禁。"],
+  "1970:«Червона рута»":["《红芸香》","乌克兰流行音乐由这首歌开始。全国都唱过它。"],
+  "1977:«Тихі пісні»":["《寂静之歌》","一组几乎用耳语弹唱的歌。和你一起倾听的音乐。"],
+  "2004:«Wild Dances»":["《Wild Dances》","乌克兰在欧洲歌唱大赛上的第一次胜利：胡楚尔节奏登上大舞台。"],
+  "2016:«1944»":["《1944》","一首关于克里米亚鞑靼人被驱逐的歌。乌克兰在欧洲歌唱大赛上的第二次胜利。"],
+  "2022:«Stefania»":["《Stefania》","一首写给妈妈的歌，在大战期间获胜。索皮尔卡笛和说唱在一起。"],
+  "-1800:«Епос про Гільгамеша»":["《吉尔伽美什史诗》","最古老的长诗：国王寻找永生，找到的却是友谊和人的界限。"],
+  "-750:«Іліада» й «Одіссея»":["《伊利亚特》和《奥德赛》","战争与回家的路。每个曾经归来的人，都有一点像奥德修斯。"],
+  "-441:«Антігона»":["《安提戈涅》","妹妹对抗国王：国家的法律，还是良心的法律。"],
+  "-19:«Енеїда»":["《埃涅阿斯纪》","特洛伊人埃涅阿斯寻找新的祖国。十七个世纪之后，科特利亚列夫斯基会给他换上哥萨克的衣裳。"],
+  "1113:«Повість минулих літ»":["《往年纪事》","基辅的编年史：罗斯的土地从何而来。讲基辅作为中心的最重要的一本书。"],
+  "1187:«Слово о полку Ігоревім»":["《伊戈尔远征记》","一首长诗，讲诺夫哥罗德-谢韦尔斯基王公失败的远征，和雅罗斯拉夫娜在普季夫利的哭诉。"],
+  "1320:«Божественна комедія»":["《神曲》","地狱、炼狱和天堂，维吉尔做向导。我们自己的《神曲》也由此而来。"],
+  "1353:«Декамерон»":["《十日谈》","十个人躲避瘟疫，讲了一百个故事。笑是一味药。"],
+  "1581:Острозька Біблія":["奥斯特罗赫圣经","第一部完整的教会斯拉夫语印刷本圣经。奥斯特罗赫是当时书籍界的硅谷。"],
+  "1601:«Гамлет»":["《哈姆雷特》","一个想得太多的王子。「生存还是毁灭」至今仍是个现实的问题。"],
+  "1605:«Дон Кіхот»":["《堂吉诃德》","第一部现代小说：骑士大战风车，因为世界应该更好。"],
+  "1785:«Сад божественних пісень»":["《神圣之歌的花园》","一位云游的哲学家，墓碑上写着：「世界追捕过我，却没有抓住我。」"],
+  "1798:«Енеїда»":["《埃涅伊达》","维吉尔笔下的特洛伊人变成了哥萨克。第一本用新乌克兰文学语言写成的书。"],
+  "1808:«Фауст» (ч. I)":["《浮士德》（第一部）","学者为了知识与梅菲斯特订约。代价原来是人性的。"],
+  "1832:«Вечори на хуторі біля Диканьки»":["《狄康卡近乡夜话》","乌克兰的晚会、魔鬼和铁匠。果戈理生在波尔塔瓦地区，带着爱写它。"],
+  "1833:«Євгеній Онєгін»":["《叶甫盖尼·奥涅金》","一部诗体小说，写无聊、一封信和迟来的爱情。"],
+  "1840:«Кобзар»":["《科布扎尔》","一本让整个民族发出声音的书。舍甫琴科曾是农奴，是朋友们把他赎了出来。"],
+  "1857:«Пані Боварі»":["《包法利夫人》","书里的梦想对上外省的日常。福楼拜因这部小说受审，并且胜诉。"],
+  "1866:«Злочин і кара»":["《罪与罚》","一个大学生认定自己可以比别人多做一些，然后发现并非如此。"],
+  "1869:«Війна і мир»":["《战争与和平》","一部宏大的小说，写 1812 年的战争，也写人们在战役之间怎样生活。"],
+  "1880:«Хіба ревуть воли, як ясла повні?»":["《槽满之时牛还叫吗？》","一部小说，讲不公怎样把农民变成强盗。"],
+  "1904:«Вишневий сад»":["《樱桃园》","园子要卖了，大家却都在谈别的。契诃夫坚持要把它当喜剧来演。"],
+  "1911:«Лісова пісня»":["《森林之歌》","一部关于沃伦森林里的玛芙卡的梦幻剧。十二天写成。"],
+  "1912:«Тіні забутих предків»":["《被遗忘的祖先的影子》","胡楚尔的罗密欧与朱丽叶，在群山、巫师和长号角之间。"],
+  "1922:«Улісс»":["《尤利西斯》","都柏林人一天的生活，写得像《奥德赛》。现代主义最大胆的一本书。"],
+  "1928:«Місто»":["《城市》","乡下小伙子征服基辅。第一部乌克兰都市小说。作者于 1937 年被枪决。"],
+  "1949:«1984»":["《1984》","老大哥在看着你。奥威尔为乌克兰文版《动物农场》写过序言。"],
+  "1967:«Майстер і Маргарита»":["《大师和玛格丽特》","魔鬼造访苏联的莫斯科。布尔加科夫生在基辅，长在基辅。"],
+  "1967.5:«Сто років самотності»":["《百年孤独》","一个家族的七代人，在小镇马孔多，那里奇迹是寻常事。"],
+  "1918:«Сонячні кларнети»":["《太阳的单簧管》","狄青纳的第一本诗集：音乐代替词语，太阳代替战争。「单簧管主义」说的就是他。"],
+  "1977:«Палімпсести»":["《重写本》","在囚禁中写下的诗：一个没有被压垮的人，和一门支撑着他的语言。"],
+  "1979:«Маруся Чурай»":["《玛露霞·楚莱》","一部诗体小说，写波尔塔瓦传奇的女歌者，《噢，别去，赫里茨》的作者。"],
+  "2017:«Інтернат»":["《寄宿学校》","一位教师穿过顿巴斯的战火，去寄宿学校接外甥。让人忘不掉的三天。"]
+};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!UI[LN])LN="en";
-var OWN={de:DE,pl:PL,ru:RU};   /* languages with their own titles and descriptions; Ukrainian and English live in the lists themselves */
+var OWN={de:DE,pl:PL,ru:RU,nl:NL,ar:AR,zh:ZH};   /* languages with their own titles and descriptions; Ukrainian and English live in the lists themselves */
 function loc(e){var o=OWN[LN];return o&&o[e[0]+":"+e[2]];}
 function ttl(e){var d=loc(e);return LN==="uk"?e[2]:d?d[0]:e[3];}
 function dsc(e){var d=loc(e);return LN==="uk"?e[7]:d?d[1]:e[8];}
@@ -398,7 +672,7 @@ var shchT=0;
 var MOTIF={shchedryk:{n:[70,69,70,67,70,69,70,67,70,69,70,67,70,69,70,67],d:.28},ode:{n:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62],d:.38}};
 function toast(s){var t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on");},1600);}
 function render(){
-  var X=U();document.documentElement.lang=LN;$("h1").textContent=X.h1;$("sub").textContent=X.sub;$("note").textContent=X.note;
+  var X=U();document.documentElement.lang=LN;document.documentElement.dir=LN==="ar"?"rtl":"ltr";$("h1").textContent=X.h1;$("sub").textContent=X.sub;$("note").textContent=X.note;
   var tb=$("tabs");tb.innerHTML="";[["music",X.music],["lit",X.lit],["cards",X.cards]].forEach(function(p){var b=document.createElement("button");b.textContent=p[1];b.setAttribute("aria-pressed",tab===p[0]);b.onclick=function(){tab=p[0];window.VV_TAPTIC&&VV_TAPTIC("tick");render();};tb.appendChild(b);});
   var fl=$("flt");fl.innerHTML="";["all","ua","world","ru"].forEach(function(k){var b=document.createElement("button");b.textContent=X[k];b.setAttribute("aria-pressed",flt===k);b.onclick=function(){flt=k;render();};fl.appendChild(b);});
   fl.style.display=tab==="cards"?"none":"";if(tab==="cards"){cards();count();return;}
@@ -409,20 +683,20 @@ function render(){
     d.innerHTML='<div class="y"></div><b></b><div class="w"></div><div class="more"><p></p><div class="btns"></div></div>';
     d.querySelector(".y").textContent=e[1]+" · "+e[5];d.querySelector("b").textContent=ttl(e);d.querySelector(".w").textContent=e[4];d.querySelector(".more p").textContent=dsc(e);
     var bt=d.querySelector(".btns"),a=document.createElement("a");a.textContent=X.listen;a.target="_blank";a.rel="noopener";
-    a.href="https://"+LN+".wikipedia.org/w/index.php?search="+encodeURIComponent(ttl(e).replace(/[«»„“”]/g,"")+(LN==="uk"?" "+e[4].split(",")[0]:""));a.onclick=function(ev){ev.stopPropagation();};bt.appendChild(a);
+    a.href="https://"+LN+".wikipedia.org/w/index.php?search="+encodeURIComponent(ttl(e).replace(/[«»„“”‘’《》]/g,"")+(LN==="uk"?" "+e[4].split(",")[0]:""));a.onclick=function(ev){ev.stopPropagation();};bt.appendChild(a);
     if(e[9]){var m=document.createElement("button");m.textContent=X.motif;m.onclick=function(ev){ev.stopPropagation();var M=MOTIF[e[9]];play(M.n,M.d);window.VV_TAPTIC&&VV_TAPTIC("light");
       if(e[9]==="shchedryk"&&!shchT)shchT=setTimeout(function(){shchT=0;try{window.VV_ACH&&VV_ACH.bump("shch");}catch(x){}},M.n.length*M.d*1000);};   /* Досягнення «Щедрик»: one for a motif played through, however many taps started it */bt.appendChild(m);}
     d.onclick=function(){d.classList.toggle("open");window.VV_TAPTIC&&VV_TAPTIC("tick");
       if(!seen[id]){seen[id]=1;try{localStorage.setItem("lib-seen",JSON.stringify(seen));}catch(er){}d.classList.add("seen");if(window.VV_KOTO)VV_KOTO.earn(1,"📚 "+e[2],true);toast(X.new);count();}};
     line.appendChild(d);});
-  var ll=$("lang");ll.innerHTML="";["uk","en","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
+  var ll=$("lang");ll.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
   count();
 }
 /* ===== author cards: open for 3, +1 for reading, gift through Котоперекази ===== */
 function J(k){try{return JSON.parse(localStorage.getItem(k)||"{}");}catch(e){return {};}}
 function S(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function cards(){var X=U(),line=$("line"),D=window.VV_AVTORKY||[],own=J("avtorky-own"),rd=J("avtorky-read");line.innerHTML="";
-  var ll=$("lang");ll.innerHTML="";["uk","en","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
+  var ll=$("lang");ll.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
   if(!D.length){var e=document.createElement("p");e.className="empty";e.textContent=X.cEmpty;line.appendChild(e);return;}
   D.forEach(function(c){var L=function(o){return o?(o[LN]||(LN!=="uk"&&o.en)||o.uk||""):"";},has=!!own[c.id],d=document.createElement("div");d.className="card"+(has?"":" locked");
     d.innerHTML='<div class="hd"><div class="em"></div><div><b></b><div class="y"></div></div></div><p class="tx"></p><div class="wk"></div><div class="btns"></div>';

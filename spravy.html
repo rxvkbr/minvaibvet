@@ -13,7 +13,7 @@ body{padding:calc(10px + env(safe-area-inset-top)) 16px calc(90px + env(safe-are
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
 .top a{text-decoration:none;color:var(--tx);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
 .logo{font:800 22px -apple-system,Inter,system-ui;letter-spacing:-.5px}.logo span{background:linear-gradient(90deg,var(--acc),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-.langs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+.langs{margin-inline-start:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
 .hero{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#ff5f6d22,#7b5cff22);border:1px solid #ffffff12;border-radius:26px;padding:16px}
 .ring{position:relative;width:92px;height:92px;flex:none}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 22px system-ui}
 .hero h1{margin:0;font:800 20px/1.2 system-ui}.hero p{margin:4px 0 0;color:var(--dim);font-size:13px}
@@ -159,6 +159,68 @@ ru:{
   micro:["помыть 3 вещи","завязать пакет у двери","закинуть одну вещь в корзину","поправить подушку","полить одно растение","убрать одну поверхность","записать список","открыть конспект на 2 минуты"],
   cheer:["Дзинь! Мозг получил рыбку 🐟","Красава. Кот доволен.","Ещё одно — и ты легенда.","Сделано. Без драм.","Минимум — тоже максимум сегодня."],
   reward:"Дело"
+},
+ar:{
+  logo:"المهام<span> · دوبامين</span>",
+  title:"دوبامين ذكي",
+  sub:"مهام صغيرة و«دينغ» كبير. الحد الأدنى انتصار أيضًا.",
+  today:"اليوم",
+  add:"مهمة جديدة",
+  name:"مهمتك (لا يراها أحد غيرك)",
+  addB:"أضف مهمة",
+  rep:["كل يوم","أيام العمل","مرة في الأسبوع","مرة واحدة"],
+  size:["صغيرة 🐾5","متوسطة 🐾10","كبيرة 🐾20"],
+  done:"✓ تم",
+  mini:"⏱ دقيقتان",
+  miniT:"نسخة الدقيقتين: ",
+  streak:"🔥 سلسلة: {n} يوم",
+  bucks:"🐾 {n} دولار قطط",
+  empty:"انتهى كل شيء لليوم. يمكنك أن تكون فحسب.",
+  allDone:"أُنجز كل شيء! الدوبامين مستحَق 🎉",
+  radio:"📻 أخبِر جماعتك:",
+  noFriends:"أضف جماعتك في اللاسلكي، وستخبرهم باختصار كما على اللاسلكي.",
+  openRacia:"افتح اللاسلكي",
+  sent:"📻 أُرسل: «{p}»",
+  rem:"ذكّرني في 18:00",
+  remOn:"مفعّل",
+  remOff:"فعّل",
+  remN:"المهام تنتظر 🐾 واحدة صغيرة، وها هو الدوبامين.",
+  note:"المهام تُحفظ على هذا الجهاز فقط. إلى جماعتك تذهب فقط عبارة قصيرة جاهزة عبر اللاسلكي، دون ملاحظاتك.",
+  pre:["غسل الصحون","إخراج القمامة","الغسيل","ترتيب السرير","سقي الزهور","تنظيف 10 دقائق","شراء البقالة","دراسة 25 دقيقة"],
+  micro:["اغسل 3 أشياء","اربط الكيس عند الباب","ضع قطعة واحدة في السلة","عدّل الوسادة","اسقِ نبتة واحدة","نظّف سطحًا واحدًا","اكتب القائمة","افتح الملخص لدقيقتين"],
+  cheer:["دينغ! الدماغ حصل على سمكة 🐟","أحسنت. القط راضٍ.","واحدة أخرى وتصير أسطورة.","تم. بلا دراما.","الحد الأدنى هو الحد الأقصى اليوم."],
+  reward:"مهمة"
+},
+zh:{
+  logo:"家务<span> · 多巴胺</span>",
+  title:"聪明的多巴胺",
+  sub:"小家务，大「叮」。做到最低限度也是胜利。",
+  today:"今天",
+  add:"新家务",
+  name:"自己的家务（只有你看得到）",
+  addB:"添加家务",
+  rep:["每天","工作日","每周一次","一次"],
+  size:["小 🐾5","中 🐾10","大 🐾20"],
+  done:"✓ 完成",
+  mini:"⏱ 2 分钟",
+  miniT:"两分钟版： ",
+  streak:"🔥 连续 {n} 天",
+  bucks:"🐾 {n} 猫币",
+  empty:"今天没事了。可以就这么待着。",
+  allDone:"全部完成！多巴胺是你应得的 🎉",
+  radio:"📻 告诉自己人：",
+  noFriends:"在对讲机里加上自己人，就能像用对讲机一样简短通报。",
+  openRacia:"打开对讲机",
+  sent:"📻 已发送：「{p}」",
+  rem:"18:00 提醒我",
+  remOn:"已开启",
+  remOff:"开启",
+  remN:"家务在等你 🐾 做一件小的，多巴胺就来了。",
+  note:"家务只保存在这台设备上。发给自己人的只有通过对讲机发出的一句现成短语，不含你的备注。",
+  pre:["洗碗","倒垃圾","洗衣服","铺床","浇花","打扫 10 分钟","买菜","学习 25 分钟"],
+  micro:["洗 3 样东西","把门口的袋子扎好","把一件东西扔进筐里","把枕头摆正","给一株植物浇水","收拾一个台面","写下清单","打开笔记看 2 分钟"],
+  cheer:["叮！大脑得到了一条小鱼 🐟","干得漂亮。猫很满意。","再来一件，你就是传奇。","完成。没有戏剧。","今天，最低限度也是最高限度。"],
+  reward:"家务"
 }};
 /* the phrases as Рація shows them (Ukrainian) — what actually travels is the id */
 var RP=["Посуд помито ✅","Сміття винесено ✅","Прання запущено 🧺","Ліжко застелено 🛏","Квіти полито 🪴","Прибрано 🧹","Продукти куплено 🛒","Вчуся, не відволікай 📚","Справу зроблено ✅","Візьму це на себе","Дякую, що зробив 💛","Допоможеш зі справами?"];
@@ -200,7 +262,7 @@ function radio(to,pid){
 }
 /* ---- render ---- */
 function render(){
-  var X=T();document.documentElement.lang=LN;$("logo").innerHTML=X.logo;$("hTitle").textContent=X.title;$("hSub").textContent=X.sub;$("hToday").textContent=X.today;$("hAdd").textContent=X.add;
+  var X=T();document.documentElement.lang=LN;document.documentElement.dir=LN==="ar"?"rtl":"ltr";$("logo").innerHTML=X.logo;$("hTitle").textContent=X.title;$("hSub").textContent=X.sub;$("hToday").textContent=X.today;$("hAdd").textContent=X.add;
   $("name").placeholder=X.name;$("addBtn").textContent=X.addB;$("note").textContent=X.note;
   var L=D.list.filter(due),n=L.filter(doneToday).length,tot=L.length||1;
   $("arc").setAttribute("stroke-dashoffset",239*(1-n/tot));$("ringN").textContent=n+"/"+L.length;
@@ -222,7 +284,7 @@ function render(){
     li.appendChild(d);});
   var pr=$("presets");pr.innerHTML="";PRE.forEach(function(p){var b=document.createElement("button");b.textContent=p.e+" "+X.pre[p.k];b.onclick=function(){addChore({k:p.k});};pr.appendChild(b);});
   seg("rep",X.rep,"rep");seg("size",X.size,"sz");
-  $("langs").innerHTML="";["uk","en","nl","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}render();};$("langs").appendChild(b);});
+  $("langs").innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}render();};$("langs").appendChild(b);});
   remPaint();
 }
 var form={rep:0,sz:1};

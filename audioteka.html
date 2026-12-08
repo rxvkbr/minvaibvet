@@ -13,7 +13,7 @@
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.45 -apple-system,Inter,system-ui,sans-serif}
 body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}.top a{text-decoration:none;color:var(--tx);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
-.logo{font:800 19px system-ui}.langs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+.logo{font:800 19px system-ui}.langs{margin-inline-start:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
 h2{font:800 18px system-ui;margin:18px 2px 8px}.lead{color:var(--dim);margin:0 2px 10px}
 .trk{background:var(--card);border-radius:16px;padding:10px 12px;margin-bottom:8px}.trk b{display:block}.trk small{color:var(--dim)}
 .trk button{margin-top:8px;border:0;border-radius:999px;padding:7px 12px;font:700 13px system-ui;background:var(--sc);color:#fff;cursor:pointer}
@@ -135,6 +135,52 @@ ru:{
   own:"Вставь свой текст: собственный или тот, что уже стал общественным достоянием.",
   note:"Запись остаётся на этом телефоне. Ничего никуда не отправляется, пока ты сам не нажмёшь «Сохранить / поделиться». На SoundCloud выкладывай только своё чтение классики или собственные тексты.",
   noMic:"Микрофон недоступен."
+},
+ar:{
+  dc:"💬 مجتمع المكتبة الصوتية على Discord: نقاشات، حلقات جديدة، قراءات حيّة",
+  open:"↗ افتح النص",
+  lock:"🔒 هذا المؤلف ما زال تحت حقوق النشر: اقرأ وغنِّ لنفسك كما تشاء، لكن لا تنشر التسجيل على SoundCloud دون إذن أصحاب الحقوق.",
+  ttl:"🎙 المكتبة الصوتية",
+  lead:"استمع إلى قراءات وأغاني فايبكات FM عبر SoundCloud. وفي الاستوديو اقرأ الكلاسيكيات أو غنِّ فوق محطتنا.",
+  hLib:"استمع",
+  hSt:"استوديو القراءة",
+  listen:"▶ استمع على SoundCloud",
+  gate:"يُفتح الاستوديو باشتراك Pro للمحاربين القدامى في «رحلة تجريبية» (مقابل دولارات القطط). الاستماع متاح للجميع.",
+  gateA:"✈️ إلى الرحلة التجريبية",
+  back:{none:"بلا موسيقى، الصوت فقط",vals:"90.5 · ضباب وفالس",sumishi:"88.1 · مزيج",perehavorka:"🪩 غرفة الاجتماعات"},
+  lBack:"موسيقى تحت الصوت",
+  lVol:"مستوى الموسيقى",
+  rec:"⏺ سجّل",
+  stop:"■ أوقف",
+  scroll:"↓ الملقّن",
+  share:"↗ احفظ / شارك",
+  sc:"☁️ انشر على SoundCloud",
+  own:"ألصق نصّك: نصًّا من تأليفك أو نصًّا صار ملكًا عامًّا.",
+  note:"التسجيل يبقى على هذا الهاتف. لا يُرسل شيء إلى أي مكان حتى تضغط بنفسك «احفظ / شارك». على SoundCloud انشر فقط قراءتك للكلاسيكيات أو نصوصك الخاصة.",
+  noMic:"الميكروفون غير متاح."
+},
+zh:{
+  dc:"💬 有声库 Discord 社区：讨论、新节目、现场朗读",
+  open:"↗ 打开文本",
+  lock:"🔒 这位作者仍受版权保护：自己读、自己唱都随意，但未经权利人许可，请不要把录音发到 SoundCloud。",
+  ttl:"🎙 有声库",
+  lead:"通过 SoundCloud 收听 Vibecat FM 的朗读和吟唱。也可以在录音室里朗读经典，或者伴着我们的电台唱歌。",
+  hLib:"收听",
+  hSt:"朗读录音室",
+  listen:"▶ 在 SoundCloud 收听",
+  gate:"录音室需要在「试飞」里开通老兵 Pro 订阅（用猫币）。收听对所有人开放。",
+  gateA:"✈️ 去试飞",
+  back:{none:"不要音乐，只要人声",vals:"90.5 · 雾与华尔兹",sumishi:"88.1 · 混音",perehavorka:"🪩 会议室"},
+  lBack:"人声下的音乐",
+  lVol:"音乐音量",
+  rec:"⏺ 录音",
+  stop:"■ 停止",
+  scroll:"↓ 提词器",
+  share:"↗ 保存 / 分享",
+  sc:"☁️ 发到 SoundCloud",
+  own:"粘贴你的文本：自己写的，或已进入公有领域的。",
+  note:"录音只留在这部手机上。在你亲手点「保存 / 分享」之前，什么都不会发出去。发到 SoundCloud 的只能是你朗读的经典或你自己的文本。",
+  noMic:"麦克风不可用。"
 }};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN=LN==="ru"?"uk":"en";
 function T(k){return TX[LN][k];}function L(o){return o[LN]||o.en||o.uk;}
@@ -180,13 +226,13 @@ $("share").onclick=function(){if(!takeBlob)return;var ext=/webm/.test(takeBlob.t
 $("sc").onclick=function(){window.open("https://soundcloud.com/upload","_blank","noopener");};
 window.addEventListener("pagehide",function(){if(rec&&rec.state==="recording")stopRec();});
 
-function paint(){document.documentElement.lang=LN;$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");$("hLib").textContent=T("hLib");$("hSt").textContent=T("hSt");
+function paint(){document.documentElement.lang=LN;document.documentElement.dir=LN==="ar"?"rtl":"ltr";$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");$("hLib").textContent=T("hLib");$("hSt").textContent=T("hSt");
   var pro=isPro();$("studio").hidden=!pro;$("gate").hidden=pro;$("gate").textContent=T("gate")+" ";var ga=document.createElement("a");ga.href="polit.html";ga.textContent=T("gateA");$("gate").appendChild(ga);
   var W=$("work"),cur=W.value;W.innerHTML="";WORKS.forEach(function(w){var o=document.createElement("option");o.value=w.id;o.textContent=L(w.t);W.appendChild(o);});W.value=cur||"reve";
   var B=$("back"),cb=B.value;B.innerHTML="";["none","vals","sumishi","perehavorka"].forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=T("back")[k];B.appendChild(o);});B.value=cb||"vals";
   $("own").placeholder=T("own");$("lBack").textContent=T("lBack");$("lVol").textContent=T("lVol");$("rec").textContent=rec&&rec.state==="recording"?T("stop"):T("rec");$("scroll").textContent=T("scroll");
   $("share").textContent=T("share");$("sc").textContent=T("sc");$("note").textContent=T("note");$("lock").textContent=T("lock");paintPrompter();paintLib();var D=$("dc"),u=window.VV_AUDIOTEKA_DISCORD;D.hidden=!(u&&/^https:\/\/discord\.gg\/[A-Za-z0-9]+$/.test(u));if(!D.hidden){D.href=u;D.textContent=T("dc");}
-  var Lg=$("langs");Lg.innerHTML="";["uk","en","nl","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};Lg.appendChild(b);});}
+  var Lg=$("langs");Lg.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};Lg.appendChild(b);});}
 paint();
 })();
 </script>

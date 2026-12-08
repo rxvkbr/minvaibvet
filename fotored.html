@@ -16,7 +16,7 @@ body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(30px + env(safe-are
 .top a{text-decoration:none;color:var(--tx);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
 .logo{font:800 20px system-ui;letter-spacing:-.4px}
 .uaf{display:inline-block;width:18px;height:12px;border-radius:2px;background:linear-gradient(var(--ua1) 50%,var(--ua2) 50%);vertical-align:middle;margin-left:6px}
-.langs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+.langs{margin-inline-start:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}.langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
 .desk{background:linear-gradient(135deg,#ff5f6d1f,#7b5cff1f);border:1px solid #ffffff12;border-radius:24px;padding:14px 16px;display:flex;gap:12px;align-items:center}
 .desk .ed{font-size:38px;flex:none}
 .desk b{display:block;font:800 17px/1.25 system-ui}.desk small{color:var(--dim);font-size:13px;display:block;margin-top:3px}
@@ -138,6 +138,60 @@ ru:{
   note:"Все лица здесь нарисованы, ни одного настоящего фото. Настоящих людей без их согласия мы не оцениваем.",
   kinds:["вояка","кот","корова","бабушка","студентка"],
   photo:"фото"
+},
+ar:{
+  logo:"📸 قسم الصور",
+  edT:"محرّر النشرة ينتظر الصور",
+  edS:"لا يصل إلى الصفحة الأولى إلا الواضح والمبتسم. كما هو حال كل شيء في وزارة الفايب.",
+  round:"الجولة {a}/{b}",
+  score:"النقاط: {a}",
+  best:"الرقم القياسي: {a}",
+  sharp:"من الأوضح إلى الأكثر ضبابية",
+  sharpH:"اضغط على الصور بالترتيب: 1 هي الأوضح.",
+  smile:"من الأكثر ابتسامًا إلى الأكثر حزنًا",
+  smileH:"1 هي أعرض ابتسامة، والأخيرة لمن يحتاج عناقًا.",
+  front:"اختر صورة واحدة للصفحة الأولى",
+  frontH:"نريدها واضحة ومبتسمة معًا. الفرح الضبابي لا يصلح أيضًا.",
+  undo:"↺ تراجع",
+  next:"الجولة التالية ←",
+  finish:"النتيجة ←",
+  perfect:"مثالي! المحرّر يبكي من السعادة. +{k} دولار قطط",
+  okk:"{a} من {b} في أماكنها. الترتيب الصحيح مُظلَّل.",
+  frontOk:"هذه الصورة بالذات ذهبت إلى الصفحة الأولى! +{k} دولار قطط",
+  frontNo:"اختار المحرّر صورة أخرى: المُظلَّلة بالذهبي.",
+  endT:"العدد جاهز للطباعة!",
+  endS:"جمعت {a} نقطة من {b}.",
+  again:"عدد آخر",
+  note:"كل الوجوه هنا مرسومة، ولا توجد صورة حقيقية واحدة. لا نقيّم أشخاصًا حقيقيين دون موافقتهم.",
+  kinds:["جندي","قط","بقرة","جدة","طالبة"],
+  photo:"صورة"
+},
+zh:{
+  logo:"📸 图片编辑部",
+  edT:"公报编辑在等照片",
+  edS:"只有清晰又带笑的才能上头版。老兵氛围部的一切都是这样。",
+  round:"第 {a}/{b} 轮",
+  score:"得分：{a}",
+  best:"纪录：{a}",
+  sharp:"从最清晰到最模糊",
+  sharpH:"按顺序点照片：1 是最清晰的。",
+  smile:"从笑得最开心到最难过",
+  smileH:"1 是笑得最开的，最后一张是需要抱抱的那位。",
+  front:"选一张照片上头版",
+  frontH:"既要清晰，也要带笑。模糊的快乐也不行。",
+  undo:"↺ 撤销",
+  next:"下一轮 →",
+  finish:"结果 →",
+  perfect:"完美！编辑高兴得哭了。+{k} 猫币",
+  okk:"{b} 张里有 {a} 张位置正确。正确顺序已标出。",
+  frontOk:"上头版的正是这张！+{k} 猫币",
+  frontNo:"编辑选了另一张：金色标出的那张。",
+  endT:"这一期排好版了！",
+  endS:"你拿到了 {a} 分，满分 {b}。",
+  again:"再来一期",
+  note:"这里所有的脸都是画的，没有一张真实照片。未经本人同意，我们不给真人打分。",
+  kinds:["战士","猫","奶牛","奶奶","女学生"],
+  photo:"照片"
 }};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN=(LN==="ru"?"uk":"en");
 function T(k,v){var x=TX[LN][k];if(v)for(var q in v)x=x.split("{"+q+"}").join(v[q]);return x;}
@@ -229,9 +283,9 @@ function next(first){if(!first)round++;
   cur=makeRound();order=[];done=false;paintRound();}
 $("undo").onclick=function(){if(done||!order.length)return;order.pop();paintMarks();tap("tick");};
 $("next").onclick=function(){next();};
-function paintStatic(){document.documentElement.lang=LN;$("logo").innerHTML="";$("logo").appendChild(document.createTextNode(T("logo")));$("logo").insertAdjacentHTML("beforeend",'<span class="uaf" aria-hidden="true"></span>');
+function paintStatic(){document.documentElement.lang=LN;document.documentElement.dir=LN==="ar"?"rtl":"ltr";$("logo").innerHTML="";$("logo").appendChild(document.createTextNode(T("logo")));$("logo").insertAdjacentHTML("beforeend",'<span class="uaf" aria-hidden="true"></span>');
   $("edT").textContent=T("edT");$("edS").textContent=T("edS");$("undo").textContent=T("undo");$("note").textContent=T("note");
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));
     b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paintStatic();if(cur&&$("grid"))paintRound();};L.appendChild(b);});}
 paintStatic();start();
 window.VV_FOTORED={state:function(){return {round:round,score:score,cur:cur,order:order};}};

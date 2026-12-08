@@ -10,7 +10,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8ff;font-family:ui
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 .top{position:fixed;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 0;z-index:3;font:800 13px ui-rounded,system-ui}
 .top a,.pill{background:#ffffffc8;border-radius:999px;padding:7px 11px;color:#14324a;text-decoration:none}
-.top .sp{margin-left:auto;display:flex;gap:6px}
+.top .sp{margin-inline-start:auto;display:flex;gap:6px}
 .dock{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:0 12px calc(12px + env(safe-area-inset-bottom));z-index:3}
 .dock button{border:0;border-radius:18px;padding:13px 16px;font:800 15px ui-rounded,system-ui;background:#ffffffd8;color:#14324a;box-shadow:0 4px 0 #9cc7e3;cursor:pointer}
 .dock button.on{background:linear-gradient(#ffd86b,#ffb347);box-shadow:0 4px 0 #d98a1e}
@@ -123,6 +123,62 @@ ru:{
   bird:"Аист махнул крылом. Пропускаем ✨",
   laugh:"Облачко смеха! 😂",
   near:"Аэродром близко!"
+},
+ar:{
+  ttl:"رحلة تجريبية",
+  title:"رحلة تجريبية",
+  intro:"محاكي الطيران الوحيد المسموح به للأطفال. قط بسماعات يطير بطائرة صغيرة ويجمع الأصوات: نغمات وضحكات ودولارات قطط. أبقِ إصبعك على الشاشة لترتفع، وارفعه لتنزل بهدوء. ويمكنك الارتفاع بالضحك: كلما ضحكت بصوت أعلى طرت أعلى.",
+  fly:"نقلع ✈️",
+  mic:"😂 بالضحك",
+  micOn:"😂 أسمع الضحك",
+  hold:"👆 بالإصبع",
+  micNote:"الميكروفون يقيس مستوى الصوت فقط: لا يُسجَّل شيء ولا يُرسَل إلى أي مكان.",
+  micErr:"الميكروفون غير مسموح. يمكنك الطيران بالإصبع.",
+  vet:"🎖 وضع المحارب القديم",
+  vetT:"وضع المحارب القديم: إسقاط على الطريقة القديمة. لكننا نُسقط الهدايا فقط: شاي، نعال، زهور وطعام للقطط.",
+  vetBuy:"افتح مقابل 100 🐾",
+  vetHave:"شغّل 🎖",
+  vetNo:"دولارات القطط لا تكفي. تحصل عليها في المهام وفي حوض السفن.",
+  drop:"🎁 إسقاط",
+  land:"هبوط!",
+  landT:"اكتملت الرحلة التجريبية ✅",
+  landP:"جمعت {n} نغمة و{b} دولار قطط. هذا لحن رحلتك:",
+  again:"مرة أخرى",
+  play:"▶ اللحن",
+  gifts:["شاي","نعال","زهور","طعام"],
+  hit:{gran:"الجدة حصلت على {g} 💛",cat:"القط على السطح حصل على {g} 🐈",bench:"الجد على المقعد حصل على {g} 🫶"},
+  miss:"الهدية هبطت بلطف على العشب 🌼",
+  bird:"لقلق لوّح بجناحه. نتركه يمرّ ✨",
+  laugh:"سحابة ضحك! 😂",
+  near:"المطار قريب!"
+},
+zh:{
+  ttl:"试飞",
+  title:"试飞",
+  intro:"唯一允许孩子玩的飞行模拟器。戴耳机的猫开着小飞机收集声音：音符、笑声和猫币。手指按住屏幕就上升，松开就平稳下降。也可以用笑声上升：笑得越响，飞得越高。",
+  fly:"起飞 ✈️",
+  mic:"😂 用笑声",
+  micOn:"😂 正在听笑声",
+  hold:"👆 用手指",
+  micNote:"麦克风只测音量：不录音，也不发到任何地方。",
+  micErr:"没有麦克风权限。可以用手指飞。",
+  vet:"🎖 老兵模式",
+  vetT:"老兵模式：凭老习惯空投。不过投下的只有礼物：茶、拖鞋、鲜花和猫粮。",
+  vetBuy:"花 100 🐾 打开",
+  vetHave:"开启 🎖",
+  vetNo:"猫币不够。做家务和在船坞都能挣到。",
+  drop:"🎁 空投",
+  land:"降落！",
+  landT:"试飞完成 ✅",
+  landP:"你收集了 {n} 个音符和 {b} 枚猫币。这是你的飞行旋律：",
+  again:"再来一次",
+  play:"▶ 旋律",
+  gifts:["茶","拖鞋","鲜花","猫粮"],
+  hit:{gran:"奶奶收到了{g} 💛",cat:"屋顶上的猫收到了{g} 🐈",bench:"长椅上的爷爷收到了{g} 🫶"},
+  miss:"礼物轻轻落在了草地上 🌼",
+  bird:"鹳挥了挥翅膀。让它先过 ✨",
+  laugh:"一朵笑声云！😂",
+  near:"机场快到了！"
 }};
 var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN=LN==="ru"?"uk":"en";
 function T(){return TX[LN];}
@@ -224,7 +280,7 @@ addEventListener("keyup",function(e){if(e.code==="Space"||e.code==="ArrowUp")S.h
 $("mic").onclick=function(){ac();if(mic){micStop();paint();return;}micStart().then(function(){paint();toast(T().micNote);}).catch(function(){toast(T().micErr);nativeMode("play");});};
 function dropGift(){if(!S.run||S.done)return;var i=Math.floor(Math.random()*4);S.gifts.push({x:S.x+10,y:S.y+18,vy:0,e:["🫖","🩴","💐","🐟"][i],name:T().gifts[i]});feel("soft");bell(392,0,.06,.3);}
 $("drop").onclick=dropGift;
-function paint(){$("ttl").textContent=T().ttl;$("mic").textContent=mic?T().micOn:T().mic;$("mic").className=mic?"on":"";$("drop").textContent=T().drop;$("drop").style.display=vet?"block":"none";document.documentElement.lang=LN;}
+function paint(){$("ttl").textContent=T().ttl;$("mic").textContent=mic?T().micOn:T().mic;$("mic").className=mic?"on":"";$("drop").textContent=T().drop;$("drop").style.display=vet?"block":"none";document.documentElement.lang=LN;document.documentElement.dir=LN==="ar"?"rtl":"ltr";}
 /* ---- cards ---- */
 function card(h){$("card").innerHTML=h;$("ov").style.display="flex";}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -232,7 +288,7 @@ function intro(){
   var own=false;try{own=localStorage.getItem("polit-vet")==="1";}catch(e){}
   card('<div class="big">🐈✈️🎵</div><h1>'+esc(T().title)+'</h1><p>'+esc(T().intro)+'</p><small>'+esc(T().micNote)+'</small><button class="go" id="go">'+esc(T().fly)+'</button>'+
     '<p style="margin-top:14px"><b>'+esc(T().vet)+'</b><br><small>'+esc(T().vetT)+'</small><button class="alt" id="vetB">'+esc(own?(vet?"✓ "+T().vetHave:T().vetHave):T().vetBuy)+'</button></p>'+
-    '<div class="lang">'+["uk","en","nl","de","pl","ru"].map(function(l){return '<button data-l="'+l+'" aria-pressed="'+(l===LN)+'">'+l.toUpperCase()+'</button>';}).join("")+'</div>');
+    '<div class="lang">'+["uk","en","nl","de","pl","ru","ar","zh"].map(function(l){return '<button data-l="'+l+'" aria-pressed="'+(l===LN)+'">'+({ar:"ع",zh:"中"}[l]||l.toUpperCase())+'</button>';}).join("")+'</div>');
   [].forEach.call(document.querySelectorAll(".lang button"),function(b){b.onclick=function(){LN=b.dataset.l;try{localStorage.setItem("lang",LN);}catch(e){}paint();intro();};});
   $("vetB").onclick=function(){
     if(own){vet=!vet;try{localStorage.setItem("polit-vet-on",vet?"1":"0");}catch(e){}feel("click");paint();intro();return;}

@@ -2435,3 +2435,39 @@ test('світломузика на планшеті: у «Некро-ніч» �
   expect((await walk(true)).filter(x => !usual.has(weakWhere(x)))).toEqual([]);
   await expect(page.locator('html')).toHaveClass(/svitlo/);
 });
+
+/* ---------- Вавилон, хвиля 2: польська ---------- */
+test('мови, хвиля 2: Котобанк, Чарівна школа, Верф, Легіон і Рація говорять польською, а вісім кнопок не розширюють телефон', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await standInBroker([page]);
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'pl'); } catch (e) {} });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const whole = (name) => page.evaluate(n => { const T = window[n], c = o => typeof o === 'string' ? 1 : Object.keys(o).reduce((a, k) => a + c(o[k]), 0); return [c(T.uk), c(T.pl)]; }, name);
+  await page.goto('/kotobank.html');
+  await expect(page.locator('.logo')).toHaveText('Kotobank');
+  await expect(page.locator('#langs button[aria-pressed="true"]')).toHaveText('PL');
+  await expect(page.locator('#cur')).toHaveText('kotobaksów');
+  const bank = await page.locator('body').innerText();
+  for (const s of ['Przelewy kodem QR i kreskowym', 'Jeden Kotobank na wszystkich urządzeniach', 'Kotocentrobank', 'Skarbonki', 'Wirtualny merch']) expect(bank).toContain(s);
+  expect(await wide()).toBeLessThanOrEqual(0);
+  await page.goto('/shkola.html');
+  await expect(page.locator('#card h1')).toHaveText('Zaczarowana Szkoła: drzwi');
+  const sh = await whole('SHKOLA_TEXT'); expect(sh[1]).toBe(sh[0]);                              // every line of the game, not a part of it
+  expect(await wide()).toBeLessThanOrEqual(0);
+  await page.goto('/korabel.html');
+  await expect(page.locator('body')).toContainText('Stocznia: żelazny statek');
+  await expect(page.locator('button[data-l="pl"]')).toHaveAttribute('aria-pressed', 'true');
+  const ko = await whole('KORABEL_TEXT'); expect(ko[1]).toBe(ko[0]);
+  expect(await wide()).toBeLessThanOrEqual(0);
+  await page.goto('/legion.html');
+  await expect(page.locator('#card h1')).toHaveText('Legion: obrona domu');
+  await expect(page.locator('#card .lang button[data-l="pl"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await wide()).toBeLessThanOrEqual(0);
+  await page.goto('/racia.html');
+  await expect(page.locator('#langs button[aria-pressed="true"]')).toHaveText('PL');
+  const rac = await page.locator('body').innerText();
+  for (const s of ['krótkofalówka', 'jesteś na antenie jako', 'twój kod-kryptonim dla przyjaciół']) expect(rac.toLowerCase()).toContain(s);
+  expect(await wide()).toBeLessThanOrEqual(0);
+  expect(errs).toEqual([]);
+});

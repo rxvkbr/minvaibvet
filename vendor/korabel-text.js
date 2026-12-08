@@ -1,4 +1,4 @@
-/* «Верф: залізний корабель» — every line of the game in seven languages.
+/* «Верф: залізний корабель» — every line of the game in eight languages.
    Девід, добрий моряк, talks; Андрійко shows up with varenyky. Keys: ui, st (stage: name, button, start line, done line), tea, ... */
 window.KORABEL_TEXT={
 uk:{
@@ -184,4 +184,32 @@ de:{
   names:["Guter David","Warenik","Vibecat-1","Masala-Chai","Spant"],
   onWater:"🚢 Im Wasser!",
   pct:"fertig"
+},
+pl:{
+  title:"Stocznia: żelazny statek",
+  back:"← wstecz",
+  start:"Do stoczni ⚓",
+  intro:"Razem z Davidem, dobrym marynarzem, budujemy żelazny statek od zera: stępka, wręgi, maszyna, poszycie, pokład, śruba, mostek, komin, farba i wodowanie. Stukaj w statek albo w duży przycisk. Przeciągnij palcem, żeby go obrócić.",
+  st:{keel:["Stępka","🔩 Położyć stępkę","David: Wszystko zaczyna się od stępki. To kręgosłup statku, równy i spokojny.","Stępka leży równo. Można się na niej oprzeć."],frames:["Wręgi","🦴 Postawić wręgę","David: Teraz żebra. Każda wręga trzyma kształt, tak jak dobrzy przyjaciele trzymają ciebie.","Szkielet gotowy. Już widać, że to statek, a nie płot."],engine:["Maszyna","⚙️ Zamontować maszynę","David: Serce wstawiamy teraz, póki da się tam wejść. Potem zakryje je pokład.","Maszyna na miejscu. Słyszysz? Oddycha."],plating:["Poszycie","🔨 Nitować blachę","David: Blacha do blachy, nit do nitu. Nie śpiesz się. Chociaż nie, śpiesz się, to frajda!","Burta jest szczelna. Woda zostanie na zewnątrz, herbata w środku."],deck:["Pokład","🪵 Kłaść pokład","David: Pokład to podłoga do tańca i do herbaty.","Pokład równy. Można chodzić boso."],prop:["Śruba i ster","🌀 Założyć śrubę","David: Śruba pcha, ster prowadzi. Jak motywacja i zdrowy rozsądek.","Śruba się kręci, ster słucha."],bridge:["Mostek","🏠 Budować mostek","David: Z mostka widać daleko. I stoi tam czajnik.","Mostek stoi. Widać aż po horyzont."],funnel:["Komin","🏭 Postawić komin","David: Komin jest po to, żeby wszyscy widzieli: tu się coś gotuje.","Dym jest biały. Czyli wszystko dobrze."],paint:["Farba","🎨 Malować","David: Wybierz kolor. Pod wodą będzie czerwony, taki zwyczaj.","Farba schnie. Możesz wyjść z gry: zawołam, kiedy wyschnie."],launch:["Wodowanie","🍾 Rozbić butelkę uzwaru","David: Butelka uzwaru o dziób — i na wodę. Z dobrymi życzeniami.",""]},
+  colors:["Niebieski jak niebo","Słoneczny","Trawa morska","Biały jak mewa"],
+  drying:"Farba schnie · {t}",
+  tea:"☕ Herbata z Davidem",
+  dry:"Farba wyschła! ✨",
+  next:"⛵ Do wodowania",
+  teaLines:["David: Kiedyś stałem na wachcie całą noc. Nic się nie stało. To była cudowna wachta.","David: Morze nie lubi pośpiechu, za to lubi tych, którzy przychodzą.","David: Jeszcze łyk, a farba wyschnie sama, z zazdrości.","David: Statek jest jak człowiek: najpierw stępka, potem cała reszta."],
+  notifT:"Stocznia: farba wyschła 🎨",
+  notifB:"David czeka: pora wodować statek.",
+  car:"Nagle. Światło pada z lewej. Z ciemności wychodzi Andrijko z talerzem pierogów ze śmietaną.",
+  carQ:"Z czym?",
+  fill:["🥔 z ziemniakami i cebulką","🍒 z wiśniami","🧀 z serem"],
+  eaten:"David: Lekker! Moc pierogów: następne dziesięć stuknięć liczy się podwójnie.",
+  x2:"×2 pierogi",
+  final:"Statek „{n}” na wodzie! 🎉",
+  stats:"Nitów: {r} · Czas: {t}",
+  nameL:"Nazwa statku",
+  again:"Zbudować jeszcze jeden",
+  finalLine:"David: Zbudowaliśmy go od zera. Teraz płynie sam, a my idziemy na herbatę.",
+  names:["Dobry David","Pieróg","Vibecat-1","Herbata masala","Wręga"],
+  onWater:"🚢 Na wodzie!",
+  pct:"gotowe"
 }};

@@ -54,7 +54,7 @@ test('Фоторедакція: wrong order is caught and shown', async ({ page 
 });
 
 test('motto: the vibecat either is or isn\'t, in every language', async ({ page }) => {
-  const want = { uk: 'вайбкіт або є', en: 'either is or isn', ar: 'قطّ الفايب', zh: '氛围猫', ru: 'вайбкот либо есть' };
+  const want = { uk: 'вайбкіт або є', en: 'either is or isn', ar: 'قطّ الفايب', zh: '氛围猫', de: 'die Vibekatze ist da oder nicht', ru: 'вайбкот либо есть' };
   for (const [l, t] of Object.entries(want)) {
     await page.addInitScript(x => localStorage.setItem('lang', x), l);
     await page.goto('/index.html');
@@ -1214,7 +1214,7 @@ test('радіо: the lamp takes the colour of the station, and under a mouse po
   await expect.poll(edge, { timeout: 4000 }).toBe('rgb(240, 169, 58)');
 });
 
-test('мови: Polish follows Dutch, and on a phone Polish and Russian share the last row between themselves', async ({ page }) => {
+test('мови: German and Polish follow Dutch, and on a phone German, Polish and Russian share the last row between themselves', async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem('vv-welcome', '1'); } catch (e) {} });
   const rows = () => page.evaluate(() => { const L = document.querySelector('.langs'), r = L.getBoundingClientRect(), out = {};
     [...L.querySelectorAll('button')].forEach(b => { const q = b.getBoundingClientRect(), y = Math.round(q.top - r.top); (out[y] = out[y] || []).push({ l: b.dataset.l, w: Math.round(q.width) }); });
@@ -1222,7 +1222,7 @@ test('мови: Polish follows Dutch, and on a phone Polish and Russian share th
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/index.html');
   let r = await rows();
-  expect(r.order).toEqual(['uk', 'en', 'nl', 'pl', 'ar', 'zh', 'ru']);
+  expect(r.order).toEqual(['uk', 'en', 'nl', 'de', 'pl', 'ar', 'zh', 'ru']);
   expect(r.rows.length).toBe(1);
   for (const [w, h] of [[390, 844], [320, 640]]) {
     await page.setViewportSize({ width: w, height: h });
@@ -1233,9 +1233,9 @@ test('мови: Polish follows Dutch, and on a phone Polish and Russian share th
     expect(r.over).toBe(false);
     expect(r.rows.length).toBe(2);
     expect(r.rows[0].map(x => x.l)).toEqual(['uk', 'en', 'nl', 'ar', 'zh']);
-    expect(r.rows[1].map(x => x.l)).toEqual(['pl', 'ru']);
-    expect(Math.abs(r.rows[1][0].w - r.rows[1][1].w)).toBeLessThanOrEqual(1);       // they split the row evenly
-    expect(r.rows[1][0].w + r.rows[1][1].w).toBeGreaterThan(w * 0.8);
+    expect(r.rows[1].map(x => x.l)).toEqual(['de', 'pl', 'ru']);
+    expect(Math.max(...r.rows[1].map(x => x.w)) - Math.min(...r.rows[1].map(x => x.w))).toBeLessThanOrEqual(1);   // they split the row evenly
+    expect(r.rows[1].reduce((a, x) => a + x.w, 0)).toBeGreaterThan(w * 0.8);
   }
   await page.locator('.langs button[data-l="pl"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
@@ -1265,7 +1265,7 @@ test('переклади: every language of the front page has every string the 
   await page.goto('/index.html');
   const r = await page.evaluate(() => { const j = JSON.parse(document.getElementById('i18n').textContent), langs = Object.keys(j), all = new Set(); langs.forEach(l => Object.keys(j[l]).forEach(k => all.add(k)));
     const out = {}; langs.forEach(l => { out[l] = [...all].filter(k => !(k in j[l]) || !String(j[l][k]).trim()).length; }); return { langs, out, n: all.size }; });
-  expect(r.langs).toEqual(['en', 'nl', 'pl', 'ar', 'zh', 'ru']);
+  expect(r.langs).toEqual(['en', 'nl', 'pl', 'ar', 'zh', 'ru', 'de']);
   expect(r.n).toBeGreaterThan(1100);
   for (const l of r.langs) expect([l, r.out[l]]).toEqual([l, 0]);
 });
@@ -1387,4 +1387,62 @@ test('Котобанк: без пари все як було — блоки от
   await page.locator('#aEarn').click(); await expect(page.locator('#bal')).toHaveText('11');
   const r = await page.evaluate(async () => ({ ok: await VV_KOTO.verify(), last: VV_KOTO.chain().slice(-1)[0], paired: VV_KOTOSYNC.paired(), txs: VV_KOTO.txs().length }));
   expect(r.ok).toBe(true); expect(r.paired).toBe(false); expect(r.last.u).toMatch(/^[a-z0-9]{8}-[a-z0-9]+-[a-z0-9]+$/); expect(r.txs).toBe(4);
+});
+
+test('мови: German is the eighth language: tabs, station labels and «Ще» tiles fit a small phone, and no tile is left in Ukrainian', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('vv-welcome', '1'); localStorage.setItem('lang', 'de'); } catch (e) {} });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/index.html?app');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(page.locator('.langs button[data-l="de"]')).toHaveAttribute('aria-pressed', 'true');
+  const cut = sel => page.evaluate(s => [...document.querySelectorAll(s)].filter(x => x.offsetParent && x.scrollWidth > x.clientWidth + 1).map(x => x.textContent.trim()), sel);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.tbar button span')].map(x => x.textContent.trim()))).toEqual(['Sendung', 'Tisch', 'Zeitung', 'Kolumne', 'Kraulen', 'Mehr']);
+  expect(await cut('.tbar button span')).toEqual([]);
+  expect(await cut('.preset')).toEqual([]);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.preset')].map(x => x.lastChild.textContent.trim()))).toEqual(expect.arrayContaining(['news', 'schlaf', 'wetter', 'live', 'mixe', 'walzer', 'ladys', 'soul', 'diven', 'musik']));
+  expect(await page.locator('.tagline').textContent()).toContain('ukrainischer Veteran');
+  await page.evaluate(() => [...document.querySelectorAll('.tbar button')].pop().click());
+  await expect(page.locator('.mgrid .mtile').first()).toBeVisible();
+  const tiles = await page.evaluate(() => [...document.querySelectorAll('.mgrid .mtile')].filter(x => x.offsetParent).map(x => ({ t: x.querySelector('b').textContent + ' · ' + x.querySelector('small').textContent, over: [...x.querySelectorAll('b,small')].some(y => y.scrollWidth > y.clientWidth + 1) })));
+  expect(tiles.length).toBeGreaterThan(30);
+  expect(tiles.filter(x => x.over).map(x => x.t)).toEqual([]);                    // a long compound wraps inside its tile instead of being cut by its edge
+  expect(tiles.filter(x => /[А-Яа-яЇїІіЄєҐґ]/.test(x.t)).map(x => x.t)).toEqual([]);
+  expect(await page.evaluate(() => new Intl.NumberFormat(document.documentElement.lang).format(1234.5))).toBe('1.234,5');
+});
+
+test('мови: Котобанк, Чарівна школа, Верф, Легіон і Бібліотека говорять німецькою, а сім кнопок Котобанку не розширюють телефон', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await page.addInitScript(() => { try { localStorage.setItem('lang', 'de'); } catch (e) {} });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const pressed = sel => page.evaluate(s => [...document.querySelectorAll(s)].filter(b => /^DE$/.test(b.textContent.trim())).length, sel);
+  const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  await page.goto('/kotobank.html');
+  await expect(page.locator('.logo')).toHaveText('Katzenbank');
+  await expect(page.locator('#langs button[aria-pressed="true"]')).toHaveText('DE');
+  await expect(page.locator('#cur')).toHaveText('Katzenbucks');
+  await expect(page.locator('#hShop')).toHaveText('Virtueller Merch');
+  const body = await page.locator('body').innerText();
+  for (const s of ['Überweisungen per QR und Barcode', 'Eine Katzenbank auf allen Geräten', 'Katzenzentralbank', 'Spardosen', 'Übersetzerabzeichen']) expect(body).toContain(s);
+  expect(await wide()).toBeLessThanOrEqual(0);
+  await page.goto('/shkola.html');
+  await expect(page.locator('#card h1')).toHaveText('Zauberschule: die Tür');
+  expect(await pressed('#card .lb')).toBe(1);
+  expect(await page.evaluate(() => { const T = window.SHKOLA_TEXT, n = o => typeof o === 'string' ? 1 : Object.keys(o).reduce((a, k) => a + n(o[k]), 0); return [n(T.uk), n(T.de)]; }).then(a => a[0] === a[1])).toBe(true);
+  await page.goto('/korabel.html');
+  await expect(page.locator('body')).toContainText('Werft: das eiserne Schiff');
+  await expect(page.locator('button[data-l="de"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/legion.html');
+  await expect(page.locator('#card h1')).toHaveText('Legion: Verteidigung des Zuhauses');
+  await expect(page.locator('#card .lang button[data-l="de"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/biblioteka.html');
+  await expect(page.locator('#h1')).toHaveText('Bibliothek der Menschheitskultur');
+  await expect(page.locator('#lang button[aria-pressed="true"]')).toHaveText('DE');
+  const lib = await page.evaluate(() => [...document.querySelectorAll('#line .it')].map(d => ({ b: d.querySelector('b').textContent, p: d.querySelector('.more p').textContent, a: d.querySelector('a').href })));
+  expect(lib.length).toBeGreaterThan(20);
+  expect(lib.filter(x => /[А-Яа-яЇїІіЄєҐґ]/.test(x.b + x.p)).map(x => x.b)).toEqual([]);      // every title and description has its German
+  expect(lib.map(x => x.b)).toEqual(expect.arrayContaining(['Schwanensee', 'Schtschedryk (Carol of the Bells)', 'Sinfonie Nr. 9 („Ode an die Freude“)']));
+  expect(lib.every(x => x.a.startsWith('https://de.wikipedia.org/'))).toBe(true);
+  expect(decodeURIComponent(lib.find(x => x.b === 'Schwanensee').a)).not.toMatch(/[А-Яа-яЇїІіЄєҐґ]/);   // the search no longer carries the Ukrainian spelling of the author into another language's wiki
+  expect(await wide()).toBeLessThanOrEqual(0);
+  expect(errs).toEqual([]);
 });

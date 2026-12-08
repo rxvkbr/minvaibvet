@@ -106,8 +106,103 @@ var LIT=[
 [1979,"1979","«Маруся Чурай»","Marusia Churai","Ліна Костенко","Київ","ua","Роман у віршах про легендарну піснярку з Полтави, авторку «Ой не ходи, Грицю».","A novel in verse about the legendary Poltava songwriter behind «Oi ne khody, Hrytsiu»."],
 [2017,"2017","«Інтернат»","The Orphanage","Сергій Жадан","Харків","ua","Учитель іде через війну на Донбасі забрати племінника з інтернату. Три дні, які не забуваються.","A teacher crosses the war in Donbas to fetch his nephew from a boarding school. Three unforgettable days."]];
 var UI={uk:{cards:"🃏 Авторки",cOpen:"Відкрити за 3 🐾",cRead:"Прочитав ✓ +1 🐾",cReadDone:"прочитано ✓",cGift:"🎁 Подарувати другові",cSrc:"🔎 Джерело",cNo:"Бракує котобаксів: зароби у Справах чи Фоторедакції.",cOpened:"Картку відкрито!",cAsk:"Код гаманця друга (6 знаків з його Котобанку):",cSent:"Картку подаровано! Друг отримає її, щойно відкриє застосунок.",cBad:"Не вийшло: перевір код і баланс.",cEmpty:"Колода збирається. Перші картки авторок готує редакція, і після перевірки вони з’являться тут.",h1:"Бібліотека культури людства",sub:"Від найдавнішого до найновішого. Почали з музики й літератури: українська, світова й російська. Відкрив новий твір — +1 🐾.",music:"🎵 Музика",lit:"📚 Література",all:"усе",ua:"🇺🇦 українська",world:"🌍 світова",ru:"російська",listen:"🔎 Слухати / читати",motif:"▶ Мотив",note:"Описи наші, короткі й своїми словами. Записів і текстів тут немає: тисни «слухати / читати». Мотиви «Щедрика» й «Оди до радості» звучать синтезатором, ці мелодії давно в суспільному надбанні.",new:"+1 🐾 за нове знання",eras:[[-9999,"Давнина"],[500,"Середньовіччя"],[1450,"Відродження"],[1600,"Бароко"],[1750,"Класицизм"],[1820,"ХІХ століття"],[1900,"ХХ століття"],[2000,"XXI століття"]],k:"відкрито {n} з {t}"},
- en:{cards:"🃏 Authors",cOpen:"Open for 3 🐾",cRead:"Read it ✓ +1 🐾",cReadDone:"read ✓",cGift:"🎁 Gift to a friend",cSrc:"🔎 Source",cNo:"Not enough catbucks: earn some in Chores or the Photo Desk.",cOpened:"Card opened!",cAsk:"Your friend's wallet code (6 characters from their Kotobank):",cSent:"Card gifted! Your friend gets it as soon as they open the app.",cBad:"That didn't work: check the code and your balance.",cEmpty:"The deck is being put together. The newsroom is preparing the first author cards; after review they'll appear here.",h1:"Library of human culture",sub:"From the oldest to the newest. We started with music and literature: Ukrainian, world and Russian. Open a new work — +1 🐾.",music:"🎵 Music",lit:"📚 Literature",all:"all",ua:"🇺🇦 Ukrainian",world:"🌍 world",ru:"Russian",listen:"🔎 Listen / read",motif:"▶ Motif",note:"The descriptions are ours, short and in our own words. No recordings or texts here: tap «listen / read». The «Shchedryk» and «Ode to Joy» motifs are played by a synth; these melodies have long been in the public domain.",new:"+1 🐾 for new knowledge",eras:[[-9999,"Antiquity"],[500,"Middle Ages"],[1450,"Renaissance"],[1600,"Baroque"],[1750,"Classicism"],[1820,"19th century"],[1900,"20th century"],[2000,"21st century"]],k:"{n} of {t} opened"}};
-var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(LN!=="uk")LN="en";
+ en:{cards:"🃏 Authors",cOpen:"Open for 3 🐾",cRead:"Read it ✓ +1 🐾",cReadDone:"read ✓",cGift:"🎁 Gift to a friend",cSrc:"🔎 Source",cNo:"Not enough catbucks: earn some in Chores or the Photo Desk.",cOpened:"Card opened!",cAsk:"Your friend's wallet code (6 characters from their Kotobank):",cSent:"Card gifted! Your friend gets it as soon as they open the app.",cBad:"That didn't work: check the code and your balance.",cEmpty:"The deck is being put together. The newsroom is preparing the first author cards; after review they'll appear here.",h1:"Library of human culture",sub:"From the oldest to the newest. We started with music and literature: Ukrainian, world and Russian. Open a new work — +1 🐾.",music:"🎵 Music",lit:"📚 Literature",all:"all",ua:"🇺🇦 Ukrainian",world:"🌍 world",ru:"Russian",listen:"🔎 Listen / read",motif:"▶ Motif",note:"The descriptions are ours, short and in our own words. No recordings or texts here: tap «listen / read». The «Shchedryk» and «Ode to Joy» motifs are played by a synth; these melodies have long been in the public domain.",new:"+1 🐾 for new knowledge",eras:[[-9999,"Antiquity"],[500,"Middle Ages"],[1450,"Renaissance"],[1600,"Baroque"],[1750,"Classicism"],[1820,"19th century"],[1900,"20th century"],[2000,"21st century"]],k:"{n} of {t} opened"},
+de:{
+  cards:"🃏 Autorinnen",
+  cOpen:"Für 3 🐾 öffnen",
+  cRead:"Gelesen ✓ +1 🐾",
+  cReadDone:"gelesen ✓",
+  cGift:"🎁 Einem Freund schenken",
+  cSrc:"🔎 Quelle",
+  cNo:"Zu wenig Katzenbucks: Verdien welche bei den Aufgaben oder in der Fotoredaktion.",
+  cOpened:"Karte geöffnet!",
+  cAsk:"Wallet-Code des Freundes (6 Zeichen aus seiner Katzenbank):",
+  cSent:"Karte verschenkt! Der Freund bekommt sie, sobald er die App öffnet.",
+  cBad:"Hat nicht geklappt: Prüf Code und Kontostand.",
+  cEmpty:"Das Kartendeck wird zusammengestellt. Die ersten Autorinnenkarten bereitet die Redaktion vor, nach der Prüfung erscheinen sie hier.",
+  h1:"Bibliothek der Menschheitskultur",
+  sub:"Vom Ältesten bis zum Neuesten. Wir haben mit Musik und Literatur begonnen: ukrainisch, weltweit und russisch. Neues Werk geöffnet — +1 🐾.",
+  music:"🎵 Musik",
+  lit:"📚 Literatur",
+  all:"alles",
+  ua:"🇺🇦 ukrainisch",
+  world:"🌍 Welt",
+  ru:"russisch",
+  listen:"🔎 Hören / lesen",
+  motif:"▶ Motiv",
+  note:"Die Beschreibungen sind von uns, kurz und in eigenen Worten. Aufnahmen und Texte gibt es hier nicht: Tippe auf „Hören / lesen“. Die Motive von „Schtschedryk“ und der „Ode an die Freude“ erklingen per Synthesizer, diese Melodien sind längst gemeinfrei.",
+  new:"+1 🐾 für neues Wissen",
+  eras:[[-9999,"Altertum"],[500,"Mittelalter"],[1450,"Renaissance"],[1600,"Barock"],[1750,"Klassik"],[1820,"19. Jahrhundert"],[1900,"20. Jahrhundert"],[2000,"21. Jahrhundert"]],
+  k:"{n} von {t} geöffnet"
+}};
+/* German titles and descriptions of the works, keyed by sort year and Ukrainian title; a work missing here shows in English */
+var DE={
+  "100:Епітафія Сейкіла":["Seikilos-Epitaph","Das älteste vollständig erhaltene Musikstück mit Notation: ein kleines Lied, in einen Grabstein gemeißelt. „Solange du lebst, leuchte, sei nicht traurig“."],
+  "1000:Знаменний спів":["Snamenny-Gesang","Einstimmiger Kirchengesang, notiert in besonderen „Haken“-Zeichen. Hier beginnt die Notenschrift in unseren Landen."],
+  "1151:«Ordo Virtutum»":["Ordo Virtutum","Ein gesungenes Drama einer komponierenden Nonne: Die Tugenden kämpfen um eine Seele. Eine der ersten bekannten Komponistinnen."],
+  "1198:«Viderunt omnes»":["Viderunt omnes","Vierstimmige Polyphonie, die einem den Atem raubt: Die Kathedrale klingt wie ein Bau aus Stimmen."],
+  "1365:«Меса Богоматері»":["Messe de Nostre Dame","Die erste vollständige Messe eines einzigen Komponisten. Das Mittelalter lernt, in großen Formen zu denken."],
+  "1567:«Меса папи Марцелла»":["Missa Papae Marcelli","Klare Polyphonie, in der man jedes Wort versteht. Der Legende nach hat diese Messe die Kirchenpolyphonie „gerettet“."],
+  "1607:«Орфей»":["L'Orfeo","Eine der ersten Opern, die bis heute gespielt werden. Ein Sänger steigt für seine Liebe in die Unterwelt hinab."],
+  "1675:«Граматика музикійська»":["Musikalische Grammatik","Ein ukrainischer Komponist schrieb ein Kompositionslehrbuch für den mehrstimmigen Partesgesang. Danach lernte man Musik in ganz Osteuropa."],
+  "1721:Бранденбурзькі концерти":["Brandenburgische Konzerte","Sechs Konzerte, in denen jedes Instrument etwas zu sagen hat. Bach ist das Fundament, auf dem der ganze Granit steht."],
+  "1725:«Пори року»":["Die vier Jahreszeiten","Vier Violinkonzerte, in denen man ein Gewitter, einen schlafenden Hirten und Schlittschuhlaufen auf dem Eis hört."],
+  "1775:«Не отвержи мене во время старості»":["Verwirf mich nicht in meinem Alter","Ein Chorkonzert eines Ukrainers, der zusammen mit Mozart in die Philharmonische Akademie von Bologna aufgenommen wurde."],
+  "1788:Симфонія № 40":["Sinfonie Nr. 40","Unruhig und hell zugleich: das berühmteste g-Moll der Musik."],
+  "1790:Хорові концерти":["Chorkonzerte","Über 35 Chorkonzerte eines Ukrainers aus Hluchiw. Man nannte ihn den „ukrainischen Orpheus“."],
+  "1795:Хорові концерти":["Chorkonzerte","Ein Kyjiwer Komponist, dessen Musik das Barock mit dem ukrainischen Lied verbindet."],
+  "1824:Симфонія № 9 («Ода до радості»)":["Sinfonie Nr. 9 („Ode an die Freude“)","Ein tauber Komponist schrieb Freude für die ganze Menschheit. Heute ist sie die Hymne der Europäischen Union."],
+  "1863:«Запорожець за Дунаєм»":["Der Saporoger Kosak hinter der Donau","Die erste ukrainische Oper, die sich bis heute auf der Bühne hält. Eine Komödie über Kosaken und Heimweh."],
+  "1865:«Ще не вмерла Україна»":["Noch ist die Ukraine nicht gestorben","Musik eines komponierenden Priesters zum Gedicht eines Ethnografen. Heute ist es die Staatshymne der Ukraine."],
+  "1877:«Лебедине озеро»":["Schwanensee","Ein Ballett über eine verzauberte Schwanenprinzessin. Tschaikowsky war oft in Kamjanka in der Region Tscherkassy zu Gast."],
+  "1890:«Тарас Бульба»":["Taras Bulba","Eine Oper des Vaters der ukrainischen klassischen Musik, der sich bewusst weigerte, anders als auf Ukrainisch zu schreiben."],
+  "1905:«Море»":["La Mer","Drei sinfonische Skizzen, in denen das Orchester zu Wellen, Wind und Licht wird."],
+  "1913:«Весна священна»":["Le Sacre du printemps","Die Premiere löste einen Skandal aus. Der Rhythmus, der das 20. Jahrhundert veränderte. Ein Teil entstand in Ustyluh in Wolhynien."],
+  "1916:«Щедрик»":["Schtschedryk (Carol of the Bells)","Vier Töne, die um die Welt flogen. Seit der Tournee des Koschyz-Chors 1922 kennt die Welt sie als „Carol of the Bells“."],
+  "1919:Симфонія № 1":["Sinfonie Nr. 1","Die erste große Sinfonie der ukrainischen Moderne. Später wurde seine Musik wegen „Formalismus“ verboten."],
+  "1970:«Червона рута»":["Tscherwona Ruta","Das Lied, mit dem die ukrainische Popmusik begann. Das ganze Land sang es."],
+  "1977:«Тихі пісні»":["Stille Lieder","Ein Liederzyklus, fast im Flüsterton gespielt und gesungen. Musik, die mit dir zuhört."],
+  "2004:«Wild Dances»":["Wild Dances","Der erste Eurovision-Sieg der Ukraine: huzulische Rhythmen auf der großen Bühne."],
+  "2016:«1944»":["1944","Ein Lied über die Deportation der Krimtataren. Der zweite Eurovision-Sieg der Ukraine."],
+  "2022:«Stefania»":["Stefania","Ein Lied über eine Mutter, das während des großangelegten Krieges gewann. Sopilka und Rap zusammen."],
+  "-1800:«Епос про Гільгамеша»":["Das Gilgamesch-Epos","Das älteste große Gedicht: Ein König sucht die Unsterblichkeit und findet Freundschaft und die Grenzen des Menschen."],
+  "-750:«Іліада» й «Одіссея»":["Ilias und Odyssee","Krieg und der Weg nach Hause. Jeder, der jemals zurückgekehrt ist, ist ein bisschen Odysseus."],
+  "-441:«Антігона»":["Antigone","Eine Schwester gegen einen König: das Gesetz des Staates oder das Gesetz des Gewissens."],
+  "-19:«Енеїда»":["Aeneis","Der Trojaner Aeneas sucht eine neue Heimat. Siebzehn Jahrhunderte später kleidet Kotljarewskyj ihn als Kosaken ein."],
+  "1113:«Повість минулих літ»":["Die Erzählung der vergangenen Jahre","Die Kyjiwer Chronik: woher das Land der Rus kam. Das wichtigste Buch über Kyjiw als Zentrum."],
+  "1187:«Слово о полку Ігоревім»":["Das Lied von der Heerfahrt Igors","Eine Dichtung über den gescheiterten Feldzug des Fürsten von Nowhorod-Siwerskyj und die Klage der Jaroslawna in Putywl."],
+  "1320:«Божественна комедія»":["Die Göttliche Komödie","Hölle, Fegefeuer und Paradies mit Vergil als Führer. Von hier stammt unsere eigene „Göttliche Komödie“."],
+  "1353:«Декамерон»":["Das Dekameron","Zehn Menschen verstecken sich vor der Pest und erzählen hundert Geschichten. Lachen als Medizin."],
+  "1581:Острозька Біблія":["Die Ostroger Bibel","Die erste vollständige gedruckte Bibel in Kirchenslawisch. Ostroh war damals das Silicon Valley der Bücher."],
+  "1601:«Гамлет»":["Hamlet","Ein Prinz, der zu viel denkt. „Sein oder Nichtsein“ ist immer noch eine berechtigte Frage."],
+  "1605:«Дон Кіхот»":["Don Quijote","Der erste moderne Roman: Ein Ritter kämpft gegen Windmühlen, weil die Welt besser sein sollte."],
+  "1785:«Сад божественних пісень»":["Der Garten der göttlichen Lieder","Der wandernde Philosoph, auf dessen Grab steht: „Die Welt jagte mich, aber fing mich nicht“."],
+  "1798:«Енеїда»":["Eneïda","Vergils Trojaner wurden zu Kosaken. Das erste Buch in der modernen ukrainischen Literatursprache."],
+  "1808:«Фауст» (ч. I)":["Faust. Der Tragödie erster Teil","Ein Gelehrter schließt mit Mephistopheles einen Pakt um Wissen. Der Preis erweist sich als menschlich."],
+  "1832:«Вечори на хуторі біля Диканьки»":["Abende auf dem Weiler bei Dikanka","Ukrainische Dorfabende, Teufel und Schmiede. Gogol wurde in der Region Poltawa geboren und schrieb mit Liebe über sie."],
+  "1833:«Євгеній Онєгін»":["Eugen Onegin","Ein Versroman über Langeweile, einen Brief und eine Liebe, die zu spät kommt."],
+  "1840:«Кобзар»":["Kobsar","Das Buch, das einem ganzen Volk seine Stimme gab. Schewtschenko war ein ehemaliger Leibeigener, den Freunde freikauften."],
+  "1857:«Пані Боварі»":["Madame Bovary","Träume aus Büchern gegen den Alltag der Provinz. Flaubert wurde für diesen Roman vor Gericht gestellt und gewann."],
+  "1866:«Злочин і кара»":["Schuld und Sühne","Ein Student beschließt, dass ihm mehr erlaubt ist als anderen, und stellt fest, dass es nicht so ist."],
+  "1869:«Війна і мир»":["Krieg und Frieden","Ein riesiger Roman über den Krieg von 1812 und darüber, wie Menschen zwischen den Schlachten leben."],
+  "1880:«Хіба ревуть воли, як ясла повні?»":["Brüllen denn die Ochsen, wenn die Krippe voll ist?","Ein Roman darüber, wie Ungerechtigkeit einen Bauern zum Räuber macht."],
+  "1904:«Вишневий сад»":["Der Kirschgarten","Der Garten wird verkauft, während alle über etwas anderes reden. Tschechow bestand darauf, dass es eine Komödie ist."],
+  "1911:«Лісова пісня»":["Das Waldlied","Ein Märchendrama über eine Waldnymphe aus Wolhynien. Geschrieben in zwölf Tagen."],
+  "1912:«Тіні забутих предків»":["Schatten vergessener Ahnen","Huzulische Romeo und Julia zwischen Bergen, Molfaren und Trembiten."],
+  "1922:«Улісс»":["Ulysses","Ein Tag im Leben eines Dubliners, geschrieben als „Odyssee“. Das kühnste Buch der Moderne."],
+  "1928:«Місто»":["Die Stadt","Ein Junge vom Dorf erobert Kyjiw. Der erste ukrainische Großstadtroman. Der Autor wurde 1937 erschossen."],
+  "1949:«1984»":["1984","Der Große Bruder beobachtet dich. Orwell schrieb ein Vorwort zur ukrainischen Ausgabe von „Farm der Tiere“."],
+  "1967:«Майстер і Маргарита»":["Der Meister und Margarita","Der Teufel besucht das sowjetische Moskau. Bulgakow wurde in Kyjiw geboren und wuchs dort auf."],
+  "1967.5:«Сто років самотності»":["Hundert Jahre Einsamkeit","Sieben Generationen einer Familie in Macondo, wo Wunder alltäglich sind."],
+  "1918:«Сонячні кларнети»":["Sonnenklarinetten","Tytschynas erster Gedichtband: Musik statt Worte, Sonne statt Krieg. Der „Klarinettismus“ ist seiner."],
+  "1977:«Палімпсести»":["Palimpseste","Gedichte, geschrieben in Haft: ein Mensch, der nicht zerbrach, und die Sprache, die ihn hielt."],
+  "1979:«Маруся Чурай»":["Marusja Tschuraj","Ein Versroman über die legendäre Liedermacherin aus Poltawa, die Autorin von „Oj ne chody, Hryzju“."],
+  "2017:«Інтернат»":["Internat","Ein Lehrer geht durch den Krieg im Donbas, um seinen Neffen aus dem Internat zu holen. Drei Tage, die man nicht vergisst."]
+};
+var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!UI[LN])LN="en";
+function de(e){return LN==="de"&&DE[e[0]+":"+e[2]];}
+function ttl(e){var d=de(e);return LN==="uk"?e[2]:d?d[0]:e[3];}
+function dsc(e){var d=de(e);return LN==="uk"?e[7]:d?d[1]:e[8];}
 function U(){return UI[LN];}
 var tab="music",flt="all",seen={};try{seen=JSON.parse(localStorage.getItem("lib-seen")||"{}");}catch(e){}
 var AC=null;function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state!=="running")try{AC.resume();}catch(e){}return AC;}
@@ -125,23 +220,23 @@ function render(){
     var er=X.eras.filter(function(x){return e[0]>=x[0];}).pop();if(er!==era){era=er;var h=document.createElement("div");h.className="era";h.textContent=er[1];line.appendChild(h);}
     var id=tab+":"+e[2],d=document.createElement("div");d.className="it "+e[6]+(seen[id]?" seen":"");
     d.innerHTML='<div class="y"></div><b></b><div class="w"></div><div class="more"><p></p><div class="btns"></div></div>';
-    d.querySelector(".y").textContent=e[1]+" · "+e[5];d.querySelector("b").textContent=LN==="uk"?e[2]:e[3];d.querySelector(".w").textContent=e[4];d.querySelector(".more p").textContent=LN==="uk"?e[7]:e[8];
+    d.querySelector(".y").textContent=e[1]+" · "+e[5];d.querySelector("b").textContent=ttl(e);d.querySelector(".w").textContent=e[4];d.querySelector(".more p").textContent=dsc(e);
     var bt=d.querySelector(".btns"),a=document.createElement("a");a.textContent=X.listen;a.target="_blank";a.rel="noopener";
-    a.href=(LN==="uk"?"https://uk.wikipedia.org/w/index.php?search=":"https://en.wikipedia.org/w/index.php?search=")+encodeURIComponent((LN==="uk"?e[2]:e[3]).replace(/[«»]/g,"")+" "+e[4].split(",")[0]);a.onclick=function(ev){ev.stopPropagation();};bt.appendChild(a);
+    a.href="https://"+LN+".wikipedia.org/w/index.php?search="+encodeURIComponent(ttl(e).replace(/[«»„“]/g,"")+(LN==="uk"?" "+e[4].split(",")[0]:""));a.onclick=function(ev){ev.stopPropagation();};bt.appendChild(a);
     if(e[9]){var m=document.createElement("button");m.textContent=X.motif;m.onclick=function(ev){ev.stopPropagation();var M=MOTIF[e[9]];play(M.n,M.d);window.VV_TAPTIC&&VV_TAPTIC("light");};bt.appendChild(m);}
     d.onclick=function(){d.classList.toggle("open");window.VV_TAPTIC&&VV_TAPTIC("tick");
       if(!seen[id]){seen[id]=1;try{localStorage.setItem("lib-seen",JSON.stringify(seen));}catch(er){}d.classList.add("seen");if(window.VV_KOTO)VV_KOTO.earn(1,"📚 "+e[2],true);toast(X.new);count();}};
     line.appendChild(d);});
-  var ll=$("lang");ll.innerHTML="";["uk","en"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
+  var ll=$("lang");ll.innerHTML="";["uk","en","de"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
   count();
 }
 /* ===== author cards: open for 3, +1 for reading, gift through Котоперекази ===== */
 function J(k){try{return JSON.parse(localStorage.getItem(k)||"{}");}catch(e){return {};}}
 function S(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function cards(){var X=U(),line=$("line"),D=window.VV_AVTORKY||[],own=J("avtorky-own"),rd=J("avtorky-read");line.innerHTML="";
-  var ll=$("lang");ll.innerHTML="";["uk","en"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
+  var ll=$("lang");ll.innerHTML="";["uk","en","de"].forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
   if(!D.length){var e=document.createElement("p");e.className="empty";e.textContent=X.cEmpty;line.appendChild(e);return;}
-  D.forEach(function(c){var L=function(o){return o?(o[LN]||o.uk||""):"";},has=!!own[c.id],d=document.createElement("div");d.className="card"+(has?"":" locked");
+  D.forEach(function(c){var L=function(o){return o?(o[LN]||(LN!=="uk"&&o.en)||o.uk||""):"";},has=!!own[c.id],d=document.createElement("div");d.className="card"+(has?"":" locked");
     d.innerHTML='<div class="hd"><div class="em"></div><div><b></b><div class="y"></div></div></div><p class="tx"></p><div class="wk"></div><div class="btns"></div>';
     d.querySelector(".em").textContent=c.emoji||"🖋";d.querySelector("b").textContent=L(c.name);d.querySelector(".y").textContent=(c.years||"")+(c.place?" · "+L(c.place):"");
     d.querySelector(".tx").textContent=L(c.text);d.querySelector(".wk").textContent=c.work?L(c.work)+(c.work.year?" · "+c.work.year:""):"";

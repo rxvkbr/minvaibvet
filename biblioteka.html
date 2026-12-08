@@ -209,6 +209,7 @@ var tab="music",flt="all",seen={};try{seen=JSON.parse(localStorage.getItem("lib-
 var AC=null;function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state!=="running")try{AC.resume();}catch(e){}return AC;}
 function mtof(m){return 440*Math.pow(2,(m-69)/12);}
 function play(notes,dur){var c=ac();if(!c)return;var t=c.currentTime+.05;notes.forEach(function(m,i){if(m==null)return;var f=mtof(m);[[1,1],[2,.25]].forEach(function(p){var o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.value=f*p[0];g.gain.setValueAtTime(.0001,t+i*dur);g.gain.exponentialRampToValueAtTime(.12*p[1],t+i*dur+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*dur+dur*1.6);o.connect(g);g.connect(c.destination);o.start(t+i*dur);o.stop(t+i*dur+dur*1.7);});});}
+var shchT=0;
 var MOTIF={shchedryk:{n:[70,69,70,67,70,69,70,67,70,69,70,67,70,69,70,67],d:.28},ode:{n:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62],d:.38}};
 function toast(s){var t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on");},1600);}
 function render(){
@@ -224,7 +225,8 @@ function render(){
     d.querySelector(".y").textContent=e[1]+" · "+e[5];d.querySelector("b").textContent=ttl(e);d.querySelector(".w").textContent=e[4];d.querySelector(".more p").textContent=dsc(e);
     var bt=d.querySelector(".btns"),a=document.createElement("a");a.textContent=X.listen;a.target="_blank";a.rel="noopener";
     a.href="https://"+LN+".wikipedia.org/w/index.php?search="+encodeURIComponent(ttl(e).replace(/[«»„“]/g,"")+(LN==="uk"?" "+e[4].split(",")[0]:""));a.onclick=function(ev){ev.stopPropagation();};bt.appendChild(a);
-    if(e[9]){var m=document.createElement("button");m.textContent=X.motif;m.onclick=function(ev){ev.stopPropagation();var M=MOTIF[e[9]];play(M.n,M.d);window.VV_TAPTIC&&VV_TAPTIC("light");};bt.appendChild(m);}
+    if(e[9]){var m=document.createElement("button");m.textContent=X.motif;m.onclick=function(ev){ev.stopPropagation();var M=MOTIF[e[9]];play(M.n,M.d);window.VV_TAPTIC&&VV_TAPTIC("light");
+      if(e[9]==="shchedryk"&&!shchT)shchT=setTimeout(function(){shchT=0;try{window.VV_ACH&&VV_ACH.bump("shch");}catch(x){}},M.n.length*M.d*1000);};   /* Досягнення «Щедрик»: one for a motif played through, however many taps started it */bt.appendChild(m);}
     d.onclick=function(){d.classList.toggle("open");window.VV_TAPTIC&&VV_TAPTIC("tick");
       if(!seen[id]){seen[id]=1;try{localStorage.setItem("lib-seen",JSON.stringify(seen));}catch(er){}d.classList.add("seen");if(window.VV_KOTO)VV_KOTO.earn(1,"📚 "+e[2],true);toast(X.new);count();}};
     line.appendChild(d);});

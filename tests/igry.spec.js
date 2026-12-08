@@ -1683,3 +1683,91 @@ test('Досягнення: сторінка, з якої пішли, звіль
   await expect.poll(async () => (await ach(A, 'btn')).n).toBe(5);
   expect(await A.evaluate(() => JSON.parse(localStorage.getItem('vv-ach:w0')).c.btn)).toBe(5);
 });
+
+const soundOn = async page => { if ((await page.locator('#sound').getAttribute('aria-pressed')) !== 'true') await page.locator('#sound').click(); await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'true'); };
+
+test('Досягнення: радіо рахується на будь-якій станції й мовчить без звуку', async ({ page }) => {
+  const errs = watch(page);
+  await page.clock.install();
+  await page.goto('/index.html');
+  await page.clock.runFor(1500);
+  await page.locator('.preset[data-s="news"]').click();
+  await soundOn(page);
+  await page.clock.runFor(71000);
+  const r = await ach(page, 'radio');
+  expect(r.n).toBeGreaterThanOrEqual(60); expect(r.n).toBeLessThanOrEqual(80);      // 89.3 for seventy seconds
+  expect((await ach(page, 'waves')).n).toBe(1);                                    // one station heard for a minute
+  await page.locator('#sound').click();
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
+  await page.clock.runFor(60000);
+  expect((await ach(page, 'radio')).n).toBe(r.n);                                  // silence is not listening
+  expect(await page.evaluate(() => localStorage.getItem('vv-listen-881'))).toBe(null);   // 88.1 keeps its own count to itself
+  expect(errs).toEqual([]);
+});
+
+test('Досягнення: 88.1 далі дає свою довідку на обійми', async ({ page }) => {
+  await page.addInitScript(() => { try { if (!localStorage.getItem('vv-listen-881')) localStorage.setItem('vv-listen-881', '3585'); } catch (e) {} });
+  await page.clock.install();
+  await page.goto('/index.html');
+  await page.clock.runFor(1500);
+  await page.locator('.preset[data-s="sumishi"]').click();
+  await soundOn(page);
+  await page.clock.runFor(21000);
+  expect(+(await page.evaluate(() => localStorage.getItem('vv-listen-881')))).toBeGreaterThanOrEqual(3600);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kotobank-merch') || '{}').own || [])).toContain('a_obiimy');
+  expect((await ach(page, 'radio')).n).toBeGreaterThanOrEqual(3600);               // and the hour counts towards the radio achievement as well, once
+  expect((await ach(page, 'radio')).n).toBeLessThan(3640);
+});
+
+test('Досягнення: новина, що побула на екрані, зарахована; прогорнута повз — ні', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/index.html');
+  await page.clock.runFor(3000);
+  const n0 = (await ach(page, 'gazeta')).n;
+  const far = page.locator('.news article').nth(8);
+  await far.scrollIntoViewIfNeeded(); await page.waitForTimeout(300);              // let the browser notice what is on screen
+  await page.clock.runFor(1000);                                                   // a glance, then away
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300);
+  await page.clock.runFor(4000);
+  expect((await ach(page, 'gazeta')).n).toBe(n0);
+  await far.scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+  await page.clock.runFor(2300);                                                   // two seconds on screen: read
+  expect((await ach(page, 'gazeta')).n).toBeGreaterThan(n0);
+});
+
+test('Досягнення: «Щедрик» чути в трьох місцях', async ({ page }) => {
+  const errs = watch(page);
+  const shch = async () => (await ach(page, 'shch')).n;
+  await page.clock.install();
+  await page.goto('/index.html');
+  await page.evaluate(() => { const make = VV_SOUL.make; window.__sec = 'Емі';                     // the engine as it is, only its section is ours to set
+    VV_SOUL.make = function () { const e = make.apply(this, arguments); e.info = () => ({ section: window.__sec, key: '', bar: 1 }); return e; }; });
+  await page.clock.runFor(1500);
+  await page.locator('.preset[data-s="soul"]').click();
+  await soundOn(page);
+  await page.clock.runFor(5000);
+  expect(await shch()).toBe(0);
+  await page.evaluate(() => { window.__sec = 'Щедрик'; }); await page.clock.runFor(9000);
+  expect(await shch()).toBe(1);                                                    // the section came round once, however long it lasts
+  await page.evaluate(() => { window.__sec = 'RAYE'; }); await page.clock.runFor(5000);
+  await page.locator('#sound').click();                                            // with the sound off the section comes and goes unheard
+  await page.evaluate(() => { window.__sec = 'Щедрик'; }); await page.clock.runFor(9000);
+  expect(await shch()).toBe(1);
+
+  await page.goto('/biblioteka.html');
+  const work = page.locator('#line .it', { hasText: '«Щедрик»' }), motif = work.locator('button', { hasText: 'Мотив' });
+  await work.locator('b').click(); await page.clock.runFor(600);                   // open the work: the motif button is inside
+  await motif.click(); await motif.click(); await motif.click();                   // three impatient taps, one motif
+  await page.clock.runFor(2000);
+  expect(await shch()).toBe(1);                                                    // not until it has played through
+  await page.clock.runFor(4000);
+  expect(await shch()).toBe(2);
+
+  await page.goto('/shkola.html');
+  await page.locator('#go').click();
+  const box = await page.locator('#cv').boundingBox();
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.75);       // a tap on the monument in the hall: the pupil walks up and the Берегиня sings
+  await page.clock.runFor(8000);
+  expect(await shch()).toBe(3);
+  expect(errs).toEqual([]);
+});

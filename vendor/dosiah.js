@@ -1,0 +1,123 @@
+/* Досягнення: один спільний лічильник на всі сторінки Вайбкет FM.
+   Рахує години радіо, прочитане в газеті, натиснуті кнопки й почутого «Щедрика»; старі лічильники (погладжування, вайби,
+   колонка, секунди на 88.1) читає, як вони є, і нічого в них не пише. На кожне досягнення три рівні: Довідка → Грамота → Медаль.
+   Усе живе в localStorage цього пристрою (ключ vv-ach). На спарених у Котобанку пристроях внески складаються (див. snapshot/absorb):
+   у кожного пристрою свій внесок, що тільки росте; спільне число — сума внесків, прочитане й станції об'єднуються.
+   Скрипт стоїть на кожній сторінці, тож не має права ні кинути виняток, ні піти в мережу.
+
+   VV_ACH: bump(kind,n) · listen(station,sec) · seen(key) · state() · on(fn) · tx(key,vars) · lang() · device() · snapshot() · absorb(obj,device) */
+(function(){
+  "use strict";
+  if(window.VV_ACH)return;
+  var LS="vv-ach",CAP=1e9,LANGS=["uk","en","nl","de","pl","ar","zh","ru"];
+  var DEFS=[["radio",[3600,36000,360000],"📻"],["waves",[3,7,11],"🎚"],["gazeta",[10,40,120],"🗞"],["kolonka",[5,15,30],"✍️"],
+            ["btn",[100,1000,10000],"🔘"],["shch",[1,12,100],"🔔"],["pet",[10,100,1000],"🐾"],["vibe",[10,100,1000],"❤️"]];
+  /* only what the toast needs; the page brings the rest in vendor/dosiah-text.js */
+  var TX={
+    uk:{a_radio:"Радіо",a_waves:"Усі хвилі",a_gazeta:"Газета",a_kolonka:"Колонка",a_btn:"Кнопки",a_shch:"Щедрик",a_pet:"Гладити",a_vibe:"Вайб",lv1:"Довідка",lv2:"Грамота",lv3:"Медаль",toast:"нове досягнення"},
+    en:{a_radio:"Radio",a_waves:"All the waves",a_gazeta:"Newspaper",a_kolonka:"Column",a_btn:"Buttons",a_shch:"Shchedryk",a_pet:"Petting",a_vibe:"Vibe",lv1:"Certificate",lv2:"Diploma",lv3:"Medal",toast:"new achievement"},
+    nl:{a_radio:"Radio",a_waves:"Alle golven",a_gazeta:"Krant",a_kolonka:"Column",a_btn:"Knoppen",a_shch:"Sjtsjedryk",a_pet:"Aaien",a_vibe:"Vibe",lv1:"Verklaring",lv2:"Oorkonde",lv3:"Medaille",toast:"nieuwe prestatie"},
+    de:{a_radio:"Radio",a_waves:"Alle Wellen",a_gazeta:"Zeitung",a_kolonka:"Kolumne",a_btn:"Knöpfe",a_shch:"Schtschedryk",a_pet:"Kraulen",a_vibe:"Vibe",lv1:"Bescheinigung",lv2:"Urkunde",lv3:"Medaille",toast:"neue Errungenschaft"},
+    pl:{a_radio:"Radio",a_waves:"Wszystkie fale",a_gazeta:"Gazeta",a_kolonka:"Felieton",a_btn:"Przyciski",a_shch:"Szczedryk",a_pet:"Głaski",a_vibe:"Vibe",lv1:"Zaświadczenie",lv2:"Dyplom",lv3:"Medal",toast:"nowe osiągnięcie"},
+    ar:{a_radio:"الراديو",a_waves:"كل الموجات",a_gazeta:"الجريدة",a_kolonka:"العمود",a_btn:"الأزرار",a_shch:"شيدريك",a_pet:"المداعبة",a_vibe:"الفايب",lv1:"إفادة",lv2:"شهادة تقدير",lv3:"ميدالية",toast:"إنجاز جديد"},
+    zh:{a_radio:"电台",a_waves:"所有频率",a_gazeta:"报纸",a_kolonka:"专栏",a_btn:"按钮",a_shch:"《谢德里克》",a_pet:"撸猫",a_vibe:"氛围",lv1:"证明",lv2:"奖状",lv3:"奖章",toast:"新成就"},
+    ru:{a_radio:"Радио",a_waves:"Все волны",a_gazeta:"Газета",a_kolonka:"Колонка",a_btn:"Кнопки",a_shch:"Щедрик",a_pet:"Гладить",a_vibe:"Вайб",lv1:"Справка",lv2:"Грамота",lv3:"Медаль",toast:"новое достижение"}
+  };
+
+  /* ---- storage that may be missing, full or spoiled ---- */
+  var mem=null;                                   /* this visit's copy, for when the storage refuses */
+  function ls(k){try{return localStorage.getItem(k);}catch(e){return k===LS?mem:null;}}
+  function num(v){v=Math.floor(+v);return v>0&&v<=CAP?v:0;}                /* a whole number from 1 to a billion, anything else is rubbish and counts as nothing */
+  function obj(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}
+  function secs(o){var r={};Object.keys(obj(o)).slice(0,40).forEach(function(k){var v=num(o[k]);if(v&&/^[a-z0-9_-]{1,20}$/.test(k))r[k]=v;});return r;}
+  function ids(a,re,max){var seen={},r=[];(Array.isArray(a)?a:[]).slice(0,max).forEach(function(h){if(typeof h==="string"&&re.test(h)&&!seen[h]){seen[h]=1;r.push(h);}});return r;}
+  var HASH=/^[a-z0-9]{1,8}$/,COL=/^[^\s]{1,40}$/;
+  function share(o){o=obj(o);var c=obj(o.c);return {c:{btn:num(c.btn),shch:num(c.shch)},st:secs(o.st),read:ids(o.read,HASH,5000),col:ids(o.col,COL,500),pet:num(o.pet),vibe:num(o.vibe)};}
+  function load(){
+    var o=null;try{o=JSON.parse(ls(LS)||"null");}catch(e){}
+    o=obj(o);var s=share(o),got={},peers={},g=obj(o.got),p=obj(o.peers);
+    DEFS.forEach(function(d){var l=num(g[d[0]]);if(l)got[d[0]]=Math.min(l,3);});
+    Object.keys(p).slice(0,20).forEach(function(d){if(/^[a-z0-9]{8}$/.test(d))peers[d]=share(p[d]);});
+    return {v:1,c:s.c,st:s.st,read:s.read,got:got,peers:peers,seeded:o.seeded?1:0};
+  }
+  function save(s){var str=JSON.stringify(s);mem=str;try{localStorage.setItem(LS,str);}catch(e){}}
+  function legacy(){var col=[];try{col=JSON.parse(ls("col-seen")||"[]");}catch(e){}
+    return {pet:num(ls("pet-strokes")),vibe:num(ls("vibe-total")),col:ids(col,COL,500),s881:num(ls("vv-listen-881"))};}
+  /* this device's own share: the new counters plus the old ones as they stand */
+  function mine(s){var L=legacy(),st={};Object.keys(s.st).forEach(function(k){st[k]=s.st[k];});
+    if(L.s881>(st.sumishi||0))st.sumishi=L.s881;
+    return {c:{btn:s.c.btn,shch:s.c.shch},st:st,read:s.read,col:L.col,pet:L.pet,vibe:L.vibe};}
+
+  /* ---- the totals: own share plus every paired device's ---- */
+  function totals(s){
+    var all=[mine(s)],st={},read={},col={},t={btn:0,shch:0,pet:0,vibe:0};
+    Object.keys(s.peers).forEach(function(d){all.push(s.peers[d]);});
+    all.forEach(function(a){t.btn+=a.c.btn;t.shch+=a.c.shch;t.pet+=a.pet;t.vibe+=a.vibe;
+      Object.keys(a.st).forEach(function(k){st[k]=(st[k]||0)+a.st[k];});
+      a.read.forEach(function(h){read[h]=1;});a.col.forEach(function(h){col[h]=1;});});
+    var radio=0,waves=0;Object.keys(st).forEach(function(k){radio+=st[k];if(st[k]>=60)waves++;});
+    return {radio:num(radio),waves:waves,gazeta:Object.keys(read).length,kolonka:Object.keys(col).length,btn:num(t.btn),shch:num(t.shch),pet:num(t.pet),vibe:num(t.vibe)};
+  }
+  function levelOf(n,lv){return n>=lv[2]?3:n>=lv[1]?2:n>=lv[0]?1:0;}
+  function state(){var s=load(),t=totals(s);
+    return DEFS.map(function(d){var n=t[d[0]],l=levelOf(n,d[1]);return {id:d[0],icon:d[2],n:n,level:l,next:l<3?d[1][l]:null,levels:d[1].slice(),got:s.got[d[0]]||0};});}
+
+  /* ---- a level reached: remembered, and announced unless it came quietly (first run, another device's share) ---- */
+  var fns=[];
+  function emit(){fns.forEach(function(f){try{f();}catch(e){}});}
+  function check(s,quiet){var t=totals(s),news=[];
+    DEFS.forEach(function(d){var l=levelOf(t[d[0]],d[1]);if(l>(s.got[d[0]]||0)){s.got[d[0]]=l;news.push([d[0],l,d[2]]);}});
+    return quiet?[]:news;}
+  function commit(fn,quiet){var s=load();fn(s);var news=check(s,quiet);s.seeded=1;save(s);news.forEach(function(n){toast(n[0],n[1],n[2]);});emit();}
+
+  /* ---- words ---- */
+  function lang(){var l=ls("lang")||"uk";return TX[l]?l:l==="ru"?"uk":"en";}
+  function tx(k,vars){var l=lang(),v=(TX[l]&&TX[l][k])||TX.en[k]||TX.uk[k]||"";
+    return String(v).replace(/\{(\w+)\}/g,function(m,n){return vars&&vars[n]!==undefined?vars[n]:m;});}
+
+  /* ---- the toast and its chime: self-contained, the page needs nothing ---- */
+  function toast(id,lv,icon){
+    try{
+      if(!document.getElementById("vvach-css")){var c=document.createElement("style");c.id="vvach-css";
+        c.textContent=".vvach-toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,420px);"+
+          "display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:#fbf3dc;color:#3a1f10;border:2px solid #c79a3c;box-shadow:0 10px 30px #000a;"+
+          "font:14px/1.3 'PT Mono',ui-monospace,monospace;animation:vvach-in .45s cubic-bezier(.2,1.4,.4,1) both}"+
+          ".vvach-toast i{font-style:normal;font-size:26px}.vvach-toast b{display:block;font:400 18px/1.15 'Yeseva One',Georgia,serif;color:#8a2a1c}"+
+          ".vvach-toast small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}"+
+          "@keyframes vvach-in{from{opacity:0;transform:translate(-50%,24px)}}";
+        document.head.appendChild(c);}
+      var d=document.createElement("div");d.className="vvach-toast";d.setAttribute("role","status");d.dir=lang()==="ar"?"rtl":"ltr";
+      d.innerHTML="<i></i><span><small></small><b></b></span>";
+      d.querySelector("i").textContent=lv===3?"🏅":lv===2?"📜":"📄";
+      d.querySelector("small").textContent=tx("toast")+" · "+tx("lv"+lv);
+      d.querySelector("b").textContent=icon+" "+tx("a_"+id);
+      (document.body||document.documentElement).appendChild(d);
+      setTimeout(function(){d.remove();},5200);
+      chime(lv);
+    }catch(e){}
+  }
+  function chime(lv){
+    try{if(ls("ui-sound")==="0")return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      var a=new AC(),t=a.currentTime+.02;[0,4,7,12].slice(0,lv+1).forEach(function(st,i){
+        var o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.value=523.25*Math.pow(2,st/12);
+        g.gain.setValueAtTime(0,t+i*.11);g.gain.linearRampToValueAtTime(.07,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.5);
+        o.connect(g);g.connect(a.destination);o.start(t+i*.11);o.stop(t+i*.11+.55);});
+      setTimeout(function(){try{a.close();}catch(e){}},1600);
+    }catch(e){}
+  }
+
+  /* ---- what the pages call ---- */
+  function hash(str){var h=2166136261;str=String(str);for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
+  function bump(kind,n){if(kind!=="btn"&&kind!=="shch")return;n=n===undefined?1:num(n);if(!n)return;commit(function(s){s.c[kind]=num(s.c[kind]+n);});}
+  function listen(station,sec){sec=num(sec);if(!sec||!/^[a-z0-9_-]{1,20}$/.test(String(station)))return;commit(function(s){s.st[station]=num((s.st[station]||0)+sec);});}
+  function seen(key){var h=hash(key);commit(function(s){if(s.read.indexOf(h)<0&&s.read.length<5000)s.read.push(h);});}
+  function device(){var d=ls("koto-dev");
+    if(!/^[a-z0-9]{8}$/.test(d||"")){d="";while(d.length<8)d+=Math.random().toString(36).slice(2);d=d.slice(0,8);try{localStorage.setItem("koto-dev",d);}catch(e){}}return d;}
+
+  /* the first visit after the counters appeared: what was earned before is noted without fanfare */
+  try{var s0=load();if(!s0.seeded){check(s0,true);s0.seeded=1;save(s0);}}catch(e){}
+  try{window.addEventListener("storage",function(e){if(!e.key||e.key===LS)emit();});}catch(e){}
+
+  window.VV_ACH={bump:bump,listen:listen,seen:seen,state:state,on:function(f){if(typeof f==="function")fns.push(f);},
+    tx:tx,lang:lang,device:device,LANGS:LANGS,NAMES:{uk:"УКР",en:"EN",nl:"NL",de:"DE",pl:"PL",ar:"عربي",zh:"中文",ru:"РУС"},TX:TX,DEFS:DEFS};
+})();

@@ -33,6 +33,9 @@ h1{font:400 clamp(34px,8vw,58px)/1.05 "Yeseva One",Georgia,serif;margin:10px 0 1
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media (min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ach{background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:16px;min-width:0}
+.ach.hit{border-color:var(--amber);box-shadow:0 0 0 3px #f0a93a59}      /* the one named after the # in the address */
+@media (prefers-reduced-motion:no-preference){.ach.hit{animation:hit 1.5s ease-out 1}}
+@keyframes hit{0%{box-shadow:0 0 0 0 #f0a93ae6}55%{box-shadow:0 0 0 12px #f0a93a26}100%{box-shadow:0 0 0 3px #f0a93a59}}
 .hd{display:flex;align-items:flex-start;gap:12px}
 .hd .ic{font-size:30px;line-height:1.1}
 .hd .tt{flex:1;min-width:0}
@@ -140,6 +143,15 @@ document.addEventListener("DOMContentLoaded",function(){
     drawAward();
   }
   A.on(paint);paint();
+  /* a toast on any page, or any link, may name an achievement after the #: its card comes into view and stays marked until another is named */
+  function aim(){
+    var id=location.hash.slice(1),c=/^[a-z]{1,12}$/.test(id)?grid.querySelector('.ach[data-id="'+id+'"]'):null;
+    [].forEach.call(grid.querySelectorAll(".ach.hit"),function(x){if(x!==c)x.classList.remove("hit");});
+    if(!c)return;
+    c.classList.add("hit");var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+    try{c.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"});}catch(e){try{c.scrollIntoView();}catch(e2){}}
+  }
+  window.addEventListener("hashchange",aim);aim();
   try{var KS=window.VV_KOTOSYNC;if(KS&&KS.available&&KS.available()&&KS.paired()){KS.onChange(paint);KS.begin();}}catch(e){}
 });
 </script>

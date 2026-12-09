@@ -1806,6 +1806,56 @@ test('Досягнення: «Диско» й «Вогінг» — дві окр
   expect(errs).toEqual([]);
 });
 
+test('Досягнення: сповіщення про нову нагороду є посиланням на її картку на сторінці досягнень', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 390, height: 700 });
+  await achOn(page);
+  await page.evaluate(() => VV_ACH.bump('vog', 10));
+  await expect(page.locator('.vvach-toast')).toHaveAttribute('role', 'status');            // still announced as it was
+  const link = page.locator('.vvach-toast a');
+  await expect(link).toHaveCount(1);
+  await expect(link).toHaveAttribute('href', 'dosiahnennia.html#vog');
+  expect(await achToasts(page)).toEqual([expect.stringContaining('Вогінг')]);
+  const box = await link.boundingBox(), whole = await page.locator('.vvach-toast').boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44); expect(whole.width - box.width).toBeLessThan(8);   // the whole toast is the target, not a word in it
+  await link.click();
+  await expect(page).toHaveURL(/\/dosiahnennia\.html#vog$/);
+  const card = page.locator('.ach[data-id="vog"]');
+  await expect(card).toHaveClass(/(^| )hit( |$)/);                                          // the card named after the # is marked
+  await expect(card).toBeInViewport({ ratio: 0.9 });                                        // and brought into view: it is the eighth of ten
+  await expect(page.locator('.ach.hit')).toHaveCount(1);
+  expect(errs).toEqual([]);
+});
+
+test('Досягнення: адреса з назвою нагороди показує її картку, інша назва переводить позначку, а чужа нічого не робить', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 390, height: 700 });
+  await achSeed(page);
+  await page.goto('/dosiahnennia.html');
+  await expect(page.locator('.ach')).toHaveCount(10);
+  await expect(page.locator('.ach.hit')).toHaveCount(0);                                    // nobody named: nothing marked, nothing moved
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.evaluate(() => { location.hash = 'pet'; });
+  await expect(page.locator('.ach[data-id="pet"]')).toHaveClass(/(^| )hit( |$)/);
+  await expect(page.locator('.ach[data-id="pet"]')).toBeInViewport({ ratio: 0.9 });
+  await page.evaluate(() => { location.hash = 'radio'; });                                  // another is named: the mark moves, it does not multiply
+  await expect(page.locator('.ach[data-id="radio"]')).toHaveClass(/(^| )hit( |$)/);
+  await expect(page.locator('.ach[data-id="radio"]')).toBeInViewport({ ratio: 0.9 });
+  await expect(page.locator('.ach.hit')).toHaveCount(1);
+  await page.locator('#lang button[data-l="de"]').click();                                 // a repaint in another language keeps the mark
+  await expect(page.locator('.ach[data-id="radio"]')).toHaveClass(/(^| )hit( |$)/);
+  for (const h of ['nope', 'RADIO', '"]<img src=x onerror=alert(1)>', '']) {                // a name that is no achievement's marks nothing and breaks nothing
+    await page.evaluate(x => { location.hash = x; }, h);
+    await expect(page.locator('.ach.hit')).toHaveCount(0);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });                                     // with motion reduced the card is still found and marked
+  await page.evaluate(() => { scrollTo(0, 0); location.hash = 'vibe'; });
+  await expect(page.locator('.ach[data-id="vibe"]')).toHaveClass(/(^| )hit( |$)/);
+  await expect(page.locator('.ach[data-id="vibe"]')).toBeInViewport({ ratio: 0.9 });
+  expect(await page.locator('.ach[data-id="vibe"]').evaluate(e => getComputedStyle(e).animationName)).toBe('none');
+  expect(errs).toEqual([]);
+});
+
 test('Досягнення: уже накопичене зараховується тихо', async ({ page }) => {
   await page.addInitScript(() => { try { if (!localStorage.getItem('pet-strokes')) { localStorage.setItem('pet-strokes', '150'); localStorage.setItem('vibe-total', '12');
     localStorage.setItem('col-seen', JSON.stringify(['a', 'b', 'c', 'd', 'e', 'f'])); localStorage.setItem('vv-listen-881', '4000'); } } catch (e) {} });

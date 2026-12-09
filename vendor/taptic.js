@@ -52,6 +52,14 @@
   document.addEventListener("vv-haptic",function(e){feel(e.detail);});
 })();
 
+/* A tap is a tap, on every page. Without this an iPhone or iPad reads two quick taps as «zoom in here»: on «Вайбкет Стіл»
+   the second tap on a cell, which is how a cell is edited, zoomed the page instead, and on a zoomed page the fixed bars
+   no longer sit under the finger. Scrolling and pinch-zoom stay as they are. The rule goes in first, ahead of the page's
+   own styles, so a page that takes the gestures for itself (a game canvas, a full-screen instrument) keeps its own rule. */
+(function(){
+  try{var s=document.createElement("style"),h=document.head||document.documentElement;s.textContent="html{touch-action:manipulation}";h.insertBefore(s,h.firstChild);}catch(e){}
+})();
+
 /* The iPad app in a Mac-sized window: everything came out tiny, because the page was laid out as wide as the window.
    There the page is laid out 1280 wide and the system scales it up. iPads and phones never get that wide: untouched. */
 (function(){

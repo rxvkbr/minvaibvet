@@ -1643,6 +1643,26 @@ const pressProbe = page => page.evaluate(() => { const host = document.querySele
   host.appendChild(d); });
 const btnN = page => page.evaluate(() => VV_ACH.state().find(x => x.id === 'btn').n);
 
+test('дотик: жодна сторінка не лишає подвійному дотику масштабування — на «Столі» другий дотик до клітинки редагує її, а не збільшує сторінку', async ({ page }) => {
+  test.setTimeout(240000);
+  const fs = require('fs'), path = require('path');
+  const pages = fs.readdirSync(path.join(__dirname, '..')).filter(f => f.endsWith('.html')).sort();
+  expect(pages.length).toBeGreaterThanOrEqual(39);
+  const seen = {};
+  for (const pg of pages) { await page.goto('/' + pg, { waitUntil: 'domcontentloaded' }); seen[pg] = await page.evaluate(() => getComputedStyle(document.documentElement).touchAction); }
+  // iPhone and iPad read two quick taps as «zoom in here» unless the page says a tap is a tap; a full-screen instrument may take every gesture for itself
+  expect(Object.keys(seen).filter(k => seen[k] !== 'manipulation' && seen[k] !== 'none')).toEqual([]);
+  expect(seen['stil.html']).toBe('manipulation'); expect(seen['office.html']).toBe('manipulation'); expect(seen['index.html']).toBe('manipulation');
+  expect(seen['polit.html']).toBe('none'); expect(seen['sova.html']).toBe('none');           // these two keep their own rule
+  // and the gesture itself on «Стіл»: tap a cell, tap it again — the formula bar takes the cursor
+  await page.evaluate(() => localStorage.setItem('vvs-cfg', JSON.stringify({ mode: 'office', widgets: [], m1: 1 })));   // past the first-run question
+  await page.goto('/stil.html');
+  await page.locator('#nav [data-a="sheets"]').click();
+  const cell = page.locator('#grid td[data-k="B2"]');
+  await cell.click(); await cell.click();
+  expect(await page.evaluate(() => document.activeElement && document.activeElement.id)).toBe('sfx');
+});
+
 test('Досягнення: натискання рахується на кожній сторінці', async ({ page }) => {
   test.setTimeout(240000);
   const errs = watch(page), fs = require('fs'), path = require('path');

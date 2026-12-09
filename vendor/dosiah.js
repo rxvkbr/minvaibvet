@@ -120,19 +120,22 @@
   function tx(k,vars){var l=lang(),v=(TX[l]&&TX[l][k])||TX.en[k]||TX.uk[k]||"";
     return String(v).replace(/\{(\w+)\}/g,function(m,n){return vars&&vars[n]!==undefined?vars[n]:m;});}
 
-  /* ---- the toast and its chime: self-contained, the page needs nothing ---- */
+  /* ---- the toast and its chime: self-contained, the page needs nothing ----
+     The whole toast is a link to the card it announces: dosiahnennia.html#<id>. Every page lies beside that one. */
   function toast(id,lv,icon){
     try{
       if(!document.getElementById("vvach-css")){var c=document.createElement("style");c.id="vvach-css";
         c.textContent=".vvach-toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,420px);"+
-          "display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:#fbf3dc;color:#3a1f10;border:2px solid #c79a3c;box-shadow:0 10px 30px #000a;"+
+          "border-radius:16px;background:#fbf3dc;color:#3a1f10;border:2px solid #c79a3c;box-shadow:0 10px 30px #000a;"+
           "font:14px/1.3 'PT Mono',ui-monospace,monospace;animation:vvach-in .45s cubic-bezier(.2,1.4,.4,1) both}"+
+          ".vvach-toast a{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}"+
+          ".vvach-toast a:focus-visible{outline:3px solid #8a2a1c;outline-offset:3px}"+
           ".vvach-toast i{font-style:normal;font-size:26px}.vvach-toast b{display:block;font:400 18px/1.15 'Yeseva One',Georgia,serif;color:#8a2a1c}"+
           ".vvach-toast small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}"+
           "@keyframes vvach-in{from{opacity:0;transform:translate(-50%,24px)}}";
         document.head.appendChild(c);}
       var d=document.createElement("div");d.className="vvach-toast";d.setAttribute("role","status");d.dir=lang()==="ar"?"rtl":"ltr";
-      d.innerHTML="<i></i><span><small></small><b></b></span>";
+      d.innerHTML="<a><i></i><span><small></small><b></b></span></a>";d.firstChild.href="dosiahnennia.html#"+id;
       d.querySelector("i").textContent=lv===3?"🏅":lv===2?"📜":"📄";
       d.querySelector("small").textContent=tx("toast")+" · "+tx("lv"+lv);
       d.querySelector("b").textContent=icon+" "+tx("a_"+id);

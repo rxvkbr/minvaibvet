@@ -3011,6 +3011,18 @@ const W5 = {
       return JSON.stringify(sp) === JSON.stringify([['en-GB', "Excuse me, please, I'm lost."]]) ? [] : ['після перемикання на англійську Їжачок каже: ' + JSON.stringify(sp)]; },
     ukAfter: async page => { const sp = await page.evaluate(() => { window.__sp = []; document.querySelector('[data-say="w3"]').click(); return window.__sp; });
       return JSON.stringify(sp) === JSON.stringify([['uk-UA', "Мене звати… (скажи своє ім'я) Я загубився."]]) ? [] : ['українською Їжачок каже: ' + JSON.stringify(sp)]; } },
+  /* money without panic: every situation chip, each verdict of the month's map, the cushion and the loan; the question before erasing too */
+  finansy: { h: 'h1', uk: 'Базова фінграмотність для своїх', en: 'Money basics for our own', back: () => document.getElementById('back').textContent.trim()[0],
+    act: async page => { const off = page.locator('#sit button[aria-pressed="false"]'); while (await off.count()) await off.first().click();
+      const set = async o => { for (const id in o) await page.fill('#' + id, String(o[id])); };
+      await set({ inc: '', must: '', dpay: '', fun: '', sav: '' }); await set({ inc: 20000, must: 15000, dpay: 5000, fun: 5000, sav: 0 }); await set({ must: 5000, dpay: 9000, fun: 1000, sav: 1000 });
+      await set({ must: 14000, dpay: 2000, fun: 3500, sav: 0 }); await set({ must: 9000, fun: 3000, sav: 3000, cush: 1000, cm: 6 }); await set({ cush: 900000 }); await set({ cush: 0, lAmt: 10000, lPay: 1200, lN: 12 }); },
+    more: async (page, l) => { await page.evaluate(() => { window.__cf = ''; window.confirm = m => { window.__cf = m; return false; }; }); await page.locator('#wipe').click();
+      const cf = await page.evaluate(() => window.__cf), out = !cf || /Стерти|розділу|пристрої/.test(cf) ? ['питання перед стиранням: ' + cf] : [];
+      const sum = await page.locator('#cTarget').textContent(), want = { en: '54,000', nl: '54.000', de: '54.000', ar: '54,000', zh: '54,000' }[l];   // six months of 9000: thousands are grouped the way this language groups them
+      if (want && sum !== want) out.push('число не за мовою: ' + sum); return out; },
+    after: async page => { const t = await page.locator('#lTot').textContent(); return t === '14,400' ? [] : ['після перемикання на англійську сума лишилась як була: ' + t]; },
+    ukAfter: async page => { const t = await page.locator('#lTot').textContent(); return /^14\s400$/.test(t) ? [] : ['українською сума: ' + t]; } },
 };
 for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: ' + file + ' говорить усіма вісьмома мовами, і мова міняється на місці', async ({ page }) => {
   test.setTimeout(150000);

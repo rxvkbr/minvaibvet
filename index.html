@@ -1654,7 +1654,12 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
     if(ENGINES[cur]&&bed&&bed.name===cur&&bed.eng){var inf=bed.eng.info();txt+=" · "+inf.section+", "+inf.key;}
     elShow.textContent=txt;
   }
-  function cycle(){clearInterval(timer);timer=setInterval(function(){idx++;render(true);},9000);}
+  /* a line stays on air long enough to be read: by its length, at an unhurried pace, never under 14 s nor over 30 s.
+     While the pointer rests on the display, the host waits. */
+  function dwell(){var n=(elLine.textContent||"").length;return Math.min(30000,Math.max(14000,4000+n*65));}
+  function cycle(){clearTimeout(timer);timer=setTimeout(function next(){
+    if(elLine.parentNode.matches&&elLine.parentNode.matches(":hover")){timer=setTimeout(next,2000);return;}
+    idx++;render(true);cycle();},dwell());}
   presets.forEach(function(b){
     b.addEventListener("click",function(){
       cur=b.dataset.s;idx=0;remember();
@@ -1791,10 +1796,9 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
       noise("bandpass",2200,0.6,0.035);osc("sine",50,0.012);osc("sine",100,0.004);
     }else if(name==="news"){      /* thin bright air, teletype, time pips */
       noise("highpass",3600,0.5,0.016);noise("bandpass",900,2,0.008);
-    }else if(name==="weather"){   /* wind that breathes, shortwave whistle */
-      var f=noise("lowpass",520,1.2,0.07);
-      osc("sine",0.13,330,f.frequency);
-      var w=osc("sine",1420,0.005);osc("sine",0.31,60,w.frequency);
+    }else if(name==="weather"){   /* a soft breeze far behind the window, no whistle: the lullaby in front is the point */
+      var f=noise("lowpass",340,0.5,0.028);
+      osc("sine",0.05,90,f.frequency);
     }else if(ENGINES[name]){      /* a concert hall of its own: no noise bed, the station's engine writes the music */
       var G=window[ENGINES[name]];
       return {name:name,out:out,lp:lp,srcs:srcs,next:t+0.12,step:0,eng:G?G.make(ctx,out):null};
@@ -1887,6 +1891,13 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
     if(bed&&!bed.eng&&ENGINES[bed.name]&&window[ENGINES[bed.name]]){try{bed.eng=window[ENGINES[bed.name]].make(ctx,bed.out);showLine();}catch(e){}}
     if(bed)schedule(bed,ctx.currentTime);
   }
+  /* 95.5's own lullaby, an original tune: [semitones from F, beats, bass under the bar or null]. A bar of 3/4 rests at the end to breathe */
+  var LUL_F=349.23,LULLABY=[
+    [7,2,0],[4,1],[5,2,5],[2,1],[4,1,0],[2,1],[0,1],[2,3,-5],
+    [7,2,0],[4,1],[9,2,5],[7,1],[5,1,-5],[4,1],[2,1],[0,3,0],
+    [4,2,9],[5,1],[7,2,5],[9,1],[7,1,0],[5,1],[4,1],[2,3,-5],
+    [7,2,0],[4,1],[5,2,5],[2,1],[4,1,-5],[2,1],[-1,1],[0,3,0],
+    [null,3,0]];
   function schedule(b,now){
     if(b.eng){b.eng.schedule(now);return;}
     if(b.next<now)b.next=now+0.05;
@@ -1924,6 +1935,12 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
       }else if(b.name==="main"){                /* dust on the record */
         if(Math.random()<0.14)burst(b,t,0.006,"highpass",1500,0.05+Math.random()*0.06);
         b.next+=0.13;
+      }else if(b.name==="weather"){             /* a music-box lullaby in three, rocking slowly; a soft low note under every bar */
+        var L=LULLABY[s%LULLABY.length],beat=0.78,pass=Math.floor(s/LULLABY.length)%2;
+        if(L[2]!=null)tone(b,t,"sine",LUL_F*Math.pow(2,(L[2]-24)/12),0,beat*3.2,0.03,600);
+        if(L[0]!=null){var mf=LUL_F*Math.pow(2,(L[0]+(pass?12:0))/12),v=(pass?0.022:0.032)*(0.85+Math.random()*0.3);
+          tone(b,t,"sine",mf,0,beat*Math.max(L[1],1.6)+0.6,v);tone(b,t,"sine",mf*3,0,0.5,v*0.12);}
+        b.next+=beat*L[1];
       }else{                                    /* far-off morse behind the wind */
         if(s%23===0||s%23===2)tone(b,t,"sine",1890,0,0.07,0.006);
         b.next+=0.21;

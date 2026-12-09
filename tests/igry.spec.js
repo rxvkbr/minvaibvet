@@ -697,6 +697,53 @@ test('105.5 «Подіум»: the runway blend is on the dial in the club bank, 
   expect(errs).toEqual([]);
 });
 
+test('105.5 «Подіум»: the room turns to a slow, smooth rainbow — a fixed sheet behind the page, dark enough to read on in every skin, and still for those who ask for stillness', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  const sheet = () => page.evaluate(() => { const c = getComputedStyle(document.body, '::before'), b = getComputedStyle(document.body);
+    return { pos: c.position, z: c.zIndex, pe: c.pointerEvents, op: +c.opacity, img: c.backgroundImage, w: parseFloat(c.width), h: parseFloat(c.height), anim: c.animationName, dur: parseFloat(c.animationDuration), timing: c.animationTimingFunction, count: c.animationIterationCount, bodyImg: b.backgroundImage, bodyCol: b.backgroundColor, vw: innerWidth, vh: innerHeight }; });
+  let s = await sheet();
+  expect(s.op).toBe(0); expect(s.anim).toBe('none'); expect(s.bodyImg).toContain('radial-gradient');           // on any other station the room is as it was
+  await page.locator('.preset[data-s="podium"]').click();
+  await expect.poll(async () => (await sheet()).op, { timeout: 6000 }).toBe(1);                                 // it comes up by itself, not at a stroke
+  await expect.poll(async () => (await sheet()).bodyCol, { timeout: 6000 }).toBe('rgba(0, 0, 0, 0)');
+  s = await sheet();
+  expect([s.pos, s.z, s.pe, s.bodyImg]).toEqual(['fixed', '-1', 'none', 'none']);                              // behind everything, out of the finger's way, and the room's own wall no longer covers it
+  expect(s.h).toBeGreaterThanOrEqual(s.vh); expect(s.w).toBeGreaterThanOrEqual(2 * s.vw - 1);                  // the screen and one more screen to slide through
+  expect(s.anim).not.toBe('none'); expect(s.dur).toBeGreaterThanOrEqual(40); expect(s.timing).toBe('linear'); expect(s.count).toBe('infinite');   // slow, even, endless
+  const r = await page.evaluate(({ img, w, vw }) => {
+    const lin = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }, Y = c => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+    const hue = c => { const [r, g, b] = c.map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -1; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+    const at = img.indexOf('repeating-linear-gradient('); let end = at, depth = 0; for (; end < img.length; end++) { if (img[end] === '(') depth++; else if (img[end] === ')' && --depth === 0) break; }
+    const rep = img.slice(at, end + 1);                                                                          // the rainbow layer by its own name, whatever veil lies over it
+    const cols = [...rep.matchAll(/rgb\((\d+), (\d+), (\d+)\)/g)].map(m => [+m[1], +m[2], +m[3]]);
+    const hues = cols.map(hue), jumps = hues.slice(1).map((h, i) => { const d = Math.abs(h - hues[i]); return Math.min(d, 360 - d); });
+    const ang = +(rep.match(/repeating-linear-gradient\(([\d.]+)deg/) || [])[1], stops = [...rep.matchAll(/\) ([\d.]+)(px|vw)/g)].map(m => m[2] === 'vw' ? +m[1] * vw / 100 : +m[1]);
+    const text = {}; const de = document.documentElement, px = h => { const m = h.trim().match(/^#(..)(..)(..)$/); return m.slice(1).map(x => parseInt(x, 16)); };
+    for (const skin of ['', 'zona', 'nich', 'burshtyn']) { if (skin) de.dataset.skin = skin; else delete de.dataset.skin; const cs = getComputedStyle(document.body);
+      for (const v of ['--ivory', '--ivory-dim']) { const t = Y(px(cs.getPropertyValue(v))); text[(skin || 'own') + v] = Math.min(...cols.map(c => (t + .05) / (Y(c) + .05))); } }
+    delete de.dataset.skin;
+    return { n: cols.length, closed: String(cols[0]) === String(cols[cols.length - 1]), sectors: new Set(hues.map(h => Math.floor(h / 60))).size, grey: hues.filter(h => h < 0).length, maxJump: Math.max(...jumps), minJump: Math.min(...jumps),
+      seam: Math.abs(stops[stops.length - 1] / Math.sin(ang * Math.PI / 180) - w / 2), first: stops[0], text };
+  }, s);
+  expect(r.n).toBeGreaterThanOrEqual(9); expect(r.closed).toBe(true);                                          // eight colours and the first again: the pattern closes on itself
+  expect(r.sectors).toBe(6); expect(r.grey).toBe(0);                                                           // a whole rainbow, not a tint
+  expect(r.maxJump).toBeLessThanOrEqual(75); expect(r.minJump).toBeGreaterThan(10);                            // smooth: neighbours are near on the wheel, and no colour stands twice in a row to make a hard band
+  expect(r.first).toBe(0); expect(r.seam).toBeLessThan(1.5);                                                   // one turn of the pattern is exactly the road the sheet slides, so the loop has no seam
+  for (const [k, v] of Object.entries(r.text)) expect(v, k).toBeGreaterThanOrEqual(k.endsWith('--ivory') ? 7 : 4.5);   // text straight on the room stays readable in every skin
+  const move = await page.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.pseudoElement === '::before' && a.effect.target === document.body).map(a => a.effect.getKeyframes().map(k => k.transform)));
+  expect(move.length).toBe(1); expect(move[0][0]).toMatch(/translate3d\(0(px)?, 0(px)?, 0(px)?\)|none/); expect(move[0][move[0].length - 1]).toContain('-50%');   // it moves by transform alone, half its own width
+  await page.locator('.preset[data-s="soul"]').click();                                                        // away: the rainbow goes down, the old wall returns
+  await expect.poll(async () => (await sheet()).op, { timeout: 6000 }).toBe(0);
+  expect((await sheet()).bodyImg).toContain('radial-gradient'); expect((await sheet()).anim).toBe('none');
+  await page.emulateMedia({ reducedMotion: 'reduce' });                                                        // stillness asked for: the rainbow stands
+  await page.locator('.preset[data-s="podium"]').click();
+  await expect.poll(async () => (await sheet()).op, { timeout: 6000 }).toBe(1);
+  expect((await sheet()).anim).toBe('none');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);            // a sheet two screens wide does not widen the page
+  expect(errs).toEqual([]);
+});
+
 test('105.5 «Подіум»: the engine keeps its own count — seconds of disco and poses struck — for the awards to read', async ({ page }) => {
   await page.goto('/index.html');
   const r = await page.evaluate(() => {

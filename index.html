@@ -578,6 +578,16 @@ body[data-st="soul"]{--lamp:#e0527d}
 body[data-st="divy"]{--lamp:#ff5fb7}
 body[data-st="podium"]{--lamp:#e8ecff}
 body[data-st="music"]{--lamp:#ff4fae}
+/* 105.5: the room itself turns to a slow rainbow. A fixed sheet two screens wide lies behind the page and slides by transform alone;
+   one turn of its pattern across the screen is exactly one screen (the stops run to 100vw x sin 105deg along the slanted axis), so the loop
+   has no seam. Eight colours 45 degrees apart on the wheel and of one brightness (relative luminance .021): text set straight on the room keeps at least 4.5:1 in every skin.
+   The room's own wall steps aside, or it would cover the sheet; the veil over the rainbow only calms the lower half of the screen. */
+body::before{content:"";position:fixed;top:0;bottom:0;left:0;width:200vw;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.4s ease;
+  background:linear-gradient(180deg,#0000 30%,#0008),repeating-linear-gradient(105deg,#57030b 0,#3b2301 12.0741vw,#1a2d01 24.1481vw,#013003 36.2222vw,#012e27 48.2963vw,#03245d 60.3704vw,#2f0579 72.4444vw,#4e0245 84.5185vw,#57030b 96.5926vw)}
+body[data-st="podium"]{background-color:transparent;background-image:none}
+body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 90s linear infinite}
+@keyframes pdroom{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@media (prefers-reduced-motion:reduce){body[data-st="podium"]::before{animation:none}}
 .needle{background:var(--lamp);box-shadow:0 0 10px var(--lamp),0 0 2px #fff9}
 /* the patch of coloured light travels with the needle: it is the needle's own halo, clipped by the glass */
 .needle::before{content:"";position:absolute;left:50%;top:-40px;bottom:-14px;width:230px;transform:translateX(-50%);pointer-events:none;

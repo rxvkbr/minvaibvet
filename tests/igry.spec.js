@@ -697,6 +697,24 @@ test('105.5 «Подіум»: the runway blend is on the dial in the club bank, 
   expect(errs).toEqual([]);
 });
 
+test('газета: новина про відео «Подіуму» стоїть над новиною про станцію, веде на YouTube у новій вкладці й перекладена всіма мовами', async ({ page }) => {
+  test.setTimeout(120000);                                 // the front page is loaded eight times over
+  const errs = watch(page);
+  await page.goto('/index.html');
+  const art = page.locator('#breaking article', { has: page.locator('a[href="https://youtu.be/y1nebCwVm_k"]') });
+  await expect(art).toHaveCount(1);
+  await expect(art.locator('.tag')).toHaveText('Культура · Відео');
+  await expect(art.locator('h3')).toContainText('Андрійко співає з Майлі');
+  const link = art.locator('a[href="https://youtu.be/y1nebCwVm_k"]');
+  expect(await link.evaluate(a => [a.target, a.rel])).toEqual(['_blank', 'noopener']);
+  const heads = await page.locator('#breaking article h3').allTextContents(), me = heads.findIndex(h => h.includes('Андрійко співає з Майлі'));
+  expect(me).toBe(2); expect(heads[3]).toContain('дванадцята станція');          // after the two pinned updates, right above the station it belongs to
+  for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
+    // the page is translated a moment after it loads: wait for that, then nothing Ukrainian may be left in the article
+    await expect.poll(async () => { const t = await page.locator('#breaking article', { has: page.locator('a[href="https://youtu.be/y1nebCwVm_k"]') }).innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
+  expect(errs).toEqual([]);
+});
+
 test('105.5 «Подіум»: rules, not notes — nothing rubs, the disco bass jumps its octave and the strings only run up, the runway freezes for a beat in every fourth bar, the hymn walks in thirds through a borrowed minor chord and ends at home', async ({ page }) => {
   await page.goto('/index.html');
   const r = await page.evaluate(() => {

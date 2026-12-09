@@ -677,6 +677,116 @@ test('104.5 «Діви»: rules, not notes — nothing rubs, the verse is a four
   expect(r.chords).toBeGreaterThanOrEqual(14);
 });
 
+test('105.5 «Подіум»: the runway blend is on the dial in the club bank, and its engine walks all three manners', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  await page.locator('.bank[data-b="club"] .preset[data-s="podium"]').click();
+  await expect(page.locator('#freq')).toContainText('105.5');
+  await expect(page.locator('#show')).toContainText('Miley Cyrus × Naomi Campbell × Андрійко');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.getElementById('needle')).backgroundColor), { timeout: 5000 }).toBe('rgb(232, 236, 255)');   // the lamp turns the white of a camera flash
+  const seen = await page.evaluate(async () => {
+    const ctx = new OfflineAudioContext(2, 44100 * 4, 44100), out = [], july = '2026-07-01T12:00:00';
+    for (let s = 0; s < 3; s++) { const log = [], e = window.VV_PODIUM.make(ctx, ctx.destination, { section: s, seed: 3, log, date: july }); for (const t of [0.0001, 1, 2, 3]) e.schedule(t); const i = e.info(); out.push([i.section, log.length, i.key, i.bpm]); e.stop(); }
+    const plain = window.VV_PODIUM.make(ctx, ctx.destination, { date: july }); plain.schedule(0.0001); const first = plain.info().section; plain.stop();
+    return { out, first };
+  });
+  expect(seen.out.map(x => x[0])).toEqual(['Майлі', 'Наомі', 'Андрійко']);
+  for (const x of seen.out) { expect(x[1]).toBeGreaterThan(3); expect(x[3]).toBeGreaterThanOrEqual(116); expect(x[3]).toBeLessThanOrEqual(124); }
+  expect(seen.out[0][2]).toMatch(/ мінор$/); expect(seen.out[1][2]).toMatch(/ мінор$/); expect(seen.out[2][2]).toMatch(/ мажор$/);   // Андрійко sings in the major of the same tonic
+  expect(seen.first).toBe('Майлі');                        // a song starts with its verse
+  expect(errs).toEqual([]);
+});
+
+test('105.5 «Подіум»: rules, not notes — nothing rubs, the disco bass jumps its octave and the strings only run up, the runway freezes for a beat in every fourth bar, the hymn walks in thirds through a borrowed minor chord and ends at home', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
+    function quiet() { return new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? t.now || 0 : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? blob() : () => blob(), set: (t, k, v) => { t[k] = v; return true; } }); }
+    function run(seed, minutes, section) { const ctx = quiet(), log = [], beats = [], e = window.VV_PODIUM.make(ctx, ctx.destination, { seed, log, beats, section, date: '2026-07-01T12:00:00' }), seen = { keys: new Set(), sections: new Set(), chords: new Set(), forms: new Set(), pairs: new Set(), cad: new Set() };
+      for (let t = 0.0001; t < minutes * 60; t += 0.1) { ctx.now = t; e.schedule(t); const i = e.info(); seen.keys.add(i.key); seen.sections.add(i.section); seen.chords.add(i.section + ':' + i.chord); seen.forms.add(i.form); seen.pairs.add(i.section + '|' + (i.key.endsWith('мажор') ? 'maj' : 'min')); if (i.section === 'Андрійко' && (i.bar === 4 || i.bar >= 7)) seen.cad.add(i.bar + ':' + i.chord); } return { log, beats, seen }; }
+    const sig = l => l.slice(0, 300).map(n => n.k + n.m + '@' + n.t.toFixed(3)).join(' ');
+    const a = run(5, 2, 0), a2 = run(5, 2, 0), b = run(6, 2, 0);
+    const R = { notes: 0, rubs: 0, off: 0, offBad: 0, leadInRest: 0, rises: 0, riseElsewhere: 0, riseDown: 0, tune1: 0, poses: 0, inPose: 0, drumsInPose: 0, hymn: 0, hymnShort: 0, thirds: 0, sixths: 0, lone: 0, ends: 0, endsHome: 0, kickOff: 0, clapOff: 0 };
+    const seen = { keys: new Set(), sections: new Set(), chords: new Set(), forms: new Set(), pairs: new Set(), cad: new Set() };
+    for (const seed of [1, 2, 3, 4]) { const { log, beats, seen: s } = run(seed, 10, seed % 3); R.notes += log.length; for (const k in s) s[k].forEach(v => seen[k].add(v));
+      const ev = log.slice().sort((x, y) => x.t - y.t);
+      for (let i = 0; i < ev.length; i++) for (let j = i + 1; j < ev.length && ev[j].t < ev[i].t + ev[i].d; j++) { const x = ev[i], y = ev[j]; if (x.m === y.m || Math.min(x.t + x.d, y.t + y.d) - y.t < 0.25) continue; if ((Math.max(x.m, y.m) - Math.min(x.m, y.m)) % 12 === 1) R.rubs++; }
+      const altos = log.filter(y => y.k === 'alto'); let prev = null, lastHymn = null, on = null;
+      for (const x of log) {
+        if (x.sec === 0 && x.k === 'bass') { if (x.pos % 4 === 0) on = x; else { R.off++; if (x.pos % 4 !== 2 || !on || on.bar !== x.bar || on.pos !== x.pos - 2 || x.t - on.t > 3 * x.E || x.m - on.m !== 12) R.offBad++; } }
+        if (x.sec === 0 && x.k === 'lead' && x.bar % 4 === 3) R.leadInRest++;
+        if (x.k === 'rise') { R.rises++; if (x.sec !== 0 || x.bar % 4 !== 3) R.riseElsewhere++; if (prev && prev.bar === x.bar && x.t - prev.t < 1 && x.m <= prev.m) R.riseDown++; prev = x; }
+        if (x.sec === 1 && ['lead', 'rise', 'hymn', 'alto', 'motif'].includes(x.k)) R.tune1++;
+        if (x.k === 'hymn') { R.hymn++; if (x.d < 3.2 * x.E) R.hymnShort++; const al = altos.filter(y => Math.abs(y.t - x.t) < 0.03).map(y => x.m - y.m); if (al.some(d => d === 3 || d === 4)) R.thirds++; else if (al.some(d => d === 8 || d === 9)) R.sixths++; else R.lone++;
+          if (lastHymn && (lastHymn.bar > x.bar || x.t - lastHymn.t > 8 * x.E * 16)) { R.ends++; if (lastHymn.m % 12 === lastHymn.ton % 12) R.endsHome++; } lastHymn = x; }
+      }
+      for (const f of beats.filter(q => q.k === 'flash')) { R.poses++; const t0 = f.t + 0.012, t1 = f.t + f.len - 0.012;
+        R.inPose += log.filter(x => x.t < t1 && x.t + x.d > t0).length; R.drumsInPose += beats.filter(q => q !== f && q.t > f.t - 0.001 && q.t < t1).length; }
+      for (const q of beats) if (q.sec === 2) { if (q.k === 'kick' && q.pos !== 0 && q.pos !== 10) R.kickOff++; if (q.k === 'clap' && q.pos !== 8) R.clapOff++; }
+    }
+    return Object.assign(R, { same: sig(a.log) === sig(a2.log), differ: sig(a.log) !== sig(b.log), sections: [...seen.sections].sort(), pairs: [...seen.pairs].sort(), keys: seen.keys.size, chords: seen.chords.size, forms: [...seen.forms].sort(), cad: [...seen.cad].sort() });
+  });
+  expect(r.same).toBe(true); expect(r.differ).toBe(true);
+  expect(r.notes).toBeGreaterThan(20000);
+  expect(r.rubs).toBe(0);                                  // forty minutes, and nobody sits a semitone above anybody
+  expect(r.off).toBeGreaterThan(1000); expect(r.offBad).toBe(0);            // «Майлі»: the note on the beat, its octave on the off-beat, every time
+  expect(r.leadInRest).toBe(0);                            // the tune breathes in every fourth bar…
+  expect(r.rises).toBeGreaterThan(200); expect(r.riseElsewhere).toBe(0); expect(r.riseDown).toBe(0);   // …and there the strings run, and only ever up
+  expect(r.tune1).toBe(0);                                 // «Наомі»: the runway has no tune
+  expect(r.poses).toBeGreaterThan(40); expect(r.inPose).toBe(0); expect(r.drumsInPose).toBe(0);   // the pose: one beat in which nothing starts and nothing rings
+  expect(r.hymn).toBeGreaterThan(300); expect(r.hymnShort).toBe(0);         // «Андрійко»: a hymn in long notes
+  expect((r.thirds + r.sixths) / r.hymn).toBeGreaterThan(0.85); expect(r.thirds / r.hymn).toBeGreaterThan(0.6);   // with a second voice a third below
+  expect(r.ends).toBeGreaterThan(15); expect(r.endsHome).toBe(r.ends);      // and its last note is the tonic
+  expect(r.cad).toEqual(['4:Vsus', '7:ivm', '8:I']);       // a half cadence in the middle, one minor chord before home, home
+  expect(r.kickOff).toBe(0); expect(r.clapOff).toBe(0);    // on half the beat: the bass drum on one, the clap on three
+  expect(r.sections).toEqual(['Андрійко', 'Майлі', 'Наомі']);               // and in July nobody carols
+  expect(r.pairs).toEqual(['Андрійко|maj', 'Майлі|min', 'Наомі|min']);
+  expect(r.forms).toEqual(['A', 'H', 'N']);
+  expect(r.keys).toBeGreaterThanOrEqual(5);
+  expect(r.chords).toBeGreaterThanOrEqual(14);
+});
+
+test('105.5 «Подіум»: Shchedryk walks the runway only in December — Leontovych\'s motif counts in three over a beat in four, and on the first of January it is gone from the music and from the host\'s lines', async ({ page }) => {
+  const errs = watch(page);
+  await page.clock.install({ time: new Date('2026-12-31T23:58:00') });        // two minutes before the New Year
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
+    function quiet() { return new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? t.now || 0 : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? blob() : () => blob(), set: (t, k, v) => { t[k] = v; return true; } }); }
+    const P = window.VV_PODIUM, ctx = quiet(), log = [], e = P.make(ctx, ctx.destination, { section: 3, seed: 11, log, date: '2026-12-09T12:00:00' }), i0 = e.info();
+    for (let t = 0.0001; t < 24; t += 0.1) { ctx.now = t; e.schedule(t); }
+    const car = log.filter(n => n.sec === 3), main = car.filter(n => n.k === 'motif' && n.m < i0.tonic + 36).slice(0, 9);
+    let clashes = 0;
+    for (const a of car) for (const b of car) { if (a === b || a.m >= b.m) continue; if (Math.min(a.t + a.d, b.t + b.d) - Math.max(a.t, b.t) >= 0.25 && (b.m - a.m) % 12 === 1) clashes++; }
+    function month(date) { let carol = 0, all = 0; const secs = new Set();
+      for (const seed of [1, 2, 3, 4]) { const c = quiet(), g = P.make(c, c.destination, { seed, date }); for (let t = 0.0001; t < 600; t += 0.1) { c.now = t; g.schedule(t); const s = g.info().section; secs.add(s); all++; if (s === 'Щедрик') carol++; } }
+      return { share: carol / all, secs: [...secs].sort() }; }
+    const c2 = quiet(), forced = P.make(c2, c2.destination, { section: 3, seed: 11, date: '2027-01-01T00:00:01' }).info().section;
+    return { first: i0.section, key: i0.key, bells: car.filter(n => n.k === 'motif').length, motif: main.map(n => n.m - i0.tonic - 24), gaps: main.slice(1).map((n, k) => Math.round((n.t - main[k].t) / n.E)), clashes,
+      dec: month('2026-12-20T18:00:00'), jan: month('2027-01-01T00:00:01'), forced,
+      season: [P.season(new Date(2026, 11, 1)), P.season(new Date(2026, 11, 31, 23, 59, 59)), P.season(new Date(2027, 0, 1, 0, 0, 0)), P.season(new Date(2026, 10, 30, 23, 59, 59)), P.season(new Date(2027, 11, 1))] };
+  });
+  expect(r.first).toBe('Щедрик'); expect(r.key).toMatch(/ мінор$/); expect(r.bells).toBeGreaterThan(30);
+  expect(r.motif).toEqual([3, 2, 3, 0, 3, 2, 3, 0, 3]);    // B♭ A B♭ G over a G tonic, wherever the tonic is
+  expect(r.gaps).toEqual([4, 2, 2, 4, 4, 2, 2, 4]);        // a quarter, two eighths, a quarter: three beats to the cell, while the bass drum counts four
+  expect(r.clashes).toBe(0);
+  expect(r.dec.secs).toEqual(['Андрійко', 'Майлі', 'Наомі', 'Щедрик']);
+  expect(r.dec.share).toBeGreaterThan(0.03); expect(r.dec.share).toBeLessThan(0.35);     // now and then, not in every song
+  expect(r.jan.secs).toEqual(['Андрійко', 'Майлі', 'Наомі']); expect(r.jan.share).toBe(0);
+  expect(r.forced).toBe('Майлі');                          // asked for by name in January, the carol still does not come
+  expect(r.season).toEqual([true, true, false, false, true]);                            // the whole of December, by the listener's own clock, and again next year
+  // the host: the carol has a line of its own while it is December, and loses it at midnight with the page still open
+  await page.locator('.preset[data-s="podium"]').click();
+  const round = async () => { const seen = new Set(); for (let i = 0; i < 8; i++) { seen.add(await page.locator('#line').textContent()); await page.clock.runFor(9000); } return [...seen]; };
+  const dec = await round();
+  expect(dec.length).toBe(7); expect(dec.filter(x => x.includes('Щедрик')).length).toBe(1);
+  await page.clock.runFor(60000);                           // past midnight
+  expect(await page.evaluate(() => new Date().getMonth())).toBe(0);
+  const jan = await round();
+  expect(jan.length).toBe(6); expect(jan.filter(x => x.includes('Щедрик')).length).toBe(0);
+  expect(errs).toEqual([]);
+});
+
 test('Слово дня: every word comes with IPA and a Ukrainian-letter transcription, in all six languages', async ({ page }) => {
   const errs = watch(page);
   await page.goto('/index.html');
@@ -866,13 +976,15 @@ test('radio: the stations stand in three captioned banks, every button the same 
       return { banks: [...document.querySelectorAll('.bank')].map(b => [b.querySelector('.bank-t span').textContent, [...b.querySelectorAll('.preset')].map(x => x.dataset.s), +getComputedStyle(b).getPropertyValue('--n')]),
         loose: document.querySelectorAll('.preset:not(.bank .preset)').length, clipped: [...document.querySelectorAll('.preset')].filter(x => x.scrollWidth > x.clientWidth + 1).length, spread: Math.max(...ps.map(x => x.width)) - Math.min(...ps.map(x => x.width)), narrow: Math.min(...ps.map(x => x.width)),
         rows: new Set([...document.querySelectorAll('.bank-row')].map(x => Math.round(x.getBoundingClientRect().top))).size,
+        clubLines: new Set([...document.querySelectorAll('.bank[data-b="club"] .preset')].map(x => Math.round(x.getBoundingClientRect().top))).size,
         out: ps.filter(x => x.right > c.right + 1 || x.left < c.left - 1).length, cut: [...document.querySelectorAll('.bank-t span')].filter(x => x.scrollWidth > x.clientWidth + 1).length,
         scroll: document.documentElement.scrollWidth - innerWidth, named: [...document.querySelectorAll('.bank')].every(b => document.getElementById(b.getAttribute('aria-labelledby'))) };
     });
     expect(r.banks.map(b => b[0])).toEqual(['Приємний шум', 'Класика', 'У дусі перегаворки']);
     expect(r.banks[0][1]).toEqual(expect.arrayContaining(['news', 'son', 'weather', 'main']));
     expect(r.banks[1][1]).toEqual(expect.arrayContaining(['sumishi', 'vals']));
-    expect(r.banks[2][1]).toEqual(expect.arrayContaining(['akva', 'ledi', 'soul', 'divy', 'music']));
+    expect(r.banks[2][1]).toEqual(['akva', 'ledi', 'soul', 'divy', 'podium', 'music']);
+    expect(r.clubLines).toBe(w >= 360 ? 1 : 2);                      // six club stations: one line, and on the narrowest phones five and one, every button still the same size
     for (const b of r.banks) expect(b[2]).toBe(b[1].length);        // a bank is told how many buttons it holds
     expect(r.loose).toBe(0);                                        // no station outside a bank
     expect(r.spread).toBeLessThan(1.5); expect(r.narrow).toBeGreaterThan(40);
@@ -2012,13 +2124,14 @@ test('Досягнення: чужий знімок зливається, а с�
   expect(errs).toEqual([]);
 });
 
-test('Досягнення: кожна з одинадцяти станцій рахується, тож «Усі хвилі» можна здобути до кінця', async ({ page }) => {
+test('Досягнення: кожна з дванадцяти станцій рахується, і медаль «Усі хвилі» дають саме за всі дванадцять', async ({ page }) => {
   test.setTimeout(120000);
   await page.clock.install();
   await page.goto('/index.html');
   await page.clock.runFor(1500);
   const stations = await page.evaluate(() => [...document.querySelectorAll('.preset')].map(b => b.dataset.s));
-  expect(stations.length).toBe(11);
+  expect(stations.length).toBe(12);
+  expect(await page.evaluate(() => VV_ACH.state().find(x => x.id === 'waves').levels)).toEqual([3, 7, 12]);   // «all the waves» means every station on the dial, the newest one too
   for (const s of stations) { await page.locator('.preset[data-s="' + s + '"]').click(); await soundOn(page); await page.clock.runFor(12000); }   // one ten-second tick each is proof enough
   expect(await page.evaluate(() => Object.keys(VV_ACH.snapshot().st).sort())).toEqual(stations.slice().sort());
 });

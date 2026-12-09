@@ -2984,6 +2984,12 @@ const W5 = {
       const cf = await page.evaluate(() => window.__cf), out = !cf || /Стерти|розділу|пристрої/.test(cf) ? ['питання перед стиранням: ' + cf] : [];
       const tel = await page.evaluate(() => [...document.querySelectorAll('.call b')].map(b => { const st = getComputedStyle(b), q = b.getBoundingClientRect(); return st.direction + ' ' + Math.round(q.height / parseFloat(st.lineHeight || 22)); }));
       if (tel.some(t => !t.startsWith('ltr'))) out.push('телефонний номер не зліва направо: ' + tel.join(', ')); return out; } },
+  /* a wish for one of ours: the example cards, the ages in the right grammatical form (Ukrainian included), the note that the mailbox is not open yet */
+  mriya: { h: 'h1', uk: 'Мрія для свого', en: 'A wish for one of ours', back: () => document.getElementById('back').textContent.trim()[0],
+    act: async page => { await page.locator('.card .go').first().click(); await page.locator('.toast').waitFor(); await page.locator('#mine').click(); },
+    more: async (page, l) => { const want = { en: ['34 years old', '27 years old', '41 years old'], pl: ['34 lata', '27 lat', '41 lat'], ru: ['34 года', '27 лет', '41 год'] }[l], got = await page.locator('.age').allTextContents();
+      return want && String(got) !== String(want) ? ['вік на картках: ' + got.join(', ')] : []; },
+    ukAfter: async page => { const got = await page.locator('.age').allTextContents(); return String(got) === String(['34 роки', '27 років', '41 рік']) ? [] : ['вік українською: ' + got.join(', ')]; } },
 };
 for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: ' + file + ' говорить усіма вісьмома мовами, і мова міняється на місці', async ({ page }) => {
   test.setTimeout(150000);
@@ -3017,6 +3023,7 @@ for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: 
   await mova.pick('uk');
   await expect(page.locator(P.h)).toHaveText(P.uk);
   expect(await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, localStorage.getItem('lang')])).toEqual(['uk', 'ltr', 'uk']);
+  if (P.ukAfter) expect(await P.ukAfter(page), file + ': українською').toEqual([]);
   await mova.pick('de');
   await expect(page.locator(P.h)).not.toHaveText(P.uk); expect(await w5Left(page, 'de', P.skip)).toEqual([]);
   expect(await page.evaluate(() => { const D = JSON.parse(document.getElementById('i18n').textContent), k = l => Object.keys(D[l]).sort().join('\n'); return Object.keys(D).every(l => k(l) === k('en')) ? Object.keys(D).sort().join() : 'ключі різняться'; })).toBe('ar,de,en,nl,pl,ru,zh');

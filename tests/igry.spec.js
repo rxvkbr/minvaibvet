@@ -2589,7 +2589,9 @@ test('Чарівна школа: зайвий пробіл після десят
   await page.addInitScript(() => { try { localStorage.setItem('lang', 'uk'); } catch (e) {} });
   await page.goto('/shkola.html');
   await page.locator('#go').click();
-  await page.evaluate(() => { const H = window.__shkola, S = H.S(), m = H.ITEMS.find(i => i.k === 'mat' && i.tr === 'jump'); H.NPC.find(n => n.id === 'trener').met = true; S.room = 'zal'; S.x = m.x * 40 + 20; S.y = m.y * 40 + 46; S.tgt = null; });
+  await page.evaluate(() => { const H = window.__shkola, S = H.S(), m = H.ITEMS.find(i => i.k === 'mat' && i.tr === 'jump'); H.NPC.find(n => n.id === 'trener').met = true; S.room = 'zal';
+    H.ITEMS.forEach(i => { if (i.room === 'zal' && i.k !== 'mat') i.taken = true; });   // beans land at random: one next to the mat would be picked up by the first press instead of the training opening
+    S.x = m.x * 40 + 20; S.y = m.y * 40 + 46; S.tgt = null; });
   const st = () => page.evaluate(() => { const H = window.__shkola, S = H.S(); return { x: Math.round(S.x), trains: S.trains, card: getComputedStyle(document.getElementById('train')).display }; });
   await page.keyboard.press(' ');                                                   // space is "act": on the mat it opens the training
   await expect(page.locator('#train')).toBeVisible();

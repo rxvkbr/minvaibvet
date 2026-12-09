@@ -697,6 +697,26 @@ test('105.5 «Подіум»: the runway blend is on the dial in the club bank, 
   expect(errs).toEqual([]);
 });
 
+test('105.5 «Подіум»: the engine keeps its own count — seconds of disco and poses struck — for the awards to read', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
+    function quiet() { return new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? t.now || 0 : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? blob() : () => blob(), set: (t, k, v) => { t[k] = v; return true; } }); }
+    const out = [];
+    for (const [seed, section] of [[1, 0], [2, 1], [3, 2]]) { const ctx = quiet(), beats = [], e = window.VV_PODIUM.make(ctx, ctx.destination, { seed, beats, section, date: '2026-07-01T12:00:00' });
+      const first = e.info(); let back = 0, d = 0, p = 0;
+      for (let t = 0.0001; t < 600; t += 0.1) { ctx.now = t; e.schedule(t); const i = e.info(); if (i.disco < d || i.poses < p) back++; d = i.disco; p = i.poses; }
+      const kicks = beats.filter(b => b.k === 'kick' && b.sec === 0).length, flashes = beats.filter(b => b.k === 'flash').length;
+      out.push({ first: [first.disco, first.poses], back, disco: d, byKicks: kicks * 60 / 123, poses: p, flashes }); }
+    return out; });
+  for (const x of r) {
+    expect(x.first).toEqual([0, 0]); expect(x.back).toBe(0);                       // from nothing, and never backwards
+    expect(x.poses).toBe(x.flashes); expect(x.poses).toBeGreaterThanOrEqual(10);          // a pose is the beat the camera lights
+    expect(Math.abs(x.disco - x.byKicks)).toBeLessThan(0.5);                       // disco is «Майлі» alone: four kicks to its bar, so many seconds
+    expect(x.disco).toBeGreaterThan(120); expect(x.disco).toBeLessThan(420);       // a good share of ten minutes, never all of them
+  }
+});
+
 test('газета: новина про відео «Подіуму» стоїть над новиною про станцію, веде на YouTube у новій вкладці й перекладена всіма мовами', async ({ page }) => {
   test.setTimeout(120000);                                 // the front page is loaded eight times over
   const errs = watch(page);
@@ -1735,7 +1755,7 @@ const achToasts = page => page.evaluate(() => [...document.querySelectorAll('.vv
 test('Досягнення: лічильник росте, рівень відкривається на порозі, тост показується один раз', async ({ page }) => {
   const errs = watch(page);
   await achOn(page);
-  expect((await ach(page)).map(x => x.id)).toEqual(['radio', 'waves', 'gazeta', 'kolonka', 'btn', 'shch', 'pet', 'vibe']);
+  expect((await ach(page)).map(x => x.id)).toEqual(['radio', 'waves', 'gazeta', 'kolonka', 'btn', 'shch', 'disko', 'vog', 'pet', 'vibe']);
   await page.evaluate(() => VV_ACH.bump('btn', 99));
   expect(await ach(page, 'btn')).toMatchObject({ n: 99, level: 0, next: 100, levels: [100, 1000, 10000] });
   expect(await achToasts(page)).toEqual([]);
@@ -1749,6 +1769,23 @@ test('Досягнення: лічильник росте, рівень відк
   expect(await ach(page, 'shch')).toMatchObject({ n: 100, level: 3, next: null });
   const t2 = await achToasts(page);
   expect(t2.filter(x => x.includes('Щедрик')).length).toBe(1); expect(t2.find(x => x.includes('Щедрик'))).toContain('Медаль');
+  expect(errs).toEqual([]);
+});
+
+test('Досягнення: «Диско» й «Вогінг» — дві окремі нагороди: диско міряється часом (5 хв, година, 10 годин), вогінг — позами (10, 100, 1000)', async ({ page }) => {
+  const errs = watch(page);
+  await achOn(page);
+  expect(await ach(page, 'disko')).toMatchObject({ icon: '🪩', n: 0, level: 0, next: 300, levels: [300, 3600, 36000] });
+  expect(await ach(page, 'vog')).toMatchObject({ icon: '💃', n: 0, level: 0, next: 10, levels: [10, 100, 1000] });
+  await page.evaluate(() => { VV_ACH.bump('disko', 299); VV_ACH.bump('vog', 9); });
+  expect(await achToasts(page)).toEqual([]);
+  await page.evaluate(() => VV_ACH.bump('disko'));
+  expect(await ach(page, 'disko')).toMatchObject({ n: 300, level: 1, next: 3600 });
+  await page.evaluate(() => VV_ACH.bump('vog'));
+  expect(await ach(page, 'vog')).toMatchObject({ n: 10, level: 1, next: 100 });
+  const t = await achToasts(page);
+  expect(t.length).toBe(2); expect(t[0]).toContain('Диско'); expect(t[0]).toContain('Довідка'); expect(t[1]).toContain('Вогінг'); expect(t[1]).toContain('Довідка');
+  expect((await ach(page, 'radio')).n).toBe(0); expect((await ach(page, 'waves')).n).toBe(0);   // neither is radio time nor a station
   expect(errs).toEqual([]);
 });
 
@@ -1784,11 +1821,12 @@ test('Досягнення: дві сторінки рахують разом', 
 
 test('Досягнення: зіпсований запис не ламає й не відкриває рівнів', async ({ page }) => {
   const errs = watch(page);
-  await page.addInitScript(() => { try { localStorage.setItem('vv-ach:w0', '{"c":{"btn":"x","shch":-5},"st":{"a":1e15,"b":null,"<i>":5},"read":7,"got":"all"}'); localStorage.setItem('vv-ach:w1', '{oops'); localStorage.setItem('vv-ach-peers', '[1,2]'); localStorage.setItem('col-seen', '{oops'); localStorage.setItem('pet-strokes', 'NaN'); } catch (e) {} });
+  await page.addInitScript(() => { try { localStorage.setItem('vv-ach:w0', '{"c":{"btn":"x","shch":-5,"disko":"x","vog":1e15},"st":{"a":1e15,"b":null,"<i>":5},"read":7,"got":"all"}'); localStorage.setItem('vv-ach:w1', '{oops'); localStorage.setItem('vv-ach-peers', '[1,2]'); localStorage.setItem('col-seen', '{oops'); localStorage.setItem('pet-strokes', 'NaN'); } catch (e) {} });
   await achOn(page);
   const s = await ach(page);
   expect(s.every(x => Number.isInteger(x.n) && x.n >= 0 && x.n <= 1e9 && x.level >= 0 && x.level <= 3)).toBe(true);
   expect(s.find(x => x.id === 'btn').n).toBe(0); expect(s.find(x => x.id === 'shch').n).toBe(0); expect(s.find(x => x.id === 'pet').n).toBe(0);
+  expect(s.find(x => x.id === 'disko').n).toBe(0); expect(s.find(x => x.id === 'vog').n).toBe(0);
   expect(s.find(x => x.id === 'radio').n).toBe(0);                     // an absurd number is rubbish, not thirty years of radio
   expect(s.every(x => x.level === 0)).toBe(true);
   await page.evaluate(() => VV_ACH.bump('btn'));
@@ -1954,16 +1992,45 @@ test('Досягнення: «Щедрик» чути в трьох місцях
   expect(errs).toEqual([]);
 });
 
-const achSeed = page => page.addInitScript(() => { try { if (!localStorage.getItem('vv-ach-seeded')) { localStorage.setItem('pet-strokes', '150'); localStorage.setItem('vv-listen-881', '4000');
-  localStorage.setItem('vv-ach:w5', JSON.stringify({ c: { btn: 250, shch: 12 }, st: { news: 120 }, read: ['a1', 'b2', 'c3'], got: {} })); } } catch (e) {} });
+test('Досягнення: «Диско» й «Вогінг» рахуються на 105.5, лише поки станція справді звучить', async ({ page }) => {
+  const errs = watch(page);
+  const got = async () => [(await ach(page, 'disko')).n, (await ach(page, 'vog')).n];
+  await page.clock.install();
+  await page.goto('/index.html');
+  await page.evaluate(() => { const make = VV_PODIUM.make; window.__pd = { disco: 40, poses: 3 };   // the engine as it is, only its two counts are ours to set
+    VV_PODIUM.make = function () { const e = make.apply(this, arguments); e.info = () => ({ section: 'Майлі', key: '', bar: 1, disco: window.__pd.disco, poses: window.__pd.poses }); return e; }; });
+  await page.clock.runFor(1500);
+  await page.locator('.preset[data-s="podium"]').click();
+  await soundOn(page);
+  await page.clock.runFor(5000);
+  expect(await got()).toEqual([0, 0]);                                             // what the engine counted before anyone listened is nobody's
+  await page.evaluate(() => { __pd.disco += 31.2; }); await page.clock.runFor(4500);
+  expect(await got()).toEqual([31, 0]);                                            // whole seconds of disco
+  await page.evaluate(() => { __pd.poses += 2; }); await page.clock.runFor(4500);
+  expect(await got()).toEqual([31, 2]);                                            // and every pose
+  await page.locator('#sound').click();                                            // with the sound off the engine walks on unheard
+  await page.evaluate(() => { __pd.disco += 100; __pd.poses += 6; }); await page.clock.runFor(6000);
+  await soundOn(page); await page.clock.runFor(5000);
+  expect(await got()).toEqual([31, 2]);
+  await page.locator('.preset[data-s="soul"]').click(); await page.clock.runFor(5000);   // away to another station: a new engine starts its count from nothing
+  await page.evaluate(() => { __pd.disco = 0; __pd.poses = 0; });
+  await page.locator('.preset[data-s="podium"]').click(); await page.clock.runFor(5000);
+  expect(await got()).toEqual([31, 2]);                                            // a count that fell back is a new beginning, not a debt
+  await page.evaluate(() => { __pd.disco += 15.6; __pd.poses += 1; }); await page.clock.runFor(4500);
+  expect(await got()).toEqual([46, 3]);
+  expect(errs).toEqual([]);
+});
 
-test('Досягнення: сторінка показує всі вісім із числами й прогресом', async ({ page }) => {
+const achSeed = page => page.addInitScript(() => { try { if (!localStorage.getItem('vv-ach-seeded')) { localStorage.setItem('pet-strokes', '150'); localStorage.setItem('vv-listen-881', '4000');
+  localStorage.setItem('vv-ach:w5', JSON.stringify({ c: { btn: 250, shch: 12, disko: 3900, vog: 7 }, st: { news: 120 }, read: ['a1', 'b2', 'c3'], got: {} })); } } catch (e) {} });
+
+test('Досягнення: сторінка показує всі десять із числами й прогресом', async ({ page }) => {
   const errs = watch(page);
   await achSeed(page);
   await page.goto('/dosiahnennia.html');
   await expect(page.locator('h1')).toHaveText('Досягнення');
-  await expect(page.locator('.ach')).toHaveCount(8);
-  expect(await page.evaluate(() => [...document.querySelectorAll('.ach')].map(c => c.dataset.id))).toEqual(['radio', 'waves', 'gazeta', 'kolonka', 'btn', 'shch', 'pet', 'vibe']);
+  await expect(page.locator('.ach')).toHaveCount(10);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.ach')].map(c => c.dataset.id))).toEqual(['radio', 'waves', 'gazeta', 'kolonka', 'btn', 'shch', 'disko', 'vog', 'pet', 'vibe']);
   const card = id => page.locator('.ach[data-id="' + id + '"]');
   await expect(card('btn').locator('.n')).toHaveText('250');
   await expect(card('btn').locator('.lv[data-l="1"]')).toHaveAttribute('aria-disabled', 'false');
@@ -1974,6 +2041,14 @@ test('Досягнення: сторінка показує всі вісім і
   await expect(card('waves').locator('.n')).toHaveText('2');
   await expect(card('shch').locator('.lv[data-l="2"]')).toHaveAttribute('aria-disabled', 'false');
   await expect(card('pet').locator('.n')).toHaveText('150');
+  await expect(card('disko').locator('.n')).toHaveText('1 год 5 хв');                 // disco is time, like the radio: 3900 s of it
+  await expect(card('disko').locator('.lv[data-l="2"]')).toHaveAttribute('aria-disabled', 'false');
+  await expect(card('disko').locator('.nx')).toContainText('8 год 55 хв');            // and that much short of the Медаль
+  await expect(card('vog').locator('.n')).toHaveText('7');                            // voguing is poses: seven so far, three short of the Довідка
+  await expect(card('vog').locator('.nx')).toContainText('3');
+  await expect(card('vog').locator('.lv[data-l="1"]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(card('radio').locator('.n')).toHaveText('1 год 8 хв');                 // disco seconds are not radio seconds twice over
+  await expect(card('waves').locator('.n')).toHaveText('2');                          // nor a station of their own
   await expect(card('vibe').locator('.bar')).toHaveAttribute('data-p', '0');
   await page.evaluate(() => VV_ACH.bump('btn', 750));                                 // the page follows the counter while it is open
   await expect(card('btn').locator('.n')).toHaveText('1000');
@@ -2022,7 +2097,7 @@ test('Досягнення: на 320 px нічого не обрізано й с
   for (const l of ['uk', 'de', 'ar']) {
     await page.addInitScript(x => { try { localStorage.setItem('lang', x); } catch (e) {} }, l);
     await page.goto('/dosiahnennia.html');
-    await expect(page.locator('.ach')).toHaveCount(8);
+    await expect(page.locator('.ach')).toHaveCount(10);
     const r = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth,
       cut: [...document.querySelectorAll('main *, .top *')].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').map(e => e.className + ':' + e.textContent.trim().slice(0, 20)),
       off: [...document.querySelectorAll('main *, .top *')].filter(e => { const q = e.getBoundingClientRect(); return q.width && (q.right > innerWidth + 1 || q.left < -1); }).map(e => e.className + ':' + e.textContent.trim().slice(0, 20)) }));
@@ -2119,11 +2194,11 @@ test('Досягнення: два спарені пристрої бачать 
   const errs = []; for (const p of [A, B]) p.on('pageerror', e => errs.push(String(e)));
   await standInBroker([A, B]);
   await A.goto('/privacy.html'); await B.goto('/privacy.html');
-  await achPut(A, { c: { btn: 60, shch: 2 }, st: { news: 1800 }, read: ['a1', 'b2'], got: {} });
-  await achPut(B, { c: { btn: 70, shch: 3 }, st: {}, read: ['b2', 'c3'], got: {} }, { 'vv-listen-881': '2400', 'pet-strokes': '8', 'col-seen': '["k1","k2"]' });
+  await achPut(A, { c: { btn: 60, shch: 2, disko: 400, vog: 4 }, st: { news: 1800 }, read: ['a1', 'b2'], got: {} });
+  await achPut(B, { c: { btn: 70, shch: 3, disko: 200, vog: 9 }, st: {}, read: ['b2', 'c3'], got: {} }, { 'vv-listen-881': '2400', 'pet-strokes': '8', 'col-seen': '["k1","k2"]' });
   await pairBanks(A, B);
   const sum = p => p.evaluate(() => { const s = VV_ACH.state(), o = {}; s.forEach(x => { o[x.id] = x.n; }); return o; });
-  const both = { radio: 4200, waves: 2, gazeta: 3, kolonka: 2, btn: 130, shch: 5, pet: 8, vibe: 0 };
+  const both = { radio: 4200, waves: 2, gazeta: 3, kolonka: 2, btn: 130, shch: 5, disko: 600, vog: 13, pet: 8, vibe: 0 };
   await expect.poll(() => sum(A).then(o => ({ ...o, btn: o.btn >= 130 ? 130 : o.btn }))).toEqual(both);     // A's own presses in the bank keep adding to btn; the rest is exact
   await expect.poll(() => sum(B).then(o => ({ ...o, btn: o.btn >= 130 ? 130 : o.btn }))).toEqual(both);
   expect(await achToasts(A)).toEqual([]); expect(await achToasts(B)).toEqual([]);                           // a level reached through the other device's share comes quietly
@@ -2160,14 +2235,14 @@ test('Досягнення: чужий знімок зливається, а с�
   const errs = watch(page);
   await achOn(page);
   const r = await page.evaluate(() => { const n = () => { const o = {}; VV_ACH.state().forEach(x => { o[x.id] = x.n; }); return o; }, out = [];
-    out.push(VV_ACH.absorb({ c: { btn: 1e15, shch: -3 }, st: { x: 'y' }, read: 'z', col: 7, pet: 'NaN', vibe: {} }, 'aaaaaaaa'), n().btn);   // rubbish: nothing
+    out.push(VV_ACH.absorb({ c: { btn: 1e15, shch: -3, disko: 'x', vog: 1e15 }, st: { x: 'y' }, read: 'z', col: 7, pet: 'NaN', vibe: {} }, 'aaaaaaaa'), n().btn);   // rubbish: nothing
     out.push(VV_ACH.absorb({ c: { btn: 5 } }, 'not a device'), VV_ACH.absorb({ c: { btn: 5 } }, VV_ACH.device()), VV_ACH.absorb(null, 'aaaaaaaa'), n().btn);   // no such device; myself; nothing at all
-    out.push(VV_ACH.absorb({ c: { btn: 5, shch: 1 }, st: { news: 90 }, read: ['a1'], col: ['k1'], pet: 4, vibe: 2 }, 'bbbbbbbb'), JSON.stringify(n()));
-    out.push(VV_ACH.absorb({ c: { btn: 5, shch: 1 }, st: { news: 90 }, read: ['a1'], col: ['k1'], pet: 4, vibe: 2 }, 'bbbbbbbb'), VV_ACH.absorb({ c: { btn: 3 } }, 'bbbbbbbb'), n().btn);   // the same again, then an older one: no change
+    out.push(VV_ACH.absorb({ c: { btn: 5, shch: 1, disko: 30, vog: 2 }, st: { news: 90 }, read: ['a1'], col: ['k1'], pet: 4, vibe: 2 }, 'bbbbbbbb'), JSON.stringify(n()));
+    out.push(VV_ACH.absorb({ c: { btn: 5, shch: 1, disko: 30, vog: 2 }, st: { news: 90 }, read: ['a1'], col: ['k1'], pet: 4, vibe: 2 }, 'bbbbbbbb'), VV_ACH.absorb({ c: { btn: 3 } }, 'bbbbbbbb'), n().btn);   // the same again, then an older one: no change
     out.push(VV_ACH.absorb({ c: { btn: 9 } }, 'bbbbbbbb'), n().btn, JSON.stringify(VV_ACH.snapshot()));                                       // a newer one: the difference only; my own snapshot carries none of it
     return out; });
-  expect(r).toEqual([false, 0, false, false, false, 0, true, '{"radio":90,"waves":1,"gazeta":1,"kolonka":1,"btn":5,"shch":1,"pet":4,"vibe":2}', false, false, 5, true, 9,
-    '{"v":1,"c":{"btn":0,"shch":0},"st":{},"read":[],"col":[],"pet":0,"vibe":0}']);
+  expect(r).toEqual([false, 0, false, false, false, 0, true, '{"radio":90,"waves":1,"gazeta":1,"kolonka":1,"btn":5,"shch":1,"disko":30,"vog":2,"pet":4,"vibe":2}', false, false, 5, true, 9,
+    '{"v":1,"c":{"btn":0,"shch":0,"disko":0,"vog":0},"st":{},"read":[],"col":[],"pet":0,"vibe":0}']);
   expect(await achToasts(page)).toEqual([]);
   expect(errs).toEqual([]);
 });

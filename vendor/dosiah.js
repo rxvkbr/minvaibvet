@@ -1,5 +1,5 @@
 /* Досягнення: один спільний лічильник на всі сторінки Вайбкет FM.
-   Рахує години радіо, прочитане в газеті, натиснуті кнопки й почутого «Щедрика»; старі лічильники (погладжування, вайби,
+   Рахує години радіо, прочитане в газеті, натиснуті кнопки, почутого «Щедрика», секунди диско й пози вогінгу на 105.5; старі лічильники (погладжування, вайби,
    колонка, секунди на 88.1) читає, як вони є, і нічого в них не пише. На кожне досягнення три рівні: Довідка → Грамота → Медаль.
    Усе живе в localStorage цього пристрою (ключі vv-ach:w0…w7, vv-ach-peers, vv-ach-seeded). На спарених у Котобанку пристроях внески складаються (див. snapshot/absorb):
    у кожного пристрою свій внесок, що тільки росте; спільне число — сума внесків, прочитане й станції об'єднуються.
@@ -11,17 +11,18 @@
   if(window.VV_ACH)return;
   var LS="vv-ach",CAP=1e9,LANGS=["uk","en","nl","de","pl","ar","zh","ru"];
   var DEFS=[["radio",[3600,36000,360000],"📻"],["waves",[3,7,12],"🎚"],["gazeta",[10,40,120],"🗞"],["kolonka",[5,15,30],"✍️"],
-            ["btn",[100,1000,10000],"🔘"],["shch",[1,12,100],"🔔"],["pet",[10,100,1000],"🐾"],["vibe",[10,100,1000],"❤️"]];
+            ["btn",[100,1000,10000],"🔘"],["shch",[1,12,100],"🔔"],["disko",[300,3600,36000],"🪩"],["vog",[10,100,1000],"💃"],["pet",[10,100,1000],"🐾"],["vibe",[10,100,1000],"❤️"]];
+  var COUNTS=["btn","shch","disko","vog"];                 /* plain counters a page may add to; disko is seconds of disco on 105.5, vog is poses there */
   /* only what the toast needs; the page brings the rest in vendor/dosiah-text.js */
   var TX={
-    uk:{a_radio:"Радіо",a_waves:"Усі хвилі",a_gazeta:"Газета",a_kolonka:"Колонка",a_btn:"Кнопки",a_shch:"Щедрик",a_pet:"Гладити",a_vibe:"Вайб",lv1:"Довідка",lv2:"Грамота",lv3:"Медаль",toast:"нове досягнення"},
-    en:{a_radio:"Radio",a_waves:"All the waves",a_gazeta:"Newspaper",a_kolonka:"Column",a_btn:"Buttons",a_shch:"Shchedryk",a_pet:"Petting",a_vibe:"Vibe",lv1:"Certificate",lv2:"Diploma",lv3:"Medal",toast:"new achievement"},
-    nl:{a_radio:"Radio",a_waves:"Alle golven",a_gazeta:"Krant",a_kolonka:"Column",a_btn:"Knoppen",a_shch:"Sjtsjedryk",a_pet:"Aaien",a_vibe:"Vibe",lv1:"Verklaring",lv2:"Oorkonde",lv3:"Medaille",toast:"nieuwe prestatie"},
-    de:{a_radio:"Radio",a_waves:"Alle Wellen",a_gazeta:"Zeitung",a_kolonka:"Kolumne",a_btn:"Knöpfe",a_shch:"Schtschedryk",a_pet:"Kraulen",a_vibe:"Vibe",lv1:"Bescheinigung",lv2:"Urkunde",lv3:"Medaille",toast:"neue Errungenschaft"},
-    pl:{a_radio:"Radio",a_waves:"Wszystkie fale",a_gazeta:"Gazeta",a_kolonka:"Felieton",a_btn:"Przyciski",a_shch:"Szczedryk",a_pet:"Głaski",a_vibe:"Vibe",lv1:"Zaświadczenie",lv2:"Dyplom",lv3:"Medal",toast:"nowe osiągnięcie"},
-    ar:{a_radio:"الراديو",a_waves:"كل الموجات",a_gazeta:"الجريدة",a_kolonka:"العمود",a_btn:"الأزرار",a_shch:"شيدريك",a_pet:"المداعبة",a_vibe:"الفايب",lv1:"إفادة",lv2:"شهادة تقدير",lv3:"ميدالية",toast:"إنجاز جديد"},
-    zh:{a_radio:"电台",a_waves:"所有频率",a_gazeta:"报纸",a_kolonka:"专栏",a_btn:"按钮",a_shch:"《谢德里克》",a_pet:"撸猫",a_vibe:"氛围",lv1:"证明",lv2:"奖状",lv3:"奖章",toast:"新成就"},
-    ru:{a_radio:"Радио",a_waves:"Все волны",a_gazeta:"Газета",a_kolonka:"Колонка",a_btn:"Кнопки",a_shch:"Щедрик",a_pet:"Гладить",a_vibe:"Вайб",lv1:"Справка",lv2:"Грамота",lv3:"Медаль",toast:"новое достижение"}
+    uk:{a_radio:"Радіо",a_waves:"Усі хвилі",a_gazeta:"Газета",a_kolonka:"Колонка",a_btn:"Кнопки",a_shch:"Щедрик",a_disko:"Диско",a_vog:"Вогінг",a_pet:"Гладити",a_vibe:"Вайб",lv1:"Довідка",lv2:"Грамота",lv3:"Медаль",toast:"нове досягнення"},
+    en:{a_radio:"Radio",a_waves:"All the waves",a_gazeta:"Newspaper",a_kolonka:"Column",a_btn:"Buttons",a_shch:"Shchedryk",a_disko:"Disco",a_vog:"Voguing",a_pet:"Petting",a_vibe:"Vibe",lv1:"Certificate",lv2:"Diploma",lv3:"Medal",toast:"new achievement"},
+    nl:{a_radio:"Radio",a_waves:"Alle golven",a_gazeta:"Krant",a_kolonka:"Column",a_btn:"Knoppen",a_shch:"Sjtsjedryk",a_disko:"Disco",a_vog:"Voguing",a_pet:"Aaien",a_vibe:"Vibe",lv1:"Verklaring",lv2:"Oorkonde",lv3:"Medaille",toast:"nieuwe prestatie"},
+    de:{a_radio:"Radio",a_waves:"Alle Wellen",a_gazeta:"Zeitung",a_kolonka:"Kolumne",a_btn:"Knöpfe",a_shch:"Schtschedryk",a_disko:"Disco",a_vog:"Voguing",a_pet:"Kraulen",a_vibe:"Vibe",lv1:"Bescheinigung",lv2:"Urkunde",lv3:"Medaille",toast:"neue Errungenschaft"},
+    pl:{a_radio:"Radio",a_waves:"Wszystkie fale",a_gazeta:"Gazeta",a_kolonka:"Felieton",a_btn:"Przyciski",a_shch:"Szczedryk",a_disko:"Disco",a_vog:"Voguing",a_pet:"Głaski",a_vibe:"Vibe",lv1:"Zaświadczenie",lv2:"Dyplom",lv3:"Medal",toast:"nowe osiągnięcie"},
+    ar:{a_radio:"الراديو",a_waves:"كل الموجات",a_gazeta:"الجريدة",a_kolonka:"العمود",a_btn:"الأزرار",a_shch:"شيدريك",a_disko:"الديسكو",a_vog:"الفوغ",a_pet:"المداعبة",a_vibe:"الفايب",lv1:"إفادة",lv2:"شهادة تقدير",lv3:"ميدالية",toast:"إنجاز جديد"},
+    zh:{a_radio:"电台",a_waves:"所有频率",a_gazeta:"报纸",a_kolonka:"专栏",a_btn:"按钮",a_shch:"《谢德里克》",a_disko:"迪斯科",a_vog:"Voguing",a_pet:"撸猫",a_vibe:"氛围",lv1:"证明",lv2:"奖状",lv3:"奖章",toast:"新成就"},
+    ru:{a_radio:"Радио",a_waves:"Все волны",a_gazeta:"Газета",a_kolonka:"Колонка",a_btn:"Кнопки",a_shch:"Щедрик",a_disko:"Диско",a_vog:"Вогинг",a_pet:"Гладить",a_vibe:"Вайб",lv1:"Справка",lv2:"Грамота",lv3:"Медаль",toast:"новое достижение"}
   };
 
   /* ---- storage that may be missing, full or spoiled ----
@@ -39,9 +40,10 @@
   function ids(a,re,max){var seen={},r=[];(Array.isArray(a)?a:[]).slice(0,max).forEach(function(h){if(typeof h==="string"&&re.test(h)&&!seen[h]){seen[h]=1;r.push(h);}});return r;}
   var HASH=/^[a-z0-9]{1,8}$/,COL=/^[^\s]{1,40}$/;
   function levels(g){var r={};g=obj(g);DEFS.forEach(function(d){var l=num(g[d[0]]);if(l)r[d[0]]=Math.min(l,3);});return r;}
-  function share(o){o=obj(o);var c=obj(o.c);return {c:{btn:num(c.btn),shch:num(c.shch)},st:secs(o.st),read:ids(o.read,HASH,5000),col:ids(o.col,COL,500),pet:num(o.pet),vibe:num(o.vibe),got:levels(o.got)};}
+  function counts(c){var r={};c=obj(c);COUNTS.forEach(function(k){r[k]=num(c[k]);});return r;}
+  function share(o){o=obj(o);return {c:counts(o.c),st:secs(o.st),read:ids(o.read,HASH,5000),col:ids(o.col,COL,500),pet:num(o.pet),vibe:num(o.vibe),got:levels(o.got)};}
   function key(i){return LS+":w"+i;}
-  function into(a,b){a.c.btn=num(a.c.btn+b.c.btn);a.c.shch=num(a.c.shch+b.c.shch);
+  function into(a,b){COUNTS.forEach(function(k){a.c[k]=num(a.c[k]+b.c[k]);});
     Object.keys(b.st).forEach(function(k){a.st[k]=num((a.st[k]||0)+b.st[k]);});
     b.read.forEach(function(h){if(a.read.indexOf(h)<0)a.read.push(h);});
     Object.keys(b.got).forEach(function(k){if(b.got[k]>(a.got[k]||0))a.got[k]=b.got[k];});return a;}
@@ -71,17 +73,17 @@
   /* this device's own share: the new counters plus the old ones as they stand */
   function mine(s){var L=legacy(),st={};Object.keys(s.st).forEach(function(k){st[k]=s.st[k];});
     if(L.s881>(st.sumishi||0))st.sumishi=L.s881;
-    return {c:{btn:s.c.btn,shch:s.c.shch},st:st,read:s.read,col:L.col,pet:L.pet,vibe:L.vibe};}
+    return {c:counts(s.c),st:st,read:s.read,col:L.col,pet:L.pet,vibe:L.vibe};}
 
   /* ---- the totals: own share plus every paired device's ---- */
   function totals(s){
-    var all=[mine(s)],st={},read={},col={},t={btn:0,shch:0,pet:0,vibe:0};
+    var all=[mine(s)],st={},read={},col={},t={pet:0,vibe:0};COUNTS.forEach(function(k){t[k]=0;});
     Object.keys(s.peers).forEach(function(d){all.push(s.peers[d]);});
-    all.forEach(function(a){t.btn+=a.c.btn;t.shch+=a.c.shch;t.pet+=a.pet;t.vibe+=a.vibe;
+    all.forEach(function(a){COUNTS.forEach(function(k){t[k]+=a.c[k];});t.pet+=a.pet;t.vibe+=a.vibe;
       Object.keys(a.st).forEach(function(k){st[k]=(st[k]||0)+a.st[k];});
       a.read.forEach(function(h){read[h]=1;});a.col.forEach(function(h){col[h]=1;});});
     var radio=0,waves=0;Object.keys(st).forEach(function(k){radio+=st[k];if(st[k]>=60)waves++;});
-    return {radio:num(radio),waves:waves,gazeta:Object.keys(read).length,kolonka:Object.keys(col).length,btn:num(t.btn),shch:num(t.shch),pet:num(t.pet),vibe:num(t.vibe)};
+    return {radio:num(radio),waves:waves,gazeta:Object.keys(read).length,kolonka:Object.keys(col).length,btn:num(t.btn),shch:num(t.shch),disko:num(t.disko),vog:num(t.vog),pet:num(t.pet),vibe:num(t.vibe)};
   }
   function levelOf(n,lv){return n>=lv[2]?3:n>=lv[1]?2:n>=lv[0]?1:0;}
   function state(){var s=load(),t=totals(s);
@@ -103,7 +105,7 @@
     if(!/^[a-z0-9]{8}$/.test(String(d))||d===device()||!o||typeof o!=="object")return false;
     var inc=share(o),P=peersNow(),cur=P[d],ch=false;
     if(!cur){if(Object.keys(P).length>=20)return false;cur=share(null);}
-    ["btn","shch"].forEach(function(k){if(inc.c[k]>cur.c[k]){cur.c[k]=inc.c[k];ch=true;}});
+    COUNTS.forEach(function(k){if(inc.c[k]>cur.c[k]){cur.c[k]=inc.c[k];ch=true;}});
     ["pet","vibe"].forEach(function(k){if(inc[k]>cur[k]){cur[k]=inc[k];ch=true;}});
     Object.keys(inc.st).forEach(function(k){if(inc.st[k]>(cur.st[k]||0)){cur.st[k]=inc.st[k];ch=true;}});
     ["read","col"].forEach(function(k){inc[k].forEach(function(h){if(cur[k].indexOf(h)<0){cur[k].push(h);ch=true;}});});
@@ -151,7 +153,7 @@
 
   /* ---- what the pages call ---- */
   function hash(str){var h=2166136261;str=String(str);for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
-  function bump(kind,n){if(kind!=="btn"&&kind!=="shch")return;n=n===undefined?1:num(n);if(!n)return;commit(function(s){s.c[kind]=num(s.c[kind]+n);});}
+  function bump(kind,n){if(COUNTS.indexOf(kind)<0)return;n=n===undefined?1:num(n);if(!n)return;commit(function(s){s.c[kind]=num(s.c[kind]+n);});}
   function listen(station,sec){sec=num(sec);if(!sec||!/^[a-z0-9_-]{1,20}$/.test(String(station)))return;commit(function(s){s.st[station]=num((s.st[station]||0)+sec);});}
   function seen(key){var h=hash(key);commit(function(s){if(s.read.indexOf(h)<0&&s.read.length<5000)s.read.push(h);});}
   function device(){var d=ls("koto-dev");

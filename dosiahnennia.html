@@ -86,8 +86,8 @@ h1{font:400 clamp(34px,8vw,58px)/1.05 "Yeseva One",Georgia,serif;margin:10px 0 1
 document.addEventListener("DOMContentLoaded",function(){
   var A=window.VV_ACH,$=function(id){return document.getElementById(id);},grid=$("grid"),langs=$("lang"),ICON={1:"📄",2:"📜",3:"🏅"};
   if(!A)return;
-  /* a count as the reader sees it: radio in hours and minutes, the rest as they are */
-  function show(id,n){if(id!=="radio")return String(n);var h=Math.floor(n/3600),m=Math.floor(n%3600/60);return h?A.tx("hm",{h:h,m:m}):A.tx("mi",{m:m});}
+  /* a count as the reader sees it: radio and disco in hours and minutes, the rest as they are */
+  function show(id,n){if(id!=="radio"&&id!=="disko")return String(n);var h=Math.floor(n/3600),m=Math.floor(n%3600/60);return h?A.tx("hm",{h:h,m:m}):A.tx("mi",{m:m});}
   A.LANGS.forEach(function(l){var b=document.createElement("button");b.type="button";b.dataset.l=l;b.lang=l;b.textContent=A.NAMES[l];
     b.addEventListener("click",function(){try{localStorage.setItem("lang",l);}catch(e){}paint();});langs.appendChild(b);});
   A.state().forEach(function(s){

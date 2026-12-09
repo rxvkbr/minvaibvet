@@ -1677,6 +1677,21 @@ body[data-st="music"]{--lamp:#ff4fae}
     if(sec==="Щедрик"&&shSec&&shSec!=="Щедрик"){try{window.VV_ACH&&VV_ACH.bump("shch");}catch(e){}}
     shSec=sec;
   },2000);
+  /* Досягнення «Диско» й «Вогінг»: 105.5 counts its own seconds of disco and its poses (info().disco, info().poses);
+     the page takes what was added between two looks, and only while the station was really sounding at both.
+     Disco is written ten seconds at a time, as the radio is; a pose at once. */
+  var pdE=null,pdD=0,pdP=0,pdA=0;
+  function pdFlush(){var n=Math.floor(pdA);if(n>0){pdA-=n;try{window.VV_ACH&&VV_ACH.bump("disko",n);}catch(e){}}}
+  setInterval(function(){
+    var i=null;
+    if(on&&bed&&bed.name==="podium"&&bed.eng&&ctx&&ctx.state==="running"&&!document.hidden){try{i=bed.eng.info();}catch(e){}}
+    if(!i||!(i.disco>=0)||!(i.poses>=0)){pdFlush();pdA=0;pdE=null;return;}
+    if(pdE===bed.eng&&i.disco>=pdD&&i.poses>=pdP){
+      pdA+=i.disco-pdD;if(pdA>=10)pdFlush();
+      if(i.poses>pdP){try{window.VV_ACH&&VV_ACH.bump("vog",i.poses-pdP);}catch(e){}}
+    }
+    pdE=bed.eng;pdD=i.disco;pdP=i.poses;
+  },2000);
   /* the station's own volume, apart from interface sounds: low enough to keep on during a meeting */
   var rvol=.8;try{var rv=localStorage.getItem("radio-vol");if(rv!==null)rvol=Math.max(0,Math.min(1,+rv));}catch(e){}
   function curve(v){return v*v;}

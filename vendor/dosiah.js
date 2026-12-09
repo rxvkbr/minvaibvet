@@ -121,7 +121,7 @@
     return String(v).replace(/\{(\w+)\}/g,function(m,n){return vars&&vars[n]!==undefined?vars[n]:m;});}
 
   /* ---- the toast and its chime: self-contained, the page needs nothing ----
-     The whole toast is a link to the card it announces: dosiahnennia.html#<id>. Every page lies beside that one. */
+     The whole toast is a link to the award it announces: dosiahnennia.html#<id>-<level> opens that card and that award. Every page lies beside that one. */
   function toast(id,lv,icon){
     try{
       if(!document.getElementById("vvach-css")){var c=document.createElement("style");c.id="vvach-css";
@@ -135,7 +135,7 @@
           "@keyframes vvach-in{from{opacity:0;transform:translate(-50%,24px)}}";
         document.head.appendChild(c);}
       var d=document.createElement("div");d.className="vvach-toast";d.setAttribute("role","status");d.dir=lang()==="ar"?"rtl":"ltr";
-      d.innerHTML="<a><i></i><span><small></small><b></b></span></a>";d.firstChild.href="dosiahnennia.html#"+id;
+      d.innerHTML="<a><i></i><span><small></small><b></b></span></a>";d.firstChild.href="dosiahnennia.html#"+id+"-"+lv;
       d.querySelector("i").textContent=lv===3?"🏅":lv===2?"📜":"📄";
       d.querySelector("small").textContent=tx("toast")+" · "+tx("lv"+lv);
       d.querySelector("b").textContent=icon+" "+tx("a_"+id);

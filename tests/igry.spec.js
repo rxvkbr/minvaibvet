@@ -2992,6 +2992,25 @@ const W5 = {
     more: async (page, l) => { const want = { en: ['34 years old', '27 years old', '41 years old'], pl: ['34 lata', '27 lat', '41 lat'], ru: ['34 года', '27 лет', '41 год'] }[l], got = await page.locator('.age').allTextContents();
       return want && String(got) !== String(want) ? ['вік на картках: ' + got.join(', ')] : []; },
     ukAfter: async page => { const got = await page.locator('.age').allTextContents(); return String(got) === String(['34 роки', '27 років', '41 рік']) ? [] : ['вік українською: ' + got.join(', ')]; } },
+  /* the lost-child trainer: the whole path, a boy in one language and a girl in the next; what Hedgehog says aloud is in the reader's language and is handed to a voice of that language */
+  zahubyvsia: { h: '#s0 h1', uk: 'Ой, а де мама?', en: 'Oh, where is Mum?', back: () => document.getElementById('back').textContent.trim()[0],
+    init: page => page.addInitScript(() => { window.__sp = []; try { speechSynthesis.speak = u => { window.__sp.push([u.lang, u.text]); }; speechSynthesis.cancel = () => {}; } catch (e) {} }),
+    act: async (page, l) => { await page.locator(`[data-g="${'en,de,ru,zh'.includes(l) ? 'm' : 'f'}"]`).click();
+      for (let q = 0; q < 3; q++) { const sec = page.locator('.scene.on'); await sec.locator('.ch[data-ok="0"]').first().click(); await sec.locator('.ch[data-ok="1"]').first().click(); await sec.locator('.next').click(); }
+      await page.fill('#nm', 'Lina'); for (const b of await page.locator('.scene.on [data-say]').all()) await b.click(); await page.fill('#nm', ''); await page.locator('.scene.on [data-say]').last().click(); await page.locator('#n4').click();
+      if (await page.locator('#pset').isVisible()) { await page.fill('#pnum', '0501112233'); await page.locator('#psave').click(); }
+      await page.locator('#pad button', { hasText: '1' }).click(); await page.locator('#pad button', { hasText: '✓' }).click(); await page.locator('#pad button', { hasText: '⌫' }).click();
+      for (const d of '0501112233') await page.locator('#pad button', { hasText: d }).first().click(); await page.locator('#pad button', { hasText: '✓' }).click(); await page.locator('#n5').click();
+      const sec = page.locator('.scene.on'); await sec.locator('.ch[data-ok="0"]').first().click(); await sec.locator('.ch[data-ok="1"]').first().click(); await sec.locator('.next').click(); await page.waitForTimeout(150); },
+    more: async (page, l) => { const sp = await page.evaluate(() => window.__sp), out = [], bad = l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/;
+      if (sp.length < 12) out.push('Їжачок майже нічого не сказав: ' + sp.length);
+      for (const [lang, text] of sp) { if (!lang.toLowerCase().startsWith(l)) out.push('голос не тієї мови: ' + lang); if (bad.test(text.replace(/Lina/g, ''))) out.push('сказано українською: ' + text.slice(0, 50)); }
+      return [...new Set(out)].slice(0, 6); },
+    /* the language changed on the spot: the very next phrase Hedgehog says is in it, and back in Ukrainian it is the Ukrainian phrase with a Ukrainian voice */
+    after: async page => { const sp = await page.evaluate(() => { window.__sp = []; document.querySelector('[data-say="w1"]').click(); return window.__sp; });
+      return JSON.stringify(sp) === JSON.stringify([['en-GB', "Excuse me, please, I'm lost."]]) ? [] : ['після перемикання на англійську Їжачок каже: ' + JSON.stringify(sp)]; },
+    ukAfter: async page => { const sp = await page.evaluate(() => { window.__sp = []; document.querySelector('[data-say="w3"]').click(); return window.__sp; });
+      return JSON.stringify(sp) === JSON.stringify([['uk-UA', "Мене звати… (скажи своє ім'я) Я загубився."]]) ? [] : ['українською Їжачок каже: ' + JSON.stringify(sp)]; } },
 };
 for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: ' + file + ' говорить усіма вісьмома мовами, і мова міняється на місці', async ({ page }) => {
   test.setTimeout(150000);

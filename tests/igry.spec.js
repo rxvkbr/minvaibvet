@@ -2914,6 +2914,9 @@ const w5Left = (page, l, skip) => page.evaluate(([l, skip]) => { const bad = l =
   if (bad.test(document.title)) out.push('title=' + document.title); return [...new Set(out)]; }, [l, skip || '']);
 /* per page: a heading to pin, its Ukrainian and English, what to press so the scripts write their texts too, and where the way back points in Arabic (to the right);
    menu: the languages are one drop-down list instead of eight buttons — the kaleidoscope keeps every touch target at 44 px and fits one screen */
+const w5Spy = page => page.evaluate(() => { window.__ft = []; window.__sh = null; const f = CanvasRenderingContext2D.prototype.fillText;
+  if (!f.__spy) { const g = function (t, x) { window.__ft.push({ t: String(t), x, al: this.textAlign, dir: this.direction, w: this.canvas.width, mw: this.measureText(String(t)).width }); return f.apply(this, arguments); }; g.__spy = 1; CanvasRenderingContext2D.prototype.fillText = g; }
+  navigator.canShare = () => true; navigator.share = d => { window.__sh = d; return Promise.resolve(); }; });
 const w5NoCam = page => page.addInitScript(() => { try { Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new Error('no camera')) }, configurable: true }); } catch (e) {} });
 const W5 = {
   shi: { h: '.logo', uk: '🤝 ШІ-перемовини', en: '🤝 AI talks', skip: '.m .t, .m .x', back: () => getComputedStyle(document.querySelector('.top a')).transform.startsWith('matrix(-1') ? '→' : '←', act: async page => { await page.waitForTimeout(400); } },
@@ -2946,6 +2949,18 @@ const W5 = {
     more: async (page, l) => { const want = { en: 'Violas', nl: 'Altviolen', de: 'Bratschen', pl: 'Altówki', ru: 'Альты', ar: 'الفيولات', zh: '中提琴' }[l], ft = await page.evaluate(() => window.__ft), out = [];
       if (!ft.includes(want)) out.push('оркестр на полотні без «' + want + '»: ' + [...new Set(ft)].slice(0, 9).join(', ')); if (ft.includes('Альти')) out.push('на полотні лишилися «Альти»');
       if (l === 'en' && !(await page.locator('#bravo').isVisible())) out.push('твір не дограно'); return out; } },
+  /* the certificate: the paper itself is drawn in the reader's language, fits its frame, is laid out from the right in Arabic, and is drawn anew when the language changes */
+  dovidka: { h: 'h1', uk: 'Довідка з першого разу', en: 'A certificate on the first try', back: () => document.getElementById('back').textContent.trim()[0],
+    act: async page => { await page.fill('#who', 'Олена'); await page.selectOption('#what', { index: 3 }); await page.selectOption('#where', { index: 1 }); await w5Spy(page);
+      await page.locator('#go').click(); await page.locator('#out.on').waitFor(); await page.waitForTimeout(100); },
+    more: async (page, l) => { const UA = /ДОВІДКА|Видана|вікна|ВІКНО|Мінвайбкет|МІНІСТЕРСТВО|ПЕРШОГО|довідк|Отримав/, out = [];
+      await page.locator('#share').click(); await page.waitForFunction(() => window.__sh);
+      const r = await page.evaluate(() => ({ ft: window.__ft.filter(x => x.w === 1200), sh: window.__sh }));
+      if (r.ft.length < 12) out.push('довідку не намальовано');
+      for (const x of r.ft) { if (UA.test(x.t)) out.push('на довідці: ' + x.t.slice(0, 40)); if (x.mw > 1101) out.push('рядок ширший за довідку: ' + Math.round(x.mw) + ' ' + x.t.slice(0, 24));
+        if (l === 'ar' && /[\u0600-\u06FF]/.test(x.t) && x.al !== 'center' && !(x.al === 'right' && x.x > 600)) out.push('арабський рядок не від правого краю: ' + x.t.slice(0, 30)); }
+      if (UA.test(r.sh.title + ' ' + r.sh.text)) out.push('поділитися: ' + r.sh.title + ' | ' + r.sh.text); return out; },
+    after: page => page.evaluate(() => { const t = window.__ft.filter(x => x.w === 1200).map(x => x.t); return t.lastIndexOf('CERTIFICATE') > t.lastIndexOf('证明') ? [] : ['після перемикання на англійську довідка лишилась попередньою мовою']; }) },
 };
 for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: ' + file + ' говорить усіма вісьмома мовами, і мова міняється на місці', async ({ page }) => {
   test.setTimeout(150000);
@@ -2975,6 +2990,7 @@ for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: 
   if (P.fresh) await page.reload();                                                  // a full-screen instrument keeps its language buttons on the intro card
   await mova.pick('en');                                                             // on the spot, no reload: English, back to Ukrainian exactly as written, then German
   await expect(page.locator(P.h)).toHaveText(P.en);
+  if (P.after) expect(await P.after(page), file + ': після перемикання мови').toEqual([]);
   await mova.pick('uk');
   await expect(page.locator(P.h)).toHaveText(P.uk);
   expect(await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, localStorage.getItem('lang')])).toEqual(['uk', 'ltr', 'uk']);

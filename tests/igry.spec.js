@@ -3029,3 +3029,15 @@ for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: 
   expect(await page.evaluate(() => { const D = JSON.parse(document.getElementById('i18n').textContent), k = l => Object.keys(D[l]).sort().join('\n'); return Object.keys(D).every(l => k(l) === k('en')) ? Object.keys(D).sort().join() : 'ключі різняться'; })).toBe('ar,de,en,nl,pl,ru,zh');
   expect(errs).toEqual([]);
 });
+
+/* On a phone the app shell takes the big top margin off every section; the two cards under the running line are sections too, and lost the gap of their own. */
+test('головна на телефоні: «Медфакт дня» стоїть окремо від «Слова дня», з тим самим відступом, що й на широкому екрані', async ({ page }) => {
+  const gaps = () => page.evaluate(() => { const r = e => e.getBoundingClientRect(), w = document.getElementById('wod'), m = document.getElementById('mfd');
+    return { between: Math.round(r(m).top - r(w).bottom), above: Math.round(r(w).top - r(w.previousElementSibling).bottom) }; });
+  for (const [w, h] of [[390, 844], [320, 640], [1280, 800]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/index.html');
+    await page.locator('#mfd .mfd-f').waitFor();
+    expect(await gaps(), w + ' px').toEqual({ between: 22, above: 22 });
+  }
+});

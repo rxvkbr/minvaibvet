@@ -3542,7 +3542,8 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
   S.pet=screen("pet",[$("#hladyty")]);
   ["prognoz","prohramy","liniia","hastrotur","dodomu","muzyka","nederland","holostiak","kalendar"].forEach(function(id){S[id]=screen(id,[$("#"+id)]);});
   S.more=screen("more",[]);
-  $$("section",wrap).forEach(function(s){s.style.marginTop="0";});
+  /* the big top margin between sections is for the long desktop page; «Слово дня» and «Медфакт дня» are sections too, but their small gap is their own */
+  $$("section",wrap).forEach(function(s){if(!s.classList.contains("wod"))s.style.marginTop="0";});
   var footer=$(".wrap > footer");
 
   /* home: stories row and cards */

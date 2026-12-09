@@ -10,7 +10,7 @@
   "use strict";
   if(window.VV_ACH)return;
   var LS="vv-ach",CAP=1e9,LANGS=["uk","en","nl","de","pl","ar","zh","ru"];
-  var DEFS=[["radio",[3600,36000,360000],"📻"],["waves",[3,7,11],"🎚"],["gazeta",[10,40,120],"🗞"],["kolonka",[5,15,30],"✍️"],
+  var DEFS=[["radio",[3600,36000,360000],"📻"],["waves",[3,7,12],"🎚"],["gazeta",[10,40,120],"🗞"],["kolonka",[5,15,30],"✍️"],
             ["btn",[100,1000,10000],"🔘"],["shch",[1,12,100],"🔔"],["pet",[10,100,1000],"🐾"],["vibe",[10,100,1000],"❤️"]];
   /* only what the toast needs; the page brings the rest in vendor/dosiah-text.js */
   var TX={

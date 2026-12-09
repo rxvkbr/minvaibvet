@@ -26,6 +26,7 @@
    Спільне правило станцій: ніхто не стає на півтон над чужою нотою.
 
    VV_PODIUM.make(ctx, out, opts) → {schedule(now), stop(), info()} — schedule() кожні ~100 мс.
+   info() серед іншого віддає disco (секунди «Майлі», що вже прозвучали) і poses (пози «Наомі»): їх читає головна для досягнень «Диско» й «Вогінг».
    VV_PODIUM.season(date) → чи виходить Щедрик цього дня (грудень за годинником слухача).
    opts (для перевірки й прев'ю): section (з якої манери почати: 0–2, а в грудні й 3), seed, bpm, log (масив для нот),
    beats (масив для ударів), only (які групи звучать), date (котрий сьогодні день). */
@@ -280,7 +281,7 @@
     var ph={sec:0,ton:0},bar=0,step=0,E=.125;                                      /* (placeholders until the first song is written) */
     compose(sec0);
     ph=queue.shift();
-    var dead=false;
+    var dead=false,discoT=0,poseN=0;      /* what the awards read: seconds of «Майлі» walked through, and poses lit */
     if(!queue.length)compose();
     E=60/ph.bpm/4;var next=ctx.currentTime+.12;      /* E — one sixteenth; sixteen to the bar */
     last=ph.home;
@@ -289,6 +290,7 @@
       var pos=step%16,S=ph.sec,b=ph.bars[bar],sp=b.length>1,c=at(pos),nx=after(pos),cl=ph.plan[bar],edge=sp&&pos<8?8:16,left=edge-pos,cN,m,d,a,room;
       if(S===0){
         /* «Майлі»: disco in minor — four on the floor, the octave bass, strings, horns, a sequencer, and a reed that sings */
+        discoT+=E;
         if(pos%4===0)kick(t,pos===0?.62:.56);
         if(pos===4||pos===12){clap(t,.3);snare(t,.2);}
         if(pos%4===0)hat(t+hum(),.1);else if(pos%4===2){ohat(t,.17);beat("ohat",t);}               /* the cymbal keeps to the eighths: the beat walks, it does not run */
@@ -301,7 +303,7 @@
         else if(pos>=9){d=E*.9;cN=(pos+.9-edge)*E>=.2?nx:null;if(pos===9)rz=Math.min(rz,62);m=riseNote(c,cN,t,d);if(m!=null)strings(t+hum(),[m],d,.1+.008*(pos-9),"rise",.012);}   /* up the scale in sixteenths, into the next line */
       }else if(S===1){
         /* «Наомі»: the runway — a bass drum, one bass note, an organ, a camera; and the pose */
-        if(bar%4===3&&pos>=12){if(pos===12){flash(t);beat("flash",t,E*4);}}                           /* one beat in which nothing starts and nothing rings */
+        if(bar%4===3&&pos>=12){if(pos===12){flash(t);beat("flash",t,E*4);poseN++;}}                           /* one beat in which nothing starts and nothing rings */
         else{
           room=bar%4===3?(12-pos)*E-.012:left*E-.012;                                               /* nothing may reach into the pose */
           if(pos%4===0)kick(t,pos===0?.64:.58);
@@ -343,7 +345,7 @@
         while(next<now+.25){tick(next);next+=E;}
         var tt=ctx.currentTime;live=live.filter(function(x){return x.end>tt;});},
       stop:function(){dead=true;live.forEach(function(x){try{x.n.stop();}catch(e){}});live=[];try{bus.disconnect();}catch(e){}},
-      info:function(){return {section:SECTIONS[ph.sec],key:ph.sec===2?(MAJOR[ph.ton%12]||"")+" мажор":(MINOR[ph.ton%12]||"")+" мінор",bar:bar+1,tonic:ph.ton,form:ph.role,bpm:ph.bpm,chord:at(step%16).n};}
+      info:function(){return {section:SECTIONS[ph.sec],key:ph.sec===2?(MAJOR[ph.ton%12]||"")+" мажор":(MINOR[ph.ton%12]||"")+" мінор",bar:bar+1,tonic:ph.ton,form:ph.role,bpm:ph.bpm,chord:at(step%16).n,disco:discoT,poses:poseN};}
     };
   }};
 })();

@@ -2973,6 +2973,17 @@ const W5 = {
       if (l !== 'ru' && /[А-Яа-яІіЇїЄєҐґ]/.test(r.nm)) out.push('ім’я за замовчуванням лишилось кирилицею: ' + r.nm);
       if (UA.test(r.sh.title + ' ' + r.sh.text)) out.push('поділитися: ' + r.sh.title + ' | ' + r.sh.text); return out; },
     after: page => page.evaluate(() => { const t = window.__ft.filter(x => x.w === 3508).map(x => x.t); return t.lastIndexOf('CERTIFICATE') > t.lastIndexOf('奖状') ? [] : ['після перемикання на англійську грамота лишилась попередньою мовою']; }) },
+  /* the quiet room: every tool is pressed — the counter in each of its plural forms, the wave, the four states, the lists — and the question before erasing is asked in the reader's language too */
+  vidnovlennia: { h: 'h1', uk: 'Відновлення від залежності', en: 'Recovery from addiction', back: () => document.getElementById('back').textContent.trim()[0],
+    act: async page => { await page.fill('#what', 'alcohol'); await page.fill('#perday', '200'); await page.fill('#hrs', '3');
+      for (const n of [1, 3, 400]) { await page.fill('#since', await page.evaluate(n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), n)); await page.waitForTimeout(30); }
+      await page.locator('#restart').click(); await page.locator('#surf').click(); await page.waitForTimeout(1100); await page.locator('#surfStop').click();
+      for (const b of await page.locator('#halt button').all()) await b.click();
+      if (!(await page.locator('#pplL li').count())) { await page.fill('#planI', 'tea'); await page.locator('#planA').click(); await page.fill('#pplN', 'Friend'); await page.fill('#pplT', '+380501112233'); await page.locator('#pplA').click(); } },
+    more: async (page, l) => { await page.evaluate(() => { window.__cf = ''; window.confirm = m => { window.__cf = m; return false; }; }); await page.locator('#wipe').click();
+      const cf = await page.evaluate(() => window.__cf), out = !cf || /Стерти|розділу|пристрої/.test(cf) ? ['питання перед стиранням: ' + cf] : [];
+      const tel = await page.evaluate(() => [...document.querySelectorAll('.call b')].map(b => { const st = getComputedStyle(b), q = b.getBoundingClientRect(); return st.direction + ' ' + Math.round(q.height / parseFloat(st.lineHeight || 22)); }));
+      if (tel.some(t => !t.startsWith('ltr'))) out.push('телефонний номер не зліва направо: ' + tel.join(', ')); return out; } },
 };
 for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: ' + file + ' говорить усіма вісьмома мовами, і мова міняється на місці', async ({ page }) => {
   test.setTimeout(150000);

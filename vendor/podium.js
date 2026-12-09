@@ -3,11 +3,14 @@
    Це стилізація жанру, а не переспів: жодної мелодії, слова, семпла чи голосу артисток тут немає —
    їхню пісню слухайте в них самих.
 
-   Три манери (такт на шістнадцять шістнадцятих, 116–124 удари на хвилину, розділ на вісім тактів):
-     «Майлі»    — диско з хрипотою, у мінорі: бочка на кожну долю, бас на долю бере основний тон, а на слабку вісімку
-                  стрибає на октаву вище; струнні тримають акорд, мідні б'ють на початку речення, арпеджіо біжить шістнадцятими.
-                  Мелодію веде «саксофон» (синтезатор, не запис). У кожному четвертому такті він набирає повітря,
-                  і там струнні біжать гамою — тільки вгору;
+   Три манери (такт на шістнадцять шістнадцятих, розділ на вісім тактів). Темп один — 123 удари на хвилину,
+   як у пісні, якій станція кланяється.
+     «Майлі»    — диско з хрипотою, у мінорі з дорійською барвою (мажорна субдомінанта): бочка на кожну долю, тарілка
+                  лише на вісімках, бас на долю бере основний тон, а на слабку вісімку стрибає на октаву вище; струнні
+                  тримають акорд, мідні тихо позначають початок речення, у другій половині розділу вступає арпеджіо.
+                  Мелодію веде «саксофон» (синтезатор, не запис): низько, небагатьма довгими нотами, які входять м'яко
+                  й трохи позаду долі. У кожному четвертому такті він набирає повітря, і там струнні біжать гамою —
+                  тільки вгору;
      «Наомі»    — подіум: бочка, бас на одній ноті, органні уколи й затвор фотоапарата. Мелодії немає.
                   Остання доля кожного четвертого такту — поза: спалах, і цілу долю ніщо не починається й не дзвенить;
      «Андрійко» — той самий хорал, що на 88.1, тільки над диско-бочкою на півтемпі (бочка на раз, оплеск на три).
@@ -51,8 +54,8 @@
   };
   var SUF={M:"",M9:"add9",M7:"Δ",m7:"m⁷",m:"m",sus:"sus",D:"",o5:"⁵",six:"⁶",q4:"sus",mt:"m"};
   /* rounds, one bar a chord: [semitones above the tonic, quality, name] */
-  var VERSE=[[[0,"m7","i"],[8,"M7","VI"],[3,"M","III"],[10,"M","VII"]],[[0,"m7","i"],[10,"M","VII"],[8,"M7","VI"],[7,"sus","V"]],[[0,"m7","i"],[5,"m7","iv"],[10,"M","VII"],[3,"M9","III"]],
-             [[8,"M7","VI"],[10,"M","VII"],[0,"m7","i"],[0,"m","i"]],[[5,"m7","iv"],[10,"M","VII"],[3,"M9","III"],[8,"M7","VI"]]];
+  var VERSE=[[[0,"m7","i"],[0,"m7","i"],[5,"M","IV"],[5,"M","IV"]],[[0,"m7","i"],[5,"M","IV"],[0,"m7","i"],[5,"M9","IV"]],[[0,"m7","i"],[0,"m7","i"],[10,"M","VII"],[5,"M","IV"]],
+             [[0,"m7","i"],[3,"M","III"],[10,"M","VII"],[5,"M","IV"]],[[0,"m7","i"],[8,"M7","VI"],[3,"M","III"],[10,"M","VII"]]];   /* mostly Dorian: the minor tonic and a major IV, often two bars to a chord */
   var WALK=[[[0,"m7","i"],[0,"m7","i"],[8,"M7","VI"],[10,"M","VII"]],[[0,"m","i"],[0,"m","i"],[5,"m7","iv"],[5,"m7","iv"]],[[0,"m7","i"],[10,"M","VII"],[8,"M7","VI"],[8,"M7","VI"]]];
   /* the hymn, eight bars: the fourth stops on the dominant, the seventh borrows the minor iv, the eighth is home */
   var HYMN=[[[0,"M9","I"],[9,"m7","vi"],[5,"M7","IV"],[7,"sus","V"],[0,"M9","I"],[4,"m7","iii"],[5,"m","iv"],[0,"M","I"]],
@@ -68,7 +71,7 @@
   var ARCH=[[0,2,4,5,4,2,2,2,7,5,4,7,5,4,0,0],[4,2,0,2,4,5,4,4,7,9,7,5,4,2,0,0],[0,4,2,0,2,4,2,2,5,7,9,7,5,2,0,0],[7,5,4,2,4,5,2,2,4,5,7,9,7,5,0,0]];
   var FORMS=[["A","N","H"],["A","A","N","H"],["A","N","A","H"],["A","H","N","A"]];
   /* where things fall on the sixteen steps of a bar */
-  var JABS=[[2,6,10,14],[3,6,11,14],[2,5,10,13],[0,3,6,10]],                             /* the synth chords of «Майлі», off the beat */
+  var JABS=[[6,14],[3,11],[2,10],[6,11]],                                                 /* the electric piano of «Майлі»: twice a bar, off the beat */
       RIFFS=[[[0,2,"b"],[3,1,"b"],[6,2,"oct"],[8,1,"b"],[10,1,"b"],[11,1,"oct"],[14,2,"five"]],[[0,1,"b"],[2,1,"b"],[3,2,"oct"],[7,1,"b"],[8,2,"b"],[11,1,"five"],[14,1,"oct"]],
              [[0,3,"b"],[4,1,"oct"],[6,2,"b"],[10,1,"b"],[11,2,"oct"],[14,2,"b"]]],     /* the runway's bass: one note, and where it lands */
       STABS=[[3,10],[2,7,10],[6,10],[3,6,11]],                                           /* the organ on the runway */
@@ -91,6 +94,7 @@
     bus.connect(comp);comp.connect(dry);comp.connect(rev);rev.connect(wet);dry.connect(out);wet.connect(out);
     function D(name){return !only||only.indexOf(name)>=0?bus:mute;}
     pump.connect(bus);                                                             /* everything sustained goes through here and bows to the bass drum */
+    var air=ctx.createGain();air.gain.value=.4;air.connect(rev);                    /* the reed stands a little further into the hall than the band */
     function P(name){return !only||only.indexOf(name)>=0?pump:mute;}
     var nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),nd=nb.getChannelData(0);for(var k=0;k<nd.length;k++)nd[k]=nz()*2-1;
     var curve=new Float32Array(1024);for(k=0;k<1024;k++){var x=k/511.5-1;curve[k]=Math.tanh(x*2.4)/Math.tanh(2.4);}   /* a soft clip for the bass drum */
@@ -120,7 +124,7 @@
       pump.gain.cancelScheduledValues(t);pump.gain.setValueAtTime(.38,t);pump.gain.linearRampToValueAtTime(1,t+E*2.8);beat("kick",t);}
     function clap(t,v){[0,.011,.022].forEach(function(dl,i){N(t+dl,i<2?.02:.17,"bandpass",1250,1.1,v*(i<2?.7:1),D("drums"));});N(t,.05,"bandpass",2500,5,v*.55,D("drums"));beat("clap",t);}
     function snare(t,v){N(t,.14,"bandpass",2000,.9,v,D("drums"));var g=ctx.createGain();pluck(g,t,v*.6,.09);O("triangle",190,t,t+.1,g);g.connect(D("drums"));}
-    function hat(t,v){N(t,.03,"highpass",8200,.7,v,D("drums"));}
+    function hat(t,v){N(t,.03,"highpass",8200,.7,v,D("drums"));beat("hat",t);}
     function ohat(t,v){N(t,.2,"highpass",6800,.6,v,D("drums"),.004);}
     function shutter(t,v){N(t,.012,"bandpass",3900,6,v,D("drums"),.001);N(t+.05,.022,"bandpass",2300,4,v*.75,D("drums"),.001);beat("shutter",t);}   /* the click of a camera: up, down */
     function flash(t){N(t,.11,"highpass",5200,.7,.3,D("drums"),.001);N(t+.004,.5,"bandpass",9000,1.2,.07,D("drums"),.002);}                   /* the pose is lit */
@@ -132,25 +136,28 @@
     function strings(t,ms,dur,v,kind,att){ /* detuned saws behind a filter: held as a chord, or run as a scale */
       var g=ctx.createGain(),lp=ctx.createBiquadFilter(),end=t+dur+.25;lp.type="lowpass";lp.Q.value=.5;lp.frequency.setValueAtTime(1900,t);lp.frequency.linearRampToValueAtTime(3000,t+dur);
       env(g,t,att||.08,v,dur,.16);ms.forEach(function(m){var f=mtof(m);O("sawtooth",f,t,end,lp,-10);O("sawtooth",f,t,end,lp,9);note(kind||"pad",t,m,dur);});lp.connect(g);g.connect(P("pad"));}
-    function brass(t,ms,dur,v){           /* a section of horns: the filter opens fast and closes again */
-      var g=ctx.createGain(),lp=ctx.createBiquadFilter(),end=t+dur+.15;lp.type="lowpass";lp.Q.value=2.2;lp.frequency.setValueAtTime(500,t);lp.frequency.exponentialRampToValueAtTime(3400,t+.05);lp.frequency.exponentialRampToValueAtTime(1200,t+dur+.1);
-      env(g,t,.012,v,dur,.09);ms.forEach(function(m){var f=mtof(m);O("sawtooth",f,t,end,lp,-5);O("sawtooth",f,t,end,lp,6);note("horn",t,m,dur);});lp.connect(g);g.connect(D("keys"));}
-    function jab(t,ms,dur,v){             /* a short bright synth chord */
-      var g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=2;lp.frequency.setValueAtTime(3800,t);lp.frequency.exponentialRampToValueAtTime(600,t+.14);pluck(g,t,v,.17);
-      ms.forEach(function(m){var f=mtof(m);O("sawtooth",f,t,t+.2,lp,-6);O("square",f,t,t+.2,lp,5);note("keys",t,m,dur);});lp.connect(g);g.connect(D("keys"));}
+    function brass(t,ms,dur,v){           /* a section of horns playing softly: the filter opens a little and closes again */
+      var g=ctx.createGain(),lp=ctx.createBiquadFilter(),end=t+dur+.2;lp.type="lowpass";lp.Q.value=1.2;lp.frequency.setValueAtTime(400,t);lp.frequency.exponentialRampToValueAtTime(1900,t+.09);lp.frequency.exponentialRampToValueAtTime(800,t+dur+.12);
+      env(g,t,.03,v,dur,.14);ms.forEach(function(m){var f=mtof(m);O("sawtooth",f,t,end,lp,-5);O("sawtooth",f,t,end,lp,6);note("horn",t,m,dur);});lp.connect(g);g.connect(D("keys"));}
+    function jab(t,ms,dur,v){             /* an electric piano chord: round, with a little bell at the front */
+      var g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=.7;lp.frequency.setValueAtTime(2200,t);lp.frequency.exponentialRampToValueAtTime(700,t+.3);pluck(g,t,v,.42);
+      ms.forEach(function(m){var f=mtof(m),h=ctx.createGain();h.gain.setValueAtTime(.3,t);h.gain.exponentialRampToValueAtTime(.001,t+.12);O("triangle",f,t,t+.46,lp);O("sine",f*2,t,t+.2,h);h.connect(lp);note("keys",t,m,dur);});lp.connect(g);g.connect(D("keys"));}
     function arp(t,m,dur,v){              /* the sequencer: one note of the chord at a time */
-      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=3;lp.frequency.setValueAtTime(Math.min(5200,f*6),t);lp.frequency.exponentialRampToValueAtTime(Math.max(500,f*1.4),t+.1);pluck(g,t,v,.14);
+      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=1.5;lp.frequency.setValueAtTime(Math.min(2600,f*3),t);lp.frequency.exponentialRampToValueAtTime(Math.max(400,f*1.1),t+.1);pluck(g,t,v,.14);
       O("square",f,t,t+.17,lp);lp.connect(g);g.connect(D("keys"));note("arp",t,m,dur);}
     function organ(t,ms,dur,v){           /* the runway's chord: three drawbars, on and off */
       var g=ctx.createGain(),end=t+dur+.07;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setValueAtTime(v,t+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.04);
       ms.forEach(function(m){var f=mtof(m),h=ctx.createGain(),h3=ctx.createGain();h.gain.value=.5;h3.gain.value=.22;O("sine",f,t,end,g);O("sine",f*2,t,end,h);O("sine",f*3,t,end,h3);h.connect(g);h3.connect(g);note("stab",t,m,dur);});g.connect(D("keys"));}
-    function sax(t,m,dur,v){              /* a husky reed made of a saw and a square: scooped into the note, a breath at the front, a slow vibrato — a synth, not a recording */
-      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),pk=ctx.createBiquadFilter(),mix=ctx.createGain(),end=t+dur+.18,o1=O("sawtooth",f,t,end,lp),o2=O("square",f,t,end,mix,4),vb=ctx.createOscillator(),vg=ctx.createGain();
-      mix.gain.value=.35;mix.connect(lp);lp.type="lowpass";lp.Q.value=1.2;lp.frequency.setValueAtTime(Math.min(4200,f*3+500),t);lp.frequency.linearRampToValueAtTime(Math.min(5200,f*5+700),t+Math.min(.25,dur));
-      pk.type="peaking";pk.frequency.value=1150;pk.Q.value=1.6;pk.gain.value=7;
-      [o1,o2].forEach(function(o){o.frequency.setValueAtTime(f*.972,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);});
-      vb.frequency.value=5.4;vg.gain.setValueAtTime(0,t+.16);vg.gain.linearRampToValueAtTime(f*.007,t+Math.max(.3,dur));vb.connect(vg);vg.connect(o1.frequency);vg.connect(o2.frequency);vb.start(t);vb.stop(end);live.push({n:vb,end:end});
-      env(g,t,.035,v,dur,.12);lp.connect(pk);pk.connect(g);g.connect(D("lead"));N(t,.06,"bandpass",2600,.8,v*.22,D("lead"),.01);note("lead",t,m,dur);}
+    function sax(t,m,dur,v){              /* a soft, breathy reed: mostly a triangle with a little saw behind a low filter; the note is slid into from just below,
+                                             swells in, and only then begins to tremble; air runs under it all the way — a synth, not a recording */
+      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),pk=ctx.createBiquadFilter(),edge=ctx.createGain(),end=t+dur+.32,o1=O("triangle",f,t,end,lp),o2=O("sawtooth",f,t,end,edge,3),vb=ctx.createOscillator(),vg=ctx.createGain(),dst=D("lead");
+      edge.gain.value=.3;edge.connect(lp);lp.type="lowpass";lp.Q.value=.7;lp.frequency.setValueAtTime(Math.min(1700,f*1.8+250),t);lp.frequency.linearRampToValueAtTime(Math.min(2700,f*3.2+400),t+Math.min(.4,dur));lp.frequency.linearRampToValueAtTime(Math.min(1500,f*1.6+250),t+dur+.25);
+      pk.type="peaking";pk.frequency.value=900;pk.Q.value=1.2;pk.gain.value=4;
+      [o1,o2].forEach(function(o){o.frequency.setValueAtTime(f*.985,t);o.frequency.exponentialRampToValueAtTime(f,t+.12);});
+      vb.frequency.value=4.6;vg.gain.setValueAtTime(0,t+.28);vg.gain.linearRampToValueAtTime(f*.005,t+Math.max(.55,dur));vb.connect(vg);vg.connect(o1.frequency);vg.connect(o2.frequency);vb.start(t);vb.stop(end);live.push({n:vb,end:end});
+      env(g,t,.09,v,dur,.26);lp.connect(pk);pk.connect(g);g.connect(dst);if(dst===bus)g.connect(air);
+      var s=ctx.createBufferSource(),bf=ctx.createBiquadFilter(),bg=ctx.createGain();s.buffer=nb;s.loop=true;bf.type="bandpass";bf.frequency.value=1500;bf.Q.value=.6;env(bg,t,.11,v*.035,dur,.2);   /* the breath */
+      s.connect(bf);bf.connect(bg);bg.connect(dst);s.start(t,nz()*.5);s.stop(end);live.push({n:s,end:end});note("lead",t,m,dur);}
     function reed(t,m,dur,v,kind){        /* a small reed organ, the kind a village church has: it speaks softly and holds */
       var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),h=ctx.createGain(),end=t+dur+.3;lp.type="lowpass";lp.Q.value=.4;lp.frequency.value=Math.min(3600,f*4+400);h.gain.value=.28;
       O("triangle",f,t,end,lp,-4);O("triangle",f,t,end,lp,5);O("sawtooth",f,t,end,h);O("sine",f*2,t,end,h);h.connect(lp);env(g,t,.06,v,dur,.22);lp.connect(g);g.connect(P("lead"));note(kind,t,m,dur);}
@@ -175,18 +182,19 @@
     }
 
     /* ---- the tune of «Майлі» ---- */
-    function cell(){       /* where the notes of one bar fall: on the beats and just behind them, and they are held */
-      var W=[.9,0,.1,.3,.5,0,.35,.1,.7,0,.2,.3,.45,0,.3,.1],on=[],i;
+    function cell(){       /* where the notes of one bar fall: few of them, on the beats or just behind, and they are held */
+      var W=[.85,0,0,.15,.3,0,.2,0,.55,0,.1,.15,.25,0,.1,0],on=[],i;
       for(i=0;i<16;i++)if(rnd()<W[i])on.push(i);
-      if(on.length<3)on=[0,4,8,12];if(on.length>6)on=on.slice(0,6);
-      return on.map(function(x,j){var nx=j<on.length-1?on[j+1]:16;return [x,Math.min(nx-x,6)];});
+      if(on.length<2)on=pick([[0,8],[0,6,12],[0,10]]);if(on.length>3)on=on.slice(0,3);
+      return on.map(function(x,j){var nx=j<on.length-1?on[j+1]:16;return [x,Math.min(nx-x,8)];});
     }
     function contour(n){   /* steps along the allowed notes; a leap is answered by a step back */
       var o=[0],p=0,s;for(var i=1;i<n;i++){s=Math.abs(p)>=2?(p>0?-1:1):pick([-2,-1,-1,1,1,2]);o.push(s);p=s;}return o;
     }
     function material(ton){
-      var a=cell(),b=cell(),x=ton+pick([0,3,7,10]);
-      return {a:a,b:b,ca:contour(a.length),cb:contour(b.length),home:65+((x-65)%12+12)%12,mel:{}};
+      var a=cell(),b=cell(),home=63,dd=99;
+      [0,3,7,10].forEach(function(v){var p=57+((ton+v-57)%12+12)%12,x=Math.abs(p-63.5);if(x<dd){dd=x;home=p;}});   /* the tune lives round the note of the tonic chord nearest the middle of a tenor's voice */
+      return {a:a,b:b,ca:contour(a.length),cb:contour(b.length),home:home,mel:{}};
     }
     /* ---- the hymn of «Андрійко»: two notes to the bar, one long note where the line ends ---- */
     function hymnal(ton){
@@ -198,7 +206,7 @@
     function phrase(T,role,last,pivot){
       var st=SEC[role],round=T[role],M=T.mat[role],bars=[],i,cl,P;
       for(i=0;i<8;i++)bars.push([mk(T.ton,round[i%round.length])]);
-      if(st===0&&rnd()<.6)bars[7]=[mk(T.ton,[7,"D","V"])];                                           /* the last bar turns the round over */
+      if(st===0&&rnd()<.4)bars[7]=[mk(T.ton,[7,"sus","V"])];                                         /* the last bar may turn the round over, softly */
       if(st===0&&pivot!=null)bars[7]=[bars[7][0],mk(pivot,[7,"D","V"])];                               /* the next song is announced by its dominant */
       P={sec:st,role:role,ton:T.ton,bpm:T.bpm,bars:bars,first:bars[0][0],plan:[],cont:[],anchor:[],memo:M?M.mel:{},home:M?M.home:72,fresh:last?6:-1,
          jab:pick(JABS),riff:pick(RIFFS),stab:pick(STABS),shut:pick(SHUTS)};
@@ -208,14 +216,14 @@
         else{P.plan.push(null);P.cont.push(null);}
         P.anchor.push(null);
       }
-      if(st===0){P.anchor[0]=M.home;P.anchor[2]=M.home+pick([2,3,5]);P.anchor[4]=M.home;P.anchor[6]=M.home+pick([5,7,8]);}   /* the second line climbs higher than the first */
+      if(st===0){P.anchor[0]=M.home;P.anchor[2]=M.home+pick([2,3,5]);P.anchor[4]=M.home;P.anchor[6]=M.home+pick([3,5,7]);}   /* the second line climbs higher than the first */
       if(st===2)P.arch=M.arch;
       return P;
     }
     function carols(){return season(opts.date);}
     function compose(start){
       var ton=nextTon!=null?nextTon:pick(KEYS);nextTon=related(ton);
-      var T={ton:ton,bpm:opts.bpm||116+Math.floor(rnd()*9),A:pick(VERSE),N:pick(WALK),H:pick(HYMN),S:pick(CAROL)};
+      var T={ton:ton,bpm:opts.bpm||123,A:pick(VERSE),N:pick(WALK),H:pick(HYMN),S:pick(CAROL)};       /* one tempo for every song: the tempo of the song the station bows to */
       T.mat={A:material(ton),H:hymnal(ton)};
       var dec=carols(),form,i;
       if(start===0)form=["A","N","H"];else if(start===1)form=["N","A","H"];else if(start===2)form=["H","A","N"];else if(start===3&&dec)form=["S","A","N","H"];
@@ -224,7 +232,7 @@
     }
 
     /* ---- the voices ---- */
-    var last=72;
+    var last=72,twice=false;
     function avail(c,cN,lo,hi,strong,t,d){
       var set=strong?c.tn:c.s,L=[],m;
       for(m=lo;m<=hi;m++)if(set.indexOf(m%12)>=0&&!rub(m,c.H)&&!(cN&&rub(m,cN.H))&&!busy(m,t,d))L.push(m);
@@ -244,9 +252,10 @@
       else{
         best=near(L,j===0&&ph.anchor[bar]!=null?ph.anchor[bar]:last);
         if(!(j===0&&ph.anchor[bar]!=null))best+=ph.cont[bar][j]||0;
-        m=L[Math.max(0,Math.min(L.length-1,best))];
+        best=Math.max(0,Math.min(L.length-1,best));m=L[best];
+        if(m===last&&twice&&L.length>1)m=L[best>0&&(best===L.length-1||rnd()<.5)?best-1:best+1];   /* the same note a third time running is one too many: it moves to its neighbour */
       }
-      last=m;(ph.memo[bar]=ph.memo[bar]||[])[j]=m;return m;
+      twice=m===last;last=m;(ph.memo[bar]=ph.memo[bar]||[])[j]=m;return m;
     }
     function under(c,m,t,d,gaps){         /* the second voice: the first of these distances below that the chord and the room allow */
       for(var i=0;i<gaps.length;i++){var x=m-gaps[i];if(c.s.indexOf(x%12)>=0&&!rub(x,c.H)&&!busy(x,t,d))return x;}return null;}
@@ -282,13 +291,13 @@
         /* «Майлі»: disco in minor — four on the floor, the octave bass, strings, horns, a sequencer, and a reed that sings */
         if(pos%4===0)kick(t,pos===0?.62:.56);
         if(pos===4||pos===12){clap(t,.3);snare(t,.2);}
-        hat(t+hum(),pos%2?.09:.16);if(pos%4===2){ohat(t,.21);beat("ohat",t);}
+        if(pos%4===0)hat(t+hum(),.1);else if(pos%4===2){ohat(t,.17);beat("ohat",t);}               /* the cymbal keeps to the eighths: the beat walks, it does not run */
         if(pos%4===0)sub(t,c.b,E*1.6,.21);else if(pos%4===2)sub(t,c.oct,E*1.4,.16);                 /* the note on the beat, its octave on the off-beat */
-        if(pos===0||(sp&&pos===8))strings(t,c.vo,E*(left-.3),.055);
-        if(bar%4===0&&(pos===0||pos===3))brass(t+hum(),c.vo.slice(1).map(function(v){return v+12;}),E*(pos?1.6:1.1),.085);
-        if(ph.jab.indexOf(pos)>=0)jab(t+hum(),c.vo.slice(0,3),E*.9,.2);
-        if(pos%2===1)arp(t,c.vo[(pos>>1)%4]+12,E*.8,.07);
-        if(cl)cl.forEach(function(ev,j){if(ev[0]!==pos)return;d=E*ev[1]*.92;m=sing(c,pos,ev[1]*.92,58,84,j,ev,t,d);if(m!=null){sax(t+hum(),m,d,.3);rz=Math.min(m-5,64);}});
+        if(pos===0||(sp&&pos===8))strings(t,c.vo,E*(left-.3),.06);
+        if(bar%4===0&&pos===0)brass(t+hum(),c.vo.slice(1).map(function(v){return v+12;}),E*2.4,.055);
+        if(ph.jab.indexOf(pos)>=0)jab(t+hum(),c.vo.slice(0,3),E*1.6,.17);
+        if(bar>=4&&pos%2===1)arp(t,c.vo[(pos>>1)%4]+12,E*.8,.04);                                   /* the sequencer joins for the second line, quietly */
+        if(cl)cl.forEach(function(ev,j){if(ev[0]!==pos)return;d=E*ev[1]*.92;m=sing(c,pos,ev[1]*.92,53,76,j,ev,t,d);if(m!=null){sax(t+.022+hum(),m,d,.26);rz=Math.min(m-5,64);}});   /* the reed leans back a little behind the beat */
         else if(pos>=9){d=E*.9;cN=(pos+.9-edge)*E>=.2?nx:null;if(pos===9)rz=Math.min(rz,62);m=riseNote(c,cN,t,d);if(m!=null)strings(t+hum(),[m],d,.1+.008*(pos-9),"rise",.012);}   /* up the scale in sixteenths, into the next line */
       }else if(S===1){
         /* «Наомі»: the runway — a bass drum, one bass note, an organ, a camera; and the pose */

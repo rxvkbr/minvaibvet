@@ -691,7 +691,7 @@ test('105.5 «Подіум»: the runway blend is on the dial in the club bank, 
     return { out, first };
   });
   expect(seen.out.map(x => x[0])).toEqual(['Майлі', 'Наомі', 'Андрійко']);
-  for (const x of seen.out) { expect(x[1]).toBeGreaterThan(3); expect(x[3]).toBeGreaterThanOrEqual(116); expect(x[3]).toBeLessThanOrEqual(124); }
+  for (const x of seen.out) { expect(x[1]).toBeGreaterThan(3); expect(x[3]).toBe(123); }   // the tempo of the song the station bows to
   expect(seen.out[0][2]).toMatch(/ мінор$/); expect(seen.out[1][2]).toMatch(/ мінор$/); expect(seen.out[2][2]).toMatch(/ мажор$/);   // Андрійко sings in the major of the same tonic
   expect(seen.first).toBe('Майлі');                        // a song starts with its verse
   expect(errs).toEqual([]);
@@ -702,12 +702,12 @@ test('105.5 «Подіум»: rules, not notes — nothing rubs, the disco bass 
   const r = await page.evaluate(() => {
     function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
     function quiet() { return new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? t.now || 0 : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? blob() : () => blob(), set: (t, k, v) => { t[k] = v; return true; } }); }
-    function run(seed, minutes, section) { const ctx = quiet(), log = [], beats = [], e = window.VV_PODIUM.make(ctx, ctx.destination, { seed, log, beats, section, date: '2026-07-01T12:00:00' }), seen = { keys: new Set(), sections: new Set(), chords: new Set(), forms: new Set(), pairs: new Set(), cad: new Set() };
-      for (let t = 0.0001; t < minutes * 60; t += 0.1) { ctx.now = t; e.schedule(t); const i = e.info(); seen.keys.add(i.key); seen.sections.add(i.section); seen.chords.add(i.section + ':' + i.chord); seen.forms.add(i.form); seen.pairs.add(i.section + '|' + (i.key.endsWith('мажор') ? 'maj' : 'min')); if (i.section === 'Андрійко' && (i.bar === 4 || i.bar >= 7)) seen.cad.add(i.bar + ':' + i.chord); } return { log, beats, seen }; }
+    function run(seed, minutes, section) { const ctx = quiet(), log = [], beats = [], e = window.VV_PODIUM.make(ctx, ctx.destination, { seed, log, beats, section, date: '2026-07-01T12:00:00' }), seen = { keys: new Set(), sections: new Set(), chords: new Set(), forms: new Set(), pairs: new Set(), cad: new Set(), bpm: new Set() };
+      for (let t = 0.0001; t < minutes * 60; t += 0.1) { ctx.now = t; e.schedule(t); const i = e.info(); seen.keys.add(i.key); seen.sections.add(i.section); seen.chords.add(i.section + ':' + i.chord); seen.forms.add(i.form); seen.pairs.add(i.section + '|' + (i.key.endsWith('мажор') ? 'maj' : 'min')); seen.bpm.add(i.bpm); if (i.section === 'Андрійко' && (i.bar === 4 || i.bar >= 7)) seen.cad.add(i.bar + ':' + i.chord); } return { log, beats, seen }; }
     const sig = l => l.slice(0, 300).map(n => n.k + n.m + '@' + n.t.toFixed(3)).join(' ');
     const a = run(5, 2, 0), a2 = run(5, 2, 0), b = run(6, 2, 0);
     const R = { notes: 0, rubs: 0, off: 0, offBad: 0, leadInRest: 0, rises: 0, riseElsewhere: 0, riseDown: 0, tune1: 0, poses: 0, inPose: 0, drumsInPose: 0, hymn: 0, hymnShort: 0, thirds: 0, sixths: 0, lone: 0, ends: 0, endsHome: 0, kickOff: 0, clapOff: 0 };
-    const seen = { keys: new Set(), sections: new Set(), chords: new Set(), forms: new Set(), pairs: new Set(), cad: new Set() };
+    const seen = { keys: new Set(), sections: new Set(), chords: new Set(), forms: new Set(), pairs: new Set(), cad: new Set(), bpm: new Set() };
     for (const seed of [1, 2, 3, 4]) { const { log, beats, seen: s } = run(seed, 10, seed % 3); R.notes += log.length; for (const k in s) s[k].forEach(v => seen[k].add(v));
       const ev = log.slice().sort((x, y) => x.t - y.t);
       for (let i = 0; i < ev.length; i++) for (let j = i + 1; j < ev.length && ev[j].t < ev[i].t + ev[i].d; j++) { const x = ev[i], y = ev[j]; if (x.m === y.m || Math.min(x.t + x.d, y.t + y.d) - y.t < 0.25) continue; if ((Math.max(x.m, y.m) - Math.min(x.m, y.m)) % 12 === 1) R.rubs++; }
@@ -724,9 +724,10 @@ test('105.5 «Подіум»: rules, not notes — nothing rubs, the disco bass 
         R.inPose += log.filter(x => x.t < t1 && x.t + x.d > t0).length; R.drumsInPose += beats.filter(q => q !== f && q.t > f.t - 0.001 && q.t < t1).length; }
       for (const q of beats) if (q.sec === 2) { if (q.k === 'kick' && q.pos !== 0 && q.pos !== 10) R.kickOff++; if (q.k === 'clap' && q.pos !== 8) R.clapOff++; }
     }
-    return Object.assign(R, { same: sig(a.log) === sig(a2.log), differ: sig(a.log) !== sig(b.log), sections: [...seen.sections].sort(), pairs: [...seen.pairs].sort(), keys: seen.keys.size, chords: seen.chords.size, forms: [...seen.forms].sort(), cad: [...seen.cad].sort() });
+    return Object.assign(R, { same: sig(a.log) === sig(a2.log), differ: sig(a.log) !== sig(b.log), sections: [...seen.sections].sort(), pairs: [...seen.pairs].sort(), keys: seen.keys.size, chords: seen.chords.size, forms: [...seen.forms].sort(), cad: [...seen.cad].sort(), bpm: [...seen.bpm] });
   });
   expect(r.same).toBe(true); expect(r.differ).toBe(true);
+  expect(r.bpm).toEqual([123]);                            // forty minutes at the one tempo
   expect(r.notes).toBeGreaterThan(20000);
   expect(r.rubs).toBe(0);                                  // forty minutes, and nobody sits a semitone above anybody
   expect(r.off).toBeGreaterThan(1000); expect(r.offBad).toBe(0);            // «Майлі»: the note on the beat, its octave on the off-beat, every time
@@ -744,6 +745,35 @@ test('105.5 «Подіум»: rules, not notes — nothing rubs, the disco bass 
   expect(r.forms).toEqual(['A', 'H', 'N']);
   expect(r.keys).toBeGreaterThanOrEqual(5);
   expect(r.chords).toBeGreaterThanOrEqual(14);
+});
+
+test('105.5 «Подіум»: «Майлі» does not hurry and its reed is soft — hats on the eighths only, a low tune of few long notes that swell in, and a dark tone', async ({ page }) => {
+  await page.goto('/index.html');
+  const out = await page.evaluate(async () => {
+    const res = [];
+    for (const seed of [5, 8, 21]) {
+      const sr = 22050, secs = 16, ctx = new OfflineAudioContext(1, sr * secs, sr), log = [], beats = [];
+      const e = window.VV_PODIUM.make(ctx, ctx.destination, { section: 0, seed, log, beats, only: ['lead'], date: '2026-07-01T12:00:00' });   // the reed alone
+      for (let t = 0.0001; t < secs; t += 0.1) e.schedule(t);
+      const x = (await ctx.startRendering()).getChannelData(0);
+      let d2 = 0, s2 = 0; for (let i = 1; i < x.length; i++) { d2 += (x[i] - x[i - 1]) ** 2; s2 += x[i] ** 2; }
+      const rms = (a, z) => { let s = 0; const i0 = Math.floor(a * sr), i1 = Math.floor(z * sr); for (let i = i0; i < i1; i++) s += x[i] * x[i]; return Math.sqrt(s / Math.max(1, i1 - i0)); };
+      const lead = log.filter(n => n.k === 'lead' && n.sec === 0), fresh = lead.filter((n, k) => (k === 0 || n.t - (lead[k - 1].t + lead[k - 1].d) > 0.3) && n.d > 0.25 && n.t + 0.2 < secs);
+      const ms = lead.map(n => n.m).sort((a, z) => a - z), hats = beats.filter(q => q.sec === 0 && q.k === 'hat');
+      res.push({ bright: sr / (2 * Math.PI) * Math.sqrt(d2 / s2),         // the pitch of a sine that would move as fast as this sound does: a measure of how bright it is
+        swell: Math.max(0, ...fresh.map(n => rms(n.t, n.t + 0.02) / rms(n.t + 0.09, n.t + 0.17))), notes: lead.length, perBar: lead.length / new Set(lead.map(n => n.bar)).size,
+        len: lead.reduce((s, n) => s + n.d / n.E, 0) / lead.length, mid: ms[ms.length >> 1], high: ms[ms.length - 1], hats: hats.length, hatsOff: hats.filter(q => q.pos % 2).length });
+    }
+    return res;
+  });
+  for (const r of out) {
+    expect(r.notes).toBeGreaterThan(8);
+    expect(r.hats).toBeGreaterThan(20); expect(r.hatsOff).toBe(0);          // no sixteenths on the cymbal: the beat walks
+    expect(r.perBar).toBeLessThanOrEqual(3.5); expect(r.len).toBeGreaterThanOrEqual(4);   // few notes to the bar, and they are held
+    expect(r.mid).toBeLessThanOrEqual(69); expect(r.high).toBeLessThanOrEqual(76);       // the middle of a tenor's voice: the tune lives below the A above middle C and never climbs past the E over it
+    expect(r.swell).toBeLessThan(0.15);                                     // a note swells in: its first fiftieth of a second is far quieter than its body
+    expect(r.bright).toBeLessThan(900);                                     // and the tone is dark
+  }
 });
 
 test('105.5 «Подіум»: Shchedryk walks the runway only in December — Leontovych\'s motif counts in three over a beat in four, and on the first of January it is gone from the music and from the host\'s lines', async ({ page }) => {

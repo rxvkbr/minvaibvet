@@ -776,14 +776,31 @@ test('газета: новина про відео «Подіуму» стоїт
   const link = art.locator('a[href="https://youtu.be/y1nebCwVm_k"]');
   expect(await link.evaluate(a => [a.target, a.rel])).toEqual(['_blank', 'noopener']);
   const heads = await page.locator('#breaking article h3').allTextContents(), me = heads.findIndex(h => h.includes('Андрійко співає з Майлі'));
-  expect(me).toBe(3); expect(heads[4]).toContain('дванадцята станція');          // after the two pinned updates and the newer game news, right above the station it belongs to
+  expect(me).toBe(4); expect(heads[5]).toContain('дванадцята станція');          // after the two pinned updates and the newer tale and game news, right above the station it belongs to
   for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
     // the page is translated a moment after it loads: wait for that, then nothing Ukrainian may be left in the article
     await expect.poll(async () => { const t = await page.locator('#breaking article', { has: page.locator('a[href="https://youtu.be/y1nebCwVm_k"]') }).innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
   expect(errs).toEqual([]);
 });
 
-test('газета: новина про «Замок Сутінь» стоїть одразу під двома оновленнями, веде на відео й гру та перекладена всіма мовами', async ({ page }) => {
+test('газета: казка про короля вайбу стоїть одразу під двома оновленнями, малюнок рухається лише для тих, хто не просив спокою, і новина перекладена всіма мовами', async ({ page }) => {
+  test.setTimeout(120000);
+  const errs = watch(page);
+  await page.goto('/index.html');
+  const art = page.locator('#breaking article', { has: page.locator('.kv-scene') });
+  await expect(art).toHaveCount(1);
+  await expect(art.locator('.tag')).toHaveText('Казки · Для діточок');
+  expect((await page.locator('#breaking article h3').allTextContents()).findIndex(h => h.includes('Король вайбу'))).toBe(2);
+  await expect(art.locator('svg[role="img"]')).toHaveAttribute('aria-label', /король/);
+  expect(await art.locator('.kv-mill').evaluate(e => getComputedStyle(e).animationName)).toBe('kvspin');
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload();
+  expect(await page.locator('#breaking .kv-mill').evaluate(e => getComputedStyle(e).animationName)).toBe('none');
+  for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
+    await expect.poll(async () => { const t = await art.innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
+  expect(errs).toEqual([]);
+});
+
+test('газета: новина про «Замок Сутінь» стоїть під новиною про казку, веде на відео й гру та перекладена всіма мовами', async ({ page }) => {
   test.setTimeout(120000);
   const errs = watch(page);
   await page.goto('/index.html');
@@ -794,7 +811,7 @@ test('газета: новина про «Замок Сутінь» стоїть
   for (const a of await art.locator('a').all()) expect(await a.evaluate(x => [x.target, x.rel])).toEqual(['_blank', 'noopener']);
   await expect(art.locator('a[href="https://claude.ai/artifact/58WZ7bRTHbbEaNnfgdSJmh"]')).toHaveCount(1);
   const heads = await page.locator('#breaking article h3').allTextContents();
-  expect(heads.findIndex(h => h.includes('дофамінову гру'))).toBe(2);
+  expect(heads.findIndex(h => h.includes('дофамінову гру'))).toBe(3);                // the newer tale news stands between it and the two pinned updates
   for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
     await expect.poll(async () => { const t = await art.innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
   expect(errs).toEqual([]);

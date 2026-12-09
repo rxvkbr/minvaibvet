@@ -2961,6 +2961,18 @@ const W5 = {
         if (l === 'ar' && /[\u0600-\u06FF]/.test(x.t) && x.al !== 'center' && !(x.al === 'right' && x.x > 600)) out.push('арабський рядок не від правого краю: ' + x.t.slice(0, 30)); }
       if (UA.test(r.sh.title + ' ' + r.sh.text)) out.push('поділитися: ' + r.sh.title + ' | ' + r.sh.text); return out; },
     after: page => page.evaluate(() => { const t = window.__ft.filter(x => x.w === 1200).map(x => x.t); return t.lastIndexOf('CERTIFICATE') > t.lastIndexOf('证明') ? [] : ['після перемикання на англійську довідка лишилась попередньою мовою']; }) },
+  /* the award: both styles of the A4 sheet in the reader's language, the default name too; the lines of the nomination fit their box */
+  merch: { h: 'h1', uk: 'Грамота в рамці', en: 'A framed certificate', back: () => document.getElementById('back').textContent.trim()[0],
+    act: async page => { await w5Spy(page); await page.locator('#sty button').nth(1).click(); await page.locator('#sty button').nth(0).click(); await page.locator('#noms button').nth(1).click(); await page.locator('#noms button').nth(9).click();
+      await page.locator('#dl').click(); await page.locator('.toast').waitFor(); },
+    more: async (page, l) => { const UA = /НАГОРОДЖУЄТЬСЯ|нагороджується|Мінвайбкет|МІНВАЙБКЕТ|МІНІСТЕРСТВО|ЗАСВІДЧЕНО|Хтось|Київ|вайбу|січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня|Андрійко|^[ІЇЄҐ]$/, out = [];
+      await page.locator('#share').click(); await page.waitForFunction(() => window.__sh);
+      const r = await page.evaluate(() => ({ ft: window.__ft.filter(x => x.w === 3508), sh: window.__sh, nm: document.getElementById('nm').value }));
+      if (r.ft.length < 60) out.push('грамоту не намальовано');
+      for (const x of r.ft) { if (UA.test(x.t)) out.push('на грамоті: ' + x.t.slice(0, 40)); if (x.mw > 3160) out.push('рядок ширший за грамоту: ' + Math.round(x.mw) + ' ' + x.t.slice(0, 24)); }
+      if (l !== 'ru' && /[А-Яа-яІіЇїЄєҐґ]/.test(r.nm)) out.push('ім’я за замовчуванням лишилось кирилицею: ' + r.nm);
+      if (UA.test(r.sh.title + ' ' + r.sh.text)) out.push('поділитися: ' + r.sh.title + ' | ' + r.sh.text); return out; },
+    after: page => page.evaluate(() => { const t = window.__ft.filter(x => x.w === 3508).map(x => x.t); return t.lastIndexOf('CERTIFICATE') > t.lastIndexOf('奖状') ? [] : ['після перемикання на англійську грамота лишилась попередньою мовою']; }) },
 };
 for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: ' + file + ' говорить усіма вісьмома мовами, і мова міняється на місці', async ({ page }) => {
   test.setTimeout(150000);

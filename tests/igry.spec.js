@@ -723,11 +723,12 @@ test('105.5 «Подіум»: the room turns to a slow, smooth rainbow — a fix
     for (const skin of ['', 'zona', 'nich', 'burshtyn']) { if (skin) de.dataset.skin = skin; else delete de.dataset.skin; const cs = getComputedStyle(document.body);
       for (const v of ['--ivory', '--ivory-dim']) { const t = Y(px(cs.getPropertyValue(v))); text[(skin || 'own') + v] = Math.min(...cols.map(c => (t + .05) / (Y(c) + .05))); } }
     delete de.dataset.skin;
-    return { n: cols.length, closed: String(cols[0]) === String(cols[cols.length - 1]), sectors: new Set(hues.map(h => Math.floor(h / 60))).size, grey: hues.filter(h => h < 0).length, maxJump: Math.max(...jumps), minJump: Math.min(...jumps),
+    return { n: cols.length, closed: String(cols[0]) === String(cols[cols.length - 1]), spread: Math.max(...cols.map(c => Math.max(...c) - Math.min(...c))), sectors: new Set(hues.map(h => Math.floor(h / 60))).size, grey: hues.filter(h => h < 0).length, maxJump: Math.max(...jumps), minJump: Math.min(...jumps),
       seam: Math.abs(stops[stops.length - 1] / Math.sin(ang * Math.PI / 180) - w / 2), first: stops[0], text };
   }, s);
   expect(r.n).toBeGreaterThanOrEqual(9); expect(r.closed).toBe(true);                                          // eight colours and the first again: the pattern closes on itself
   expect(r.sectors).toBe(6); expect(r.grey).toBe(0);                                                           // a whole rainbow, not a tint
+  expect(r.spread).toBeLessThanOrEqual(40);                                                                    // and a soft one: no colour strays far from grey
   expect(r.maxJump).toBeLessThanOrEqual(75); expect(r.minJump).toBeGreaterThan(10);                            // smooth: neighbours are near on the wheel, and no colour stands twice in a row to make a hard band
   expect(r.first).toBe(0); expect(r.seam).toBeLessThan(1.5);                                                   // one turn of the pattern is exactly the road the sheet slides, so the loop has no seam
   for (const [k, v] of Object.entries(r.text)) expect(v, k).toBeGreaterThanOrEqual(k.endsWith('--ivory') ? 7 : 4.5);   // text straight on the room stays readable in every skin
@@ -1861,16 +1862,24 @@ test('Досягнення: сповіщення про нову нагород�
   await expect(page.locator('.vvach-toast')).toHaveAttribute('role', 'status');            // still announced as it was
   const link = page.locator('.vvach-toast a');
   await expect(link).toHaveCount(1);
-  await expect(link).toHaveAttribute('href', 'dosiahnennia.html#vog');
+  await expect(link).toHaveAttribute('href', 'dosiahnennia.html#vog-1');
   expect(await achToasts(page)).toEqual([expect.stringContaining('Вогінг')]);
   const box = await link.boundingBox(), whole = await page.locator('.vvach-toast').boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44); expect(whole.width - box.width).toBeLessThan(8);   // the whole toast is the target, not a word in it
   await link.click();
-  await expect(page).toHaveURL(/\/dosiahnennia\.html#vog$/);
+  await expect(page).toHaveURL(/\/dosiahnennia\.html#vog-1$/);
+  await expect(page.locator('#award')).toBeVisible();                                       // the Довідка it announced is open, ready for a name
+  expect(await inkOf(page)).toMatchObject({ w: 1748, h: 2480 });
   const card = page.locator('.ach[data-id="vog"]');
   await expect(card).toHaveClass(/(^| )hit( |$)/);                                          // the card named after the # is marked
   await expect(card).toBeInViewport({ ratio: 0.9 });                                        // and brought into view: it is the eighth of ten
   await expect(page.locator('.ach.hit')).toHaveCount(1);
+  await page.locator('#awClose').click();                                                   // closed: the address keeps the card, not the award, so a reload does not reopen it
+  await expect(page.locator('#award')).toBeHidden();
+  await expect(page).toHaveURL(/\/dosiahnennia\.html#vog$/);
+  await page.reload();
+  await expect(page.locator('.ach[data-id="vog"]')).toHaveClass(/(^| )hit( |$)/);
+  await expect(page.locator('#award')).toBeHidden();
   expect(errs).toEqual([]);
 });
 
@@ -1891,9 +1900,22 @@ test('Досягнення: адреса з назвою нагороди пок
   await expect(page.locator('.ach.hit')).toHaveCount(1);
   await page.locator('#lang button[data-l="de"]').click();                                 // a repaint in another language keeps the mark
   await expect(page.locator('.ach[data-id="radio"]')).toHaveClass(/(^| )hit( |$)/);
-  for (const h of ['nope', 'RADIO', '"]<img src=x onerror=alert(1)>', '']) {                // a name that is no achievement's marks nothing and breaks nothing
+  for (const h of ['nope', 'RADIO', '"]<img src=x onerror=alert(1)>', 'pet-0', 'pet-4', 'pet-', '']) {   // a name that is no achievement's marks nothing and breaks nothing
     await page.evaluate(x => { location.hash = x; }, h);
     await expect(page.locator('.ach.hit')).toHaveCount(0);
+    await expect(page.locator('#award')).toBeHidden();
+  }
+  await page.evaluate(() => { location.hash = 'pet-2'; });                                  // a name with an earned level opens that award: 150 pets, the Грамота
+  await expect(page.locator('#award')).toBeVisible();
+  expect(await inkOf(page)).toMatchObject({ w: 3508, h: 2480 });
+  await expect(page.locator('.ach[data-id="pet"]')).toHaveClass(/(^| )hit( |$)/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#award')).toBeHidden();
+  await expect(page).toHaveURL(/#pet$/);
+  for (const h of ['pet-3', 'vog-1']) {                                                     // a level not yet earned is not issued from an address either; the card is still shown
+    await page.evaluate(x => { location.hash = x; }, h);
+    await expect(page.locator('.ach[data-id="' + h.split('-')[0] + '"]')).toHaveClass(/(^| )hit( |$)/);
+    await expect(page.locator('#award')).toBeHidden();
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });                                     // with motion reduced the card is still found and marked
   await page.evaluate(() => { scrollTo(0, 0); location.hash = 'vibe'; });

@@ -108,9 +108,12 @@ document.addEventListener("DOMContentLoaded",function(){
     var s=A.state().filter(function(x){return x.id===cur.id;})[0];if(!s||s.level<cur.l){closeAward();return;}
     VV_NAHORODY.draw(cv,{kind:KINDS[cur.l-1],name:nm.value,title:A.tx("a_"+s.id),line:A.tx("w_"+s.id,{n:show(s.id,s.n)}),date:new Date(),lang:A.lang(),icon:s.icon,id:s.id});
   }
-  function closeAward(){cur=null;aw.hidden=true;}
+  function openAward(id,l){cur={id:id,l:l};aw.hidden=false;aw.scrollTop=0;drawAward();}
+  /* closed: an address that named this award keeps only the card, so a reload does not open it again */
+  function closeAward(){var was=cur;cur=null;aw.hidden=true;
+    try{if(was&&location.hash==="#"+was.id+"-"+was.l)history.replaceState(null,"",location.pathname+location.search+"#"+was.id);}catch(e){}}
   grid.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".lv");if(!b||b.getAttribute("aria-disabled")!=="false")return;   /* a level not yet earned cannot be issued */
-    cur={id:b.closest(".ach").dataset.id,l:+b.dataset.l};aw.hidden=false;aw.scrollTop=0;drawAward();});
+    openAward(b.closest(".ach").dataset.id,+b.dataset.l);});
   nm.addEventListener("input",function(){try{localStorage.setItem("vv-ach-name",nm.value);}catch(e){}drawAward();});
   $("awClose").addEventListener("click",closeAward);
   aw.addEventListener("click",function(e){if(e.target===aw)closeAward();});
@@ -143,13 +146,16 @@ document.addEventListener("DOMContentLoaded",function(){
     drawAward();
   }
   A.on(paint);paint();
-  /* a toast on any page, or any link, may name an achievement after the #: its card comes into view and stays marked until another is named */
+  /* a toast on any page, or any link, may name an achievement after the #: its card comes into view and stays marked until another is named.
+     #<id>-<level> (1–3) opens that award as well, if it is earned; one not yet earned is not issued from an address either */
   function aim(){
-    var id=location.hash.slice(1),c=/^[a-z]{1,12}$/.test(id)?grid.querySelector('.ach[data-id="'+id+'"]'):null;
+    var m=/^([a-z]{1,12})(?:-([1-3]))?$/.exec(location.hash.slice(1)),id=m&&m[1],c=m?grid.querySelector('.ach[data-id="'+id+'"]'):null;
     [].forEach.call(grid.querySelectorAll(".ach.hit"),function(x){if(x!==c)x.classList.remove("hit");});
     if(!c)return;
     c.classList.add("hit");var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
     try{c.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"});}catch(e){try{c.scrollIntoView();}catch(e2){}}
+    var l=m[2]?+m[2]:0,s=l&&A.state().filter(function(x){return x.id===id;})[0];
+    if(s&&s.level>=l)openAward(id,l);
   }
   window.addEventListener("hashchange",aim);aim();
   try{var KS=window.VV_KOTOSYNC;if(KS&&KS.available&&KS.available()&&KS.paired()){KS.onChange(paint);KS.begin();}}catch(e){}

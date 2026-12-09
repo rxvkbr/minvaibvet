@@ -1,6 +1,7 @@
 #if canImport(ActivityKit)
 import ActivityKit
 #endif
+import AppIntents
 import AVFoundation
 import Capacitor
 import CoreHaptics
@@ -21,8 +22,19 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "audioMode", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "island", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "racia", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "radio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "koto", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "torch", returnType: CAPPluginReturnPromise)
     ]
+
+    /// The island's radio buttons (RadioToggle, RadioNext) reach the page through the plugin that is alive now.
+    static weak var shared: PurrPlugin?
+    override public func load() { PurrPlugin.shared = self }
+
+    /// Tell the page to press its own radio button: "toggle" or "next". index.html listens with Purr.addListener("radio", …).
+    static func radioCommand(_ cmd: String) {
+        DispatchQueue.main.async { PurrPlugin.shared?.notifyListeners("radio", data: ["cmd": cmd]) }
+    }
 
     private var engine: CHHapticEngine?
     private var player: CHHapticAdvancedPatternPlayer?
@@ -207,6 +219,112 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve(["ok": true])
         }
     }
+
+    /// Радіо in the Dynamic Island: the station, framed in its lamp's colour.
+    /// radio({action: "update"|"end", freq, name, show, detail, color: "#rrggbb", playing}).
+    /// index.html sends it whenever the station, the show or the engine's section changes, and "end" when the page goes.
+    @objc func radio(_ call: CAPPluginCall) {
+        guard #available(iOS 16.2, *) else { call.resolve(["ok": false]); return }
+        let action = call.getString("action") ?? "update"
+        let state = RadioAttributes.ContentState(
+            freq: call.getString("freq") ?? "", name: call.getString("name") ?? "",
+            show: call.getString("show") ?? "", detail: call.getString("detail") ?? "",
+            color: call.getString("color") ?? "#ff5d47", playing: call.getBool("playing") ?? true)
+        Task {
+            let running = Activity<RadioAttributes>.activities
+            if action == "end" {
+                for a in running { await a.end(nil, dismissalPolicy: .immediate) }
+                call.resolve(["ok": true]); return
+            }
+            // paused for long, the card dims itself even if the page never says "end" (the app was closed)
+            let content = ActivityContent(state: state, staleDate: state.playing ? nil : Date().addingTimeInterval(15 * 60))
+            if let a = running.first {
+                await a.update(content)
+            } else if state.playing, ActivityAuthorizationInfo().areActivitiesEnabled {
+                _ = try? Activity.request(attributes: RadioAttributes(brand: "Вайбкет FM"), content: content, pushType: nil)
+            }
+            call.resolve(["ok": true])
+        }
+    }
+
+    /// Котобанк in the Dynamic Island: a transfer came, or the ledger arrived from a paired device.
+    /// koto({icon, title, line, amount}). The island opens for a moment (with a sound) and the card stays
+    /// on the Lock Screen for a quarter of an hour.
+    @objc func koto(_ call: CAPPluginCall) {
+        guard #available(iOS 16.2, *) else { call.resolve(["ok": false]); return }
+        let state = KotoAttributes.ContentState(
+            icon: call.getString("icon") ?? "🐾", title: call.getString("title") ?? "",
+            line: call.getString("line") ?? "", amount: call.getString("amount") ?? "")
+        let bank = call.getString("bank") ?? "Котобанк"
+        Task {
+            let until = Date().addingTimeInterval(15 * 60)
+            let content = ActivityContent(state: state, staleDate: until)
+            let alert = AlertConfiguration(title: LocalizedStringResource(String.LocalizationValue(state.title)),
+                                           body: LocalizedStringResource(String.LocalizationValue(state.line)), sound: .default)
+            if let a = Activity<KotoAttributes>.activities.first {
+                await a.update(content, alertConfiguration: alert)
+            } else if ActivityAuthorizationInfo().areActivitiesEnabled {
+                _ = try? Activity.request(attributes: KotoAttributes(bank: bank), content: content, pushType: nil)
+            }
+            call.resolve(["ok": true])
+            // let go of the island after a minute; the Lock Screen keeps the card until `until`
+            try? await Task.sleep(nanoseconds: 60 * 1_000_000_000)
+            for a in Activity<KotoAttributes>.activities where a.content.state == state {
+                await a.end(content, dismissalPolicy: .after(until))
+            }
+        }
+    }
+
+    /// A Live Activity left over from a run that ended without saying goodbye (the app was swiped away).
+    static func endLeftovers() {
+        guard #available(iOS 16.2, *) else { return }
+        Task {
+            for a in Activity<RadioAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
+            for a in Activity<KotoAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
+        }
+    }
+}
+
+/// The same type lives in VaibvetWidgets/ShipIsland.swift: the system matches the two by name.
+@available(iOS 16.1, *)
+struct RadioAttributes: ActivityAttributes {
+    public struct ContentState: Codable, Hashable {
+        var freq: String
+        var name: String
+        var show: String
+        var detail: String
+        var color: String
+        var playing: Bool
+    }
+    var brand: String
+}
+
+/// The same type lives in VaibvetWidgets/ShipIsland.swift: the system matches the two by name.
+@available(iOS 16.1, *)
+struct KotoAttributes: ActivityAttributes {
+    public struct ContentState: Codable, Hashable {
+        var icon: String
+        var title: String
+        var line: String
+        var amount: String
+    }
+    var bank: String
+}
+
+/// The island's radio buttons. The widget extension has twins with the same names; the system runs this copy, in the app,
+/// which hands the press to the page: the page presses its own button, so the radio, the card and the island stay in step.
+@available(iOS 17.0, *)
+struct RadioToggle: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Радіо: грати або пауза"
+    init() {}
+    func perform() async throws -> some IntentResult { PurrPlugin.radioCommand("toggle"); return .result() }
+}
+
+@available(iOS 17.0, *)
+struct RadioNext: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Радіо: наступна станція"
+    init() {}
+    func perform() async throws -> some IntentResult { PurrPlugin.radioCommand("next"); return .result() }
 }
 
 /// The same type lives in VaibvetWidgets/ShipIsland.swift: the system matches the two by name.

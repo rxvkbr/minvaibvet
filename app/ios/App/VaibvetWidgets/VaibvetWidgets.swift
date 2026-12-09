@@ -266,5 +266,7 @@ struct VaibvetWidgets: WidgetBundle {
         ThorWidget()
         ShipIsland()
         RaciaIsland()
+        RadioIsland()
+        KotoIsland()
     }
 }

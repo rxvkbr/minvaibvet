@@ -1,4 +1,5 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -151,6 +152,238 @@ struct RaciaIsland: Widget {
                 Text(ctx.state.friend)
             }
             .keylineTint(uaYellow)
+        }
+    }
+}
+
+
+// MARK: - Радіо: the station in the Dynamic Island, framed in its own colour
+
+/// The same type lives in App/PurrPlugin.swift: the system matches the two by name.
+struct RadioAttributes: ActivityAttributes {
+    public struct ContentState: Codable, Hashable {
+        var freq: String      // "88.1"
+        var name: String      // "суміші"
+        var show: String      // "Суміші: Рахманінов з мозком Баха"
+        var detail: String    // what the engine plays now: "Розробка, ре-мажор", or ""
+        var color: String     // the station's lamp, "#ffd879"
+        var playing: Bool
+    }
+    var brand: String
+}
+
+/// "#rrggbb" → Color; anything else is the radio's neon.
+func vvColor(_ hex: String) -> Color {
+    var s = hex.trimmingCharacters(in: .whitespaces)
+    if s.hasPrefix("#") { s.removeFirst() }
+    guard s.count == 6, let v = UInt32(s, radix: 16) else { return Color(red: 1.0, green: 0.365, blue: 0.278) }
+    return Color(red: Double((v >> 16) & 0xff) / 255, green: Double((v >> 8) & 0xff) / 255, blue: Double(v & 0xff) / 255)
+}
+
+/// The station's lamp mixed into the night: the background of the Lock Screen card.
+private func vvDark(_ hex: String) -> Color {
+    var s = hex
+    if s.hasPrefix("#") { s.removeFirst() }
+    let v = UInt32(s, radix: 16) ?? 0xff5d47
+    let k = 0.16
+    return Color(red: 0.04 + Double((v >> 16) & 0xff) / 255 * k,
+                 green: 0.03 + Double((v >> 8) & 0xff) / 255 * k,
+                 blue: 0.03 + Double(v & 0xff) / 255 * k)
+}
+
+/// Five bars like a level meter. Live Activities don't animate on their own, so the heights follow the music's
+/// section and key: every time the engine moves on, the bars move too. Paused, they lie down.
+private struct Bars: View {
+    let seed: String
+    let playing: Bool
+    let tint: Color
+    var height: CGFloat = 14
+    var body: some View {
+        let h = seed.unicodeScalars.reduce(7) { ($0 &* 31 &+ Int($1.value)) & 0xffffff }
+        HStack(alignment: .bottom, spacing: 2) {
+            ForEach(0..<5, id: \.self) { i in
+                let f = playing ? CGFloat(3 + (h >> (i * 3)) % 8) / 10 : 0.18
+                Capsule().fill(tint).frame(width: 3, height: max(3, height * f))
+            }
+        }
+        .frame(height: height, alignment: .bottom)
+    }
+}
+
+/// The round dial lamp with the frequency: the island's left side and the Lock Screen card's cover.
+private struct Lamp: View {
+    let freq: String
+    let tint: Color
+    var size: CGFloat = 52
+    var body: some View {
+        ZStack {
+            Circle().fill(RadialGradient(colors: [tint.opacity(0.95), tint.opacity(0.25)], center: .center, startRadius: 2, endRadius: size * 0.62))
+            Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1)
+            Text(freq).font(.system(size: size * 0.27, weight: .heavy, design: .rounded)).monospacedDigit()
+                .foregroundColor(.black.opacity(0.82)).minimumScaleFactor(0.6).lineLimit(1).padding(4)
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// Play/pause and the next station. Buttons work in the island and on the Lock Screen from iOS 17;
+/// the app does the work (RadioToggle and RadioNext live in both targets).
+private struct RadioButtons: View {
+    let playing: Bool
+    let tint: Color
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            HStack(spacing: 10) {
+                Button(intent: RadioToggle()) {
+                    Image(systemName: playing ? "pause.fill" : "play.fill").font(.title3)
+                        .frame(width: 44, height: 44).background(Circle().fill(tint.opacity(0.22)))
+                }
+                .buttonStyle(.plain)
+                Button(intent: RadioNext()) {
+                    Image(systemName: "forward.fill").font(.subheadline)
+                        .frame(width: 36, height: 36).background(Circle().fill(Color.white.opacity(0.1)))
+                }
+                .buttonStyle(.plain)
+            }
+            .foregroundColor(.white)
+        }
+    }
+}
+
+@available(iOS 17.0, *)
+struct RadioToggle: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Радіо: грати або пауза"
+    init() {}
+    func perform() async throws -> some IntentResult { .result() }   // the app's copy of this intent does the work
+}
+
+@available(iOS 17.0, *)
+struct RadioNext: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Радіо: наступна станція"
+    init() {}
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+struct RadioIsland: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: RadioAttributes.self) { ctx in
+            let tint = vvColor(ctx.state.color)
+            return HStack(spacing: 12) {
+                Lamp(freq: ctx.state.freq, tint: tint, size: 58)
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(ctx.attributes.brand.uppercased()).font(.caption2.weight(.heavy)).foregroundColor(tint)
+                        Bars(seed: ctx.state.detail + ctx.state.freq, playing: ctx.state.playing, tint: tint, height: 10)
+                    }
+                    Text(ctx.state.show).font(.subheadline.weight(.semibold)).lineLimit(2)
+                    if !ctx.state.detail.isEmpty {
+                        Text(ctx.state.detail).font(.caption).foregroundColor(.white.opacity(0.7)).lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 4)
+                RadioButtons(playing: ctx.state.playing, tint: tint)
+            }
+            .padding(14)
+            .foregroundColor(.white)
+            .activityBackgroundTint(vvDark(ctx.state.color))
+            .activitySystemActionForegroundColor(tint)
+        } dynamicIsland: { ctx in
+            let tint = vvColor(ctx.state.color)
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Lamp(freq: ctx.state.freq, tint: tint, size: 52).padding(.leading, 4)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    RadioButtons(playing: ctx.state.playing, tint: tint).padding(.trailing, 4)
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(ctx.attributes.brand) · \(ctx.state.name)").font(.caption.weight(.heavy)).foregroundColor(tint).lineLimit(1)
+                        Text(ctx.state.show).font(.subheadline.weight(.semibold)).lineLimit(2)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack {
+                        Text(ctx.state.detail.isEmpty ? ctx.state.freq + " FM" : ctx.state.detail)
+                            .font(.caption).foregroundColor(.white.opacity(0.7)).lineLimit(1)
+                        Spacer()
+                        Bars(seed: ctx.state.detail + ctx.state.freq, playing: ctx.state.playing, tint: tint, height: 14)
+                    }
+                    .padding(.horizontal, 6)
+                }
+            } compactLeading: {
+                Image(systemName: ctx.state.playing ? "dot.radiowaves.left.and.right" : "radio")
+                    .foregroundColor(tint)
+            } compactTrailing: {
+                Text(ctx.state.freq).font(.caption.weight(.bold)).monospacedDigit().foregroundColor(tint)
+            } minimal: {
+                Image(systemName: "dot.radiowaves.left.and.right").foregroundColor(tint)
+            }
+            .keylineTint(tint)
+            .widgetURL(URL(string: "vaibvet://section/radio"))
+        }
+    }
+}
+
+
+// MARK: - Котобанк: a transfer or a synced ledger, for a moment in the island
+
+/// The same type lives in App/PurrPlugin.swift: the system matches the two by name.
+struct KotoAttributes: ActivityAttributes {
+    public struct ContentState: Codable, Hashable {
+        var icon: String      // "🐾"
+        var title: String     // "+50 котокоїнів"
+        var line: String      // "від 4F2-K9"
+        var amount: String    // "+50"
+    }
+    var bank: String
+}
+
+private let kotoPink = Color(red: 1.0, green: 0.373, blue: 0.427)   // #ff5f6d, the card's gradient in kotobank.html
+private let kotoGold = Color(red: 1.0, green: 0.765, blue: 0.443)   // #ffc371
+private let kotoViolet = Color(red: 0.482, green: 0.361, blue: 1.0) // #7b5cff
+
+struct KotoIsland: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: KotoAttributes.self) { ctx in
+            HStack(spacing: 12) {
+                Text(ctx.state.icon).font(.system(size: 30))
+                    .frame(width: 52, height: 52)
+                    .background(Circle().fill(LinearGradient(colors: [kotoPink, kotoGold, kotoViolet], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(ctx.attributes.bank).font(.caption2.weight(.heavy)).foregroundColor(kotoGold)
+                    Text(ctx.state.title).font(.headline).lineLimit(1)
+                    Text(ctx.state.line).font(.caption).opacity(0.75).lineLimit(1)
+                }
+                Spacer()
+                Text(ctx.state.amount).font(.title2.weight(.heavy).monospacedDigit()).foregroundColor(kotoGold)
+            }
+            .padding(14)
+            .foregroundColor(.white)
+            .activityBackgroundTint(Color(red: 0.07, green: 0.04, blue: 0.07))
+            .activitySystemActionForegroundColor(kotoGold)
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) { Text(ctx.state.icon).font(.title) }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(ctx.state.amount).font(.title2.weight(.heavy).monospacedDigit()).foregroundColor(kotoGold)
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    VStack(spacing: 2) {
+                        Text(ctx.state.title).font(.headline).lineLimit(1)
+                        Text(ctx.state.line).font(.caption).opacity(0.75).lineLimit(1)
+                    }
+                }
+            } compactLeading: {
+                Text(ctx.state.icon)
+            } compactTrailing: {
+                Text(ctx.state.amount).font(.caption.weight(.bold)).monospacedDigit().foregroundColor(kotoGold)
+            } minimal: {
+                Text(ctx.state.icon)
+            }
+            .keylineTint(kotoPink)
+            .widgetURL(URL(string: "vaibvet://section/kotobank"))
         }
     }
 }

@@ -2026,6 +2026,9 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
   var npLast="",npIsl="",npOffT=null,npBound=false;
   function npName(id){var b=document.querySelector('.preset[data-s="'+id+'"]');return b&&b.lastChild?String(b.lastChild.textContent||"").trim():"";}
   function npStep(d){var i=presets.findIndex(function(p){return p.dataset.s===cur;});var n=presets[(i+d+presets.length)%presets.length];if(n)n.click();}
+  /* iOS app: a playing station owns the sound (not mixable), otherwise the lock screen buttons never reach the page */
+  var npMode=null;
+  function npAudio(v){if(npMode===v)return;npMode=v;var P=nativePlugin("Purr");if(P&&P.audioMode)try{P.audioMode({mode:v?"radio":"radioOff"}).catch(function(){});}catch(e){}}
   function npCmd(c){
     if(c==="play"){if(!on&&!btn.disabled)btn.click();}
     else if(c==="pause"){if(on)btn.click();}
@@ -2051,6 +2054,7 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
     if(ENGINES[cur]&&bed&&bed.name===cur&&bed.eng){try{var inf=bed.eng.info();detail=inf.section+", "+inf.key;}catch(e){}}
     var name=npName(cur),lamp=(LAMP[cur]||["#ff5d47","#ff2a68"])[0],lamp2=(LAMP[cur]||["#ff5d47","#ff2a68"])[1];
     if(on)npBind();
+    npAudio(on);
     var key=[cur,on,show,detail,LANG].join("|");
     if(key===npLast)return;npLast=key;
     var ms=navigator.mediaSession;

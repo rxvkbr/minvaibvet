@@ -12,10 +12,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// and after anything that interrupted it (a call, Siri, an alarm). Otherwise Web Audio stays mute after the first interruption.
     /// true while a page listens to the microphone (Цифрова дудка): then the session records and plays.
     static var recording = false
+    /// true while a radio station plays: then the session is not mixable, so the app is the "Now Playing" app and
+    /// the lock screen / island buttons (pause, next, previous) reach the page's navigator.mediaSession handlers.
+    static var radio = false
     static func audioOn() {
         let a = AVAudioSession.sharedInstance()
         if recording {
             try? a.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
+        } else if radio {
+            try? a.setCategory(.playback, mode: .default, options: [])
         } else {
             try? a.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         }

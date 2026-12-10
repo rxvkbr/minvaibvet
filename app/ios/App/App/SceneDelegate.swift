@@ -72,9 +72,21 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// Widgets open "vaibvet://section/<name>": the same sections as the Android widgets.
     private func open(_ url: URL) {
         let allowed = ["dron", "hladyty", "prognoz", "gazeta", "kolonka"]
-        guard url.host == "section", let section = url.pathComponents.last, allowed.contains(section) else { return }
-        let js = "if(/stil\\.html$/.test(location.pathname)){location.href='index.html#\(section)';}else{location.hash='';location.hash='\(section)';}"
+        guard url.host == "section", let section = url.pathComponents.last else { return }
         let bridge = window?.rootViewController as? CAPBridgeViewController
+        // The Dynamic Island: the radio card opens the dial, the Котобанк card opens the bank.
+        if section == "radio" {
+            let js = "if(/(^|\\/)(index\\.html)?$/.test(location.pathname)){var r=document.querySelector('.radio');if(r)r.scrollIntoView({behavior:'smooth',block:'start'});}else{location.href='index.html';}"
+            bridge?.webView?.evaluateJavaScript(js, completionHandler: nil)
+            return
+        }
+        if section == "kotobank" {
+            let js = "if(!/kotobank\\.html$/.test(location.pathname))location.href='kotobank.html';"
+            bridge?.webView?.evaluateJavaScript(js, completionHandler: nil)
+            return
+        }
+        guard allowed.contains(section) else { return }
+        let js = "if(/stil\\.html$/.test(location.pathname)){location.href='index.html#\(section)';}else{location.hash='';location.hash='\(section)';}"
         bridge?.webView?.evaluateJavaScript(js, completionHandler: nil)
     }
 }

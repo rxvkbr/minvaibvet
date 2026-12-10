@@ -12,6 +12,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // and stays mute on most phones. mixWithOthers keeps the user's own music playing.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
+        // A radio or Котобанк card left in the Dynamic Island by a run that was swiped away: the page will start a fresh one.
+        PurrPlugin.endLeftovers()
         return true
     }
 

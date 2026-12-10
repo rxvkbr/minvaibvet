@@ -1653,6 +1653,7 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
     var s=stations[cur],src=((cur==="weather"||cur==="main")&&isNight())?night():s,txt=t(src.show);
     if(ENGINES[cur]&&bed&&bed.name===cur&&bed.eng){var inf=bed.eng.info();txt+=" · "+inf.section+", "+inf.key;}
     elShow.textContent=txt;
+    try{nowPlaying();}catch(e){}
   }
   /* a line stays on air long enough to be read: by its length, at an unhurried pace, never under 14 s nor over 30 s.
      While the pointer rests on the display, the host waits. */
@@ -2012,6 +2013,65 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&on)awake(true);});
 
   i18nHooks.push(function(){if(!btn.disabled)btn.textContent=on?t("Вимкнути звук"):t("Увімкнути звук");else btn.textContent=t("Звук недоступний");});
+
+  /* ================= now playing: the lock screen card, Control Center and the Dynamic Island =================
+     Without this iOS shows a grey card called «localhost». The card gets the station's cover (img/radio, drawn by tools/radio-art.js),
+     its show and what the engine plays now; its buttons switch the sound and step through the dial.
+     In the iOS app the same goes to a Live Activity: the island gets a frame in the station's colour (Purr.radio). */
+  var LAMP={news:"#f0a93a",son:"#8f9cf5",weather:"#6ec6ea",main:"#ff5d47",sumishi:"#ffd879",vals:"#c3b1f2",akva:"#4fd1a5",
+            ledi:"#f0a58a",soul:"#e0527d",divy:"#ff5fb7",podium:"#e8ecff",music:"#ff4fae"};
+  var npLast="",npIsl="",npOffT=null,npBound=false;
+  function npName(id){var b=document.querySelector('.preset[data-s="'+id+'"]');return b&&b.lastChild?String(b.lastChild.textContent||"").trim():"";}
+  function npStep(d){var i=presets.findIndex(function(p){return p.dataset.s===cur;});var n=presets[(i+d+presets.length)%presets.length];if(n)n.click();}
+  function npCmd(c){
+    if(c==="play"){if(!on&&!btn.disabled)btn.click();}
+    else if(c==="pause"){if(on)btn.click();}
+    else if(c==="toggle"){if(!btn.disabled)btn.click();}
+    else if(c==="next")npStep(1);
+    else if(c==="prev")npStep(-1);
+  }
+  function npBind(){
+    if(npBound)return;npBound=true;
+    var ms=navigator.mediaSession;
+    if(ms){[["play","play"],["pause","pause"],["stop","pause"],["nexttrack","next"],["previoustrack","prev"]].forEach(function(a){
+      try{ms.setActionHandler(a[0],function(){npCmd(a[1]);});}catch(e){}});
+      /* a live station has nothing to seek: hide the ±10 s buttons */
+      ["seekbackward","seekforward","seekto"].forEach(function(a){try{ms.setActionHandler(a,null);}catch(e){}});}
+    var P=nativePlugin("Purr");
+    if(P&&P.addListener)try{P.addListener("radio",function(e){if(e&&e.cmd)npCmd(e.cmd);});}catch(e){}
+    addEventListener("pagehide",function(){var P=nativePlugin("Purr");if(P&&P.radio)try{P.radio({action:"end"}).catch(function(){});}catch(e){}});
+  }
+  function nowPlaying(){
+    if(!stations||!stations[cur])return;
+    var s=stations[cur],src=((cur==="weather"||cur==="main")&&isNight())?night():s,
+        show=t(src.show),detail="";
+    if(ENGINES[cur]&&bed&&bed.name===cur&&bed.eng){try{var inf=bed.eng.info();detail=inf.section+", "+inf.key;}catch(e){}}
+    var name=npName(cur),lamp=LAMP[cur]||"#ff5d47";
+    if(on)npBind();
+    var key=[cur,on,show,detail,LANG].join("|");
+    if(key===npLast)return;npLast=key;
+    var ms=navigator.mediaSession;
+    if(ms&&(on||ms.metadata)){
+      try{
+        if(window.MediaMetadata)ms.metadata=new MediaMetadata({
+          title:show,
+          artist:"Вайбкет FM · "+s.f+" "+name,
+          album:detail||t("Мінвайбкет"),
+          artwork:[{src:new URL("img/radio/"+cur+".jpg",location.href).href,sizes:"512x512",type:"image/jpeg"}]});
+        ms.playbackState=on?"playing":"paused";
+      }catch(e){}
+    }
+    var P=nativePlugin("Purr");
+    if(!P||!P.radio)return;
+    clearTimeout(npOffT);
+    if(on){npIsl="1";
+      P.radio({action:"update",freq:s.f,name:name,show:show,detail:detail,color:lamp,playing:true}).catch(function(){});}
+    else if(npIsl){
+      /* paused: the island keeps the station (and its play button) for ten minutes, then lets go */
+      P.radio({action:"update",freq:s.f,name:name,show:show,detail:detail,color:lamp,playing:false}).catch(function(){});
+      npOffT=setTimeout(function(){if(!on){npIsl="";npLast="";P.radio({action:"end"}).catch(function(){});}},600000);
+    }
+  }
 
   /* ================= vibe counter ================= */
   var total=0,combo=0,comboT=null,elTotal=$("total");

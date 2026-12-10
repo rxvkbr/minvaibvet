@@ -1574,9 +1574,9 @@ test('Калейдоскоп: клавіша рахується один раз,
 const FAKE_MQTT = `(function(){var clients=[];
   function match(p,t){var a=p.split('/'),b=t.split('/');return a.length===b.length&&a.every(function(x,i){return x==='+'||x===b[i];});}
   function fire(c,t,p){if(c.dead)return;(c.h.message||[]).forEach(function(f){f(t,{length:p.length,toString:function(){return p;}});});}
-  window.mqtt={connect:function(u){(window.__dialled=window.__dialled||[]).push(String(u));var down=!!(window.__brokerDown&&window.__brokerDown.test(String(u)));var h={},c={connected:false,subs:[],h:h,on:function(e,f){(h[e]=h[e]||[]).push(f);return c;},once:function(e,f){return c.on(e,f);},
+  window.mqtt={connect:function(u,o){(window.__dialled=window.__dialled||[]).push(String(u));(window.__dialOpts=window.__dialOpts||[]).push([String(u),o||{}]);var down=!!(window.__brokerDown&&window.__brokerDown.test(String(u)));var h={},c={connected:false,subs:[],h:h,on:function(e,f){(h[e]=h[e]||[]).push(f);return c;},once:function(e,f){return c.on(e,f);},
     subscribe:function(t,cb){c.subs.push(t);window.__brokerSub(t).then(function(list){if(cb)cb();list.forEach(function(m){fire(c,m[0],m[1]);});});},
-    publish:function(t,p,o){window.__brokerPub(t,String(p),!!(o&&o.retain));},end:function(){c.connected=false;c.dead=true;}};
+    publish:function(t,p,o){(window.__pubProps=window.__pubProps||[]).push([String(u),!!(o&&o.properties)]);window.__brokerPub(t,String(p),!!(o&&o.retain));},end:function(){c.connected=false;c.dead=true;}};
     clients.push(c);setTimeout(function(){if(down){(h.close||[]).forEach(function(f){f();});(h.offline||[]).forEach(function(f){f();});return;}c.connected=true;(h.connect||[]).forEach(function(f){f();});},20);return c;}};
   window.__brokerIn=function(t,p){clients.forEach(function(c){if(c.subs.some(function(s){return match(s,t);}))fire(c,t,p);});};})();`;
 async function standInBroker(pages) {
@@ -2748,13 +2748,28 @@ test('парування: мережа не пускає до першого с�
   await expect.poll(() => B.evaluate(() => VV_KOTO.balance())).toBe(both);
   const dialled = await B.evaluate(() => window.__dialled);
   expect(dialled.some(u => /broker\.emqx\.io:8084/.test(u))).toBe(true);
-  expect(dialled.some(u => /^wss:\/\/test\.mosquitto\.org:8081\//.test(u))).toBe(true);   // the second road: a server seen answering, on a port that a network closing 8084 was seen to let through
+  expect(dialled.some(u => /^wss:\/\/broker\.hivemq\.com:8884\//.test(u))).toBe(true);    // the second road: a server seen answering, on another port
+  expect(dialled.some(u => /^wss:\/\/public\.cloud\.shiftr\.io:443\//.test(u))).toBe(true);  // the third: port 443, the one ordinary sites use
   expect(await B.evaluate(() => VV_KOTOSYNC.status().online)).toBe(true);
   await expect(B.locator('#sync')).not.toContainText('немає зв');
   expect(errs).toEqual([]); await ctxA.close(); await ctxB.close();
 });
 
-test('парування: коли живі обидва сервери, ніщо не рахується двічі', async ({ browser }) => {
+test('парування: мережа пускає лише на порт 443 — Котобанки сходяться третьою дорогою, мовою MQTT 3.1.1 і з публічним логіном', async ({ browser }) => {
+  const { A, B, errs, both, ctxA, ctxB } = await twoBanks(browser, 'emqx|hivemq');
+  await pairBanks(A, B);
+  await expect.poll(() => A.evaluate(() => VV_KOTO.balance())).toBe(both);
+  await expect.poll(() => B.evaluate(() => VV_KOTO.balance())).toBe(both);
+  await expect(B.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✗ · 8884 ✗ · 443 ✓');
+  const [, o] = (await B.evaluate(() => window.__dialOpts)).find(([u]) => /shiftr/.test(u));
+  expect([o.protocolVersion, o.username, o.password]).toEqual([4, 'public', 'public']);           // shiftr.io stays silent to MQTT 5 and to strangers without the public login
+  const props = await B.evaluate(() => window.__pubProps);
+  expect(props.filter(([u]) => /shiftr/.test(u)).length).toBeGreaterThan(0);
+  expect(props.filter(([u, p]) => /shiftr/.test(u) && p)).toEqual([]);                            // MQTT 3.1.1 has no properties: the expiry is left out on that road
+  expect(errs).toEqual([]); await ctxA.close(); await ctxB.close();
+});
+
+test('парування: коли живі всі сервери, ніщо не рахується двічі', async ({ browser }) => {
   const { A, B, errs, both, ctxA, ctxB } = await twoBanks(browser, '');
   await pairBanks(A, B);
   await expect.poll(() => A.evaluate(() => VV_KOTO.balance())).toBe(both);
@@ -2766,7 +2781,7 @@ test('парування: коли живі обидва сервери, ніщ�
   expect(errs).toEqual([]); await ctxA.close(); await ctxB.close();
 });
 
-test('парування: обидва сервери мовчать — так і сказано, а щойно один оживає, обмін іде', async ({ browser }) => {
+test('парування: усі сервери мовчать — так і сказано', async ({ browser }) => {
   const { A, B, ctxA, ctxB } = await twoBanks(browser, '.');
   await A.locator('#syShow').click();
   await expect(A.locator('#sync')).toContainText('немає зв');
@@ -2959,16 +2974,16 @@ test('дороги обміну: політика приватності наз�
 test('парування: Котобанк показує, яка дорога обміну жива, а яку мережа не пускає', async ({ browser }) => {
   const { A, B, ctxA, ctxB } = await twoBanks(browser, 'emqx');
   await pairBanks(A, B);
-  await expect(B.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✗ · 8081 ✓');
-  expect(await B.evaluate(() => VV_KOTOSYNC.status().roads)).toEqual([false, true]);
+  await expect(B.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✗ · 8884 ✓ · 443 ✓');
+  expect(await B.evaluate(() => VV_KOTOSYNC.status().roads)).toEqual([false, true, true]);
   await ctxA.close(); await ctxB.close();
   const two = await twoBanks(browser, '');
   await pairBanks(two.A, two.B);
-  await expect(two.A.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✓ · 8081 ✓');
+  await expect(two.A.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✓ · 8884 ✓ · 443 ✓');
   await two.ctxA.close(); await two.ctxB.close();
   const none = await twoBanks(browser, '.');
   await none.A.locator('#syShow').click();
-  await expect(none.A.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✗ · 8081 ✗');
+  await expect(none.A.locator('#sync .roads')).toHaveText('дороги обміну: 8084 ✗ · 8884 ✗ · 443 ✗');
   await none.ctxA.close(); await none.ctxB.close();
 });
 

@@ -1,4 +1,13 @@
 {
  "about": "Anonymous daily counts for Вайбкет FM: distinct devices that opened the app (alive) and first launches (install), per UTC day and platform. See vendor/stats.js.",
- "days": {}
+ "days": {
+  "2026-12-10": {
+   "install": {
+    "ios": 1
+   },
+   "alive": {
+    "ios": 2
+   }
+  }
+ }
 }

@@ -1,7 +1,7 @@
 // Every game page opens without JS errors, in every language it offers.
 const { test, expect } = require('@playwright/test');
 /* the language buttons live in a sheet behind one globe (langbtn.js): open it before pressing one */
-const openMova = async page => { const g = page.locator('.vvl-b[aria-expanded="false"]'); if (await g.count() && await g.first().isVisible()) await g.first().click(); };
+const openMova = async page => { const s = page.locator('.vvl-s'); if (!(await s.count()) || await s.first().isVisible()) return; await page.locator('.vvl-b').first().click(); await expect(s.first()).toBeVisible(); };
 
 function watch(page) { const errs = []; page.on('pageerror', e => errs.push(String(e))); return errs; }
 async function lang(page, l) { await page.addInitScript(x => localStorage.setItem('lang', x), l); }

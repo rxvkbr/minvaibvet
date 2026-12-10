@@ -62,7 +62,7 @@
     function open(){colors();place();sheet.hidden=false;b.setAttribute("aria-expanded","true");
       var on=box.querySelector('button[aria-pressed="true"]')||box.querySelector("button");if(on)try{on.focus({preventScroll:true});}catch(e){}}
     b.addEventListener("click",function(e){e.stopPropagation();if(sheet.hidden)open();else shut();});
-    sheet.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button"))setTimeout(function(){shut();paint();},0);});
+    sheet.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button")){shut();paint();}});   /* bubbling: the page's own handler on the button has already run */
     document.addEventListener("click",function(e){if(!sheet.hidden&&!sheet.contains(e.target)&&!wrap.contains(e.target))shut();},true);
     document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!sheet.hidden){shut();b.focus();}});
     addEventListener("resize",function(){if(!sheet.hidden)place();});

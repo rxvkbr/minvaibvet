@@ -1875,6 +1875,44 @@ test('Досягнення: лічильник росте, рівень відк
   expect(errs).toEqual([]);
 });
 
+/* the iOS app's GameCenter plugin, played by a stand-in: it only writes down what the page reports */
+const fakeGameCenter = page => page.addInitScript(() => {
+  window.__gc = [];
+  const G = { report: a => { window.__gc.push(a.ids); return Promise.resolve({ ok: true, signedIn: true }); },
+    show: () => { window.__gcShown = (window.__gcShown || 0) + 1; return Promise.resolve({ shown: true }); }, addListener: () => Promise.resolve({ remove() {} }) };
+  window.Capacitor = { isNativePlatform: () => true, PluginHeaders: [{ name: 'GameCenter' }], Plugins: { GameCenter: G } };
+});
+
+test('Досягнення → Game Center: в iOS-застосунку здобуте йде в Game Center як vv.<id>.<рівень>, раз за запуск, а нове — одразу', async ({ page }) => {
+  const errs = watch(page);
+  await fakeGameCenter(page);
+  await page.addInitScript(() => { if (!localStorage.getItem('pet-strokes')) localStorage.setItem('pet-strokes', '100'); });
+  await page.goto('/dosiahnennia.html');
+  await expect(page.locator('#gc')).toBeVisible();
+  await page.waitForFunction(() => window.__gc.length > 0, null, { timeout: 8000 });
+  expect(await page.evaluate(() => window.__gc)).toEqual([['vv.pet.1', 'vv.pet.2']]);
+  await page.evaluate(() => VV_ACH.bump('shch'));                                   // a new level goes at once, and only it
+  await page.waitForFunction(() => window.__gc.length > 1);
+  expect(await page.evaluate(() => window.__gc[1])).toEqual(['vv.shch.1']);
+  await page.evaluate(() => VV_ACH.bump('btn', 5));                                 // no new level: nothing to send
+  await page.locator('#gc').click();
+  expect(await page.evaluate(() => window.__gcShown)).toBe(1);
+  await page.reload();                                                              // the same launch: what was sent is not sent again
+  await page.waitForTimeout(3500);
+  expect(await page.evaluate(() => window.__gc)).toEqual([]);
+  expect(errs).toEqual([]);
+});
+
+test('Досягнення → Game Center: на сайті й у застосунку без плагіна (1.0) нічого не відбувається і посилання немає', async ({ page }) => {
+  const errs = watch(page);
+  await page.addInitScript(() => { localStorage.setItem('pet-strokes', '100'); window.Capacitor = { isNativePlatform: () => true, PluginHeaders: [{ name: 'Purr' }], Plugins: {} }; });
+  await page.goto('/dosiahnennia.html');
+  await expect(page.locator('#gc')).toBeHidden();
+  expect(await page.evaluate(() => VV_ACH.gameCenter())).toBe(false);
+  expect(await page.evaluate(() => VV_ACH.showGameCenter())).toEqual({ shown: false });
+  expect(errs).toEqual([]);
+});
+
 test('Досягнення: «Диско» й «Вогінг» — дві окремі нагороди: диско міряється часом (5 хв, година, 10 годин), вогінг — позами (10, 100, 1000)', async ({ page }) => {
   const errs = watch(page);
   await achOn(page);

@@ -7,6 +7,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(PurrPlugin())
         bridge?.registerPluginInstance(AppIconPlugin())
         bridge?.registerPluginInstance(SyncFilePlugin())
+        bridge?.registerPluginInstance(GameCenterPlugin())
     }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }

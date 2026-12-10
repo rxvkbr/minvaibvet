@@ -1,0 +1,35 @@
+name: Анонімний лічильник
+
+# Every few hours: listen to the stats roads for half a minute, count the anonymous "alive" and "install" messages
+# per day and platform (vendor/stats.js), and commit only those counts to stats/daily.json. No ids are stored.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats
+  cancel-in-progress: false
+
+jobs:
+  tally:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --silent --no-save --no-package-lock mqtt@5
+      - run: node tools/stats-tally.js --window 30
+      - name: Commit the counts
+        run: |
+          git diff --quiet -- stats/daily.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats/daily.json
+          git commit -m "Лічильник: щоденні підсумки"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

@@ -6,7 +6,7 @@
 
 ## Що зробити в App Store Connect, крок за кроком
 
-**А. Створити ачівки (30 разів, по одній на рядок таблиці)**
+**А. Створити ачівки.** 10 грудня 2026 року всі 30 ачівок разом із текстами й картинками вже створила дія GitHub **Game Center achievements** (`asc-upload.js`, той самий ключ API, що й для збірок). Якщо додасте нові рядки в `achievements.json`, запустіть її ще раз: GitHub → **Actions** → **Game Center achievements** → **Run workflow**. Вона додає лише те, чого бракує. Нижче той самий шлях вручну, про всяк випадок:
 
 1. Відкрийте [appstoreconnect.apple.com](https://appstoreconnect.apple.com) → **Apps** → **Вайбкет FM**.
 2. У лівій колонці натисніть **Game Center**. Якщо Apple попросить увімкнути Game Center для застосунку, погодьтеся (**Enable**).

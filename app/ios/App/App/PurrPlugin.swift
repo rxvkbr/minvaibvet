@@ -224,8 +224,13 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
     /// radio({action: "update"|"end", freq, name, show, detail, color: "#rrggbb", playing}).
     /// index.html sends it whenever the station, the show or the engine's section changes, and "end" when the page goes.
     @objc func radio(_ call: CAPPluginCall) {
-        guard #available(iOS 16.2, *) else { call.resolve(["ok": false]); return }
         let action = call.getString("action") ?? "update"
+        // the Apple Watch remote shows the same station (App/WatchLink.swift)
+        WatchLink.shared.radio(action == "end" ? nil : [
+            "freq": call.getString("freq") ?? "", "name": call.getString("name") ?? "",
+            "show": call.getString("show") ?? "", "detail": call.getString("detail") ?? "",
+            "color": call.getString("color") ?? "#ff5d47", "playing": call.getBool("playing") ?? true])
+        guard #available(iOS 16.2, *) else { call.resolve(["ok": false]); return }
         let state = RadioAttributes.ContentState(
             freq: call.getString("freq") ?? "", name: call.getString("name") ?? "",
             show: call.getString("show") ?? "", detail: call.getString("detail") ?? "",

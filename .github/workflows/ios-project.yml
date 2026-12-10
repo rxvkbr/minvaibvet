@@ -20,6 +20,7 @@ jobs:
           ruby-version: "3.3"
       - run: gem install --no-document xcodeproj
       - run: ruby app/scripts/ios-add-widgets.rb
+      - run: ruby app/scripts/ios-add-watch.rb
       - name: Commit the project file
         run: |
           if git diff --quiet -- app/ios/App/App.xcodeproj; then echo "project already up to date"; exit 0; fi

@@ -38,6 +38,9 @@ jobs:
       - name: Home-screen widgets target
         run: ruby scripts/ios-add-widgets.rb   # no-op once ios-project.yml has committed the target
 
+      - name: Apple Watch targets
+        run: ruby scripts/ios-add-watch.rb     # no-op once the targets are committed
+
       - name: Compile for the simulator
         if: github.event_name == 'push'
         working-directory: app/ios/App

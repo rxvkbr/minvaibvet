@@ -14,6 +14,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         try? AVAudioSession.sharedInstance().setActive(true)
         // A radio or Котобанк card left in the Dynamic Island by a run that was swiped away: the page will start a fresh one.
         PurrPlugin.endLeftovers()
+        // the Apple Watch radio remote
+        WatchLink.shared.start()
         return true
     }
 

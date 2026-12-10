@@ -143,7 +143,8 @@ struct ForecastPage: View {
 struct ButtonsPage: View {
     @AppStorage("vibes") private var vibes = 0
     @State private var status = WS.statusIdle
-    @State private var hot = -1, rej = -1
+    @State private var hot = -1
+    @State private var rej = -1
     @State private var purring = false
     var body: some View {
         ScrollView {

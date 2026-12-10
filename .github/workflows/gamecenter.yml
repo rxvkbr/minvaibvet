@@ -1,0 +1,24 @@
+name: Game Center achievements
+
+# Creates the achievements of app/gamecenter/achievements.json in App Store Connect (texts in Ukrainian and English, images).
+# Manual only (Actions → Game Center achievements → Run workflow). Safe to run again: only what is missing is added. Uses the same App Store Connect API key as the iOS workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  achievements:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node app/gamecenter/asc-upload.js
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}

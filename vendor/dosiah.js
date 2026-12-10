@@ -5,7 +5,7 @@
    у кожного пристрою свій внесок, що тільки росте; спільне число — сума внесків, прочитане й станції об'єднуються.
    Скрипт стоїть на кожній сторінці, тож не має права ні кинути виняток, ні піти в мережу.
 
-   VV_ACH: bump(kind,n) · listen(station,sec) · seen(key) · state() · on(fn) · tx(key,vars) · lang() · device() · snapshot() · absorb(obj,device) */
+   VV_ACH: bump(kind,n) · listen(station,sec) · seen(key) · state() · on(fn) · tx(key,vars) · lang() · device() · snapshot() · absorb(obj,device) · gameCenter() · showGameCenter() */
 (function(){
   "use strict";
   if(window.VV_ACH)return;
@@ -94,7 +94,7 @@
   function emit(){fns.forEach(function(f){try{f();}catch(e){}});}
   function check(quiet){var s=load(),t=totals(s),news=[];
     DEFS.forEach(function(d){var l=levelOf(t[d[0]],d[1]);if(l>(s.got[d[0]]||0))news.push([d[0],l,d[2]]);});
-    if(news.length)write(function(w){news.forEach(function(n){w.got[n[0]]=n[1];});});
+    if(news.length){write(function(w){news.forEach(function(n){w.got[n[0]]=n[1];});});later(gcSync,50);}
     return quiet?[]:news;}
   function commit(fn,quiet){write(fn);var news=check(quiet);news.forEach(function(n){toast(n[0],n[1],n[2]);});emit();
     try{window.VV_KOTOSYNC&&VV_KOTOSYNC.touch&&VV_KOTOSYNC.touch();}catch(e){}}        /* paired devices hear of it when the sync is running on this page */
@@ -154,6 +154,30 @@
     }catch(e){}
   }
 
+  /* ---- Game Center, in the iOS app from 1.1 on: every level earned here is also an achievement there, vv.<id>.<level> (vv.radio.1 …).
+     The list itself lives in App Store Connect (app/gamecenter/achievements.json). On the web, and in an app without the native
+     GameCenter plugin (1.0, which may still get this script over the air), there is no plugin and none of this does anything.
+     Each launch of the app sends what is earned once (Game Center keeps an earned achievement however often it hears of it, and the
+     player may have switched accounts since), then only what is newly earned. ---- */
+  var gcBusy=false,gcAgain=false;
+  function later(f,ms){try{setTimeout(f,ms);}catch(e){}}
+  function gc(){try{var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform()||!(C.PluginHeaders||[]).some(function(x){return x.name==="GameCenter";}))return null;
+    return (C.Plugins&&C.Plugins.GameCenter)||(C.registerPlugin&&C.registerPlugin("GameCenter"))||null;}catch(e){return null;}}
+  function gcSync(){
+    try{var G=gc();if(!G)return;if(gcBusy){gcAgain=true;return;}
+      var sent={},want=[];try{sent=JSON.parse(sessionStorage.getItem(LS+"-gc")||"{}")||{};}catch(e){}
+      state().forEach(function(a){for(var l=1;l<=Math.max(a.level,a.got);l++){var id="vv."+a.id+"."+l;if(!sent[id])want.push(id);}});
+      if(!want.length)return;gcBusy=true;
+      G.report({ids:want}).then(function(r){gcBusy=false;
+        if(r&&r.ok){var s={};try{s=JSON.parse(sessionStorage.getItem(LS+"-gc")||"{}")||{};}catch(e){}want.forEach(function(id){s[id]=1;});try{sessionStorage.setItem(LS+"-gc",JSON.stringify(s));}catch(e){}}
+        if(gcAgain){gcAgain=false;gcSync();}
+      },function(){gcBusy=false;gcAgain=false;});
+    }catch(e){gcBusy=false;}
+  }
+  function gcShow(){var G=gc();if(!G)return Promise.resolve({shown:false});return G.show().then(function(r){later(gcSync,0);return r;});}
+  try{var G0=gc();if(G0){if(G0.addListener)G0.addListener("signedIn",function(){try{sessionStorage.removeItem(LS+"-gc");}catch(e){}gcSync();});
+    later(gcSync,2500);}}catch(e){}
+
   /* ---- what the pages call ---- */
   function hash(str){var h=2166136261;str=String(str);for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
   function bump(kind,n){if(COUNTS.indexOf(kind)<0)return;n=n===undefined?1:num(n);if(!n)return;commit(function(s){s.c[kind]=num(s.c[kind]+n);});}
@@ -180,5 +204,5 @@
 
   if(!ride())try{window.addEventListener("load",ride);}catch(e){}
   window.VV_ACH={bump:bump,listen:listen,seen:seen,state:state,snapshot:snapshot,absorb:absorb,on:function(f){if(typeof f==="function")fns.push(f);},
-    tx:tx,lang:lang,device:device,LANGS:LANGS,NAMES:{uk:"УКР",en:"EN",nl:"NL",de:"DE",pl:"PL",ar:"عربي",zh:"中文",ru:"РУС"},TX:TX,DEFS:DEFS};
+    tx:tx,lang:lang,device:device,gameCenter:function(){return !!gc();},showGameCenter:gcShow,LANGS:LANGS,NAMES:{uk:"УКР",en:"EN",nl:"NL",de:"DE",pl:"PL",ar:"عربي",zh:"中文",ru:"РУС"},TX:TX,DEFS:DEFS};
 })();

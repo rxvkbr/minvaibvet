@@ -235,7 +235,10 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
         let state = RadioAttributes.ContentState(
             freq: call.getString("freq") ?? "", name: call.getString("name") ?? "",
             show: call.getString("show") ?? "", detail: call.getString("detail") ?? "",
-            color: call.getString("color") ?? "#ff5d47", playing: call.getBool("playing") ?? true)
+            color: call.getString("color") ?? "#ff5d47", color2: call.getString("color2") ?? (call.getString("color") ?? "#ff5d47"),
+            playing: call.getBool("playing") ?? true)
+        NSLog("[VV radio island] %@ %@ playing=%@ enabled=%@", action, state.freq, state.playing ? "yes" : "no",
+              ActivityAuthorizationInfo().areActivitiesEnabled ? "yes" : "no")
         Task {
             let running = Activity<RadioAttributes>.activities
             if action == "end" {
@@ -246,8 +249,18 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
             let content = ActivityContent(state: state, staleDate: state.playing ? nil : Date().addingTimeInterval(15 * 60))
             if let a = running.first {
                 await a.update(content)
-            } else if state.playing, ActivityAuthorizationInfo().areActivitiesEnabled {
-                _ = try? Activity.request(attributes: RadioAttributes(brand: "Вайбкет FM"), content: content, pushType: nil)
+            } else if state.playing {
+                guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+                    NSLog("[VV radio island] Live Activities are off for this app")
+                    call.resolve(["ok": false, "error": "disabled"]); return
+                }
+                do {
+                    let a = try Activity.request(attributes: RadioAttributes(brand: "Вайбкет FM"), content: content, pushType: nil)
+                    NSLog("[VV radio island] started %@", a.id)
+                } catch {
+                    NSLog("[VV radio island] request failed: %@", String(describing: error))
+                    call.resolve(["ok": false, "error": String(describing: error)]); return
+                }
             }
             call.resolve(["ok": true])
         }
@@ -306,6 +319,7 @@ struct RadioAttributes: ActivityAttributes {
         var show: String
         var detail: String
         var color: String
+        var color2: String
         var playing: Bool
     }
     var brand: String

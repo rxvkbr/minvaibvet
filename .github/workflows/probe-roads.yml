@@ -1,0 +1,40 @@
+name: probe exchange roads
+on:
+  push:
+    branches: [claude/project-thread-htqxdc]
+    paths: [.github/workflows/probe-roads.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm i --silent --no-save mqtt@5
+      - run: |
+          cat > p.js <<'JS'
+          const mqtt=require("mqtt"),crypto=require("crypto");
+          const C=[
+           ["wss://broker.emqx.io:8084/mqtt",{}],
+           ["wss://test.mosquitto.org:8081/mqtt",{}],
+           ["wss://public.cloud.shiftr.io:443",{username:"public",password:"public"}],
+           ["wss://public.cloud.shiftr.io:443",{username:"public",password:"public",protocolVersion:4}],
+           ["wss://broker.hivemq.com:8884/mqtt",{}],
+           ["wss://mqtt.eclipseprojects.io:443/mqtt",{}],
+           ["wss://broker.emqx.io:443/mqtt",{}],
+           ["wss://mqtt-dashboard.com:8884/mqtt",{}],
+           ["wss://public.mqtthq.com:443/mqtt",{}],
+           ["wss://broker.mqttdashboard.com:8884/mqtt",{}],
+          ];
+          function one([u,extra]){return new Promise(res=>{const t=Date.now(),topic="vaibvet/probe/"+crypto.randomBytes(6).toString("hex"),body=crypto.randomBytes(22000).toString("base64");
+            const o=Object.assign({protocolVersion:5,connectTimeout:10000,reconnectPeriod:0,clean:true},extra);let done=false;
+            const fin=s=>{if(done)return;done=true;console.log((o.protocolVersion)+" "+u+" -> "+s+" ("+(Date.now()-t)+"ms)");try{a.end(true);b&&b.end(true);}catch(e){}res();};
+            let b=null;const a=mqtt.connect(u,o);
+            a.on("error",e=>fin("ERR "+e.message));
+            a.on("connect",()=>{const pp=o.protocolVersion===5?{messageExpiryInterval:600}:undefined;
+              a.publish(topic,body,{retain:true,qos:1,properties:pp},e=>{if(e)return fin("PUB "+e.message);
+                b=mqtt.connect(u,Object.assign({},o,{clientId:"pb"+Math.random()}));b.on("error",e=>fin("ERR2 "+e.message));
+                b.on("connect",()=>b.subscribe(topic,{qos:1}));b.on("message",(t,m)=>{a.publish(topic,"",{retain:true,qos:1},()=>fin(m.toString()===body?"OK retained 30KB roundtrip":"MISMATCH"));});});});
+            setTimeout(()=>fin("TIMEOUT"),20000);});}
+          (async()=>{for(const c of C)await one(c);process.exit(0);})();
+          JS
+          node p.js

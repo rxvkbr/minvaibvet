@@ -898,7 +898,7 @@ test('105.5 «Подіум»: «Майлі» does not hurry and its reed is soft
 
 test('105.5 «Подіум»: Shchedryk walks the runway only in December — Leontovych\'s motif counts in three over a beat in four, and on the first of January it is gone from the music and from the host\'s lines', async ({ page }) => {
   const errs = watch(page);
-  await page.clock.install({ time: new Date('2026-12-31T23:58:00') });        // two minutes before the New Year
+  await page.clock.install({ time: new Date('2026-12-31T23:50:00') });        // ten minutes before the New Year: eight lines read at leisure fit in
   await page.goto('/index.html');
   const r = await page.evaluate(() => {
     function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
@@ -927,10 +927,10 @@ test('105.5 «Подіум»: Shchedryk walks the runway only in December — Le
   expect(r.season).toEqual([true, true, false, false, true]);                            // the whole of December, by the listener's own clock, and again next year
   // the host: the carol has a line of its own while it is December, and loses it at midnight with the page still open
   await page.locator('.preset[data-s="podium"]').click();
-  const round = async () => { const seen = new Set(); for (let i = 0; i < 8; i++) { seen.add(await page.locator('#line').textContent()); await page.clock.runFor(9000); } return [...seen]; };
+  const round = async () => { const seen = new Set(); for (let i = 0; i < 8; i++) { const was = await page.locator('#line').textContent(); seen.add(was); for (let k = 0; k < 31 && await page.locator('#line').textContent() === was; k++) await page.clock.runFor(1000); } return [...seen]; };   // a line stays as long as it takes to read
   const dec = await round();
   expect(dec.length).toBe(7); expect(dec.filter(x => x.includes('Щедрик')).length).toBe(1);
-  await page.clock.runFor(60000);                           // past midnight
+  await page.clock.runFor(new Date('2027-01-01T00:00:30').getTime() - await page.evaluate(() => Date.now()));   // past midnight
   expect(await page.evaluate(() => new Date().getMonth())).toBe(0);
   const jan = await round();
   expect(jan.length).toBe(6); expect(jan.filter(x => x.includes('Щедрик')).length).toBe(0);

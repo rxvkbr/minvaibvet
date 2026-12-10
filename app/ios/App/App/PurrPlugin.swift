@@ -117,10 +117,16 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// The microphone needs the session to record as well as play (Цифрова дудка); "play" goes back to radio mode.
+    /// "radio" / "radioOff": while a station plays the app owns the sound like any radio app, so iOS sends it the
+    /// lock screen and island buttons (pause, next, previous). A mixable session never gets them.
     @objc func audioMode(_ call: CAPPluginCall) {
-        let record = call.getString("mode") == "record"
+        let mode = call.getString("mode") ?? "play"
         DispatchQueue.main.async {
-            SceneDelegate.recording = record
+            if mode == "radio" || mode == "radioOff" {
+                SceneDelegate.radio = mode == "radio"
+            } else {
+                SceneDelegate.recording = mode == "record"
+            }
             SceneDelegate.audioOn()
             call.resolve()
         }

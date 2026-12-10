@@ -4324,7 +4324,11 @@ document.addEventListener("click",function(e){
       d.documentElement.classList.add("in-ovl");
       if(i>0)[b].concat([].slice.call(b.querySelectorAll(":scope > .top, :scope > .back, :scope > header"))).forEach(function(e){
         var pt=parseFloat(w.getComputedStyle(e).paddingTop)||0;if(pt>=i)e.style.paddingTop=(pt-i)+"px";});
-      var bk=d.getElementById("back");if(bk&&bk.getAttribute("href")&&home(bk.href))bk.style.display="none";
+      var head=b.querySelector(":scope > .top, :scope > .back, :scope > header"),bk=d.getElementById("back");
+      if(!(bk&&bk.tagName==="A"))bk=null;
+      if(!bk&&head)[].some.call(head.querySelectorAll("a[href]"),function(a){if(/^←/.test((a.textContent||"").trim())){bk=a;return true;}});
+      if(bk&&home(bk.href)){bk.style.display="none";
+        if(head&&head.contains(bk)&&![].some.call(head.children,function(c){return w.getComputedStyle(c).display!=="none";}))head.style.display="none";}
     }catch(e){}
   }
   function outside(u){var t=document.createElement("a");t.href=u;t.hidden=true;document.body.appendChild(t);t.click();t.remove();}

@@ -15,6 +15,7 @@ fs.copyFileSync(path.join(root, "node_modules/@capacitor/core/dist/capacitor.js"
 fs.copyFileSync(path.join(site, "privacy.html"), path.join(www, "privacy.html"));
 fs.copyFileSync(path.join(site, "office.html"), path.join(www, "office.html"));
 fs.copyFileSync(path.join(site, "sova.html"), path.join(www, "sova.html"));
+fs.copyFileSync(path.join(site, "langbtn.js"), path.join(www, "langbtn.js"));   // one language button instead of a row, on the pages below
 fs.cpSync(path.join(site, "vendor"), path.join(www, "vendor"), { recursive: true });
 // extra pages: bundled fonts instead of Google Fonts, so the app makes no font requests
 for (const f of fs.readdirSync(site)) if (/^(kolonka-.*|kurs|mriya|merch|vidnovlennia|finansy|stil|dyryhent|zahubyvsia|dovidka|maestro|komediia|kava|dudka|racia|legion|kaleidoskop|shkola|korabel|kotobank|spravy|fotored|sceny|dj|radbez|audioteka|shi|polit|biblioteka|dosiahnennia|prosvita-.*)\.html$/.test(f)) {

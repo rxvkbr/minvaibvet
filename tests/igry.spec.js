@@ -1,5 +1,7 @@
 // Every game page opens without JS errors, in every language it offers.
 const { test, expect } = require('@playwright/test');
+/* the language buttons live in a sheet behind one globe (langbtn.js): open it before pressing one */
+const openMova = async page => { const g = page.locator('.vvl-b[aria-expanded="false"]'); if (await g.count() && await g.first().isVisible()) await g.first().click(); };
 
 function watch(page) { const errs = []; page.on('pageerror', e => errs.push(String(e))); return errs; }
 async function lang(page, l) { await page.addInitScript(x => localStorage.setItem('lang', x), l); }
@@ -982,8 +984,9 @@ test('Тихі сторінки: a text page opens over the front page and the r
   await expect(page.locator('.ovl-t')).not.toHaveText('…');
   expect(await page.evaluate(() => window.__alive)).toBe(1);                 // same document: the audio graph is untouched
   await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'true');
-  // the page's own «назад» closes the overlay instead of loading a second radio inside the frame
-  await frame.locator('a[href^="index.html"]').first().click();
+  // the page's own «назад» is hidden over the app (the bar has «← до ефіру»), and a link home still closes the overlay instead of loading a second radio inside the frame
+  await expect(frame.locator('#back')).toBeHidden();
+  await frame.locator('a[href^="index.html"]').first().evaluate(a => { setTimeout(() => a.click(), 0); });
   await expect(page.locator('.ovl')).toHaveCount(0);
   expect(await page.evaluate(() => window.__alive)).toBe(1);
   // the «Ще» launcher goes the same way; Escape and the browser's Back close it too
@@ -1933,7 +1936,7 @@ test('Досягнення: адреса з назвою нагороди пок
   await expect(page.locator('.ach[data-id="radio"]')).toHaveClass(/(^| )hit( |$)/);
   await expect(page.locator('.ach[data-id="radio"]')).toBeInViewport({ ratio: 0.9 });
   await expect(page.locator('.ach.hit')).toHaveCount(1);
-  await page.locator('#lang button[data-l="de"]').click();                                 // a repaint in another language keeps the mark
+  await openMova(page); await page.locator('#lang button[data-l="de"]').click();                                 // a repaint in another language keeps the mark
   await expect(page.locator('.ach[data-id="radio"]')).toHaveClass(/(^| )hit( |$)/);
   for (const h of ['nope', 'RADIO', '"]<img src=x onerror=alert(1)>', 'pet-0', 'pet-4', 'pet-', '']) {   // a name that is no achievement's marks nothing and breaks nothing
     await page.evaluate(x => { location.hash = x; }, h);
@@ -3017,6 +3020,7 @@ test('мови, хвиля 2: Бібліотека говорить польсь
   await page.locator('#tabs button').nth(2).click();                                // the author cards: their buttons are Polish too
   await expect(page.locator('.card .btns button').first()).toHaveText('Otwórz za 3 🐾');
   expect(await chrome()).not.toMatch(CYR); expect(await wide()).toBeLessThanOrEqual(0);
+  await openMova(page);
   await page.locator('#lang button', { hasText: 'EN' }).click();                     // against the English: no Polish description is the English one shown for want of a translation
   await page.locator('#tabs button').nth(0).click(); const enM = await grab();
   await page.locator('#tabs button').nth(1).click(); const en = enM.concat(await grab());
@@ -3100,6 +3104,7 @@ test('мови, хвиля 3: Бібліотека говорить російс
   await expect(page.locator('.card .btns button').first()).toHaveText('Открыть за 3 🐾');
   expect(await chrome()).not.toMatch(UKR); expect(await wide()).toBeLessThanOrEqual(0);
   for (const other of ['EN', 'UK']) {                                               // neither the English shown for want of a Russian, nor the Ukrainian copied over
+    await openMova(page);
     await page.locator('#lang button', { hasText: other }).click();
     const o = (await tab(0)).concat(await tab(1)); expect(o.length).toBe(61);
     expect(all.filter((x, i) => x.p === o[i].p).map(x => x.b), other).toEqual([]);
@@ -3342,6 +3347,7 @@ test('мови, хвиля 4: Бібліотека говорить нідерл
     await page.locator('#tabs button').nth(2).click();
     await expect(page.locator('.card .btns button').first(), l).toHaveText(W.open);
     expect(await chrome(), l).not.toMatch(CYR); expect(await wide(), l).toBeLessThanOrEqual(0);
+    await openMova(page);
     await page.locator('#lang button', { hasText: 'EN' }).click();                    // no description is the English one shown for want of a translation
     const en = (await tab(0)).concat(await tab(1)); expect(en.length).toBe(61);
     expect(all.filter((x, i) => x.p === en[i].p).map(x => x.b), l + ': опис англійський').toEqual([]);
@@ -3475,8 +3481,9 @@ for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: 
   const LAB = c => ({ ar: 'ع', zh: '中' }[c] || c.toUpperCase());
   const mova = P.menu ? { labels: () => page.locator('select.vv-mova option').allTextContents(), now: () => page.locator('select.vv-mova').evaluate(s => s.options[s.selectedIndex].textContent), pick: c => page.selectOption('select.vv-mova', c),
       shape: () => page.locator('select.vv-mova').evaluate(s => { const q = s.getBoundingClientRect(); return q.width >= 44 && q.height >= 44 ? 0 : 1; }) }
-    : { labels: () => page.locator('.vv-mova button').allTextContents(), now: () => page.locator('.vv-mova button[aria-pressed="true"]').textContent(), pick: c => page.locator('.vv-mova button', { hasText: LAB(c) }).click(),
-      shape: () => page.evaluate(() => { const b = [...document.querySelectorAll('.vv-mova button')].map(x => Math.round(x.getBoundingClientRect().top)); return Math.max(...b) - Math.min(...b); }) };
+    : { labels: () => page.locator('.vv-mova button').allTextContents(), now: () => page.locator('.vv-mova button[aria-pressed="true"]').textContent(), pick: async c => { await openMova(page); await page.locator('.vv-mova button', { hasText: LAB(c) }).click(); },
+      shape: async () => { await openMova(page); const r = await page.evaluate(() => { const b = [...document.querySelectorAll('.vv-mova button')].map(x => x.getBoundingClientRect()), s = document.querySelector('.vvl-s').getBoundingClientRect();
+        return new Set(b.map(q => Math.round(q.top))).size <= 2 && b.every(q => q.height >= 40) && s.left >= 0 && s.right <= innerWidth ? 0 : 1; }); await page.keyboard.press('Escape'); return r; } };
   await page.goto('/' + file + '.html');
   for (const l of W5_ALL) {
     await page.evaluate(x => { localStorage.setItem('lang', x); }, l); await page.reload();
@@ -3487,7 +3494,7 @@ for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: 
     expect(await mova.labels(), file).toEqual(['UK', 'EN', 'NL', 'DE', 'PL', 'RU', 'ع', '中']);
     expect(await mova.now(), file + ' ' + l + ': позначено обрану мову').toBe(LAB(l));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), file + ' ' + l + ': не ширшає').toBeLessThanOrEqual(0);
-    expect(await mova.shape(), file + ' ' + l + (P.menu ? ': список мов не менший за 44 px' : ': кнопки мов в один рядок')).toBe(0);
+    expect(await mova.shape(), file + ' ' + l + (P.menu ? ': список мов не менший за 44 px' : ': кнопки мов в аркуші за глобусом, два рядки по 40 px')).toBe(0);
     expect(await page.evaluate(P.back), file + ' ' + l + ': куди показує «назад»').toBe(l === 'ar' ? '→' : '←');
     if (l === 'ar') expect(await page.evaluate(() => { const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentElement; if (!p || !/[\u0600-\u06FF]/.test(n.nodeValue)) continue; const s = getComputedStyle(p).letterSpacing; if (s !== 'normal' && parseFloat(s) !== 0) out.push(n.nodeValue.trim().slice(0, 30) + ' ' + s); } return out; }), file + ': арабські літери не розсунуто').toEqual([]);
   }
@@ -3515,4 +3522,34 @@ test('головна на телефоні: «Медфакт дня» стоїт
     await page.locator('#mfd .mfd-f').waitFor();
     expect(await gaps(), w + ' px').toEqual({ between: 22, above: 22 });
   }
+});
+
+test('мови однією кнопкою: глобус на сторінці відкриває аркуш, мова міняється, а поверх застосунку немає другої «назад»', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await page.addInitScript(() => { window.VV_APP = true; try { localStorage.setItem('vv-welcome', '1'); } catch (e) {} });
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const f of ['kotobank', 'dovidka', 'racia']) {                       // an own row (#langs), vavylon's row (.vv-mova), a row under the header
+    await page.goto('/' + f + '.html');
+    await expect(page.locator('.vvl-b')).toBeVisible();
+    await expect(page.locator('.vvl-s')).toBeHidden();                     // no row of eight buttons on the page any more
+    await page.locator('.vvl-b').click();
+    await expect(page.locator('.vvl-s')).toBeVisible();
+    await page.locator('.vvl-s button', { hasText: 'EN' }).click();
+    await expect(page.locator('.vvl-s')).toBeHidden();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.vvl-b i')).toHaveText('EN');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), f).toBeLessThanOrEqual(0);
+    await page.evaluate(() => localStorage.setItem('lang', 'uk'));
+  }
+  await page.goto('/index.html?app');
+  for (const f of ['kotobank', 'shi', 'radbez', 'kurs']) {
+    await page.evaluate(u => VV_OPEN(u), f + '.html');
+    await expect(page.locator('.ovl-x')).toBeVisible();                     // the one «← до ефіру»
+    const fr = () => page.frames().find(x => x.url().includes(f + '.html'));
+    await expect.poll(async () => fr() && await fr().evaluate(() => document.documentElement.classList.contains('in-ovl'))).toBe(true);
+    expect(await fr().evaluate(() => [...document.querySelectorAll('body > .top a[href^="index.html"], body > .back a[href^="index.html"], #back')].filter(a => a.offsetParent).map(a => a.textContent.trim())), f).toEqual([]);
+    await page.locator('.ovl-x').click();
+    await expect(page.locator('.ovl')).toHaveCount(0);
+  }
+  expect(errs).toEqual([]);
 });

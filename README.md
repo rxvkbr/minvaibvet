@@ -47,7 +47,17 @@ How the engines work:
 - **Mobile:** Capacitor shells for iOS and Android; a GitHub Actions workflow builds a content bundle on every push, and installed apps pick it up over the air.
 - **Desktop:** an Electron app, «Вайбкет Офіс».
 - **Sync without a server of our own:** the cat bank pairs devices with a short code and merges their ledgers as a state-based CRDT over a public MQTT broker, end-to-end encrypted (PBKDF2 → AES-256-GCM).
-- **Privacy:** no accounts and no analytics. What leaves the device, and when, is spelled out on the site's privacy page.
+- **Privacy:** no accounts and no tracking; anonymous daily counts only. What leaves the device, and when, is spelled out on the site's privacy page.
+
+## How it is counted
+
+The app counts devices the way it would count devices in the field: with no accounts, no cookies, no analytics service and no server of our own.
+
+- **What is sent.** Once a day (UTC) each device sends one "alive" message, and on first launch one "install" message, over the same public MQTT brokers the app already uses for sync. The payload is only `{"date", "platform", "version"}`, where platform is `web`, `ios`, `android` or `desktop`. No language, time zone, user agent, pages or actions.
+- **Why it can't follow you.** The message's id is random and made anew every day, and the install id is a different random number, so one device's days can't be linked to each other. The counter uses its own connection with a throwaway client name, separate from cat-bank pairing. Like any server, the broker sees the connection's IP address; we never receive or store it.
+- **How it is tallied.** Messages sit on the broker as retained messages for three days. Every three hours a GitHub Action ([`tools/stats-tally.js`](tools/stats-tally.js)) collects them, counts distinct ids per day and platform, and commits only the totals to [`stats/daily.json`](stats/daily.json). Ids are never written down.
+- **Opting out.** A switch in the Station builder turns it off, and nothing is sent when the browser sends Do Not Track or Global Privacy Control. Daily totals are public at **[minvaibvet.pp.ua/stats.html](https://minvaibvet.pp.ua/stats.html)**.
+- **Limits.** Public brokers are open, so anyone could publish fake messages; the tally accepts only messages of the exact shape above. A device on a network that blocks both broker ports is not counted that day.
 
 ## Run it
 

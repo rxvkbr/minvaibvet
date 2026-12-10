@@ -90,11 +90,18 @@
     }
 
     /* ---- the beat ---- */
+    /* the pump: each bass drum pushes the sustained voices down and lets them climb back. It is written on a short-lived source of its own that adds
+       to the pump's gain, never on the gain itself: WebKit keeps every point ever scheduled on a param, and after an hour of bass drums
+       the iPad spent its audio time walking that list, and the music stuttered. */
+    function duck(t,depth,len){
+      if(ctx.createConstantSource){var k=ctx.createConstantSource();k.offset.value=0;k.offset.setValueAtTime(-depth,t);k.offset.linearRampToValueAtTime(0,t+len);
+        k.connect(pump.gain);k.start(t);k.stop(t+len+.02);live.push({n:k,end:t+len+.02});return;}
+      pump.gain.cancelScheduledValues(t);pump.gain.setValueAtTime(1-depth,t);pump.gain.linearRampToValueAtTime(1,t+len);}
     function kick(t,v){                   /* a hard, short bass drum; the pads bow to it */
       var o=ctx.createOscillator(),g=ctx.createGain(),ws=ctx.createWaveShaper();ws.curve=curve;o.type="sine";
       o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(46,t+.11);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.24);
       o.connect(g);g.connect(ws);ws.connect(D("drums"));o.start(t);o.stop(t+.26);live.push({n:o,end:t+.26});N(t,.012,"highpass",3000,.7,v*.25,D("drums"));
-      pump.gain.cancelScheduledValues(t);pump.gain.setValueAtTime(.32,t);pump.gain.linearRampToValueAtTime(1,t+E*2.9);}
+      duck(t,.68,E*2.9);}
     function clap(t,v){[0,.011,.022].forEach(function(dl,i){N(t+dl,i<2?.02:.16,"bandpass",1300,1.1,v*(i<2?.7:1),D("drums"));});N(t,.05,"bandpass",2600,5,v*.6,D("drums"));}
     function snare(t,v){N(t,.13,"bandpass",2100,.9,v,D("drums"));var g=ctx.createGain();pluck(g,t,v*.6,.09);O("triangle",196,t,t+.1,g);g.connect(D("drums"));}
     function hat(t,v){N(t,.03,"highpass",8200,.7,v,D("drums"));}

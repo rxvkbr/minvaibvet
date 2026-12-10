@@ -2019,8 +2019,10 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
      Without this iOS shows a grey card called «localhost». The card gets the station's cover (img/radio, drawn by tools/radio-art.js),
      its show and what the engine plays now; its buttons switch the sound and step through the dial.
      In the iOS app the same goes to a Live Activity: the island gets a frame in the station's colour (Purr.radio). */
-  var LAMP={news:"#f0a93a",son:"#8f9cf5",weather:"#6ec6ea",main:"#ff5d47",sumishi:"#ffd879",vals:"#c3b1f2",akva:"#4fd1a5",
-            ledi:"#f0a58a",soul:"#e0527d",divy:"#ff5fb7",podium:"#e8ecff",music:"#ff4fae"};
+  /* the island and the lock screen card in the station's colours: the same two ends as its cover in img/radio */
+  var LAMP={news:["#ffb347","#ff4f00"],son:["#9fa8ff","#5b3cc4"],weather:["#4fc3f7","#ffd54f"],main:["#ff5d47","#ff2a68"],
+            sumishi:["#ffd54f","#ff9800"],vals:["#d1b3ff","#8e5cf7"],akva:["#64ffda","#00bfa5"],ledi:["#ffab91","#ff6e6e"],
+            soul:["#ff4081","#ff80ab"],divy:["#ff5fb7","#ffed00"],podium:["#a1c4fd","#fbc2eb"],music:["#ff4fae","#b44dff"]};
   var npLast="",npIsl="",npOffT=null,npBound=false;
   function npName(id){var b=document.querySelector('.preset[data-s="'+id+'"]');return b&&b.lastChild?String(b.lastChild.textContent||"").trim():"";}
   function npStep(d){var i=presets.findIndex(function(p){return p.dataset.s===cur;});var n=presets[(i+d+presets.length)%presets.length];if(n)n.click();}
@@ -2047,7 +2049,7 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
     var s=stations[cur],src=((cur==="weather"||cur==="main")&&isNight())?night():s,
         show=t(src.show),detail="";
     if(ENGINES[cur]&&bed&&bed.name===cur&&bed.eng){try{var inf=bed.eng.info();detail=inf.section+", "+inf.key;}catch(e){}}
-    var name=npName(cur),lamp=LAMP[cur]||"#ff5d47";
+    var name=npName(cur),lamp=(LAMP[cur]||["#ff5d47","#ff2a68"])[0],lamp2=(LAMP[cur]||["#ff5d47","#ff2a68"])[1];
     if(on)npBind();
     var key=[cur,on,show,detail,LANG].join("|");
     if(key===npLast)return;npLast=key;
@@ -2066,10 +2068,11 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
     if(!P||!P.radio)return;
     clearTimeout(npOffT);
     if(on){npIsl="1";
-      P.radio({action:"update",freq:s.f,name:name,show:show,detail:detail,color:lamp,playing:true}).catch(function(){});}
+      P.radio({action:"update",freq:s.f,name:name,show:show,detail:detail,color:lamp,color2:lamp2,playing:true})
+        .then(function(r){if(r&&r.ok===false)console.warn("[radio island]",JSON.stringify(r));}).catch(function(e){console.warn("[radio island]",String(e));});}
     else if(npIsl){
       /* paused: the island keeps the station (and its play button) for ten minutes, then lets go */
-      P.radio({action:"update",freq:s.f,name:name,show:show,detail:detail,color:lamp,playing:false}).catch(function(){});
+      P.radio({action:"update",freq:s.f,name:name,show:show,detail:detail,color:lamp,color2:lamp2,playing:false}).catch(function(){});
       npOffT=setTimeout(function(){if(!on){npIsl="";npLast="";P.radio({action:"end"}).catch(function(){});}},600000);
     }
   }
@@ -3865,6 +3868,24 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
     if(racOn()&&n>racSeen){var q=false;try{q=localStorage.getItem("racia-quiet")==="1";}catch(x){}if(!q){V.blip(880,0,.07);V.blip(1320,.09,.07);}if(window.VV_TAPTIC)VV_TAPTIC("message");}
     racSeen=n;racPaint();});
   racLink();racPaint();try{V.onLang(racPaint);}catch(e){}
+  /* Рація on Apple Watch: the watch shows friends and their last words and says phrases back. The walkie-talkie stays racia.html, listening
+     out of sight (#bg); this page only carries its snapshot to the app (Purr.raciaWatch) and the watch's phrases back in. Opening Рація on
+     the watch turns the listening on, as the button in the bar would. */
+  (function(){var P=V.plugin("Purr");if(!P||!P.raciaWatch||!P.addListener)return;
+    var wt=null,waiting=[];
+    function R(){try{var w=racFr&&racFr.contentWindow;return w&&w.VV_RACIA&&w.VV_RACIA.watch?w.VV_RACIA:null;}catch(e){return null;}}
+    function push(){clearTimeout(wt);wt=setTimeout(function(){var r=R(),snap=r?r.watch():{};snap.listening=racOn();
+      P.raciaWatch({snap:JSON.stringify(snap)}).catch(function(){});},250);}
+    window.VV_WATCH_RACIA=push;
+    function run(fn){var r=R();if(r){fn(r);return;}waiting.push(fn);
+      if(!racOn()){store("racia-bg","1");racSeen=racWaiting();racLink();racPaint();toast(t("Рація слухає. Прийом!"));}
+      if(racFr)racFr.addEventListener("load",function(){setTimeout(function(){var r=R();if(r)waiting.splice(0).forEach(function(g){g(r);});push();},150);},{once:true});}
+    P.addListener("racia",function(e){if(!e||!e.cmd)return;
+      if(e.cmd==="say")run(function(r){r.say(String(e.to||""),parseInt(e.p,10));});
+      else if(e.cmd==="read")run(function(r){r.read(String(e.to||""));});
+      else run(function(){push();});});
+    arac.addEventListener("click",push);push();
+  })();
   function syncChip(bump){chipN.textContent=total.textContent;if(bump){chip.classList.remove("pop");void chip.offsetWidth;chip.classList.add("pop");}}
   syncChip(false);
   var lastTotal=parseInt(total.textContent,10)||0;

@@ -4,6 +4,7 @@
 #   ruby app/scripts/ios-add-widgets.rb
 # Uses the xcodeproj gem that comes with CocoaPods.
 require "xcodeproj"
+Encoding.default_external = Encoding::UTF_8   # the project holds Cyrillic names
 
 root = File.expand_path("../ios/App", __dir__)
 proj_path = File.join(root, "App.xcodeproj")

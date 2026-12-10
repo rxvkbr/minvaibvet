@@ -166,7 +166,8 @@ struct RadioAttributes: ActivityAttributes {
         var name: String      // "суміші"
         var show: String      // "Суміші: Рахманінов з мозком Баха"
         var detail: String    // what the engine plays now: "Розробка, ре-мажор", or ""
-        var color: String     // the station's lamp, "#ffd879"
+        var color: String     // the station's main colour, "#ffc400"
+        var color2: String    // its second colour, for gradients: the cover art's other end
         var playing: Bool
     }
     var brand: String
@@ -214,10 +215,12 @@ private struct Bars: View {
 private struct Lamp: View {
     let freq: String
     let tint: Color
+    var tint2: Color? = nil
     var size: CGFloat = 52
     var body: some View {
         ZStack {
-            Circle().fill(RadialGradient(colors: [tint.opacity(0.95), tint.opacity(0.25)], center: .center, startRadius: 2, endRadius: size * 0.62))
+            Circle().fill(LinearGradient(colors: [tint, tint2 ?? tint.opacity(0.4)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .shadow(color: tint.opacity(0.8), radius: size * 0.15)
             Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1)
             Text(freq).font(.system(size: size * 0.27, weight: .heavy, design: .rounded)).monospacedDigit()
                 .foregroundColor(.black.opacity(0.82)).minimumScaleFactor(0.6).lineLimit(1).padding(4)
@@ -268,8 +271,9 @@ struct RadioIsland: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RadioAttributes.self) { ctx in
             let tint = vvColor(ctx.state.color)
+            let tint2 = vvColor(ctx.state.color2)
             return HStack(spacing: 12) {
-                Lamp(freq: ctx.state.freq, tint: tint, size: 58)
+                Lamp(freq: ctx.state.freq, tint: tint, tint2: tint2, size: 58)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(ctx.attributes.brand.uppercased()).font(.caption2.weight(.heavy)).foregroundColor(tint)
@@ -289,9 +293,10 @@ struct RadioIsland: Widget {
             .activitySystemActionForegroundColor(tint)
         } dynamicIsland: { ctx in
             let tint = vvColor(ctx.state.color)
+            let tint2 = vvColor(ctx.state.color2)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Lamp(freq: ctx.state.freq, tint: tint, size: 52).padding(.leading, 4)
+                    Lamp(freq: ctx.state.freq, tint: tint, tint2: tint2, size: 52).padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     RadioButtons(playing: ctx.state.playing, tint: tint).padding(.trailing, 4)
@@ -304,6 +309,7 @@ struct RadioIsland: Widget {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
+                  VStack(spacing: 4) {
                     HStack {
                         Text(ctx.state.detail.isEmpty ? ctx.state.freq + " FM" : ctx.state.detail)
                             .font(.caption).foregroundColor(.white.opacity(0.7)).lineLimit(1)
@@ -311,14 +317,31 @@ struct RadioIsland: Widget {
                         Bars(seed: ctx.state.detail + ctx.state.freq, playing: ctx.state.playing, tint: tint, height: 14)
                     }
                     .padding(.horizontal, 6)
+                    Capsule().fill(LinearGradient(colors: [tint, tint2, tint], startPoint: .leading, endPoint: .trailing))
+                        .frame(height: 4).shadow(color: tint.opacity(0.9), radius: 6).padding(.horizontal, 6).padding(.top, 2)
+                  }
                 }
             } compactLeading: {
-                Image(systemName: ctx.state.playing ? "dot.radiowaves.left.and.right" : "radio")
-                    .foregroundColor(tint)
+                // a glowing dot in the station's colours: the first thing seen in the island
+                ZStack {
+                    Circle().fill(LinearGradient(colors: [tint, tint2], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    Image(systemName: ctx.state.playing ? "waveform" : "pause.fill")
+                        .font(.system(size: 11, weight: .heavy)).foregroundColor(.black.opacity(0.75))
+                }
+                .frame(width: 24, height: 24)
+                .shadow(color: tint.opacity(0.9), radius: 6)
             } compactTrailing: {
-                Text(ctx.state.freq).font(.caption.weight(.bold)).monospacedDigit().foregroundColor(tint)
+                Text(ctx.state.freq).font(.system(size: 13, weight: .heavy, design: .rounded)).monospacedDigit()
+                    .foregroundColor(.black.opacity(0.8))
+                    .padding(.horizontal, 7).padding(.vertical, 3)
+                    .background(Capsule().fill(LinearGradient(colors: [tint, tint2], startPoint: .leading, endPoint: .trailing)))
+                    .shadow(color: tint2.opacity(0.8), radius: 5)
             } minimal: {
-                Image(systemName: "dot.radiowaves.left.and.right").foregroundColor(tint)
+                ZStack {
+                    Circle().fill(LinearGradient(colors: [tint, tint2], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    Image(systemName: "waveform").font(.system(size: 10, weight: .heavy)).foregroundColor(.black.opacity(0.75))
+                }
+                .shadow(color: tint.opacity(0.9), radius: 5)
             }
             .keylineTint(tint)
             .widgetURL(URL(string: "vaibvet://section/radio"))

@@ -3349,6 +3349,18 @@ html.app footer{margin-top:34px}
 .arac[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--ink);box-shadow:0 0 14px color-mix(in srgb,var(--amber) 55%,transparent)}
 .arac i{position:absolute;top:-5px;inset-inline-end:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--neon);color:var(--ink);font:700 10px/17px var(--f-mono);font-style:normal;text-align:center}
 .arac i[hidden]{display:none}
+/* Мова: глобус поруч із вайбометром, під ним маленький код мови; тап відкриває аркуш із мовами під панеллю */
+.alang{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid #4a2f1f;background:#2b1a11;color:var(--ivory);border-radius:999px}
+.alang svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.alang i{position:absolute;bottom:-5px;inset-inline-end:-6px;min-width:17px;height:15px;padding:0 3px;border-radius:999px;background:var(--mint);color:#05140f;font:700 9px/15px var(--f-mono);font-style:normal;letter-spacing:.02em;text-align:center}
+.alang[aria-expanded="true"]{background:var(--ivory);border-color:var(--ivory);color:var(--bakelite)}
+.alangs{position:fixed;z-index:41;top:calc(var(--abar) + var(--sat) + 8px);inset-inline:14px;margin-inline:auto;max-width:420px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;
+  background:#1d120cfa;border:1px solid #4a2f1f;border-radius:18px;box-shadow:0 14px 34px #000c;animation:alangIn .22s cubic-bezier(.2,.9,.3,1.15)}
+.alangs[hidden]{display:none}
+.alangs button{height:44px;border:1px solid var(--panel-edge);background:transparent;color:var(--ivory-dim);border-radius:12px;font-family:var(--f-mono);font-size:13px;letter-spacing:.06em}
+.alangs button[lang="ar"],.alangs button[lang="zh"]{letter-spacing:0;font-family:system-ui,sans-serif}
+.alangs button[aria-checked="true"]{background:var(--ivory);border-color:var(--ivory);color:var(--bakelite)}
+@keyframes alangIn{from{opacity:0;transform:translateY(-8px)}}
 
 /* tab bar */
 .tbar{position:fixed;z-index:40;inset:auto 0 0;height:calc(var(--tbar) + var(--sab));padding-bottom:var(--sab);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
@@ -3484,7 +3496,7 @@ html.app .paper{padding:16px 14px 6px;border-radius:10px}
 @media (max-height:500px) and (orientation:landscape){
   html.app{--abar:44px;--tbar:50px}
   .tbar button{flex-direction:row;gap:7px}.tbar .badge{position:static;margin-inline-start:-3px}.tbar svg{width:21px;height:21px}.tind{top:7px;height:36px}.badge{top:4px}
-  .achip,.asnd,.arac{height:32px}.asnd,.arac{width:32px}.abrand{font-size:22px}
+  .achip,.asnd,.arac,.alang{height:32px}.asnd,.arac,.alang{width:32px}.abrand{font-size:22px}
   html.app #s-home>header .sign{display:none}
 }
 @media (max-width:350px){.tbar button{font-size:9.5px;letter-spacing:.02em}.hcard{padding:14px 12px}.hcard .big{font-size:40px}.mtile{min-height:118px}.mtile b{font-size:17.5px}}
@@ -3850,6 +3862,7 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
   var abar=el("div","abar");
   abar.innerHTML='<button type="button" class="abrand" data-noi18n>Вайбкет<b>FM</b></button>'+
     '<button type="button" class="achip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 4.5 6.7 4.5c2.2 0 3.7 1.2 5.3 3.1 1.6-1.9 3.1-3.1 5.3-3.1 3.7 0 5.7 3.9 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg><b></b></button>'+
+    '<button type="button" class="alang" aria-haspopup="true" aria-expanded="false" aria-label="Мова · Language" data-noi18n><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5M12 3.5C9.6 5.8 8.4 8.6 8.4 12s1.2 6.2 3.6 8.5"/></svg><i></i></button>'+
     '<button type="button" class="arac" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8h7a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 16 21H9a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 9 8z"/><path d="M10 8V3"/><path d="M10.5 12h4M10.5 15h4"/></svg><i hidden></i></button>'+
     '<button type="button" class="asnd" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>';
   document.body.appendChild(abar);
@@ -3901,6 +3914,23 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
     lastTotal=n;
   }).observe(total,{childList:true,characterData:true,subtree:true});
   chip.addEventListener("click",function(){tick("click");go("gazeta");});
+  /* Мова in the bar, next to the counter: few people find the switcher at the very bottom of «Ще». The globe opens a small sheet of the same
+     languages; a tap there presses the real button in «Ще», so switching stays in one place (applyLang) and both show the same choice. */
+  var alang=$(".alang",abar),alangN=$("i",alang),LCODE={uk:"UA",en:"EN",nl:"NL",de:"DE",pl:"PL",ar:"AR",zh:"ZH",ru:"RU"};
+  var asheet=el("div","alangs");asheet.setAttribute("role","menu");asheet.setAttribute("aria-label","Мова · Language");asheet.setAttribute("data-noi18n","");asheet.hidden=true;
+  [].forEach.call(langs.querySelectorAll("button"),function(src){
+    var b=el("button","");b.type="button";b.dataset.l=src.dataset.l;b.lang=src.lang;b.textContent=src.textContent;b.setAttribute("role","menuitemradio");
+    b.addEventListener("click",function(){src.click();tick("click");alangShut();});asheet.appendChild(b);});
+  document.body.appendChild(asheet);
+  function alangPaint(){var l=document.documentElement.lang||"uk";alangN.textContent=LCODE[l]||l.toUpperCase();
+    [].forEach.call(asheet.children,function(b){b.setAttribute("aria-checked",b.dataset.l===l?"true":"false");});}
+  function alangShut(){asheet.hidden=true;alang.setAttribute("aria-expanded","false");}
+  alang.addEventListener("click",function(e){e.stopPropagation();tick("click");var open=asheet.hidden;asheet.hidden=!open;alang.setAttribute("aria-expanded",open?"true":"false");
+    if(open){var c=asheet.querySelector('[aria-checked="true"]')||asheet.firstChild;c.focus({preventScroll:true});}});
+  document.addEventListener("click",function(e){if(!asheet.hidden&&!asheet.contains(e.target))alangShut();},true);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!asheet.hidden){alangShut();alang.focus();}});
+  window.addEventListener("hashchange",alangShut);
+  alangPaint();V.onLang(alangPaint);
   $(".abrand",abar).addEventListener("click",function(){tick("click");go("home");});
   function syncSnd(){asnd.setAttribute("aria-pressed",snd.getAttribute("aria-pressed")==="true"?"true":"false");}
   syncSnd();new MutationObserver(syncSnd).observe(snd,{attributes:true,attributeFilter:["aria-pressed"]});

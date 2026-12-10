@@ -200,7 +200,7 @@ var me={code:store("code"),cs:J("cs",null)};
 if(!validCode(me.code)){me.code=newCode();store("code",me.code);}
 if(!validCs(me.cs)){me.cs=csRoll();store("cs",JSON.stringify(me.cs));}
 var friends=J("friends",{}),requests=J("req",{}),chats=J("chats",{}),unread=J("unread",{}),open=null;
-function saveAll(){store("friends",JSON.stringify(friends));store("req",JSON.stringify(requests));store("chats",JSON.stringify(chats));store("unread",JSON.stringify(unread));}
+function saveAll(){store("friends",JSON.stringify(friends));store("req",JSON.stringify(requests));store("chats",JSON.stringify(chats));store("unread",JSON.stringify(unread));toWatch();}
 
 /* ===== ICQ-style status: a number, never text. 1 is the Ukrainian flower. ===== */
 var myS=parseInt(store("st")||"0",10);if(!(myS>=0&&myS<STS.length))myS=0;
@@ -270,7 +270,8 @@ $("addIn").addEventListener("keydown",function(e){if(e.key==="Enter")$("addBtn")
    the last word from each friend is waiting when you come back online. ===== */
 var BROKER="wss://broker.emqx.io:8084/mqtt",TP="vaibvet/racia/v1/",cl=null,subs={};
 var SP="vaibvet/racia/v1s/";
-function setNet(on,t){$("net").classList.toggle("on",on);$("netl").textContent=T(t);}
+var netOn=false;
+function setNet(on,t){$("net").classList.toggle("on",on);$("netl").textContent=T(t);netOn=on;toWatch();}
 function connect(){
   if(!window.mqtt){setNet(false,"off");return;}
   var dial=window.VV_DIAL||function(o){return mqtt.connect(BROKER,o);};   /* two roads: see vendor/dvi-dorohy.js */
@@ -362,7 +363,24 @@ document.addEventListener("pointerdown",function once(){if(window.Notification&&
 /* ===== start ===== */
 paintStatic();paintMe();paintPad();paintList();connect();upIsland();
 var hm=(location.hash||"").match(/add=([A-Za-z0-9]{6})/);if(hm){try{history.replaceState(null,"",location.pathname);}catch(e){}setTimeout(function(){addFriend(hm[1]);},400);}
-window.VV_RACIA={me:me,friends:function(){return friends;},chats:function(){return chats;},T:T,csName:csName,EMO:EMO,link:link};
+/* ===== Apple Watch: the front page (index.html) carries this snapshot to the watch through the app, and the watch's phrases come back
+   through say(). Only what is already on this phone goes to the watch: names, statuses and phrases, in this phone's language. ===== */
+function watchSnap(){
+  function at(ts){return new Date(ts).toLocaleTimeString(LOC[LN]||"uk-UA",{hour:"2-digit",minute:"2-digit"});}
+  var ks=Object.keys(friends).sort(function(a,b){var x=(chats[a]||[]).slice(-1)[0],y=(chats[b]||[]).slice(-1)[0];return (y?y.t:0)-(x?x.t:0);}).slice(0,20);
+  return {code:me.code,name:csName(me.cs),emo:EMO[me.cs[0]]||"📻",net:netOn,title:T("title"),nobody:T("nobody"),reqs:Object.keys(requests).length,
+    friends:ks.map(function(code){var f=friends[code],s=fst[code];
+      return {code:code,name:f.cs?csName(f.cs):code,emo:EMO[f.cs?f.cs[0]:0]||"📻",st:s?STS[s.s][0]+" "+fLine(code):"",unread:unread[code]||0,
+        msgs:(chats[code]||[]).slice(-8).map(function(m){var p=m.w?{t:"⏰ "+T(m.me?"wakeMe":"wakeYou",{h:at(m.w)})}:phrase(m.p);return {me:!!m.me,t:m.t,x:p?p.t:"…"};})};}),
+    cats:CATS.map(function(c,i){return {n:c[1]+" "+((RL[LN].cats||RL.uk.cats)[i]||c[0]),
+      ph:PH.filter(function(p){return p.c===i;}).map(function(p){return {id:p.id,t:phrase(p.id).t};})};})};
+}
+function sayTo(code,id){if(!friends[code]||!phrase(id))return false;var t=Date.now();
+  (chats[code]=chats[code]||[]).push({p:id,t:t,me:1});outbox.push({to:code,m:{cs:me.cs,p:id,t:t}});store("outbox",JSON.stringify(outbox));
+  saveAll();if(open===code)paintChat();paintList();if(cl&&cl.connected)flush();return true;}
+function readAll(code){if(unread[code]){unread[code]=0;saveAll();paintList();}}
+function toWatch(){try{if(window.parent!==window&&window.parent.VV_WATCH_RACIA)window.parent.VV_WATCH_RACIA();}catch(e){}}
+window.VV_RACIA={me:me,friends:function(){return friends;},chats:function(){return chats;},T:T,csName:csName,EMO:EMO,link:link,watch:watchSnap,say:sayTo,read:readAll};
 })();
 </script>
 <script src="vendor/akvavita.js"></script>

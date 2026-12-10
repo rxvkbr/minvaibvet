@@ -1,20 +1,22 @@
 import SwiftUI
 import WatchKit
 
-// Вайбкет FM on Apple Watch: four pages, scrolled with the Digital Crown.
-// 1. Радіо: a remote for the radio on the phone (the music itself is written by the page on the phone).
-// 2. Вайб дня. 3. Прогноз відпустки. 4. Кнопки-фігня, with a purring cat.
-// Everything but the remote works without the phone.
+// Вайбкет FM on Apple Watch: five pages, scrolled with the Digital Crown.
+// 1. Рація: friends, their last words and the phrases to answer with (the walkie-talkie itself runs on the phone).
+// 2. Радіо: a remote for the radio on the phone (the music itself is written by the page on the phone).
+// 3. Вайб дня. 4. Прогноз відпустки. 5. Кнопки-фігня, with a purring cat.
+// Вайб, прогноз and кнопки work without the phone.
 
-enum Page: String, CaseIterable { case radio, vibe, forecast, buttons }
+enum Page: String, CaseIterable { case racia, radio, vibe, forecast, buttons }
 
 @main
 struct VaibvetWatchApp: App {
-    @State private var page: Page = .radio
+    @State private var page: Page = .racia
     init() { Remote.shared.start() }
     var body: some Scene {
         WindowGroup {
             TabView(selection: $page) {
+                RaciaPage().tag(Page.racia)
                 RadioPage().tag(Page.radio)
                 VibePage().tag(Page.vibe)
                 ForecastPage().tag(Page.forecast)
@@ -24,6 +26,127 @@ struct VaibvetWatchApp: App {
             .background(VV.bg.ignoresSafeArea())
             .onOpenURL { url in if let p = Page(rawValue: url.host ?? "") { page = p } }
         }
+    }
+}
+
+// MARK: - Рація
+
+struct RaciaPage: View {
+    @ObservedObject var r = Remote.shared
+    var body: some View {
+        NavigationStack {
+            List {
+                if let snap = r.racia, snap.code != nil {
+                    if snap.net == false {
+                        Text(WW.raciaOffline).font(.system(size: 11)).foregroundColor(VV.dim).listRowBackground(Color.clear)
+                    }
+                    if let n = snap.reqs, n > 0 {
+                        Text(String(format: WW.raciaReqs, n)).font(.system(size: 12)).foregroundColor(VV.amber).listRowBackground(Color.clear)
+                    }
+                    ForEach(snap.friends ?? []) { f in
+                        NavigationLink(value: f.code) { FriendRow(f: f) }
+                    }
+                    if (snap.friends ?? []).isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(WW.raciaNobody).font(.system(size: 13, design: .serif)).foregroundColor(VV.ivory)
+                            Text("\(WW.raciaCode): \(snap.code ?? "")").font(VV.mono).foregroundColor(VV.mint)
+                        }.listRowBackground(Color.clear)
+                    }
+                    if let name = snap.name {
+                        Text("\(snap.emo ?? "📻") \(name)").font(.system(size: 11)).foregroundColor(VV.dim).listRowBackground(Color.clear)
+                    }
+                } else {
+                    VStack(spacing: 6) {
+                        Text("📻").font(.system(size: 34))
+                        Text(r.reachable ? WW.raciaWake : WW.radioAway).font(.system(size: 13, design: .serif))
+                            .foregroundColor(VV.ivory).multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity).listRowBackground(Color.clear)
+                }
+            }
+            .navigationTitle(r.racia?.title ?? "Рація")
+            .navigationDestination(for: String.self) { code in ChatView(code: code) }
+        }
+        .onAppear { r.racia("sync") }
+        .onChange(of: r.reachable) { _, now in if now { r.racia("sync") } }
+    }
+}
+
+struct FriendRow: View {
+    let f: RaciaSnap.Friend
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(f.emo).font(.system(size: 22))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(f.name).font(.system(size: 14, weight: .semibold)).foregroundColor(VV.ivory).lineLimit(1).minimumScaleFactor(0.7)
+                Text(f.msgs.last?.x ?? f.st).font(.system(size: 11)).foregroundColor(VV.dim).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            if f.unread > 0 {
+                Text("\(f.unread)").font(.system(size: 11, weight: .heavy, design: .rounded)).foregroundColor(VV.bg)
+                    .padding(.horizontal, 6).padding(.vertical, 2).background(VV.neon).clipShape(Capsule())
+            }
+        }
+    }
+}
+
+/// One friend: the last words both ways, and «Сказати» opens the phrases.
+struct ChatView: View {
+    let code: String
+    @ObservedObject var r = Remote.shared
+    var friend: RaciaSnap.Friend? { r.racia?.friends?.first { $0.code == code } }
+    var body: some View {
+        ScrollViewReader { sv in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 6) {
+                    if let st = friend?.st, !st.isEmpty {
+                        Text(st).font(.system(size: 11)).foregroundColor(VV.dim)
+                    }
+                    if (friend?.msgs ?? []).isEmpty {
+                        Text(WW.raciaClear).font(.system(size: 13, design: .serif)).foregroundColor(VV.dim)
+                    }
+                    ForEach(friend?.msgs ?? [], id: \.self) { m in
+                        Text(m.x).font(.system(size: m.x.count <= 2 ? 26 : 14)).foregroundColor(m.me ? VV.bg : VV.ivory)
+                            .padding(.horizontal, 8).padding(.vertical, 5)
+                            .background(m.me ? VV.amber : VV.ivory.opacity(0.14))
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .frame(maxWidth: .infinity, alignment: m.me ? .trailing : .leading)
+                    }
+                    NavigationLink { PhrasesView(code: code) } label: {
+                        Label(WW.raciaSay, systemImage: "antenna.radiowaves.left.and.right").frame(maxWidth: .infinity)
+                    }
+                    .tint(VV.neon).id("say")
+                }
+            }
+            .onAppear { sv.scrollTo("say", anchor: .bottom) }
+        }
+        .navigationTitle(friend.map { "\($0.emo) \($0.name)" } ?? code)
+        .onAppear { if (friend?.unread ?? 0) > 0 { r.racia("read", to: code) } }
+    }
+}
+
+/// The phrases, by category, in the phone's language. A tap says it and goes back to the chat.
+struct PhrasesView: View {
+    let code: String
+    @ObservedObject var r = Remote.shared
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        List {
+            ForEach(r.racia?.cats ?? []) { c in
+                Section(c.n) {
+                    ForEach(c.ph) { p in
+                        Button {
+                            r.racia("say", to: code, p: p.id)
+                            WKInterfaceDevice.current().play(.success)
+                            dismiss()
+                        } label: {
+                            Text(p.t).font(.system(size: p.t.count <= 2 ? 24 : 14)).foregroundColor(VV.ivory)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle(WW.raciaSay)
     }
 }
 

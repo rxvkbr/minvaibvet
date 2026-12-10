@@ -95,4 +95,12 @@ enum WW {
     static let complRadio = isUk ? "Радіо" : "Radio"
     static let complRadioDesc = isUk ? "Пульт радіо одним дотиком" : "The radio remote in one tap"
     static let leaveShort = isUk ? "Відпустка" : "Leave"
+    static let raciaTitle = isUk ? "РАЦІЯ" : "WALKIE-TALKIE"
+    static let raciaWake = isUk ? "Відкрий Вайбкет FM на телефоні, і рація оживе." : "Open Vibecat FM on your phone and the walkie-talkie comes alive."
+    static let raciaNobody = isUk ? "Друзів поки нема. Додай їх у Рації на телефоні за кодом." : "No friends yet. Add them in the walkie-talkie on your phone by code."
+    static let raciaCode = isUk ? "Твій код" : "Your code"
+    static let raciaReqs = isUk ? "Нові запити: %d. Прийми їх на телефоні." : "New requests: %d. Accept them on your phone."
+    static let raciaOffline = isUk ? "Без зв'язку: фрази підуть, щойно він буде" : "Offline: phrases go out once it's back"
+    static let raciaSay = isUk ? "Сказати" : "Say"
+    static let raciaClear = isUk ? "Ефір чистий. Скажи першим." : "The air is clear. Speak first."
 }

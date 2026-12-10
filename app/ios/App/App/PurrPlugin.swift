@@ -24,6 +24,7 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "racia", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "radio", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "koto", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "raciaWatch", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "torch", returnType: CAPPluginReturnPromise)
     ]
 
@@ -250,6 +251,12 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             call.resolve(["ok": true])
         }
+    }
+
+    /// Рація on Apple Watch: raciaWatch({snap}) — racia.html's snapshot as JSON text, passed to the watch as it is (App/WatchLink.swift).
+    @objc func raciaWatch(_ call: CAPPluginCall) {
+        WatchLink.shared.racia(call.getString("snap") ?? "")
+        call.resolve(["ok": true])
     }
 
     /// Котобанк in the Dynamic Island: a transfer came, or the ledger arrived from a paired device.

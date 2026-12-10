@@ -697,6 +697,24 @@ test('105.5 «Подіум»: the runway blend is on the dial in the club bank, 
   expect(errs).toEqual([]);
 });
 
+test('105.5 «Подіум» and 104.5 «Діви»: the bass drum pumps the band without piling points onto one param — an hour of music would otherwise stutter on an iPad', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    const P = AudioParam.prototype, seen = new Map(), orig = {};
+    ['setValueAtTime', 'linearRampToValueAtTime', 'exponentialRampToValueAtTime', 'setTargetAtTime', 'cancelScheduledValues'].forEach(k => { orig[k] = P[k]; P[k] = function () { seen.set(this, (seen.get(this) || 0) + 1); return orig[k].apply(this, arguments); }; });
+    const out = {};
+    for (const name of ['VV_PODIUM', 'VV_DIVY']) {
+      seen.clear();
+      const ctx = new OfflineAudioContext(2, 44100 * 2, 44100), e = window[name].make(ctx, ctx.destination, { seed: 5, section: 0 });
+      for (let t = 0; t < 120; t += 0.08) e.schedule(t);                      // two minutes of the disco section, a bass drum on every beat
+      out[name] = Math.max(...seen.values()); e.stop();
+    }
+    Object.assign(P, orig);
+    return out;
+  });
+  for (const k in r) expect(r[k]).toBeLessThan(40);                           // every param carries a handful of points, none grows with the song
+});
+
 test('105.5 «Подіум»: the room turns to a slow, smooth rainbow — a fixed sheet behind the page, dark enough to read on in every skin, and still for those who ask for stillness', async ({ page }) => {
   const errs = watch(page);
   await page.goto('/index.html');

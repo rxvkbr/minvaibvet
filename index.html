@@ -3864,6 +3864,24 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
     if(racOn()&&n>racSeen){var q=false;try{q=localStorage.getItem("racia-quiet")==="1";}catch(x){}if(!q){V.blip(880,0,.07);V.blip(1320,.09,.07);}if(window.VV_TAPTIC)VV_TAPTIC("message");}
     racSeen=n;racPaint();});
   racLink();racPaint();try{V.onLang(racPaint);}catch(e){}
+  /* Рація on Apple Watch: the watch shows friends and their last words and says phrases back. The walkie-talkie stays racia.html, listening
+     out of sight (#bg); this page only carries its snapshot to the app (Purr.raciaWatch) and the watch's phrases back in. Opening Рація on
+     the watch turns the listening on, as the button in the bar would. */
+  (function(){var P=V.plugin("Purr");if(!P||!P.raciaWatch||!P.addListener)return;
+    var wt=null,waiting=[];
+    function R(){try{var w=racFr&&racFr.contentWindow;return w&&w.VV_RACIA&&w.VV_RACIA.watch?w.VV_RACIA:null;}catch(e){return null;}}
+    function push(){clearTimeout(wt);wt=setTimeout(function(){var r=R(),snap=r?r.watch():{};snap.listening=racOn();
+      P.raciaWatch({snap:JSON.stringify(snap)}).catch(function(){});},250);}
+    window.VV_WATCH_RACIA=push;
+    function run(fn){var r=R();if(r){fn(r);return;}waiting.push(fn);
+      if(!racOn()){store("racia-bg","1");racSeen=racWaiting();racLink();racPaint();toast(t("Рація слухає. Прийом!"));}
+      if(racFr)racFr.addEventListener("load",function(){setTimeout(function(){var r=R();if(r)waiting.splice(0).forEach(function(g){g(r);});push();},150);},{once:true});}
+    P.addListener("racia",function(e){if(!e||!e.cmd)return;
+      if(e.cmd==="say")run(function(r){r.say(String(e.to||""),parseInt(e.p,10));});
+      else if(e.cmd==="read")run(function(r){r.read(String(e.to||""));});
+      else run(function(){push();});});
+    arac.addEventListener("click",push);push();
+  })();
   function syncChip(bump){chipN.textContent=total.textContent;if(bump){chip.classList.remove("pop");void chip.offsetWidth;chip.classList.add("pop");}}
   syncChip(false);
   var lastTotal=parseInt(total.textContent,10)||0;

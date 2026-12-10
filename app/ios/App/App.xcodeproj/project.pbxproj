@@ -7,10 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		04597D2E30DD2AF38DA73577 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 540FA6AD0CA08837700B9BD6 /* Assets.xcassets */; };
 		13B2C81711C8FE3C5EAF277E /* VaibvetWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F12F9831970CE87E34388049 /* VaibvetWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		192A693EE5CCBF703A83F48D /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 666BFA06104AA48FCD39E0C0 /* WidgetKit.framework */; };
+		26F107730E4205EC6B43B845 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF1796D431114CD43477B60B /* WatchLink.swift */; };
 		276AAC99F84732ACD094A56C /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5AAFBCED9827D151BD1235E4 /* SwiftUI.framework */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		344F41EF75FA43E8BAF88790 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 95914E9BF3491B8EA012F84F /* AppIntents.framework */; };
+		35A0D429A1CAF8FFAAE96300 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05E867165EE431E00416C8BC /* Shared.swift */; };
 		4E6D4BA483F719EACA53916E /* PurrPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DB74C14A49117D2BABB46AC /* PurrPlugin.swift */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
@@ -18,20 +22,43 @@
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		6F497E839B6E823054369C29 /* VaibvetWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7F254974A2B8A71B8F36B96 /* VaibvetWatchApp.swift */; };
+		8AAFD3B9225FB63B4E69571D /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0CF092D41D6B684FD44B3FB /* SwiftUI.framework */; };
 		8D5DDA2F546B105A51EF2C58 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A3B527B0028C4D633BA7EB57 /* Foundation.framework */; };
 		95CF17C7AEC3750345ABB2C0 /* Strings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F8D994F86FEB721265F3E94 /* Strings.swift */; };
+		9714BEFA65461901C5234759 /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65BC55000C3578F5C566974F /* Remote.swift */; };
 		9FEB23408CD186CCA2643993 /* ShipIsland.swift in Sources */ = {isa = PBXBuildFile; fileRef = 450C2DB9BFB5B8114F801AFE /* ShipIsland.swift */; };
 		A084ECDBA7D38E1E42DFC39D /* Pods_App.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */; };
+		A11BD3805ACA5BA9DB292E1D /* VaibvetWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 0391C66C5D4CDA7684D64F33 /* VaibvetWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		ABD33F9CAB14C8BE4339A897 /* VaibvetWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C88F8671F68C8B4F86F87585 /* VaibvetWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AF1DC1EF872FB4F56284DF78 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05E867165EE431E00416C8BC /* Shared.swift */; };
+		B8232F800CBDAD4CF31A35FE /* Strings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F8D994F86FEB721265F3E94 /* Strings.swift */; };
 		B8E717392DA898A7C6877CC0 /* VaibvetWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F866D99AB5782073BDBAFB /* VaibvetWidgets.swift */; };
 		C1E1BA47A7298C9AC950195A /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2B52079C715FD8A69D955C17 /* WidgetKit.framework */; };
 		C50F13E696BE1D137BF9FE7C /* Thor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9E389A351848C5A643B86AE /* Thor.swift */; };
 		E00DD4B08FAEE50FF624E20A /* Games.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E0A33631A265CE6EC2EF9FF /* Games.swift */; };
+		EA7B54A251C773C9174A9586 /* Strings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F8D994F86FEB721265F3E94 /* Strings.swift */; };
 		ED504A16B61DBC98DEA4984B /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E53E4C6AAA36A964DFD2D436 /* MainViewController.swift */; };
 		F816F9DD02F0F7EC600ABBCA /* GameStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF311D5733F0D4408622D146 /* GameStrings.swift */; };
+		FAC68608982BD7A9A6C3F0C3 /* Complications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51757279CEAD05C3CAA29F66 /* Complications.swift */; };
 		FB5D42CCAA57E36ED62A3357 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E79416D9E3B244B8CBB4CF2 /* SceneDelegate.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		4C61CE2B80064DCFF29DD852 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 39AB98171E0235B77A0A2A7A;
+			remoteInfo = VaibvetWatchWidgets;
+		};
+		5861FC540E038DAD320CC3A2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E9FE8108AF47DAB16C028834;
+			remoteInfo = VaibvetWatch;
+		};
 		6C39046317D2B567E1ABBEDE /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
@@ -42,6 +69,28 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		88CB19E9CCCB14608E05DAC2 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				ABD33F9CAB14C8BE4339A897 /* VaibvetWatchWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B660D95B013CA2C7CF666762 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				A11BD3805ACA5BA9DB292E1D /* VaibvetWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DA68F326868A86CB63C39CF2 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -56,6 +105,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0391C66C5D4CDA7684D64F33 /* VaibvetWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VaibvetWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		05E867165EE431E00416C8BC /* Shared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Shared.swift; sourceTree = "<group>"; };
 		0F8D994F86FEB721265F3E94 /* Strings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Strings.swift; sourceTree = "<group>"; };
 		1E79416D9E3B244B8CBB4CF2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = App/SceneDelegate.swift; sourceTree = SOURCE_ROOT; };
 		2B52079C715FD8A69D955C17 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
@@ -71,13 +122,22 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		51757279CEAD05C3CAA29F66 /* Complications.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Complications.swift; sourceTree = "<group>"; };
+		540FA6AD0CA08837700B9BD6 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5AAFBCED9827D151BD1235E4 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		60F866D99AB5782073BDBAFB /* VaibvetWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VaibvetWidgets.swift; sourceTree = "<group>"; };
+		65BC55000C3578F5C566974F /* Remote.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Remote.swift; sourceTree = "<group>"; };
+		666BFA06104AA48FCD39E0C0 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		95914E9BF3491B8EA012F84F /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		A3B527B0028C4D633BA7EB57 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		A814C8A373DE9891DDCAFDA3 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_App.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		AF51FD2D460BCFE21FA515B2 /* Pods-App.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App.release.xcconfig"; path = "Pods/Target Support Files/Pods-App/Pods-App.release.xcconfig"; sourceTree = "<group>"; };
+		B7F254974A2B8A71B8F36B96 /* VaibvetWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VaibvetWatchApp.swift; sourceTree = "<group>"; };
+		C0CF092D41D6B684FD44B3FB /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		C88F8671F68C8B4F86F87585 /* VaibvetWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VaibvetWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		DBDF609671579D77BB9403B8 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		DF1796D431114CD43477B60B /* WatchLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
 		E53E4C6AAA36A964DFD2D436 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MainViewController.swift; path = App/MainViewController.swift; sourceTree = SOURCE_ROOT; };
 		EF311D5733F0D4408622D146 /* GameStrings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameStrings.swift; sourceTree = "<group>"; };
 		F12F9831970CE87E34388049 /* VaibvetWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VaibvetWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -86,11 +146,27 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		26C6A76EC6A19CD82B8FF89B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3011FED79650016851F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				A084ECDBA7D38E1E42DFC39D /* Pods_App.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E23F478025977CBF6EEFFE8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				192A693EE5CCBF703A83F48D /* WidgetKit.framework in Frameworks */,
+				8AAFD3B9225FB63B4E69571D /* SwiftUI.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -116,6 +192,8 @@
 				2B52079C715FD8A69D955C17 /* WidgetKit.framework */,
 				5AAFBCED9827D151BD1235E4 /* SwiftUI.framework */,
 				95914E9BF3491B8EA012F84F /* AppIntents.framework */,
+				666BFA06104AA48FCD39E0C0 /* WidgetKit.framework */,
+				C0CF092D41D6B684FD44B3FB /* SwiftUI.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -143,6 +221,8 @@
 				7F8756D8B27F46E3366F6CEA /* Pods */,
 				27E2DDA53C4D2A4D1A88CE4A /* Frameworks */,
 				2A94622F055E7B41D16216C8 /* VaibvetWidgets */,
+				ADA9DDEFBFB8B68B408706D2 /* VaibvetWatchWidgets */,
+				68F1F5FF9A2DAFBE484FADE7 /* VaibvetWatch */,
 			);
 			sourceTree = "<group>";
 		};
@@ -151,6 +231,8 @@
 			children = (
 				504EC3041FED79650016851F /* App.app */,
 				F12F9831970CE87E34388049 /* VaibvetWidgets.appex */,
+				C88F8671F68C8B4F86F87585 /* VaibvetWatchWidgets.appex */,
+				0391C66C5D4CDA7684D64F33 /* VaibvetWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -169,8 +251,21 @@
 				3DB74C14A49117D2BABB46AC /* PurrPlugin.swift */,
 				E53E4C6AAA36A964DFD2D436 /* MainViewController.swift */,
 				1E79416D9E3B244B8CBB4CF2 /* SceneDelegate.swift */,
+				DF1796D431114CD43477B60B /* WatchLink.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		68F1F5FF9A2DAFBE484FADE7 /* VaibvetWatch */ = {
+			isa = PBXGroup;
+			children = (
+				05E867165EE431E00416C8BC /* Shared.swift */,
+				540FA6AD0CA08837700B9BD6 /* Assets.xcassets */,
+				65BC55000C3578F5C566974F /* Remote.swift */,
+				B7F254974A2B8A71B8F36B96 /* VaibvetWatchApp.swift */,
+			);
+			name = VaibvetWatch;
+			path = VaibvetWatch;
 			sourceTree = "<group>";
 		};
 		7F8756D8B27F46E3366F6CEA /* Pods */ = {
@@ -180,6 +275,16 @@
 				AF51FD2D460BCFE21FA515B2 /* Pods-App.release.xcconfig */,
 			);
 			name = Pods;
+			sourceTree = "<group>";
+		};
+		ADA9DDEFBFB8B68B408706D2 /* VaibvetWatchWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				A814C8A373DE9891DDCAFDA3 /* Info.plist */,
+				51757279CEAD05C3CAA29F66 /* Complications.swift */,
+			);
+			name = VaibvetWatchWidgets;
+			path = VaibvetWatchWidgets;
 			sourceTree = "<group>";
 		};
 		EDDC48EFC616DB866428D3ED /* iOS */ = {
@@ -193,6 +298,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		39AB98171E0235B77A0A2A7A /* VaibvetWatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 518878BE5F085421EB56E707 /* Build configuration list for PBXNativeTarget "VaibvetWatchWidgets" */;
+			buildPhases = (
+				A7A9B3275D728FA0A38C7FA4 /* Sources */,
+				5E23F478025977CBF6EEFFE8 /* Frameworks */,
+				BA5DACE8A2609F9C59944429 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VaibvetWatchWidgets;
+			productName = VaibvetWatchWidgets;
+			productReference = C88F8671F68C8B4F86F87585 /* VaibvetWatchWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		504EC3031FED79650016851F /* App */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 504EC3161FED79650016851F /* Build configuration list for PBXNativeTarget "App" */;
@@ -203,11 +325,13 @@
 				504EC3021FED79650016851F /* Resources */,
 				9592DBEFFC6D2A0C8D5DEB22 /* [CP] Embed Pods Frameworks */,
 				DA68F326868A86CB63C39CF2 /* Embed Foundation Extensions */,
+				B660D95B013CA2C7CF666762 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				B315F6898355D5C8345DDEF9 /* PBXTargetDependency */,
+				8A3489110D63F2B66EAACD4C /* PBXTargetDependency */,
 			);
 			name = App;
 			productName = App;
@@ -230,6 +354,25 @@
 			productName = VaibvetWidgets;
 			productReference = F12F9831970CE87E34388049 /* VaibvetWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
+		};
+		E9FE8108AF47DAB16C028834 /* VaibvetWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 773AA155FD5C34BB8F70D6A2 /* Build configuration list for PBXNativeTarget "VaibvetWatch" */;
+			buildPhases = (
+				D9B27C66BFA2239ACA20BDE1 /* Sources */,
+				26C6A76EC6A19CD82B8FF89B /* Frameworks */,
+				90C43FBAB0C90CF1D7F1F3FE /* Resources */,
+				88CB19E9CCCB14608E05DAC2 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10C07A6C8EACC837873BBBE /* PBXTargetDependency */,
+			);
+			name = VaibvetWatch;
+			productName = VaibvetWatch;
+			productReference = 0391C66C5D4CDA7684D64F33 /* VaibvetWatch.app */;
+			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
@@ -262,6 +405,8 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				8E85553DCD2ED2C58D632E35 /* VaibvetWidgets */,
+				39AB98171E0235B77A0A2A7A /* VaibvetWatchWidgets */,
+				E9FE8108AF47DAB16C028834 /* VaibvetWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -280,7 +425,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		90C43FBAB0C90CF1D7F1F3FE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				04597D2E30DD2AF38DA73577 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9FDD7A375831EA37AE815FDA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BA5DACE8A2609F9C59944429 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -334,6 +494,7 @@
 				4E6D4BA483F719EACA53916E /* PurrPlugin.swift in Sources */,
 				ED504A16B61DBC98DEA4984B /* MainViewController.swift in Sources */,
 				FB5D42CCAA57E36ED62A3357 /* SceneDelegate.swift in Sources */,
+				26F107730E4205EC6B43B845 /* WatchLink.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -350,9 +511,42 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A7A9B3275D728FA0A38C7FA4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FAC68608982BD7A9A6C3F0C3 /* Complications.swift in Sources */,
+				35A0D429A1CAF8FFAAE96300 /* Shared.swift in Sources */,
+				EA7B54A251C773C9174A9586 /* Strings.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D9B27C66BFA2239ACA20BDE1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9714BEFA65461901C5234759 /* Remote.swift in Sources */,
+				AF1DC1EF872FB4F56284DF78 /* Shared.swift in Sources */,
+				6F497E839B6E823054369C29 /* VaibvetWatchApp.swift in Sources */,
+				B8232F800CBDAD4CF31A35FE /* Strings.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		8A3489110D63F2B66EAACD4C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = VaibvetWatch;
+			target = E9FE8108AF47DAB16C028834 /* VaibvetWatch */;
+			targetProxy = 5861FC540E038DAD320CC3A2 /* PBXContainerItemProxy */;
+		};
+		A10C07A6C8EACC837873BBBE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = VaibvetWatchWidgets;
+			target = 39AB98171E0235B77A0A2A7A /* VaibvetWatchWidgets */;
+			targetProxy = 4C61CE2B80064DCFF29DD852 /* PBXContainerItemProxy */;
+		};
 		B315F6898355D5C8345DDEF9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = VaibvetWidgets;
@@ -399,6 +593,32 @@
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		210DA106FDA63C05E7C6A2C2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Вайбкет FM";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = ua.pp.minvaibvet;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Debug;
 		};
@@ -550,6 +770,29 @@
 			};
 			name = Release;
 		};
+		51BF49CDF962A7088D21FD77 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VaibvetWatchWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Вайбкет FM";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet.watchkitapp.complications;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 		5D546AA46BA29239DAEB5B6D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -572,6 +815,55 @@
 			};
 			name = Release;
 		};
+		6953D9AD910A9935E1E6D0AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Вайбкет FM";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = ua.pp.minvaibvet;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		BDD9956D2EC71EC87D1A5596 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VaibvetWatchWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Вайбкет FM";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet.watchkitapp.complications;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -589,6 +881,24 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		518878BE5F085421EB56E707 /* Build configuration list for PBXNativeTarget "VaibvetWatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				51BF49CDF962A7088D21FD77 /* Release */,
+				BDD9956D2EC71EC87D1A5596 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		773AA155FD5C34BB8F70D6A2 /* Build configuration list for PBXNativeTarget "VaibvetWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6953D9AD910A9935E1E6D0AB /* Release */,
+				210DA106FDA63C05E7C6A2C2 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

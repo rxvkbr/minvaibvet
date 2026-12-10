@@ -24,6 +24,7 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "racia", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "radio", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "koto", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "raciaWatch", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "torch", returnType: CAPPluginReturnPromise)
     ]
 
@@ -224,8 +225,13 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
     /// radio({action: "update"|"end", freq, name, show, detail, color: "#rrggbb", playing}).
     /// index.html sends it whenever the station, the show or the engine's section changes, and "end" when the page goes.
     @objc func radio(_ call: CAPPluginCall) {
-        guard #available(iOS 16.2, *) else { call.resolve(["ok": false]); return }
         let action = call.getString("action") ?? "update"
+        // the Apple Watch remote shows the same station (App/WatchLink.swift)
+        WatchLink.shared.radio(action == "end" ? nil : [
+            "freq": call.getString("freq") ?? "", "name": call.getString("name") ?? "",
+            "show": call.getString("show") ?? "", "detail": call.getString("detail") ?? "",
+            "color": call.getString("color") ?? "#ff5d47", "playing": call.getBool("playing") ?? true])
+        guard #available(iOS 16.2, *) else { call.resolve(["ok": false]); return }
         let state = RadioAttributes.ContentState(
             freq: call.getString("freq") ?? "", name: call.getString("name") ?? "",
             show: call.getString("show") ?? "", detail: call.getString("detail") ?? "",
@@ -245,6 +251,12 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             call.resolve(["ok": true])
         }
+    }
+
+    /// Рація on Apple Watch: raciaWatch({snap}) — racia.html's snapshot as JSON text, passed to the watch as it is (App/WatchLink.swift).
+    @objc func raciaWatch(_ call: CAPPluginCall) {
+        WatchLink.shared.racia(call.getString("snap") ?? "")
+        call.resolve(["ok": true])
     }
 
     /// Котобанк in the Dynamic Island: a transfer came, or the ledger arrived from a paired device.

@@ -1,0 +1,53 @@
+name: Apple Watch
+
+# Compiles the watch app (VaibvetWatch + its complications), then the iPhone app that carries it, for the simulators.
+# No signing. Runs only when the watch code, the phone's end of the remote or the project file changes.
+on:
+  push:
+    paths:
+      - "app/ios/App/VaibvetWatch/**"
+      - "app/ios/App/VaibvetWatchWidgets/**"
+      - "app/ios/App/App/WatchLink.swift"
+      - "app/ios/App/App/PurrPlugin.swift"
+      - "app/ios/App/App.xcodeproj/**"
+      - "app/scripts/ios-add-watch.rb"
+      - ".github/workflows/watch.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode and the watchOS SDK
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -q watchsimulator || xcodebuild -downloadPlatform watchOS
+          xcodebuild -showsdks | grep -i watch
+
+      - name: Watch targets are in the project
+        working-directory: app
+        run: ruby scripts/ios-add-watch.rb && git diff --exit-code -- ios/App/App.xcodeproj
+
+      - name: Watch app alone (watchOS simulator)
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -target VaibvetWatch -sdk watchsimulator -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 60
+          exit ${PIPESTATUS[0]}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: iPhone app with the watch app inside (iOS simulator)
+        working-directory: app
+        run: |
+          npm ci && npm run web && npx cap sync ios
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -n 60
+          exit ${PIPESTATUS[0]}

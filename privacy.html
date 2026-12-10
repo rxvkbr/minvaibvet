@@ -33,7 +33,7 @@ a{color:var(--amber)}
 <main>
   <p class="meta">Вайбкет FM · Vibecat FM</p>
   <h1>Політика конфіденційності · Privacy policy</h1>
-  <p class="meta">Оновлено 8 грудня 2026 · Updated 8 December 2026</p>
+  <p class="meta">Оновлено 10 грудня 2026 · Updated 10 December 2026</p>
   <nav><a href="#uk">Українською</a><a href="#en">English</a></nav>
 
   <section id="uk" lang="uk">
@@ -42,7 +42,7 @@ a{color:var(--amber)}
     <h3>Хто відповідає за дані</h3>
     <p>Контролер у розумінні Загального регламенту ЄС про захист даних (GDPR) — Андрій Аманд, приватна особа, автор проєкту. Контакт для будь-яких запитів щодо даних: <a href="mailto:andrew.amand.st@gmail.com">andrew.amand.st@gmail.com</a>. Офіцера із захисту даних не призначено: проєкт некомерційний і не обробляє даних у великому обсязі (ст. 37 GDPR).</p>
     <h3>Що ми збираємо</h3>
-    <p>Ми самі не збираємо й не зберігаємо ваших персональних даних: немає реєстрації, акаунтів, реклами, аналітики, відстеження чи профілювання, і немає автоматизованих рішень щодо вас. Майже все, що ви робите, лишається на вашому пристрої. Нижче чесно перелічено ті кілька випадків, коли технічні дані все ж проходять через сторонні сервери, і навіщо.</p>
+    <p>Ми самі не збираємо й не зберігаємо ваших персональних даних: немає реєстрації, акаунтів, реклами, відстеження чи профілювання, і немає автоматизованих рішень щодо вас. Є лише анонімний щоденний лічильник, описаний нижче: він рахує пристрої, а не людей. Майже все, що ви робите, лишається на вашому пристрої. Нижче чесно перелічено ті кілька випадків, коли технічні дані все ж проходять через сторонні сервери, і навіщо.</p>
     <h3>Що зберігається на вашому пристрої</h3>
     <ul>
       <li>вибрана мова;</li>
@@ -53,6 +53,8 @@ a{color:var(--amber)}
       <li>записи у «Вайбкет Столі» (нотатки, таблиці, задачі, картки, календар). Вони не покидають пристрій; у меню Столу є резервна копія й «стерти все».</li>
     </ul>
     <p>Ці дані лишаються тільки на вашому пристрої й нікуди не надсилаються. Їх видаляє очищення даних браузера або видалення застосунку.</p>
+    <h3>Анонімний щоденний лічильник</h3>
+    <p>Щоб знати, скільки пристроїв користуються Вайбкет FM, застосунок і сайт раз на добу (за всесвітнім часом UTC) надсилають одне повідомлення «живий», а за першого запуску ще одне «встановлено». У ньому лише дата, тип пристрою (сайт, iOS, Android чи комп'ютер) і версія застосунку, а також випадковий номер, який щодня створюється наново, тож два дні одного пристрою між собою не зв'язати. Мови, часового поясу, браузера, сторінок, які ви відкривали, чи будь-яких ваших дій там немає. Повідомлення йдуть через публічні MQTT-ретранслятори (див. «Отримувачі»), окремим з'єднанням, не пов'язаним із паруванням пристроїв. Раз на кілька годин скрипт на GitHub рахує їх і зберігає лише підсумки за день у <a href="stats.html">відкритій таблиці</a>; самі номери ніде не записуються. Вимкнути лічильник можна у «Конструкторі ефіру» (вкладка «Ще»); якщо ваш браузер передає сигнал «не відстежувати» (Do Not Track або Global Privacy Control), не надсилається нічого.</p>
     <h3>Сповіщення, будильник і вібрація</h3>
     <p>Сповіщення «Хороша новина дня» і будильник плануються локально на пристрої, без сервера. Вібрацію застосунок використовує лише тоді, коли ви гладите тваринку.</p>
     <h3>Безкінечний диригент і Маестро</h3>
@@ -77,6 +79,7 @@ a{color:var(--amber)}
     <ul>
       <li>Пересилання фраз Рації, котопереказів і зашифрованого знімка Котобанку між вашими спареними пристроями через ретранслятор — щоб виконати те, про що ви самі попросили, натиснувши кнопку (ст. 6(1)(b) GDPR).</li>
       <li>Технічні журнали хостингу (GitHub) і перевірка оновлень вмісту — законний інтерес у тому, щоб сайт і застосунок працювали й були захищені (ст. 6(1)(f)).</li>
+      <li>Анонімний щоденний лічильник — законний інтерес знати, скільки пристроїв користуються проєктом (ст. 6(1)(f)); вимикається в налаштуваннях і поважає сигнал «не відстежувати».</li>
       <li>Камера, мікрофон, сповіщення — лише з вашого дозволу в системі, який можна відкликати в налаштуваннях телефону будь-коли.</li>
     </ul>
     <h3>Отримувачі й передача за межі ЄЕЗ</h3>
@@ -84,6 +87,7 @@ a{color:var(--amber)}
       <li><b>GitHub, Inc.</b> (США) — хостинг сайту й оновлень вмісту; бачить IP-адресу. Передача — на підставі EU-US Data Privacy Framework, до якого приєднано GitHub/Microsoft.</li>
       <li><b>Публічний MQTT-ретранслятор broker.emqx.io</b> (EMQ Technologies) — Рація, котоперекази, «Сова». Отримує IP-адресу й зміст повідомлень: номер фрази, випадковий позивний, час. Розташування серверів може бути поза ЄЕЗ; повідомлення не містять імен, контактів чи вільного тексту. Якщо ви самі спарували свої пристрої в Котобанку, через ретранслятор іде ще знімок вашого Котобанку (історія котобаксів, скарбнички, мерч), зашифрований ключем із вашого коду спарювання: код і ключ лишаються на ваших пристроях, ретранслятор бачить лише шум.</li>
       <li><b>Другий публічний MQTT-ретранслятор test.mosquitto.org</b> (проєкт Eclipse Mosquitto) — запасна дорога для Рації та спарених пристроїв на іншому порту, 8081: деякі мережі не пускають до першого. Отримує те саме, що й перший: IP-адресу, фрази Рації (номер, позивний, час) і зашифрований знімок Котобанку разом із лічильниками досягнень. Розташування серверів може бути поза ЄЕЗ. Котоперекази й «Сова» цією дорогою не ходять.</li>
+      <li><b>Публічні MQTT-ретранслятори broker.hivemq.com</b> (HiveMQ GmbH, Німеччина) <b>і broker.emqx.io</b> — анонімний щоденний лічильник. Отримують IP-адресу з'єднання й повідомлення з датою, типом пристрою, версією та випадковим номером дня. Повідомлення мають термін придатності 3 доби.</li>
       <li><b>jsDelivr</b> — лише в Диригенті й Маестро, щоб завантажити модель розпізнавання руки; бачить IP-адресу.</li>
       <li><b>SoundCloud</b> — програвач в Аудіотеці вмикається тільки після натискання «Слухати»; до того сторінка до SoundCloud не звертається.</li>
     </ul>
@@ -92,7 +96,7 @@ a{color:var(--amber)}
     <h3>Скільки зберігається</h3>
     <ul>
       <li>Дані на пристрої — доки ви їх не зітрете або не видалите застосунок.</li>
-      <li>Повідомлення на ретрансляторі — не довше 7 днів: кожне має термін придатності (MQTT 5 message expiry), після чого брокер його видаляє; котопереказ видаляється одразу, щойно друг його отримав; знімок Котобанку прибирається, коли ви розпаровуєте пристрій.</li>
+      <li>Повідомлення на ретрансляторі — не довше 7 днів: кожне має термін придатності (MQTT 5 message expiry), після чого брокер його видаляє; котопереказ видаляється одразу, щойно друг його отримав; знімок Котобанку прибирається, коли ви розпаровуєте пристрій; повідомлення анонімного лічильника — 3 доби.</li>
       <li>Журнали GitHub — за правилами GitHub.</li>
     </ul>
     <h3>Ваші права</h3>
@@ -109,7 +113,7 @@ a{color:var(--amber)}
     <h3>Who is responsible</h3>
     <p>The controller under the EU General Data Protection Regulation (GDPR) is Andrew Amand, a private individual and the author of the project. Contact for any data requests: <a href="mailto:andrew.amand.st@gmail.com">andrew.amand.st@gmail.com</a>. No data protection officer is appointed: the project is non-commercial and does not process data on a large scale (Art. 37 GDPR).</p>
     <h3>What we collect</h3>
-    <p>We do not collect or store your personal data ourselves: no sign-up, accounts, ads, analytics, tracking or profiling, and no automated decisions about you. Almost everything you do stays on your device. Below we list honestly the few cases where technical data does pass through third-party servers, and why.</p>
+    <p>We do not collect or store your personal data ourselves: no sign-up, accounts, ads, tracking or profiling, and no automated decisions about you. There is only an anonymous daily count, described below: it counts devices, not people. Almost everything you do stays on your device. Below we list honestly the few cases where technical data does pass through third-party servers, and why.</p>
     <h3>What is stored on your device</h3>
     <ul>
       <li>your language choice;</li>
@@ -118,6 +122,8 @@ a{color:var(--amber)}
       <li>the state of the home-screen widgets.</li>
     </ul>
     <p>This stays on your device only and is never sent anywhere. Clearing your browser data or uninstalling the app removes it.</p>
+    <h3>Anonymous daily count</h3>
+    <p>To know how many devices use Vibecat FM, the app and the website send one “alive” message once a day (by UTC), and one “installed” message on first launch. It contains only the date, the kind of device (website, iOS, Android or desktop) and the app version, plus a random number that is created anew every day, so two days of the same device cannot be linked. It holds no language, time zone, browser, pages you opened or anything you did. The messages go through public MQTT brokers (see “Recipients”), on a separate connection that has nothing to do with pairing devices. Every few hours a script on GitHub counts them and keeps only the daily totals in a <a href="stats.html">public table</a>; the numbers themselves are never written down. You can switch the count off in the Station builder (the “More” tab); if your browser sends a “do not track” signal (Do Not Track or Global Privacy Control), nothing is sent.</p>
     <h3>Notifications, alarm and vibration</h3>
     <p>The “Good news of the day” notification and the alarm are scheduled locally on your device, with no server involved. The app uses vibration only while you pet an animal.</p>
     <h3>Digital pipe (Dudka)</h3>
@@ -134,6 +140,7 @@ a{color:var(--amber)}
     <ul>
       <li>Relaying walkie-talkie phrases, cat-bucks transfers and the encrypted Catbank snapshot between your paired devices through the broker — to do what you asked for by tapping the button (Art. 6(1)(b) GDPR).</li>
       <li>Hosting logs (GitHub) and content-update checks — legitimate interest in keeping the site and app working and secure (Art. 6(1)(f)).</li>
+      <li>The anonymous daily count — legitimate interest in knowing how many devices use the project (Art. 6(1)(f)); it can be switched off in settings and respects “do not track”.</li>
       <li>Camera, microphone, notifications — only with your permission in the system, which you can withdraw in your phone settings at any time.</li>
     </ul>
     <h3>Recipients and transfers outside the EEA</h3>
@@ -141,6 +148,7 @@ a{color:var(--amber)}
       <li><b>GitHub, Inc.</b> (USA) — hosting of the site and content updates; sees your IP address. Transfers rely on the EU-US Data Privacy Framework, which GitHub/Microsoft has joined.</li>
       <li><b>Public MQTT broker broker.emqx.io</b> (EMQ Technologies) — walkie-talkie, cat-bucks transfers, «Sova». Receives your IP address and the message content: a phrase number, a random call sign, a time. Its servers may be outside the EEA; messages contain no names, contacts or free text. If you pair your own devices in Catbank, a snapshot of your Catbank (cat-bucks history, jars, merch) also travels through the broker, encrypted with a key derived from your pairing code: the code and the key stay on your devices, the broker sees only noise.</li>
       <li><b>Second public MQTT broker test.mosquitto.org</b> (the Eclipse Mosquitto project) — a spare road for the walkie-talkie and paired devices on a different port, 8081, because some networks do not let the first one through. Receives the same as the first: your IP address, walkie-talkie phrases (number, call sign, time) and the encrypted Catbank snapshot together with the achievement counters. Its servers may be outside the EEA. Cat-bucks transfers and «Sova» do not use this road.</li>
+      <li><b>Public MQTT brokers broker.hivemq.com</b> (HiveMQ GmbH, Germany) <b>and broker.emqx.io</b> — the anonymous daily count. They receive the connection's IP address and a message with the date, kind of device, version and the day's random number. The messages expire after 3 days.</li>
       <li><b>jsDelivr</b> — only in the Conductor and Maestro, to load the hand-tracking model; sees your IP address.</li>
       <li><b>SoundCloud</b> — the player in the Audio Library loads only after you tap “Listen”; until then the page does not contact SoundCloud.</li>
     </ul>
@@ -149,7 +157,7 @@ a{color:var(--amber)}
     <h3>How long data is kept</h3>
     <ul>
       <li>Data on your device — until you erase it or delete the app.</li>
-      <li>Messages on the broker — no longer than 7 days: each carries an expiry (MQTT 5 message expiry) after which the broker deletes it; a cat-bucks transfer is removed as soon as your friend has received it; the Catbank snapshot is removed when you unpair the device.</li>
+      <li>Messages on the broker — no longer than 7 days: each carries an expiry (MQTT 5 message expiry) after which the broker deletes it; a cat-bucks transfer is removed as soon as your friend has received it; the Catbank snapshot is removed when you unpair the device; anonymous count messages — 3 days.</li>
       <li>GitHub logs — under GitHub's rules.</li>
     </ul>
     <h3>Your rights</h3>

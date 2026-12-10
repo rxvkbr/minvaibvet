@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Вайбкет FM · Анонімний лічильник</title>
+<meta name="description" content="Скільки пристроїв щодня відкривають Вайбкет FM. Лише підсумки, без стеження. How many devices open Vibecat FM each day: totals only, no tracking.">
+<style>
+:root{--bg:#1a100b;--panel:#2b1a11;--edge:#4a2f1f;--ivory:#f2e3bd;--dim:#b9a47f;--amber:#f0a93a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ivory);font:17px/1.6 Georgia,"PT Serif",serif}
+main{max-width:760px;margin:0 auto;padding:40px 18px calc(60px + env(safe-area-inset-bottom))}
+.back{position:sticky;top:0;z-index:5;display:flex;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(var(--bg) 70%,#1a100b00)}
+.back a{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--edge);background:var(--panel);border-radius:999px;padding:9px 16px;color:var(--ivory);text-decoration:none;font:14px ui-monospace,Menlo,monospace}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h2{font-size:22px;margin:32px 0 8px;color:var(--amber)}
+p{max-width:40em}
+.meta{font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--dim);letter-spacing:.04em}
+.wrap{overflow-x:auto;border:1px solid var(--edge);border-radius:14px}
+table{border-collapse:collapse;width:100%;font:14px/1.4 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--edge)}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--dim);font-weight:400;background:var(--panel)}
+thead tr:first-child th{color:var(--amber)}
+td.sum{font-weight:700}
+tbody tr:last-child td{border-bottom:0}
+a{color:var(--amber)}
+</style>
+</head>
+<body>
+<div class="back"><a href="index.html#more">← назад · back</a></div>
+<main>
+  <p class="meta">Вайбкет FM · Vibecat FM</p>
+  <h1>Анонімний лічильник · Anonymous counter</h1>
+  <p>Скільки різних пристроїв за добу (UTC) відкривали Вайбкет FM і скільки запустили його вперше. Кожен пристрій раз на день надсилає лише дату, тип пристрою й версію з випадковим номером, що щодня новий. Тут лежать тільки підсумки; номерів ніхто не зберігає. <a href="privacy.html">Докладніше</a>.</p>
+  <p lang="en">How many different devices opened Vibecat FM per day (UTC), and how many launched it for the first time. Once a day each device sends only the date, the kind of device and the version, with a random number that is new every day. Only the totals are kept here; nobody stores the numbers. <a href="privacy.html#en">More</a>.</p>
+  <p class="meta" id="upd"></p>
+  <h2>Щодня · Daily</h2>
+  <div class="wrap"><table id="t"><thead>
+    <tr><th></th><th colspan="5">Активні пристрої · Active devices</th><th colspan="5">Перші запуски · First launches</th></tr>
+    <tr><th>Дата · Date</th><th>web</th><th>iOS</th><th>Android</th><th>desktop</th><th>Σ</th><th>web</th><th>iOS</th><th>Android</th><th>desktop</th><th>Σ</th></tr>
+  </thead><tbody></tbody></table></div>
+  <p class="meta">Дані · Data: <a href="stats/daily.json">stats/daily.json</a> · <a href="https://github.com/rxvkbr/minvaibvet/blob/main/vendor/stats.js">vendor/stats.js</a></p>
+</main>
+<script>
+(function(){
+  var P=["web","ios","android","desktop"],tb=document.querySelector("#t tbody"),upd=document.getElementById("upd");
+  function row(cells){var tr=document.createElement("tr");cells.forEach(function(c){var td=document.createElement("td");td.textContent=c[0];if(c[1])td.className=c[1];tr.appendChild(td);});tb.appendChild(tr);}
+  function draw(j){
+    var days=Object.keys(j.days||{}).sort().reverse();
+    if(!days.length){row([["Ще нічого не пораховано · Nothing counted yet"]]);tb.firstChild.firstChild.colSpan=11;return;}
+    days.forEach(function(d){var c=[[d]];["alive","install"].forEach(function(k){var x=j.days[d][k]||{},s=0;P.forEach(function(p){var n=x[p]||0;s+=n;c.push([n?String(n):"·"]);});c.push([String(s),"sum"]);});row(c);});
+    upd.textContent="Останній день · Latest day: "+days[0];
+  }
+  /* the desktop app carries the pages but not the counts: ask the site for them */
+  fetch("stats/daily.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();})
+    .catch(function(){return fetch("https://minvaibvet.pp.ua/stats/daily.json",{cache:"no-store"}).then(function(r){return r.json();});})
+    .then(draw,function(){row([["Не вдалося завантажити · Could not load"]]);});
+})();
+</script>
+</body>
+</html>

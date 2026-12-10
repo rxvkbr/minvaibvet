@@ -44,13 +44,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         #if DEBUG
         // Simulator check of the radio island without tapping: launch with -vvRadioTest
         // (xcrun simctl launch --console-pty booted ua.pp.minvaibvet -vvRadioTest). The page skips its welcome,
-        // switches the sound on and tunes to 88.1, so ActivityKit and the island can be watched from the command line.
+        // switches the sound on and tunes to 88.1 (the simulator needs about 10 s to load the page), so ActivityKit and the island can be watched from the command line.
         if ProcessInfo.processInfo.arguments.contains("-vvRadioTest") {
             let js = "try{localStorage.setItem('vv-welcome','1');document.querySelectorAll('.vvw').forEach(function(e){e.remove();});"
                 + "var b=document.getElementById('sound');if(b&&b.getAttribute('aria-pressed')!=='true')b.click();"
                 + "setTimeout(function(){var p=document.querySelector('.preset[data-s=\"sumishi\"]');if(p)p.click();},3000);"
                 + "console.log('[radio test] sound on');}catch(e){console.log('[radio test] '+e);}"
-            DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
                 (self.window?.rootViewController as? CAPBridgeViewController)?.webView?.evaluateJavaScript(js, completionHandler: nil)
             }
         }

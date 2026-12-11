@@ -103,4 +103,114 @@ enum WW {
     static let raciaOffline = isUk ? "Без зв'язку: фрази підуть, щойно він буде" : "Offline: phrases go out once it's back"
     static let raciaSay = isUk ? "Сказати" : "Say"
     static let raciaClear = isUk ? "Ефір чистий. Скажи першим." : "The air is clear. Speak first."
+    static let complChores = isUk ? "Справи" : "Chores"
+    static let complChoresDesc = isUk ? "Скільки справ лишилося на сьогодні" : "How many chores are left today"
+    static let complBank = isUk ? "Котобанк" : "Kotobank"
+    static let complBankDesc = isUk ? "Котобакси на рахунку і щоденний бонус" : "Cat-bucks on the account and the daily bonus"
+}
+
+// MARK: - The day from the phone (vendor/hodynnyk.js → App/WatchLink.swift → Remote.swift)
+
+/// What the phone knows of the day: Справи's chores, Котобанк, the stations «Мій пульт» suggests, the Вайбометр and Рація's
+/// unread count. Every label in `L` is already in the phone's language. The chores carry their own repeat rule and
+/// the day they were last done, so the watch (and its complications) can tell what is due today even after midnight.
+struct DaySnap: Codable {
+    struct Chore: Codable, Identifiable, Hashable {
+        let id: Int
+        let e: String
+        let n: String
+        let rep: Int          // 0 daily, 1 weekdays, 2 weekly, 3 once (as in spravy.html)
+        var last: String?     // "2026-12-11", the way Справи writes a day
+        var lastT: Double?    // milliseconds
+        let rw: Int           // котобакси for the full chore
+        let mini: Bool?       // Справи's own chores have a two-minute version
+    }
+    struct Spravy: Codable { var streak: Int?; var lastDay: String?; var list: [Chore] }
+    struct Op: Codable, Hashable { let a: Int; let r: String; let t: Double }
+    struct Bank: Codable { var bal: Int; var day: String?; var ops: [Op]? }
+    struct Station: Codable, Hashable { let s: String; let n: String }
+
+    var L: [String: String]?
+    var sp: Spravy?
+    var kb: Bank?
+    var st: [String: Station]?
+    var vibes: Int?
+    var rac: Int?
+}
+
+enum Day {
+    /// Shared with the complications (VaibvetWatchWidgets): both targets carry this App Group.
+    static let groupID = "group.ua.pp.minvaibvet.watch"
+    static var store: UserDefaults { UserDefaults(suiteName: groupID) ?? .standard }
+
+    static func load() -> DaySnap? {
+        guard let data = store.data(forKey: "day") else { return nil }
+        return try? JSONDecoder().decode(DaySnap.self, from: data)
+    }
+    static func save(_ snap: DaySnap) {
+        if let data = try? JSONEncoder().encode(snap) { store.set(data, forKey: "day") }
+    }
+
+    /// A label from the phone, or the watch's own Ukrainian/English line if the phone has not spoken yet.
+    static func label(_ snap: DaySnap?, _ key: String, _ uk: String, _ en: String) -> String {
+        if let s = snap?.L?[key], !s.isEmpty { return s }
+        return WS.isUk ? uk : en
+    }
+    /// "{1} of {2}" → filled in.
+    static func fill(_ s: String, _ args: Any...) -> String {
+        var r = s
+        for (i, a) in args.enumerated() { r = r.replacingOccurrences(of: "{\(i + 1)}", with: "\(a)") }
+        return r
+    }
+
+    /// "2026-12-11" with no leading zeros, in local time: the way spravy.html writes a day.
+    static func sday(_ d: Date) -> String {
+        let c = VV.cal.dateComponents([.year, .month, .day], from: d)
+        return "\(c.year!)-\(c.month!)-\(c.day!)"
+    }
+    /// The same rule as spravy.html's due(): weekdays-only, weekly and one-off chores.
+    static func due(_ c: DaySnap.Chore, _ now: Date) -> Bool {
+        let wd = VV.cal.component(.weekday, from: now)          // 1 Sunday … 7 Saturday
+        let td = sday(now)
+        if c.rep == 1 && (wd == 1 || wd == 7) { return false }
+        if c.rep == 2, let last = c.last, let t = c.lastT, now.timeIntervalSince1970 * 1000 - t < 6 * 86_400_000 { return last == td }
+        if c.rep == 3, let last = c.last, last != td { return false }
+        return true
+    }
+    static func isDone(_ c: DaySnap.Chore, _ now: Date) -> Bool { c.last == sday(now) }
+
+    /// Today's chores, open ones first. nil when the phone has never started the list.
+    static func today(_ snap: DaySnap?, _ now: Date = .now) -> [DaySnap.Chore]? {
+        guard let list = snap?.sp?.list else { return nil }
+        let ds = list.filter { due($0, now) }
+        return ds.filter { !isDone($0, now) } + ds.filter { isDone($0, now) }
+    }
+    static func counts(_ snap: DaySnap?, _ now: Date = .now) -> (open: Int, total: Int)? {
+        guard let t = today(snap, now) else { return nil }
+        return (t.filter { !isDone($0, now) }.count, t.count)
+    }
+    /// The streak as Справи counts it: it lasts while the last day with a done chore is today or yesterday.
+    static func streak(_ snap: DaySnap?, _ now: Date = .now) -> Int {
+        guard let s = snap?.sp, let n = s.streak, let last = s.lastDay else { return 0 }
+        let y = sday(now.addingTimeInterval(-86_400))
+        return last == sday(now) || last == y ? n : 0
+    }
+
+    /// Котобанк counts its daily bonus by the UTC date (kotobank.js).
+    static func bonusWaiting(_ snap: DaySnap?, _ now: Date = .now) -> Bool {
+        guard let kb = snap?.kb else { return false }
+        return kb.day != utcDay(now)
+    }
+    static func utcDay(_ d: Date) -> String {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC"); f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: d)
+    }
+
+    /// «Мій пульт»'s parts of the day.
+    static func part(_ now: Date = .now) -> String {
+        let h = VV.cal.component(.hour, from: now)
+        return h >= 5 && h < 11 ? "morning" : h >= 11 && h < 18 ? "day" : h >= 18 && h < 22 ? "evening" : "night"
+    }
 }

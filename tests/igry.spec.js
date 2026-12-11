@@ -796,21 +796,44 @@ test('газета: новина про відео «Подіуму» стоїт
   const link = art.locator('a[href="https://youtu.be/y1nebCwVm_k"]');
   expect(await link.evaluate(a => [a.target, a.rel])).toEqual(['_blank', 'noopener']);
   const heads = await page.locator('#breaking article h3').allTextContents(), me = heads.findIndex(h => h.includes('Андрійко співає з Майлі'));
-  expect(me).toBe(4); expect(heads[5]).toContain('дванадцята станція');          // after the tale, the two updates and the newer game news, right above the station it belongs to
+  expect(me).toBe(5); expect(heads[6]).toContain('дванадцята станція');          // after the hate-speech news, the tale, the two updates and the newer game news, right above the station it belongs to
   for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
     // the page is translated a moment after it loads: wait for that, then nothing Ukrainian may be left in the article
     await expect.poll(async () => { const t = await page.locator('#breaking article', { has: page.locator('a[href="https://youtu.be/y1nebCwVm_k"]') }).innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
   expect(errs).toEqual([]);
 });
 
-test('газета: казка про короля вайбу стоїть першою, над двома оновленнями, малюнок рухається лише для тих, хто не просив спокою, і новина перекладена всіма мовами', async ({ page }) => {
+test('газета: новина про хейтспіч стоїть першою, веде на колонку, перекладена всіма мовами, а 89.3 читає її в ефірі', async ({ page }) => {
+  test.setTimeout(120000);
+  const errs = watch(page);
+  await page.goto('/index.html');
+  const art = page.locator('#breaking article').first();
+  await expect(art.locator('.tag')).toHaveText('Суспільство · Мова ворожнечі');
+  await expect(art.locator('h3')).toContainText('перевірив хейтспіч');
+  await expect(art.locator('a[href="kolonka-hejtspich.html"]')).toHaveCount(2);
+  expect(await (await page.request.get('/index.html')).text()).toContain('хороші щороку",lines:[\n      "Мінвайбкет перевірив хейтспіч.');   // 89.3 reads it first
+  for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
+    await expect.poll(async () => { const t = await page.locator('#breaking article').first().innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
+  expect(errs).toEqual([]);
+});
+
+test('колонка про хейтспіч: відкривається, читається за чотири хвилини й наприкінці має джерела', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/kolonka-hejtspich.html');
+  await expect(page.locator('h1')).toContainText('Not-so-хейтспіч');
+  await expect(page.locator('#left')).toHaveText('4 хв');
+  await expect(page.locator('.end a[href^="https://lgbt.in.ua/"]')).toHaveCount(2);
+  expect(errs).toEqual([]);
+});
+
+test('газета: казка про короля вайбу стоїть під новиною про хейтспіч, над двома оновленнями, малюнок рухається лише для тих, хто не просив спокою, і новина перекладена всіма мовами', async ({ page }) => {
   test.setTimeout(120000);
   const errs = watch(page);
   await page.goto('/index.html');
   const art = page.locator('#breaking article', { has: page.locator('.kv-scene') });
   await expect(art).toHaveCount(1);
   await expect(art.locator('.tag')).toHaveText('Казки · Для діточок');
-  expect((await page.locator('#breaking article h3').allTextContents()).findIndex(h => h.includes('Король вайбу'))).toBe(0);
+  expect((await page.locator('#breaking article h3').allTextContents()).findIndex(h => h.includes('Король вайбу'))).toBe(1);
   await expect(art.locator('svg[role="img"]')).toHaveAttribute('aria-label', /король/);
   expect(await art.locator('.kv-mill').evaluate(e => getComputedStyle(e).animationName)).toBe('kvspin');
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload();
@@ -831,7 +854,7 @@ test('газета: новина про «Замок Сутінь» стоїть
   for (const a of await art.locator('a').all()) expect(await a.evaluate(x => [x.target, x.rel])).toEqual(['_blank', 'noopener']);
   await expect(art.locator('a[href="https://claude.ai/artifact/58WZ7bRTHbbEaNnfgdSJmh"]')).toHaveCount(1);
   const heads = await page.locator('#breaking article h3').allTextContents();
-  expect(heads.findIndex(h => h.includes('дофамінову гру'))).toBe(3);                // the tale stands first, the two updates under it
+  expect(heads.findIndex(h => h.includes('дофамінову гру'))).toBe(4);                // the hate-speech news stands first, then the tale and the two updates
   for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
     await expect.poll(async () => { const t = await art.innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
   expect(errs).toEqual([]);
@@ -2734,11 +2757,11 @@ test('світломузика: «Спокійно», увімкнене пос�
 });
 
 /* ---------- Новини про оновлення, колонка про сліпу пляму, картка авторки ---------- */
-test('газета: першою стоїть казка про короля вайбу, за нею дві новини про оновлення, і все перекладено', async ({ page }) => {
+test('газета: першою стоїть новина про хейтспіч, за нею казка про короля вайбу й дві новини про оновлення, і все перекладено', async ({ page }) => {
   for (const l of ['uk', 'en', 'de', 'ar', 'zh']) {
     await lang(page, l); await page.goto('/index.html');
-    const top = await page.evaluate(() => [...document.querySelectorAll('#breaking article')].slice(0, 3).map(a => ({ h: a.querySelector('h3').textContent, body: a.textContent, link: (a.querySelector('a') || {}).href || '' })));
-    if (l === 'uk') { expect(top[0].h).toContain('Король вайбу'); expect(top[1].h).toContain('узаконив некромантію'); expect(top[2].h).toContain('Вислугу вайбу'); expect(top[2].body).toContain('Глянути вислугу'); expect(top[2].link).toMatch(/dosiahnennia\.html$/); }
+    const top = await page.evaluate(() => [...document.querySelectorAll('#breaking article')].slice(0, 4).map(a => ({ h: a.querySelector('h3').textContent, body: a.textContent, link: (a.querySelector('a') || {}).href || '' })));
+    if (l === 'uk') { expect(top[0].h).toContain('перевірив хейтспіч'); expect(top[0].link).toMatch(/kolonka-hejtspich\.html$/); expect(top[1].h).toContain('Король вайбу'); expect(top[2].h).toContain('узаконив некромантію'); expect(top[3].h).toContain('Вислугу вайбу'); expect(top[3].body).toContain('Глянути вислугу'); expect(top[3].link).toMatch(/dosiahnennia\.html$/); }
     else expect(top.map(x => x.body).join(' ').match(/[а-яіїєґ]{3,}/gi) || [], l).toEqual([]);   // nothing left in Ukrainian
   }
 });

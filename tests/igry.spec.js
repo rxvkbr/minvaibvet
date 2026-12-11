@@ -856,7 +856,7 @@ test('105.5 «Подіум»: rules, not notes — nothing rubs, the disco bass 
         if (x.sec === 0 && x.k === 'bass') { if (x.pos % 4 === 0) on = x; else { R.off++; if (x.pos % 4 !== 2 || !on || on.bar !== x.bar || on.pos !== x.pos - 2 || x.t - on.t > 3 * x.E || x.m - on.m !== 12) R.offBad++; } }
         if (x.sec === 0 && x.k === 'lead' && x.bar % 4 === 3) R.leadInRest++;
         if (x.k === 'rise') { R.rises++; if (x.sec !== 0 || x.bar % 4 !== 3) R.riseElsewhere++; if (prev && prev.bar === x.bar && x.t - prev.t < 1 && x.m <= prev.m) R.riseDown++; prev = x; }
-        if (x.sec === 1 && ['lead', 'rise', 'hymn', 'alto', 'motif'].includes(x.k)) R.tune1++;
+        if (x.sec === 1 && ['lead', 'rise', 'hymn', 'alto', 'motif', 'theme'].includes(x.k)) R.tune1++;
         if (x.k === 'hymn') { R.hymn++; if (x.d < 3.2 * x.E) R.hymnShort++; const al = altos.filter(y => Math.abs(y.t - x.t) < 0.03).map(y => x.m - y.m); if (al.some(d => d === 3 || d === 4)) R.thirds++; else if (al.some(d => d === 8 || d === 9)) R.sixths++; else R.lone++;
           if (lastHymn && (lastHymn.bar > x.bar || x.t - lastHymn.t > 8 * x.E * 16)) { R.ends++; if (lastHymn.m % 12 === lastHymn.ton % 12) R.endsHome++; } lastHymn = x; }
       }
@@ -880,11 +880,39 @@ test('105.5 «Подіум»: rules, not notes — nothing rubs, the disco bass 
   expect(r.ends).toBeGreaterThan(15); expect(r.endsHome).toBe(r.ends);      // and its last note is the tonic
   expect(r.cad).toEqual(['4:Vsus', '7:ivm', '8:I']);       // a half cadence in the middle, one minor chord before home, home
   expect(r.kickOff).toBe(0); expect(r.clapOff).toBe(0);    // on half the beat: the bass drum on one, the clap on three
-  expect(r.sections).toEqual(['Андрійко', 'Майлі', 'Наомі']);               // and in July nobody carols
-  expect(r.pairs).toEqual(['Андрійко|maj', 'Майлі|min', 'Наомі|min']);
-  expect(r.forms).toEqual(['A', 'H', 'N']);
+  expect(r.sections).toEqual(['Андрійко', 'Майлі', 'Наомі', 'Парасольки']);               // and in July nobody carols
+  expect(r.pairs).toEqual(['Андрійко|maj', 'Майлі|min', 'Наомі|min', 'Парасольки|min']);
+  expect(r.forms).toEqual(['A', 'H', 'L', 'N']);
   expect(r.keys).toBeGreaterThanOrEqual(5);
   expect(r.chords).toBeGreaterThanOrEqual(14);
+});
+
+test('105.5 «Подіум»: «Парасольки» walks a lyrical theme down the circle of fifths to home, and «Наомі» ends her walk with a volley — pose, pose, pose, and the pose that holds', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
+    function quiet() { return new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? t.now || 0 : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? blob() : () => blob(), set: (t, k, v) => { t[k] = v; return true; } }); }
+    const R = { phrases: 0, down: 0, steps: 0, home: 0, longs: 0, theme: 0, themeElsewhere: 0, chords: new Set(), volleys: 0, volleyOk: 0, shotsInPose: 0, first: [] };
+    for (const seed of [1, 2, 3, 4, 5, 6]) { const ctx = quiet(), log = [], beats = [], e = window.VV_PODIUM.make(ctx, ctx.destination, { seed, log, beats, section: 4, date: '2026-07-01T12:00:00' });
+      R.first.push(e.info().section);
+      for (let t = 0.0001; t < 300; t += 0.1) { ctx.now = t; e.schedule(t); const i = e.info(); if (i.section === 'Парасольки') R.chords.add(i.bar + ':' + i.chord); }
+      for (const x of log) if (x.k === 'theme') { R.theme++; if (x.sec !== 4) R.themeElsewhere++; }
+      const longs = log.filter(x => x.k === 'theme' && x.pos === 0); let run = [];
+      const close = () => { if (run.length === 8) { R.phrases++; for (let i = 1; i < 6; i++) { R.steps++; if (run[i].m < run[i - 1].m) R.down++; } if (run[7].m % 12 === run[7].ton % 12) R.home++; } run = []; };
+      for (const x of longs) { R.longs++; if (run.length && x.bar <= run[run.length - 1].bar) close(); run.push(x); } close();
+      for (const f of beats.filter(q => q.k === 'flash' && q.sec === 1 && q.bar === 7)) { R.volleys++; const shots = beats.filter(q => q.k === 'shot' && f.t - q.t > 0 && f.t - q.t < 4 * 4 * 0.125); if (shots.length === 3 && shots.every(q => q.pos % 4 === 0)) R.volleyOk++; }
+      for (const q of beats.filter(q => q.k === 'shot')) if (q.bar !== 7 || q.sec !== 1 || q.pos >= 12) R.shotsInPose++;
+    }
+    return Object.assign(R, { chords: [...R.chords].sort() });
+  });
+  expect(r.first).toEqual(Array(6).fill('Парасольки'));
+  expect(r.theme).toBeGreaterThan(100); expect(r.themeElsewhere).toBe(0);       // the violin sings only in its own section
+  expect(r.phrases).toBeGreaterThan(5);
+  expect(r.down / r.steps).toBeGreaterThan(0.85);                             // a stair: each long note lower than the last
+  expect(r.home).toBe(r.phrases);                                             // and the eighth bar is home
+  expect(r.chords.filter(c => c.startsWith('7:'))).toEqual(['7:V']);          // the dominant before home
+  expect(r.volleys).toBeGreaterThan(5); expect(r.volleyOk).toBe(r.volleys);   // three shots on the beats, then the pose
+  expect(r.shotsInPose).toBe(0);
 });
 
 test('105.5 «Подіум»: «Майлі» does not hurry and its reed is soft — hats on the eighths only, a low tune of few long notes that swell in, and a dark tone', async ({ page }) => {
@@ -917,6 +945,7 @@ test('105.5 «Подіум»: «Майлі» does not hurry and its reed is soft
 });
 
 test('105.5 «Подіум»: Shchedryk walks the runway only in December — Leontovych\'s motif counts in three over a beat in four, and on the first of January it is gone from the music and from the host\'s lines', async ({ page }) => {
+  test.setTimeout(90000);                                  // nine lines to read now, twice
   const errs = watch(page);
   await page.clock.install({ time: new Date('2026-12-31T23:50:00') });        // ten minutes before the New Year: eight lines read at leisure fit in
   await page.goto('/index.html');
@@ -940,20 +969,20 @@ test('105.5 «Подіум»: Shchedryk walks the runway only in December — Le
   expect(r.motif).toEqual([3, 2, 3, 0, 3, 2, 3, 0, 3]);    // B♭ A B♭ G over a G tonic, wherever the tonic is
   expect(r.gaps).toEqual([4, 2, 2, 4, 4, 2, 2, 4]);        // a quarter, two eighths, a quarter: three beats to the cell, while the bass drum counts four
   expect(r.clashes).toBe(0);
-  expect(r.dec.secs).toEqual(['Андрійко', 'Майлі', 'Наомі', 'Щедрик']);
+  expect(r.dec.secs).toEqual(['Андрійко', 'Майлі', 'Наомі', 'Парасольки', 'Щедрик']);
   expect(r.dec.share).toBeGreaterThan(0.03); expect(r.dec.share).toBeLessThan(0.35);     // now and then, not in every song
-  expect(r.jan.secs).toEqual(['Андрійко', 'Майлі', 'Наомі']); expect(r.jan.share).toBe(0);
+  expect(r.jan.secs).toEqual(['Андрійко', 'Майлі', 'Наомі', 'Парасольки']); expect(r.jan.share).toBe(0);
   expect(r.forced).toBe('Майлі');                          // asked for by name in January, the carol still does not come
   expect(r.season).toEqual([true, true, false, false, true]);                            // the whole of December, by the listener's own clock, and again next year
   // the host: the carol has a line of its own while it is December, and loses it at midnight with the page still open
   await page.locator('.preset[data-s="podium"]').click();
-  const round = async () => { const seen = new Set(); for (let i = 0; i < 8; i++) { const was = await page.locator('#line').textContent(); seen.add(was); for (let k = 0; k < 31 && await page.locator('#line').textContent() === was; k++) await page.clock.runFor(1000); } return [...seen]; };   // a line stays as long as it takes to read
+  const round = async () => { const seen = new Set(); for (let i = 0; i < 10; i++) { const was = await page.locator('#line').textContent(); seen.add(was); for (let k = 0; k < 31 && await page.locator('#line').textContent() === was; k++) await page.clock.runFor(1000); } return [...seen]; };   // a line stays as long as it takes to read
   const dec = await round();
-  expect(dec.length).toBe(7); expect(dec.filter(x => x.includes('Щедрик')).length).toBe(1);
+  expect(dec.length).toBe(9); expect(dec.filter(x => x.includes('Щедрик')).length).toBe(1);
   await page.clock.runFor(new Date('2027-01-01T00:00:30').getTime() - await page.evaluate(() => Date.now()));   // past midnight
   expect(await page.evaluate(() => new Date().getMonth())).toBe(0);
   const jan = await round();
-  expect(jan.length).toBe(6); expect(jan.filter(x => x.includes('Щедрик')).length).toBe(0);
+  expect(jan.length).toBe(8); expect(jan.filter(x => x.includes('Щедрик')).length).toBe(0);
   expect(errs).toEqual([]);
 });
 

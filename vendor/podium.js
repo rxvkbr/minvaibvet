@@ -12,11 +12,17 @@
                   й трохи позаду долі. У кожному четвертому такті він набирає повітря, і там струнні біжать гамою —
                   тільки вгору;
      «Наомі»    — подіум: бочка, бас на одній ноті, органні уколи й затвор фотоапарата. Мелодії немає.
-                  Остання доля кожного четвертого такту — поза: спалах, і цілу долю ніщо не починається й не дзвенить;
+                  Остання доля кожного четвертого такту — поза: спалах, і цілу долю ніщо не починається й не дзвенить.
+                  Останній такт виходу — черга: «поза, поза, поза» — три постріли на перші три долі (бочка, затвор, спалах,
+                  короткий акорд, а між ними тиша), і четверта доля — та сама поза, що тримається;
      «Андрійко» — той самий хорал, що на 88.1, тільки над диско-бочкою на півтемпі (бочка на раз, оплеск на три).
                   Однойменний мажор, мелодія довгими нотами, другий голос на терцію нижче (де терція не стає — на сексту).
                   Четвертий такт зупиняється на домінанті, сьомий бере мінорну субдомінанту з мінору — один мінорний акорд
-                  перед самим «додому», — а восьмий приходить у тоніку, і остання нота мелодії теж тоніка.
+                  перед самим «додому», — а восьмий приходить у тоніку, і остання нота мелодії теж тоніка;
+     «Парасольки» — лірична тема в дусі французького кіно шістдесятих, під тим самим диско, тільки тихішим. Мелодія своя,
+                  не цитата: «скрипка» (синтезатор) бере довгу ноту акорду, а на кінці такту трьома вісімками підіймається
+                  до наступної — і та стоїть на крок нижче. Так, сходинками вниз, тема йде по колу квінт
+                  (i–iv–VII–III–VI–iv–V–i) і в восьмому такті приходить у тоніку.
    У грудні, і тільки в грудні, між розділами часом виходить
      «Щедрик»   — мотив Леонтовича (мала терція, секунда, мала терція, тоніка; чверть, дві вісімки, чверть) на дзвіночках.
                   Він рахує на три, бочка під ним рахує на чотири: десять проведень на вісім тактів, а на останні дві долі
@@ -35,7 +41,7 @@
   if(window.VV_PODIUM)return;
   function mtof(m){return 440*Math.pow(2,(m-69)/12);}
   function season(d){d=d==null?new Date():new Date(d);return d.getMonth()===11;}      /* the carol's month: on the first of January it is gone, next December it is back */
-  var SECTIONS=["Майлі","Наомі","Андрійко","Щедрик"],SEC={A:0,N:1,H:2,S:3};
+  var SECTIONS=["Майлі","Наомі","Андрійко","Щедрик","Парасольки"],SEC={A:0,N:1,H:2,S:3,L:4};
   var KEYS=[45,47,48,49,50,52,53,54,55];           /* minor tonics; the hymn stays on the same tonic and turns it major */
   var MINOR={9:"ля",11:"сі",0:"до",1:"до-дієз",2:"ре",4:"мі",5:"фа",6:"фа-дієз",7:"соль"},MAJOR={9:"ля",11:"сі",0:"до",1:"ре-бемоль",2:"ре",4:"мі",5:"фа",6:"фа-дієз",7:"соль"};
   /* v — the chord above its root; s — what a voice may sing over it (no two of them a semitone apart); t — where a long note may rest */
@@ -66,11 +72,16 @@
   /* the bass under the carol: down the tetrachord, or round by the fourth */
   var CAROL=[[[0,"o5","i"],[10,"o5","VII"],[8,"six","VI"],[7,"q4","v"]],[[0,"o5","i"],[5,"mt","iv"],[8,"six","VI"],[7,"q4","v"]],
              [[0,"o5","i"],[8,"six","VI"],[5,"mt","iv"],[7,"q4","v"]],[[0,"o5","i"],[10,"o5","VII"],[5,"mt","iv"],[7,"q4","v"]]];
+  /* the lyrical theme: down the circle of fifths, one bar a chord, and home */
+  var RAIN=[[[0,"m7","i"],[5,"m7","iv"],[10,"M","VII"],[3,"M7","III"],[8,"M7","VI"],[5,"m","iv"],[7,"D","V"],[0,"m","i"]],
+            [[0,"m","i"],[5,"m7","iv"],[10,"M","VII"],[3,"M","III"],[8,"M7","VI"],[5,"m7","iv"],[7,"D","V"],[0,"m","i"]]];
+  /* where the long note of each bar wants to stand, in semitones from the tune's home: a step lower every bar, the leading tone under the dominant, home at the end */
+  var STAIR=[[7,5,4,2,0,-2,-1,0],[8,7,5,3,2,0,-1,0],[7,5,3,2,0,-2,-1,0]];
   var MOTIF=[[0,4,3],[4,2,2],[6,2,3],[8,4,0]];        /* Leontovych: [sixteenth in the three-beat cell, length, semitones above the tonic] */
   /* the shape of the hymn tune, in semitones above the tonic, one number to a half-bar: the first line climbs a little and waits
      on the dominant, the second starts higher and walks home */
   var ARCH=[[0,2,4,5,4,2,2,2,7,5,4,7,5,4,0,0],[4,2,0,2,4,5,4,4,7,9,7,5,4,2,0,0],[0,4,2,0,2,4,2,2,5,7,9,7,5,2,0,0],[7,5,4,2,4,5,2,2,4,5,7,9,7,5,0,0]];
-  var FORMS=[["A","N","H"],["A","A","N","H"],["A","N","A","H"],["A","H","N","A"]];
+  var FORMS=[["A","N","H"],["A","A","N","H"],["A","N","A","H"],["A","H","N","A"],["A","N","L","H"],["A","L","N","H"]];
   /* where things fall on the sixteen steps of a bar */
   var JABS=[[6,14],[3,11],[2,10],[6,11]],                                                 /* the electric piano of «Майлі»: twice a bar, off the beat */
       RIFFS=[[[0,2,"b"],[3,1,"b"],[6,2,"oct"],[8,1,"b"],[10,1,"b"],[11,1,"oct"],[14,2,"five"]],[[0,1,"b"],[2,1,"b"],[3,2,"oct"],[7,1,"b"],[8,2,"b"],[11,1,"five"],[14,1,"oct"]],
@@ -174,6 +185,12 @@
       var h=ctx.createGain();h.gain.setValueAtTime(.35,t);h.gain.exponentialRampToValueAtTime(.001,t+.25);O("sine",f*4,t,t+.3,h);h.connect(g);
       var h2=ctx.createGain();h2.gain.value=.12;O("sine",f*2,t,t+dec,h2);h2.connect(g);g.connect(D("lead"));note(kind||"bell",t,m,Math.min(dec*.6,.6));}
 
+    function fiddle(t,m,dur,v){           /* the violin of the lyrical theme: two saws a breath apart behind a soft filter, bowed in slowly; it trembles only once the note has settled */
+      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),end=t+dur+.36,o1=O("sawtooth",f,t,end,lp,-4),o2=O("sawtooth",f,t,end,lp,5),vb=ctx.createOscillator(),vg=ctx.createGain();
+      lp.type="lowpass";lp.Q.value=.6;lp.frequency.setValueAtTime(Math.min(1500,f*2),t);lp.frequency.linearRampToValueAtTime(Math.min(3200,f*4),t+Math.min(.5,dur));
+      vb.frequency.value=5.4;vg.gain.setValueAtTime(0,t+.25);vg.gain.linearRampToValueAtTime(f*.006,t+Math.max(.5,dur*.8));vb.connect(vg);vg.connect(o1.frequency);vg.connect(o2.frequency);vb.start(t);vb.stop(end);live.push({n:vb,end:end});
+      env(g,t,Math.min(.14,dur*.4),v,dur,.3);lp.connect(g);var dst=P("lead");g.connect(dst);if(dst===pump)g.connect(air);note("theme",t,m,dur);}
+
     /* ---- theory: chords, and who may stand next to whom ---- */
     function mk(ton,x,lo){
       var off=x[0],q=x[1],r=ton+off;while(r>ton+6)r-=12;var sh=Q[q],base=r;lo=lo||55;
@@ -226,15 +243,16 @@
       }
       if(st===0){P.anchor[0]=M.home;P.anchor[2]=M.home+pick([2,3,5]);P.anchor[4]=M.home;P.anchor[6]=M.home+pick([3,5,7]);}   /* the second line climbs higher than the first */
       if(st===2)P.arch=M.arch;
+      if(st===4)P.stair=M.stair;
       return P;
     }
     function carols(){return season(opts.date);}
     function compose(start){
       var ton=nextTon!=null?nextTon:pick(KEYS);nextTon=related(ton);
-      var T={ton:ton,bpm:opts.bpm||123,A:pick(VERSE),N:pick(WALK),H:pick(HYMN),S:pick(CAROL)};       /* one tempo for every song: the tempo of the song the station bows to */
-      T.mat={A:material(ton),H:hymnal(ton)};
+      var T={ton:ton,bpm:opts.bpm||123,A:pick(VERSE),N:pick(WALK),H:pick(HYMN),S:pick(CAROL),L:pick(RAIN)};       /* one tempo for every song: the tempo of the song the station bows to */
+      T.mat={A:material(ton),H:hymnal(ton),L:{stair:pick(STAIR),home:67+((ton-67)%12+12)%12,mel:{}}};   /* home: the tonic in the violin's singing octave */
       var dec=carols(),form,i;
-      if(start===0)form=["A","N","H"];else if(start===1)form=["N","A","H"];else if(start===2)form=["H","A","N"];else if(start===3&&dec)form=["S","A","N","H"];
+      if(start===4)form=["L","A","N","H"];else if(start===0)form=["A","N","H"];else if(start===1)form=["N","A","H"];else if(start===2)form=["H","A","N"];else if(start===3&&dec)form=["S","A","N","H"];
       else{form=pick(FORMS).slice();if(dec&&rnd()<.5)form.splice(1+Math.floor(rnd()*form.length),0,"S");}        /* in December the carol steps out between two sections, in about every other song */
       for(i=0;i<form.length;i++)queue.push(phrase(T,form[i],i===form.length-1,i===form.length-1?nextTon:null));
     }
@@ -283,8 +301,21 @@
     function riseNote(c,cN,t,d){           /* the strings' run: the lowest free note of the chord's scale above the last one — it only ever goes up, and stops when it runs out of room */
       var L=avail(c,cN,58,98,false,t,d),i;for(i=0;i<L.length;i++)if(L[i]>rz){rz=L[i];return rz;}return null;}
 
+    function rain(c,pos,t,d){             /* one note of the lyrical theme: a long note on the stair, or one of the three eighths climbing to the next */
+      var L,m,aim,cN;
+      if(pos===0){
+        if(bar===7){m=ph.home;if(!busy(m,t,d)&&!rub(m,c.H)){last=m;return m;}}                       /* home */
+        aim=ph.home+ph.stair[bar];L=avail(c,null,ph.home-5,ph.home+12,true,t,d);if(!L.length)L=avail(c,null,ph.home-7,ph.home+12,false,t,d);if(!L.length)return null;
+        if(ph.low!=null&&bar<7){var W=L.filter(function(x){return x<ph.low;});if(!W.length)W=avail(c,null,ph.home-9,ph.low-1,true,t,d);if(W.length)L=W;}       /* every long note stands lower than the one before: the stair only goes down */
+        m=L[near(L,aim)];last=m;ph.low=m;return m;}
+      cN=null;aim=bar<7?ph.home+ph.stair[bar+1]:ph.home;                                              /* the eighths climb towards the next long note from below */
+      aim-=pos===10?5:pos===12?3:1;
+      L=avail(c,cN,ph.home-10,ph.home+12,false,t,d).filter(function(x){return x>last-8&&x!==last;});if(!L.length)return null;
+      if(pos>10){var U=L.filter(function(x){return x>last;});if(U.length)L=U;}                       /* once the climb has begun it only goes up */
+      m=L[near(L,aim)];last=m;return m;}
+
     /* ---- the conductor ---- */
-    var sec0=opts.section!=null?((opts.section|0)%4+4)%4:null;
+    var sec0=opts.section!=null?((opts.section|0)%5+5)%5:null;
     var ph={sec:0,ton:0},bar=0,step=0,E=.125;                                      /* (placeholders until the first song is written) */
     compose(sec0);
     ph=queue.shift();
@@ -311,6 +342,9 @@
       }else if(S===1){
         /* «Наомі»: the runway — a bass drum, one bass note, an organ, a camera; and the pose */
         if(bar%4===3&&pos>=12){if(pos===12){flash(t);beat("flash",t,E*4);poseN++;}}                           /* one beat in which nothing starts and nothing rings */
+        else if(bar===7){                                                                            /* the last bar of the walk is a volley: pose, pose, pose — and the fourth holds */
+          if(pos%4===0){kick(t,.66);shutter(t,.28);flash(t);beat("shot",t);organ(t,c.vo.slice(0,3),E*1.2,.18);sub(t,c.b,E*1.2,.24);}
+        }
         else{
           room=bar%4===3?(12-pos)*E-.012:left*E-.012;                                               /* nothing may reach into the pose */
           if(pos%4===0)kick(t,pos===0?.64:.58);
@@ -330,6 +364,14 @@
         if(pos===0)strings(t,c.vo,E*15.4,.06,"pad",.2);
         if(cl)cl.forEach(function(ev,j){if(ev[0]!==pos)return;d=E*ev[1]*.92;var fin=bar===7&&j===cl.length-1;m=psalm(c,j,t,d,fin);if(m==null)return;
           reed(t,m,d,.2,"hymn");a=fin?under(c,m,t,d,[8,9,3,4]):under(c,m,t,d,[3,4,8,9]);if(a!=null)reed(t,a,d,.12,"alto");});   /* at home the second voice takes the sixth: a plain triad */
+      }else if(S===4){
+        /* «Парасольки»: the lyrical theme — the disco steps back, the strings hold, a violin walks down the circle of fifths */
+        if(pos%4===0)kick(t,pos===0?.5:.42);
+        if(pos===4||pos===12)clap(t,.2);
+        if(pos%2===0)hat(t+hum(),pos%4===0?.08:.05);
+        if(pos===0)sub(t,c.b,E*3.4,.19);else if(pos===6)sub(t,c.five,E*1.6,.12);else if(pos===8)sub(t,c.oct,E*1.6,.13);else if(pos===12)sub(t,c.b,E*3.4,.15);
+        if(pos===0)strings(t,c.vo,E*15.4,.05,"pad",.3);
+        if(pos===0||(bar<7&&pos>=10&&pos%2===0)){d=pos===0?E*(bar===7?14:9)*.94:E*2*.9;m=rain(c,pos,t,d);if(m!=null)fiddle(t+.015+hum(),m,d,pos===0?.17:.13);}
       }else{
         /* «Щедрик»: Leontovych's bells count in three, the disco under them counts in four; the last two beats are silent */
         var ms16=bar*16+pos,top=ph.ton+24;

@@ -22,6 +22,7 @@ const ST = [
   ["divy", "104.5", "діви", "pride", ["#e40303", "#ff8c00", "#732982"], "#ffffff"],
   ["podium", "105.5", "подіум", "spot", ["#a1c4fd", "#c2e9fb", "#fbc2eb"], "#2a1b3d"],
   ["music", "106.7", "музика", "disco", ["#ff4fae", "#9c27b0", "#1a0033"], "#ffe4f4"],
+  ["trasa", "107.7", "траса", "road", ["#ff7ad9", "#b44dff", "#2a0f3d"], "#2a0f3d"],
 ];
 
 const root = path.join(__dirname, "..");
@@ -59,6 +60,27 @@ function draw([f, name, motif, stops, accent]) {
     if (cg) { ["#ffd1dc", "#ffe8a3", "#c7f9cc", "#a0e7ff", "#d0b3ff", "#ffd1dc"].forEach((s, i, a) => cg.addColorStop(i / (a.length - 1), s)); g.fillStyle = cg; }
     else g.fillStyle = lin(0, 0, W, W, stops);
     g.fillRect(0, 0, W, W);
+  } else if (motif === "road") {
+    // a pink highway drawn as pixel art: the scene is painted on a 128-pixel canvas and blown up four times without smoothing
+    const P = 128, s = document.createElement("canvas"); s.width = s.height = P; const q = s.getContext("2d"), HZ = 70;
+    const px = (x, y, w, h, col) => { q.fillStyle = col; q.fillRect(x, y, w, h); };
+    ["#3a0f5c", "#561a7d", "#7a2596", "#a32fa8", "#cf46b5", "#ef6cc2", "#ff94cf"].forEach((col, i, a) => px(0, Math.round(i * HZ / a.length), P, Math.ceil(HZ / a.length) + 1, col));   // a banded dusk
+    for (let i = 0; i < 26; i++) px(Math.floor(R() * P), Math.floor(R() * 34), 1, 1, R() < 0.5 ? "#ffd6f5" : "#ffffff");                                    // stars
+    for (let y = -14; y <= 0; y++) { const hw = Math.round(Math.sqrt(196 - y * y)); if (y > -9 && y % 3 === 0) continue; px(64 - hw, HZ - 3 + y, hw * 2, 1, y < -8 ? "#fff3a8" : "#ffc36b"); }   // a striped sun sinking behind the road
+    px(0, HZ - 4, P, 4, "#5a2a8a");                                                                                                                  // far hills
+    for (let x = 0; x < P; x += 2) px(x, HZ - 6 - Math.round(2 + 2 * Math.sin(x / 7) + R() * 2), 2, 6, "#4a2276");
+    const tree = (cx, base, r, dark, lite) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { if (x * x + y * y * 1.3 > r * r + R() * r * 1.6) continue; px(cx + x, base - r + y, 1, 1, (x + y) / r < -0.3 && R() < 0.7 ? lite : dark); } px(cx - 1, base, 2, 5, "#3b1d4a"); };
+    px(0, HZ, P, P - HZ, "#2f7a5c");                                                                                                                 // the verge
+    for (let y = HZ; y < P; y += 3) for (let x = (y % 2) * 2; x < P; x += 5) if (R() < 0.35) px(x, y, 1, 1, "#4fae7a");
+    tree(12, HZ + 2, 11, "#1f6b4f", "#5fcf8e"); tree(30, HZ - 2, 8, "#236e52", "#6fd89a"); tree(116, HZ + 4, 13, "#1f6b4f", "#5fcf8e"); tree(98, HZ - 1, 8, "#236e52", "#6fd89a");
+    for (let y = HZ; y < P; y++) { const k = (y - HZ) / (P - HZ), hw = 4 + k * 70, cx = 64; px(Math.round(cx - hw), y, Math.round(hw * 2), 1, k < 0.5 ? "#8a7a9e" : "#9a89ad");   // the road
+      px(Math.round(cx - hw), y, Math.max(1, Math.round(1 + k * 3)), 1, "#ffd6f5"); px(Math.round(cx + hw - 1 - k * 3), y, Math.max(1, Math.round(1 + k * 3)), 1, "#ffd6f5");
+      const dash = Math.floor(Math.pow(k, 0.6) * 9) % 2 === 0; if (dash) px(Math.round(cx - 0.5 - k * 1.5), y, Math.max(1, Math.round(1 + k * 3)), 1, "#fff6c9"); }
+    px(0, 104, P, 24, "#ff4fb0"); px(0, 104, P, 2, "#ff94cf"); px(0, 106, P, 1, "#c2187e");                                                       // the dashboard, in pink
+    px(54, 112, 20, 9, "#2a0f3d"); px(56, 114, 16, 5, "#5ff2ff"); px(58, 115, 2, 3, "#2a0f3d"); px(62, 115, 4, 3, "#2a0f3d"); px(68, 115, 2, 3, "#2a0f3d");   // a little radio, tuned
+    for (let a = 0; a < 360; a += 2) { const r = a * Math.PI / 180, R0 = 30; for (let t = -4; t <= 4; t++) { const rr = R0 + t + (R() < 0.35 ? (R() < 0.5 ? -1 : 1) : 0), x = Math.round(14 + Math.cos(r) * rr), y = Math.round(132 + Math.sin(r) * rr * 0.9);   // a fluffy pink steering wheel, bottom left
+      if (y < P && y > 96) px(x, y, 1, 1, R() < 0.25 ? "#ffd6f5" : R() < 0.5 ? "#ff9ad5" : "#ff6cc4"); } }
+    g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0, W, W);
   } else {
     g.fillStyle = lin(0, 0, W, W, stops); g.fillRect(0, 0, W, W);
   }
@@ -158,7 +180,8 @@ function draw([f, name, motif, stops, accent]) {
   await p.goto(`http://127.0.0.1:${server.address().port}/`);
   await p.evaluate(() => document.fonts.ready);
   await p.addScriptTag({ content: "window.draw=" + draw.toString() });
-  for (const [id, ...rest] of ST) {
+  const want = process.argv.slice(2);              // node tools/radio-art.js trasa — draws only the named stations
+  for (const [id, ...rest] of ST.filter(([id]) => !want.length || want.includes(id))) {
     const data = await p.evaluate((args) => window.draw(args), rest);
     fs.writeFileSync(path.join(out, id + ".jpg"), Buffer.from(data, "base64"));
     console.log("img/radio/" + id + ".jpg");

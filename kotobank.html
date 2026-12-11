@@ -14,7 +14,7 @@ a{color:inherit}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
 .top a.back{text-decoration:none;background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
 .logo{font:800 22px -apple-system,Inter,system-ui;letter-spacing:-.5px}.logo span{color:var(--acc)}
-.langs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;font:700 11px system-ui;cursor:pointer}
+.langs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.langs button{border:0;background:var(--card);color:var(--dim);border-radius:10px;padding:5px 7px;min-width:31px;text-align:center;font:700 11px system-ui;cursor:pointer}
 .langs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
 .cardx{position:relative;border-radius:26px;padding:20px;min-height:200px;overflow:hidden;background:linear-gradient(135deg,#ff5f6d 0%,#ffc371 48%,#7b5cff 100%);color:#140b12;box-shadow:0 18px 50px #ff5f6d33}
 .cardx::after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:#ffffff26}
@@ -594,5 +594,6 @@ if(S&&S.available()&&S.paired()){
 }else{if(S)S.onChange(function(n){if(n>0){toast(SX().came);island({icon:"🔗",title:cleanTxt(SX().came),line:"",amount:"+"+n});}render();});accrue();render();K.daily();}
 })();
 </script>
+<script src="langbtn.js"></script>
 </body>
 </html>

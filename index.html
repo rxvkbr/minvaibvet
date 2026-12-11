@@ -4312,12 +4312,32 @@ document.addEventListener("click",function(e){
     if(!fromHistory&&!framed){try{if(history.state&&history.state.vvOverlay)history.back();}catch(e){}}
     if(lastFocus&&lastFocus.focus){try{lastFocus.focus({preventScroll:true});}catch(e){}}
   }
+  /* A framed page is drawn below the bar, yet on iPhone its env(safe-area-inset-top) still counts the notch, so it opened with an empty strip
+     the height of the status bar. Take that inset back off the body and its top header. Its own «←» goes home, which here only closes the
+     overlay, so it is hidden: the bar already has «← до ефіру», and the page no longer shows two back buttons and two titles. */
+  var insetTop=-1;
+  function inset(){if(insetTop<0){var p=document.createElement("div");p.style.cssText="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)";
+    document.body.appendChild(p);insetTop=parseFloat(getComputedStyle(p).paddingTop)||0;p.remove();}return insetTop;}
+  function tidy(d){
+    try{
+      var w=d.defaultView,i=inset(),b=d.body;if(!b||!w)return;
+      d.documentElement.classList.add("in-ovl");
+      if(i>0)[b].concat([].slice.call(b.querySelectorAll(":scope > .top, :scope > .back, :scope > header"))).forEach(function(e){
+        var pt=parseFloat(w.getComputedStyle(e).paddingTop)||0;if(pt>=i)e.style.paddingTop=(pt-i)+"px";});
+      var head=b.querySelector(":scope > .top, :scope > .back, :scope > header"),bk=d.getElementById("back");
+      if(!(bk&&bk.tagName==="A"))bk=null;
+      if(!bk&&head)[].some.call(head.querySelectorAll("a[href]"),function(a){if(/^←/.test((a.textContent||"").trim())){bk=a;return true;}});
+      if(bk&&home(bk.href)){bk.style.display="none";
+        if(head&&head.contains(bk)&&![].some.call(head.children,function(c){return w.getComputedStyle(c).display!=="none";}))head.style.display="none";}
+    }catch(e){}
+  }
   function outside(u){var t=document.createElement("a");t.href=u;t.hidden=true;document.body.appendChild(t);t.click();t.remove();}
   function inside(){            /* the framed page: «назад» closes, quiet links stay in the frame, everything else leaves it */
     if(!fr)return;var d,w;try{w=fr.contentWindow;d=fr.contentDocument;}catch(e){return;}
     if(!d||!w)return;
     if(home(w.location.href)){close();return;}      /* a page that sent itself home */
     if(ttl)ttl.textContent=(d.title||"").split(" · ")[0]||"Вайбкет FM";
+    tidy(d);
     d.addEventListener("click",function(e){
       if(e.defaultPrevented||e.button)return;
       var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;

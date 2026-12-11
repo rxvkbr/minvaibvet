@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The watch app uses no Game Center itself, but App Store Connect refuses a version with achievements
+	     unless every app in the build, the watch app included, carries this key (BUILD_INDICATES_GAME_CENTER_DISABLED). -->
+	<key>com.apple.developer.game-center</key>
+	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.ua.pp.minvaibvet.watch</string>
+	</array>
+</dict>
+</plist>

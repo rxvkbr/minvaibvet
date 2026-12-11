@@ -2,6 +2,7 @@
 # Adds the Apple Watch app to app/ios/App/App.xcodeproj:
 #   VaibvetWatch         the watch app (watchOS 10+, ua.pp.minvaibvet.watchkitapp), embedded in App
 #   VaibvetWatchWidgets  its complications (WidgetKit), embedded in VaibvetWatch
+# with the App Group both of them read the phone's day from (group.ua.pp.minvaibvet.watch),
 # and App/WatchLink.swift (the phone's end of the radio remote) to the App target.
 # Safe to run again: adds only what is missing, including new .swift files in the two folders.
 #   ruby app/scripts/ios-add-watch.rb
@@ -119,6 +120,37 @@ unless watch
   changes << "#{WATCH} target"
 end
 changes += sync_sources(project, watch, [WATCH], [["VaibvetWidgets", "Strings.swift"]])
+
+# --- the App Group the watch app and its complications share: the day from the phone (Day.load()) -----------
+# Signing is automatic, so Xcode registers the group and adds it to both App IDs on the first build.
+GROUP = "group.#{APP_ID}.watch"
+{ WATCH => watch, COMPL => compl }.each do |folder, target|
+  file = "#{folder}/#{folder}.entitlements"
+  path = File.join(root, file)
+  unless File.exist?(path)
+    File.write(path, <<~PLIST)
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+      </dict>
+      </plist>
+    PLIST
+    changes << file
+  end
+  text = File.read(path)
+  unless text.include?(GROUP)
+    entry = "\t<key>com.apple.security.application-groups</key>\n\t<array>\n\t\t<string>#{GROUP}</string>\n\t</array>\n"
+    File.write(path, text.sub(%r{</dict>\s*</plist>\s*\z}) { "#{entry}</dict>\n</plist>\n" })
+    changes << "#{GROUP} in #{file}"
+  end
+  ref_in(group_for(project, folder), "#{folder}.entitlements")
+  target.build_configurations.each do |c|
+    next if c.build_settings["CODE_SIGN_ENTITLEMENTS"] == file
+    c.build_settings["CODE_SIGN_ENTITLEMENTS"] = file
+    changes << "#{target.name} entitlements (#{c.name})"
+  end
+end
 
 # --- the iPhone app carries the watch app, and the phone's end of the remote ---------------------
 unless app.dependencies.any? { |d| d.target == watch }

@@ -146,11 +146,14 @@
   }
   function chime(lv){
     try{if(ls("ui-sound")==="0")return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-      var a=new AC(),t=a.currentTime+.02;[0,4,7,12].slice(0,lv+1).forEach(function(st,i){
+      /* while the radio plays, chime through its own audio: on iPhone a second AudioContext, opened and closed over a
+         playing station, could leave the station silent */
+      var R=window.VV_RADIO_TAP,own=!(R&&R.ctx&&R.ctx.state==="running");
+      var a=own?new AC():R.ctx,t=a.currentTime+.02;[0,4,7,12].slice(0,lv+1).forEach(function(st,i){
         var o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.value=523.25*Math.pow(2,st/12);
         g.gain.setValueAtTime(0,t+i*.11);g.gain.linearRampToValueAtTime(.07,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.5);
         o.connect(g);g.connect(a.destination);o.start(t+i*.11);o.stop(t+i*.11+.55);});
-      setTimeout(function(){try{a.close();}catch(e){}},1600);
+      if(own)setTimeout(function(){try{a.close();}catch(e){}},1600);
     }catch(e){}
   }
 
@@ -174,8 +177,10 @@
       },function(){gcBusy=false;gcAgain=false;});
     }catch(e){gcBusy=false;}
   }
-  function gcShow(){var G=gc();if(!G)return Promise.resolve({shown:false});return G.show().then(function(r){later(gcSync,0);return r;});}
-  try{var G0=gc();if(G0){if(G0.addListener)G0.addListener("signedIn",function(){try{sessionStorage.removeItem(LS+"-gc");}catch(e){}gcSync();});
+  /* Game Center's banner or sheet has been over the page: the app's fixed bars get put back in place (index.html listens) */
+  function gcPassed(){[0,1500,4500].forEach(function(ms){later(function(){try{window.dispatchEvent(new Event("vv-native-ui"));}catch(e){}},ms);});}
+  function gcShow(){var G=gc();if(!G)return Promise.resolve({shown:false});return G.show().then(function(r){later(gcSync,0);gcPassed();return r;});}
+  try{var G0=gc();if(G0){if(G0.addListener)G0.addListener("signedIn",function(){try{sessionStorage.removeItem(LS+"-gc");}catch(e){}gcSync();gcPassed();});
     later(gcSync,2500);}}catch(e){}
 
   /* ---- what the pages call ---- */

@@ -7,7 +7,9 @@ import UIKit
 ///
 /// report({ids}) marks those achievements as earned, without Game Center's own banner (the page already shows its toast).
 /// show() opens the Game Center achievements list, or Apple's sign-in screen if the player is not signed in yet.
-/// Sign-in starts the first time the page reports anything; if it needs the player's input, the sign-in screen waits for show(),
+/// Sign-in starts when the app launches, before the page can play anything: Game Center's own "welcome back" banner
+/// interrupted the radio's audio when sign-in began mid-broadcast (the page reported the first achievement right after
+/// «Увімкнути звук»). If sign-in needs the player's input, the sign-in screen waits for show(),
 /// so nobody gets a sign-in screen thrown at them while listening to the radio.
 @objc(GameCenterPlugin)
 public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControllerDelegate {
@@ -22,6 +24,9 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
     private var answered = false
     private var signIn: UIViewController?
     private var waiting: [() -> Void] = []
+
+    /// Start signing in at launch, while the page is still loading and silent.
+    override public func load() { whenKnown {} }
 
     /// Runs `then` on the main thread once Game Center has answered whether the player is signed in.
     private func whenKnown(_ then: @escaping () -> Void) {

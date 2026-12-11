@@ -2017,9 +2017,12 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
     if(!ctx||!(on||ui)||document.hidden)return;
     if(ctx.state==="running"){reviveN=0;if(on&&!bed)try{setBed(cur);}catch(e){}return;}
     try{ctx.resume().then(function(){if(on&&!bed)try{setBed(cur);}catch(e){}}).catch(function(){});}catch(e){}
-    if(reviveN++<6)setTimeout(revive,600);
+    /* a system banner (Game Center's "welcome back", a notification) can hold the sound for several seconds: keep asking for about half a minute */
+    if(reviveN<24){reviveN++;setTimeout(revive,reviveN<6?600:1500);}
   }
   document.addEventListener("visibilitychange",function(){reviveN=0;revive();});
+  /* iOS app: the audio session's interruption is over (SceneDelegate tells Purr): bring the sound back now */
+  try{var PA=nativePlugin("Purr");if(PA&&PA.addListener)PA.addListener("audio",function(){reviveN=0;revive();});}catch(e){}
   addEventListener("pageshow",revive);addEventListener("focus",revive);
   var watchCtx=setInterval(function(){if(ctx){ctx.addEventListener("statechange",function(){if(ctx.state!=="running"){reviveN=0;setTimeout(revive,300);}});clearInterval(watchCtx);}},500);
 
@@ -3910,6 +3913,14 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
     '<button type="button" class="arac" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8h7a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 16 21H9a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 9 8z"/><path d="M10 8V3"/><path d="M10.5 12h4M10.5 15h4"/></svg><i hidden></i></button>'+
     '<button type="button" class="asnd" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>';
   document.body.appendChild(abar);
+  /* iPhone: after something native passes over the page (Game Center's banner or sheet, the app coming back to the front) WebKit
+     can leave the fixed top bar drawn where it was mid-scroll, over the article. A one-pixel nudge of the scroll puts it back. */
+  var refixT=0;
+  function refix(){clearTimeout(refixT);refixT=setTimeout(function(){
+    try{if(document.hidden)return;var x=window.scrollX,y=window.scrollY;if(y<1)return;
+      window.scrollTo(x,y-1);requestAnimationFrame(function(){window.scrollTo(x,y);});}catch(e){}},250);}
+  document.addEventListener("visibilitychange",refix);
+  ["pageshow","focus","resize","orientationchange","vv-native-ui"].forEach(function(ev){window.addEventListener(ev,refix);});
   var chip=$(".achip",abar),chipN=$("b",chip),total=$("#total"),snd=$("#sound"),asnd=$(".asnd",abar);
   /* Рація in the bar: one tap and the walkie-talkie listens in the background while the radio plays; another and it is silent. The listening is done
      by racia.html itself, loaded out of sight (#bg), so there is one walkie-talkie and not a copy of it here. It writes what is waiting into

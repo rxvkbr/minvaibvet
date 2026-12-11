@@ -1,21 +1,25 @@
 import SwiftUI
 import WatchKit
 
-// Вайбкет FM on Apple Watch: five pages, scrolled with the Digital Crown.
-// 1. Рація: friends, their last words and the phrases to answer with (the walkie-talkie itself runs on the phone).
-// 2. Радіо: a remote for the radio on the phone (the music itself is written by the page on the phone).
-// 3. Вайб дня. 4. Прогноз відпустки. 5. Кнопки-фігня, with a purring cat.
-// Вайб, прогноз and кнопки work without the phone.
+// Вайбкет FM on Apple Watch: seven pages, scrolled with the Digital Crown.
+// 1. Сьогодні: today's chores, Котобанк and the station for this part of the day (Day.swift).
+// 2. Справи: today's chores, ticked from the wrist (Day.swift).
+// 3. Рація: friends, their last words and the phrases to answer with (the walkie-talkie itself runs on the phone).
+// 4. Радіо: a remote for the radio on the phone (the music itself is written by the page on the phone).
+// 5. Вайб дня. 6. Прогноз відпустки. 7. Кнопки-фігня, with a purring cat.
+// Вайб, прогноз and кнопки work without the phone; Сьогодні and Справи show the last day the phone sent.
 
-enum Page: String, CaseIterable { case racia, radio, vibe, forecast, buttons }
+enum Page: String, CaseIterable { case today, spravy, racia, radio, vibe, forecast, buttons }
 
 @main
 struct VaibvetWatchApp: App {
-    @State private var page: Page = .racia
+    @State private var page: Page = .today
     init() { Remote.shared.start() }
     var body: some Scene {
         WindowGroup {
             TabView(selection: $page) {
+                TodayPage().tag(Page.today)
+                SpravyPage().tag(Page.spravy)
                 RaciaPage().tag(Page.racia)
                 RadioPage().tag(Page.radio)
                 VibePage().tag(Page.vibe)

@@ -33,7 +33,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { n in
             let raw = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
-            if raw == AVAudioSession.InterruptionType.ended.rawValue { SceneDelegate.audioOn() }
+            if raw == AVAudioSession.InterruptionType.ended.rawValue {
+                SceneDelegate.audioOn()
+                // and the page brings its Web Audio back at once, instead of waiting for its own retries to catch it
+                PurrPlugin.shared?.notifyListeners("audio", data: ["state": "back"])
+            }
         }
         NotificationCenter.default.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { _ in
             SceneDelegate.audioOn()

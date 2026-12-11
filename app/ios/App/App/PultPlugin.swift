@@ -45,7 +45,8 @@ public class PultPlugin: CAPPlugin, CAPBridgedPlugin {
             Task {
                 do {
                     let picks = try await PultModel.arrange(state: state, blocks: blocks, reasons: reasons, least: least, most: most)
-                    call.resolve(["picks": picks.map { ["block": $0.block, "reason": $0.reason] } as JSArray])
+                    let list: JSArray = picks.map { p -> JSObject in ["block": p.block, "reason": p.reason] }
+                    call.resolve(["picks": list])
                 } catch {
                     call.reject("The model did not answer", nil, error)
                 }

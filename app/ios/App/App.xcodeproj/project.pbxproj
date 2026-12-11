@@ -147,6 +147,7 @@
 		EF311D5733F0D4408622D146 /* GameStrings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameStrings.swift; sourceTree = "<group>"; };
 		F12F9831970CE87E34388049 /* VaibvetWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VaibvetWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F9E389A351848C5A643B86AE /* Thor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Thor.swift; sourceTree = "<group>"; };
+		FBC79CD2B401D25A1E81C989 /* VaibvetWatch.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = VaibvetWatch.entitlements; sourceTree = "<group>"; };
 		FC68EB0AF532CFC21C3344DD /* Pods-App.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App.debug.xcconfig"; path = "Pods/Target Support Files/Pods-App/Pods-App.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -272,6 +273,7 @@
 				540FA6AD0CA08837700B9BD6 /* Assets.xcassets */,
 				65BC55000C3578F5C566974F /* Remote.swift */,
 				B7F254974A2B8A71B8F36B96 /* VaibvetWatchApp.swift */,
+				FBC79CD2B401D25A1E81C989 /* VaibvetWatch.entitlements */,
 			);
 			name = VaibvetWatch;
 			path = VaibvetWatch;
@@ -611,6 +613,7 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = VaibvetWatch/VaibvetWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
@@ -832,6 +835,7 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = VaibvetWatch/VaibvetWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;

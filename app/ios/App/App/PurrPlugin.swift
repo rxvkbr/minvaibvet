@@ -25,6 +25,7 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "radio", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "koto", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "raciaWatch", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "watchDay", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "torch", returnType: CAPPluginReturnPromise)
     ]
 
@@ -275,6 +276,13 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
     /// Рація on Apple Watch: raciaWatch({snap}) — racia.html's snapshot as JSON text, passed to the watch as it is (App/WatchLink.swift).
     @objc func raciaWatch(_ call: CAPPluginCall) {
         WatchLink.shared.racia(call.getString("snap") ?? "")
+        call.resolve(["ok": true])
+    }
+
+    /// The day on Apple Watch: watchDay({snap}) — vendor/hodynnyk.js's snapshot as JSON text (Справи, Котобанк, the station
+    /// for this time of day), already in the phone's language, passed to the watch as it is (App/WatchLink.swift).
+    @objc func watchDay(_ call: CAPPluginCall) {
+        WatchLink.shared.day(call.getString("snap") ?? "")
         call.resolve(["ok": true])
     }
 

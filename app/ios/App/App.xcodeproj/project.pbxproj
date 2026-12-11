@@ -23,6 +23,8 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		6F497E839B6E823054369C29 /* VaibvetWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7F254974A2B8A71B8F36B96 /* VaibvetWatchApp.swift */; };
+		7A1C5E2B9D04F3A68B21C0D4 /* PultPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C5E2B9D04F3A68B21C0D5 /* PultPlugin.swift */; };
+		87B4BCEFD1CA8C82E137DD4A /* Day.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F47E343B0D628A8CB1EEA93 /* Day.swift */; };
 		896EBAFE10A49288432C32E2 /* GameCenterPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E879FFBD53BA926C7CA42477 /* GameCenterPlugin.swift */; };
 		8AAFD3B9225FB63B4E69571D /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0CF092D41D6B684FD44B3FB /* SwiftUI.framework */; };
 		8D5DDA2F546B105A51EF2C58 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A3B527B0028C4D633BA7EB57 /* Foundation.framework */; };
@@ -131,6 +133,9 @@
 		65BC55000C3578F5C566974F /* Remote.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Remote.swift; sourceTree = "<group>"; };
 		666BFA06104AA48FCD39E0C0 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		72009BAFDFF013B6A4F16689 /* GameKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GameKit.framework; path = System/Library/Frameworks/GameKit.framework; sourceTree = SDKROOT; };
+		7A1C5E2B9D04F3A68B21C0D5 /* PultPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PultPlugin.swift; sourceTree = "<group>"; };
+		7F47E343B0D628A8CB1EEA93 /* Day.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Day.swift; sourceTree = "<group>"; };
+		864A0AD766F745EFC9A06935 /* VaibvetWatchWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = VaibvetWatchWidgets.entitlements; sourceTree = "<group>"; };
 		95914E9BF3491B8EA012F84F /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		A3B527B0028C4D633BA7EB57 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		A814C8A373DE9891DDCAFDA3 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -147,6 +152,7 @@
 		EF311D5733F0D4408622D146 /* GameStrings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameStrings.swift; sourceTree = "<group>"; };
 		F12F9831970CE87E34388049 /* VaibvetWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VaibvetWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F9E389A351848C5A643B86AE /* Thor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Thor.swift; sourceTree = "<group>"; };
+		FBC79CD2B401D25A1E81C989 /* VaibvetWatch.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = VaibvetWatch.entitlements; sourceTree = "<group>"; };
 		FC68EB0AF532CFC21C3344DD /* Pods-App.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App.debug.xcconfig"; path = "Pods/Target Support Files/Pods-App/Pods-App.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -260,6 +266,7 @@
 				1E79416D9E3B244B8CBB4CF2 /* SceneDelegate.swift */,
 				DF1796D431114CD43477B60B /* WatchLink.swift */,
 				E879FFBD53BA926C7CA42477 /* GameCenterPlugin.swift */,
+				7A1C5E2B9D04F3A68B21C0D5 /* PultPlugin.swift */,
 				CC2C3CD3DAAED69F1C6BEC2A /* App.entitlements */,
 			);
 			path = App;
@@ -272,6 +279,8 @@
 				540FA6AD0CA08837700B9BD6 /* Assets.xcassets */,
 				65BC55000C3578F5C566974F /* Remote.swift */,
 				B7F254974A2B8A71B8F36B96 /* VaibvetWatchApp.swift */,
+				FBC79CD2B401D25A1E81C989 /* VaibvetWatch.entitlements */,
+				7F47E343B0D628A8CB1EEA93 /* Day.swift */,
 			);
 			name = VaibvetWatch;
 			path = VaibvetWatch;
@@ -291,6 +300,7 @@
 			children = (
 				A814C8A373DE9891DDCAFDA3 /* Info.plist */,
 				51757279CEAD05C3CAA29F66 /* Complications.swift */,
+				864A0AD766F745EFC9A06935 /* VaibvetWatchWidgets.entitlements */,
 			);
 			name = VaibvetWatchWidgets;
 			path = VaibvetWatchWidgets;
@@ -505,6 +515,7 @@
 				FB5D42CCAA57E36ED62A3357 /* SceneDelegate.swift in Sources */,
 				26F107730E4205EC6B43B845 /* WatchLink.swift in Sources */,
 				896EBAFE10A49288432C32E2 /* GameCenterPlugin.swift in Sources */,
+				7A1C5E2B9D04F3A68B21C0D4 /* PultPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -539,6 +550,7 @@
 				AF1DC1EF872FB4F56284DF78 /* Shared.swift in Sources */,
 				6F497E839B6E823054369C29 /* VaibvetWatchApp.swift in Sources */,
 				B8232F800CBDAD4CF31A35FE /* Strings.swift in Sources */,
+				87B4BCEFD1CA8C82E137DD4A /* Day.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -596,7 +608,7 @@
 				INFOPLIST_FILE = VaibvetWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -611,6 +623,7 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = VaibvetWatch/VaibvetWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
@@ -620,7 +633,7 @@
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = ua.pp.minvaibvet;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -666,6 +679,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -723,6 +737,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -751,7 +766,12 @@
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					FoundationModels,
+				);
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -773,7 +793,12 @@
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					FoundationModels,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
@@ -786,13 +811,14 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = VaibvetWatchWidgets/VaibvetWatchWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = VaibvetWatchWidgets/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Вайбкет FM";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet.watchkitapp.complications;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -816,7 +842,7 @@
 				INFOPLIST_FILE = VaibvetWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -832,6 +858,7 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = VaibvetWatch/VaibvetWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
@@ -841,7 +868,7 @@
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = ua.pp.minvaibvet;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -858,13 +885,14 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = VaibvetWatchWidgets/VaibvetWatchWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = VaibvetWatchWidgets/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Вайбкет FM";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet.watchkitapp.complications;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;

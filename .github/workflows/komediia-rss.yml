@@ -1,0 +1,35 @@
+name: RSS «Божествєнної комедії»
+
+# When komediia.html changes on main, rebuild komediia.xml from the book's data and commit it,
+# so a new scene reaches feed readers without anyone running the script by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["komediia.html", "tools/komediia-rss.js"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: komediia-rss
+  cancel-in-progress: false
+
+jobs:
+  rss:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/komediia-rss.js
+      - name: Commit the feed
+        run: |
+          git diff --quiet -- komediia.xml && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add komediia.xml
+          git commit -m "Комедія: стрічка RSS"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

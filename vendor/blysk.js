@@ -133,12 +133,22 @@
       var f=mtof(m),g=ctx.createGain(),mo=ctx.createOscillator(),mg=ctx.createGain(),o=O("sine",f,t,t+.3,g);
       mo.frequency.value=f*3.5;mg.gain.setValueAtTime(f*1.2,t);mg.gain.exponentialRampToValueAtTime(f*.01,t+.12);mo.connect(mg);mg.connect(o.frequency);mo.start(t);mo.stop(t+.3);live.push({n:mo,end:t+.3});
       pluck(g,t,v,.26);g.connect(pan(D("keys"),(rnd()-.5)*1.4));note("glit",t,m,.18);}
-    function chirp(t,m,dur,v){              /* the dance-floor voice: square and saw through a vowel, a scoop up into the note, a fast shimmer */
-      var f=mtof(m),g=ctx.createGain(),bp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter(),end=t+dur+.06,o=O("square",f,t,end,bp),o2=O("sawtooth",f,t,end,bp,6);
-      [o,o2].forEach(function(x){x.frequency.setValueAtTime(f*.89,t);x.frequency.exponentialRampToValueAtTime(f,t+.05);});
-      bp.type="bandpass";bp.Q.value=1.1;bp.frequency.value=Math.min(3800,f*2.4);lp.type="lowpass";lp.frequency.value=4200;bp.connect(lp);
-      if(dur>.22){var vb=ctx.createOscillator(),vg=ctx.createGain();vb.frequency.value=7.5;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.008,t+dur);vb.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);vb.start(t);vb.stop(end);live.push({n:vb,end:end});}
-      env(g,t,.012,v,dur*.85,.05);lp.connect(g);g.connect(D("lead"));note("lead",t,m,dur);}
+    /* the dance-floor lead: glass, not a duck. Five saws spread a few cents apart and an octave sine on top, a soft attack,
+       a lowpass that opens as the note blooms and never rings (no resonance, no vowel filter, no pitch scoop), a slow late vibrato,
+       and a dotted-eighth echo behind it. It feeds its own fixed echo line, so nothing piles points onto a shared param */
+    var echo=ctx.createDelay(1),echoFb=ctx.createGain(),echoLp=ctx.createBiquadFilter(),echoOut=ctx.createGain();
+    echoFb.gain.value=.22;echoLp.type="lowpass";echoLp.frequency.value=3200;echoOut.gain.value=.24;echo.delayTime.value=.33;
+    echo.connect(echoLp);echoLp.connect(echoFb);echoFb.connect(echo);echoLp.connect(echoOut);echoOut.connect(pan(D("lead"),.35));
+    function chirp(t,m,dur,v){
+      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),end=t+dur+.35,sp=[-14,-6,0,6,14],os=[];
+      echo.delayTime.value=Math.min(.9,E*3);
+      lp.type="lowpass";lp.Q.value=.3;lp.frequency.setValueAtTime(Math.min(5000,f*2.2),t);lp.frequency.linearRampToValueAtTime(Math.min(7500,f*4.5),t+Math.min(.18,dur*.6));
+      var L=pan(lp,-.28),R=pan(lp,.28);
+      sp.forEach(function(c,i){os.push(O("sawtooth",f,t,end,i%2?L:R,c));});
+      var gl=ctx.createGain();gl.gain.value=.7;gl.connect(lp);os.push(O("sine",f*2,t,end,gl));       /* the glass: a clean octave on top */
+      if(dur>.3){var vb=ctx.createOscillator(),vg=ctx.createGain();vb.frequency.value=5.2;vg.gain.setValueAtTime(0,t);vg.gain.setValueAtTime(0,t+dur*.45);vg.gain.linearRampToValueAtTime(f*.004,t+dur);
+        vb.connect(vg);os.forEach(function(o){vg.connect(o.frequency);});vb.start(t);vb.stop(end);live.push({n:vb,end:end});}
+      env(g,t,.028,v*.42,dur*.8,.28);lp.connect(g);g.connect(D("lead"));var s2=ctx.createGain();s2.gain.value=.55;g.connect(s2);s2.connect(echo);note("lead",t,m,dur);}
     function voice(t,m,dur,v){              /* the bathroom voice: a soft sine and a breath before it, vibrato only once the note has settled */
       var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),end=t+dur+.3,o=O("sine",f,t,end,lp),o2=O("triangle",f,t,end,lp,-4);
       lp.type="lowpass";lp.frequency.value=2400;N(t-.03,.07,"bandpass",1900,1.4,v*.12,D("lead"),.02);
@@ -276,7 +286,7 @@
       schedule:function(now){if(dead)return;now=now||ctx.currentTime;if(next<now-.5)next=now+.05;
         while(next<now+.25){tick(next);next+=E;}
         var tt=ctx.currentTime;live=live.filter(function(x){return x.end>tt;});},
-      stop:function(){dead=true;live.forEach(function(x){try{x.n.stop();}catch(e){}});live=[];try{bus.disconnect();}catch(e){}try{wallG.disconnect();}catch(e){}},
+      stop:function(){dead=true;live.forEach(function(x){try{x.n.stop();}catch(e){}});live=[];try{bus.disconnect();}catch(e){}try{wallG.disconnect();}catch(e){}try{echoOut.disconnect();echoFb.disconnect();}catch(e){}},
       info:function(){return {section:SECTIONS[ph.sec],key:ph.sec===1?PC[ph.ton%12]+" мінор":PCM[ph.ton%12]+" мажор",bar:bar+1,tonic:ph.ton,form:ph.role,bpm:ph.bpm,chord:heard?heard.n:""};}
     };
   }};

@@ -170,7 +170,12 @@
      goes mute. So the app talks to Game Center only while no station plays: the sync waits for the radio to be switched off. */
   var gcWait=false;
   function playing(){try{return !!(window.VV_RADIO_PLAYING&&window.VV_RADIO_PLAYING());}catch(e){return false;}}
+  /* Even waiting for silence was not enough: sign-in could start a second before «Увімкнути звук» and its banner still landed on the
+     station. So the app talks to Game Center only after the listener has opened it themselves (the Game Center button on
+     «Досягнення»), once per launch; from then on, earned levels go there as before. */
+  function gcOk(){try{return sessionStorage.getItem(LS+"-gcok")==="1";}catch(e){return false;}}
   function gcSync(){
+    if(!gcOk())return;
     if(playing()){if(!gcWait){gcWait=true;later(function(){gcWait=false;gcSync();},10000);}return;}
     try{var G=gc();if(!G)return;if(gcBusy){gcAgain=true;return;}
       var sent={},want=[];try{sent=JSON.parse(sessionStorage.getItem(LS+"-gc")||"{}")||{};}catch(e){}
@@ -184,7 +189,7 @@
   }
   /* Game Center's banner or sheet has been over the page: the app's fixed bars get put back in place (index.html listens) */
   function gcPassed(){[0,1500,4500].forEach(function(ms){later(function(){try{window.dispatchEvent(new Event("vv-native-ui"));}catch(e){}},ms);});}
-  function gcShow(){var G=gc();if(!G)return Promise.resolve({shown:false});return G.show().then(function(r){later(gcSync,0);gcPassed();return r;});}
+  function gcShow(){var G=gc();if(!G)return Promise.resolve({shown:false});try{sessionStorage.setItem(LS+"-gcok","1");}catch(e){}return G.show().then(function(r){later(gcSync,0);gcPassed();return r;});}
   try{var G0=gc();if(G0){if(G0.addListener)G0.addListener("signedIn",function(){try{window.VV_ALOG&&window.VV_ALOG("game center: signed in");}catch(e){}try{sessionStorage.removeItem(LS+"-gc");}catch(e){}gcSync();gcPassed();});
     later(gcSync,2500);}}catch(e){}
 

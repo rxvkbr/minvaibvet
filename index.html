@@ -1761,7 +1761,10 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
   function init(){
     var AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("no audio");
     ctx=new AC();
-    master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);
+    /* at full phone volume the stations were uncomfortably loud: about 6 dB down, and a soft limiter catches the peaks */
+    master=ctx.createGain();master.gain.value=0.45;
+    try{var lim=ctx.createDynamicsCompressor();lim.threshold.value=-12;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=0.005;lim.release.value=0.25;
+      master.connect(lim);lim.connect(ctx.destination);}catch(e){master.connect(ctx.destination);}
     radioG=ctx.createGain();radioG.gain.value=curve(rvol);radioG.connect(master);
     window.VV_RADIO_TAP={ctx:ctx,node:radioG};   /* світломузика listens here: the stations only, not the clicks of the interface */
     var len=ctx.sampleRate*2;noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);

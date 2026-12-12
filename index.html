@@ -2040,20 +2040,7 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
   try{var PA=nativePlugin("Purr");if(PA&&PA.addListener)PA.addListener("audio",function(e){alog("native: audio "+((e&&e.state)||""));reviveN=0;revive();});}catch(e){}
   addEventListener("pageshow",revive);addEventListener("focus",revive);
   var boundCtx=null;
-  /* The iPhone's own lock screen card (the system player) pauses and plays the station by stopping and starting its sound itself,
-     without telling the page (sound log, Dec 12: «context suspended» with no command). So our own card kept showing «playing».
-     With the screen off: a context that stays stopped for 1.5 s while the radio is on is the system card's pause, and the radio
-     goes off the usual way; when the system card starts it again, the radio comes back on. Short stops (iOS does them every ~10 s
-     for a fraction of a second) change nothing, and none of this happens while the app is on screen. */
-  var sysPaused=false,sysT=null;
-  function sysState(c){
-    if(c!==ctx||!document.hidden)return;
-    clearTimeout(sysT);
-    if(c.state!=="running"&&on)sysT=setTimeout(function(){if(c===ctx&&c.state!=="running"&&on&&document.hidden){alog("pause from the system card");sysPaused=true;btn.click();}},1500);
-    else if(c.state==="running"&&!on&&sysPaused){sysPaused=false;alog("play from the system card");if(!btn.disabled)btn.click();}
-  }
-  document.addEventListener("visibilitychange",function(){if(!document.hidden){sysPaused=false;clearTimeout(sysT);}});
-  setInterval(function(){if(ctx&&ctx!==boundCtx){var c=boundCtx=ctx;c.addEventListener("statechange",function(){alog("context "+c.state+(c===ctx?"":" (old)"));sysState(c);if(c===ctx&&c.state!=="running"){reviveN=0;setTimeout(revive,300);}});}},500);
+  setInterval(function(){if(ctx&&ctx!==boundCtx){var c=boundCtx=ctx;c.addEventListener("statechange",function(){alog("context "+c.state+(c===ctx?"":" (old)"));if(c===ctx&&c.state!=="running"){reviveN=0;setTimeout(revive,300);}});}},500);
   /* iPhone app: Game Center's banner (or another app's sound) can leave the station's audio dead for good: the context stays
      "interrupted", or says "running" while its clock no longer moves. When the clock has stood still for four seconds with the
      radio on, the radio gets a fresh AudioContext and the station starts again (at most three times a minute). */

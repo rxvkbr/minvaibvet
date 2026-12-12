@@ -2084,7 +2084,7 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
   var LAMP={news:["#ffb347","#ff4f00"],son:["#9fa8ff","#5b3cc4"],weather:["#4fc3f7","#ffd54f"],main:["#ff5d47","#ff2a68"],
             sumishi:["#ffd54f","#ff9800"],vals:["#d1b3ff","#8e5cf7"],akva:["#64ffda","#00bfa5"],ledi:["#ffab91","#ff6e6e"],
             soul:["#ff4081","#ff80ab"],divy:["#ff5fb7","#ffed00"],podium:["#a1c4fd","#fbc2eb"],music:["#ff4fae","#b44dff"],trasa:["#ff7ad9","#b44dff"]};
-  var npLast="",npIsl="",npOffT=null,npBound=false,npSysOff=false;
+  var npLast="",npIsl="",npOffT=null,npBound=false;
   function npName(id){var b=document.querySelector('.preset[data-s="'+id+'"]');return b&&b.lastChild?String(b.lastChild.textContent||"").trim():"";}
   function npStep(d){var i=presets.findIndex(function(p){return p.dataset.s===cur;});var n=presets[(i+d+presets.length)%presets.length];if(n)n.click();}
   /* «Мій пульт» (pult.html) sends the listener here as index.html#tune=son: that station is set, and played if the browser lets sound start */
@@ -2141,14 +2141,6 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
     var key=[cur,on,show,detail,LANG].join("|");
     if(key===npLast)return;npLast=key;
     var ms=navigator.mediaSession;
-    /* iPhone app (Dec 12): the system's own lock screen card never reached the page at all (no command, no stop in the sound log),
-       while our Live Activity card does everything. So in the app the page tells the system nothing, and its card should go. */
-    if(ms&&nativePlugin("Purr")&&nativePlugin("Purr").radio){
-      if(!npSysOff){npSysOff=true;alog("system card: off, our card only");}
-      ["play","pause","stop","nexttrack","previoustrack","seekbackward","seekforward","seekto"].forEach(function(a){try{ms.setActionHandler(a,null);}catch(e){}});
-      try{ms.metadata=null;ms.playbackState="none";}catch(e){}
-      ms=null;
-    }
     if(ms&&(on||ms.metadata)){
       try{
         if(window.MediaMetadata)ms.metadata=new MediaMetadata({

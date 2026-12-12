@@ -2017,6 +2017,17 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
   /* iPad/iPhone: coming back from another app (or Split View) leaves the audio "interrupted". Bring it back by itself. */
   try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){} /* behave like a player: survives the silent switch */
   var reviveN=0;
+  /* sound log: what happened to the radio's sound and when, kept across launches (last 120 lines). Tap «випуск …» at the bottom
+     of «Ще» to see it; it holds no personal data, only events like "context interrupted" or "pause from the lock screen". */
+  var T0=Date.now();
+  function alog(m){try{var a=JSON.parse(localStorage.getItem("vv-alog")||"[]");a.push(new Date().toTimeString().slice(0,8)+" +"+((Date.now()-T0)/1000).toFixed(1)+"s "+m+(ctx?" ["+ctx.state+" "+ctx.currentTime.toFixed(1)+"]":""));
+    localStorage.setItem("vv-alog",JSON.stringify(a.slice(-120)));}catch(e){}}
+  window.VV_ALOG=alog;alog("page loaded, bundle "+(window.VV_BUNDLE||"web"));
+  ["visibilitychange","pagehide","pageshow","blur","focus","vv-native-ui"].forEach(function(ev){(ev==="visibilitychange"?document:window).addEventListener(ev,function(){alog(ev+(ev==="visibilitychange"?(document.hidden?" hidden":" shown"):""));});});
+  document.addEventListener("click",function(e){var el=e.target&&e.target.closest&&e.target.closest("#otastat");if(!el)return;
+    var pre=document.getElementById("alogpre");if(pre){pre.remove();return;}
+    pre=document.createElement("pre");pre.id="alogpre";pre.style.cssText="white-space:pre-wrap;font-size:10px;line-height:1.35;opacity:.8;margin:10px 0 0;user-select:text;-webkit-user-select:text";
+    try{pre.textContent=JSON.parse(localStorage.getItem("vv-alog")||"[]").join("\n");}catch(err){}el.parentNode.insertBefore(pre,el.nextSibling);});
   function revive(){
     if(!ctx||!(on||ui)||document.hidden)return;
     if(ctx.state==="running"){reviveN=0;if(on&&!bed)try{setBed(cur);}catch(e){}return;}
@@ -2026,17 +2037,17 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
   }
   document.addEventListener("visibilitychange",function(){reviveN=0;revive();});
   /* iOS app: the audio session's interruption is over (SceneDelegate tells Purr): bring the sound back now */
-  try{var PA=nativePlugin("Purr");if(PA&&PA.addListener)PA.addListener("audio",function(){reviveN=0;revive();});}catch(e){}
+  try{var PA=nativePlugin("Purr");if(PA&&PA.addListener)PA.addListener("audio",function(e){alog("native: audio "+((e&&e.state)||""));reviveN=0;revive();});}catch(e){}
   addEventListener("pageshow",revive);addEventListener("focus",revive);
   var boundCtx=null;
-  setInterval(function(){if(ctx&&ctx!==boundCtx){var c=boundCtx=ctx;c.addEventListener("statechange",function(){if(c===ctx&&c.state!=="running"){reviveN=0;setTimeout(revive,300);}});}},500);
+  setInterval(function(){if(ctx&&ctx!==boundCtx){var c=boundCtx=ctx;c.addEventListener("statechange",function(){alog("context "+c.state+(c===ctx?"":" (old)"));if(c===ctx&&c.state!=="running"){reviveN=0;setTimeout(revive,300);}});}},500);
   /* iPhone app: Game Center's banner (or another app's sound) can leave the station's audio dead for good: the context stays
      "interrupted", or says "running" while its clock no longer moves. When the clock has stood still for four seconds with the
      radio on, the radio gets a fresh AudioContext and the station starts again (at most three times a minute). */
   var lastT=-1,stall=0,rebuilt=0;
   setInterval(function(){rebuilt=0;},60000);
   function rebuild(){
-    var old=ctx;rebuilt++;stall=0;lastT=-1;
+    alog("rebuild: the clock stood still");var old=ctx;rebuilt++;stall=0;lastT=-1;
     try{if(bed)kill(bed);}catch(e){}bed=null;
     braking.forEach(function(b){try{kill(b);}catch(e){}});braking=[];
     ctx=null;try{old.close();}catch(e){}
@@ -2060,7 +2071,7 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
     try{if(v&&navigator.wakeLock&&!wl)navigator.wakeLock.request("screen").then(function(l){wl=l;l.addEventListener("release",function(){wl=null;});}).catch(function(){});
       else if(!v&&wl){wl.release();wl=null;}}catch(e){}
   }
-  btn.addEventListener("click",function(){awake(on);});
+  btn.addEventListener("click",function(){alog("sound button: "+(on?"on":"off"));awake(on);});
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&on)awake(true);});
 
   i18nHooks.push(function(){if(!btn.disabled)btn.textContent=on?t("Вимкнути звук"):t("Увімкнути звук");else btn.textContent=t("Звук недоступний");});
@@ -2083,6 +2094,7 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
     if(cur!==m[1])p.click();if(!on&&!btn.disabled)try{btn.click();}catch(e){}}
   addEventListener("hashchange",tuneHash);setTimeout(tuneHash,0);
   /* iOS app: a playing station owns the sound (not mixable), otherwise the lock screen buttons never reach the page */
+  window.VV_RADIO_PLAYING=function(){return !!on;};   /* vendor/dosiah.js: Game Center waits while a station plays */
   var npMode=null,npWant=false,npHold=false;
   function npApply(){if(npHold&&npWant)return;if(npMode===npWant)return;npMode=npWant;
     var P=nativePlugin("Purr");if(P&&P.audioMode)try{P.audioMode({mode:npWant?"radio":"radioOff"}).catch(function(){});}catch(e){}}
@@ -2092,9 +2104,10 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
      and the station stayed mute after that). So the station shares the sound until Game Center's banner has come and gone,
      and only then takes it over for the lock screen buttons. A pause that arrives in those seconds is the banner's, not the listener's. */
   try{if(nativePlugin("GameCenter")){npHold=true;
-    var npRel=function(){npHold=false;npApply();},npRelT=setTimeout(npRel,20000);
+    var npRel=function(){alog("radio takes the sound over");npHold=false;npApply();},npRelT=setTimeout(npRel,20000);
     addEventListener("vv-native-ui",function(){if(!npHold)return;clearTimeout(npRelT);npRelT=setTimeout(npRel,6000);});}}catch(e){}
   function npCmd(c){
+    alog("command "+c+(npHold?" (ignored if pause)":""));
     if(c==="play"){if(!on&&!btn.disabled)btn.click();}
     else if(c==="pause"){if(on&&!npHold)btn.click();}
     else if(c==="toggle"){if(!btn.disabled)btn.click();}

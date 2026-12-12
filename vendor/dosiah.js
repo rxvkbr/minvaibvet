@@ -166,11 +166,16 @@
   function later(f,ms){try{setTimeout(f,ms);}catch(e){}}
   function gc(){try{var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform()||!(C.PluginHeaders||[]).some(function(x){return x.name==="GameCenter";}))return null;
     return (C.Plugins&&C.Plugins.GameCenter)||(C.registerPlugin&&C.registerPlugin("GameCenter"))||null;}catch(e){return null;}}
+  /* Game Center's «welcome back» banner, shown when the app first talks to Game Center, takes the sound from the radio and the station
+     goes mute. So the app talks to Game Center only while no station plays: the sync waits for the radio to be switched off. */
+  var gcWait=false;
+  function playing(){try{return !!(window.VV_RADIO_PLAYING&&window.VV_RADIO_PLAYING());}catch(e){return false;}}
   function gcSync(){
+    if(playing()){if(!gcWait){gcWait=true;later(function(){gcWait=false;gcSync();},10000);}return;}
     try{var G=gc();if(!G)return;if(gcBusy){gcAgain=true;return;}
       var sent={},want=[];try{sent=JSON.parse(sessionStorage.getItem(LS+"-gc")||"{}")||{};}catch(e){}
       state().forEach(function(a){for(var l=1;l<=Math.max(a.level,a.got);l++){var id="vv."+a.id+"."+l;if(!sent[id])want.push(id);}});
-      if(!want.length)return;gcBusy=true;
+      if(!want.length)return;gcBusy=true;try{window.VV_ALOG&&window.VV_ALOG("game center: report "+want.length);}catch(e){}
       G.report({ids:want}).then(function(r){gcBusy=false;
         if(r&&r.ok){var s={};try{s=JSON.parse(sessionStorage.getItem(LS+"-gc")||"{}")||{};}catch(e){}want.forEach(function(id){s[id]=1;});try{sessionStorage.setItem(LS+"-gc",JSON.stringify(s));}catch(e){}}
         if(gcAgain){gcAgain=false;gcSync();}
@@ -180,7 +185,7 @@
   /* Game Center's banner or sheet has been over the page: the app's fixed bars get put back in place (index.html listens) */
   function gcPassed(){[0,1500,4500].forEach(function(ms){later(function(){try{window.dispatchEvent(new Event("vv-native-ui"));}catch(e){}},ms);});}
   function gcShow(){var G=gc();if(!G)return Promise.resolve({shown:false});return G.show().then(function(r){later(gcSync,0);gcPassed();return r;});}
-  try{var G0=gc();if(G0){if(G0.addListener)G0.addListener("signedIn",function(){try{sessionStorage.removeItem(LS+"-gc");}catch(e){}gcSync();gcPassed();});
+  try{var G0=gc();if(G0){if(G0.addListener)G0.addListener("signedIn",function(){try{window.VV_ALOG&&window.VV_ALOG("game center: signed in");}catch(e){}try{sessionStorage.removeItem(LS+"-gc");}catch(e){}gcSync();gcPassed();});
     later(gcSync,2500);}}catch(e){}
 
   /* ---- what the pages call ---- */

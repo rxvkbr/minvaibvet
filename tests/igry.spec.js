@@ -794,6 +794,29 @@ test('Конструктор: вигляд «not-so-хейтспіч💅» — �
   expect(errs).toEqual([]);
 });
 
+test('Конструктор: вигляд «so-хейтспіч💀» — хлопчача некро-ніч у зеленому й синьому, клубні літери з власного сервера, а радіо й кнопки лишаються на місці', async ({ page }) => {
+  const errs = watch(page), fonts = [];
+  page.on('request', q => { if (/\.woff2/.test(q.url())) fonts.push(new URL(q.url()).host); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/index.html?app');
+  await page.evaluate(() => { const u = JSON.parse(localStorage.getItem('vv-ui') || '{}'); u.skin = 'sh'; localStorage.setItem('vv-ui', JSON.stringify(u)); });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.skin)).toBe('sh');
+  const r = await page.evaluate(async () => { await document.fonts.ready; const cs = getComputedStyle(document.documentElement), b = document.querySelector('.bank-t span');
+    return { bake: cs.getPropertyValue('--bakelite').trim(), amber: cs.getPropertyValue('--amber').trim(), neon: cs.getPropertyValue('--neon').trim(), font: getComputedStyle(b).fontFamily,
+      cut: [...document.querySelectorAll('.bank-t span')].filter(x => x.scrollWidth > x.clientWidth + 1).length, clipped: [...document.querySelectorAll('.preset')].filter(x => x.scrollWidth > x.clientWidth + 1).length,
+      corner: getComputedStyle(document.querySelector('.preset')).borderTopLeftRadius, scroll: document.documentElement.scrollWidth - innerWidth }; });
+  expect(r.bake).toBe('#03100f'); expect(r.amber).toBe('#3dff8f'); expect(r.neon).toBe('#2f9bff');
+  expect(r.font).toContain('Unbounded');
+  expect(r.cut).toBe(0); expect(r.clipped).toBe(0); expect(r.scroll).toBeLessThanOrEqual(0);
+  expect(r.corner).toBe('0px');
+  expect(fonts.every(h => h === new URL(page.url()).host)).toBe(true);
+  // it sits in the constructor next to its pink twin, under its own name in every language
+  await page.goto('/index.html?app#nalashtuvannia');
+  await expect(page.locator('.cfg .sw button', { hasText: 'so-хейтспіч💀' }).first()).toHaveAttribute('aria-pressed', 'true');
+  expect(errs).toEqual([]);
+});
+
 test('105.5 «Подіум» and 104.5 «Діви»: the bass drum pumps the band without piling points onto one param — an hour of music would otherwise stutter on an iPad', async ({ page }) => {
   await page.goto('/index.html');
   const r = await page.evaluate(() => {
@@ -2705,7 +2728,7 @@ test('Конструктор: три некромантські теми сто�
 
 test('теми: у кожній основний і приглушений текст та акценти читаються на своєму тлі', async ({ page }) => {
   await page.goto('/index.html');
-  for (const skin of ['', 'zona', 'nich', 'burshtyn', 'okop', 'pudra', 'pisok', 'fag', 'nekro', 'nekro-s', 'nekro-m']) {
+  for (const skin of ['', 'zona', 'nich', 'burshtyn', 'okop', 'pudra', 'pisok', 'fag', 'nekro', 'nekro-s', 'nekro-m', 'sh']) {
     await page.evaluate(s => { if (s) document.documentElement.dataset.skin = s; else delete document.documentElement.dataset.skin; }, skin);
     const p = await paletteOf(page), at = (a, b) => +contrast(p[a], p[b]).toFixed(2);
     expect.soft(at('ivory', 'bakelite'), skin + ': текст на тлі').toBeGreaterThanOrEqual(7);

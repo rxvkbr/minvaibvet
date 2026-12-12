@@ -1761,7 +1761,10 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
   function init(){
     var AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("no audio");
     ctx=new AC();
-    master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);
+    /* at full phone volume the stations were uncomfortably loud: about 6 dB down, and a soft limiter catches the peaks */
+    master=ctx.createGain();master.gain.value=0.45;
+    try{var lim=ctx.createDynamicsCompressor();lim.threshold.value=-12;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=0.005;lim.release.value=0.25;
+      master.connect(lim);lim.connect(ctx.destination);}catch(e){master.connect(ctx.destination);}
     radioG=ctx.createGain();radioG.gain.value=curve(rvol);radioG.connect(master);
     window.VV_RADIO_TAP={ctx:ctx,node:radioG};   /* світломузика listens here: the stations only, not the clicks of the interface */
     var len=ctx.sampleRate*2;noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
@@ -1771,8 +1774,9 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
     var dl=ctx.createDelay(1);dl.delayTime.value=0.17;
     var fb=ctx.createGain();fb.gain.value=0.3;var wet=ctx.createGain();wet.gain.value=0.3;
     fx.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(master);
-    setInterval(tick,80);
+    if(!tickT)tickT=setInterval(tick,80);
   }
+  var tickT=0;
 
   /* ---- interface sounds ---- */
   function blip(freq,delay,vol,type){
@@ -2024,7 +2028,30 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
   /* iOS app: the audio session's interruption is over (SceneDelegate tells Purr): bring the sound back now */
   try{var PA=nativePlugin("Purr");if(PA&&PA.addListener)PA.addListener("audio",function(){reviveN=0;revive();});}catch(e){}
   addEventListener("pageshow",revive);addEventListener("focus",revive);
-  var watchCtx=setInterval(function(){if(ctx){ctx.addEventListener("statechange",function(){if(ctx.state!=="running"){reviveN=0;setTimeout(revive,300);}});clearInterval(watchCtx);}},500);
+  var boundCtx=null;
+  setInterval(function(){if(ctx&&ctx!==boundCtx){var c=boundCtx=ctx;c.addEventListener("statechange",function(){if(c===ctx&&c.state!=="running"){reviveN=0;setTimeout(revive,300);}});}},500);
+  /* iPhone app: Game Center's banner (or another app's sound) can leave the station's audio dead for good: the context stays
+     "interrupted", or says "running" while its clock no longer moves. When the clock has stood still for four seconds with the
+     radio on, the radio gets a fresh AudioContext and the station starts again (at most three times a minute). */
+  var lastT=-1,stall=0,rebuilt=0;
+  setInterval(function(){rebuilt=0;},60000);
+  function rebuild(){
+    var old=ctx;rebuilt++;stall=0;lastT=-1;
+    try{if(bed)kill(bed);}catch(e){}bed=null;
+    braking.forEach(function(b){try{kill(b);}catch(e){}});braking=[];
+    ctx=null;try{old.close();}catch(e){}
+    try{init();ctx.resume();setBed(cur);showLine();}catch(e){}
+  }
+  setInterval(function(){
+    if(!on||!ctx||document.hidden){stall=0;lastT=-1;return;}
+    var t=ctx.currentTime;
+    var nat=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+    if(ctx.state==="running"&&lastT>=0&&t-lastT>0.3)stall=0;
+    else if(ctx.state==="suspended"&&!nat){stall=0;} /* a browser waiting for a tap: a new context would wait too */
+    else if(lastT>=0)stall++;
+    lastT=t;
+    if(stall>=4&&rebuilt<3)rebuild();
+  },1000);
 
   /* while the radio plays, the screen stays on: otherwise the tablet locks itself and the station falls silent */
   var wl=null;
@@ -2056,11 +2083,20 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
     if(cur!==m[1])p.click();if(!on&&!btn.disabled)try{btn.click();}catch(e){}}
   addEventListener("hashchange",tuneHash);setTimeout(tuneHash,0);
   /* iOS app: a playing station owns the sound (not mixable), otherwise the lock screen buttons never reach the page */
-  var npMode=null;
-  function npAudio(v){if(npMode===v)return;npMode=v;var P=nativePlugin("Purr");if(P&&P.audioMode)try{P.audioMode({mode:v?"radio":"radioOff"}).catch(function(){});}catch(e){}}
+  var npMode=null,npWant=false,npHold=false;
+  function npApply(){if(npHold&&npWant)return;if(npMode===npWant)return;npMode=npWant;
+    var P=nativePlugin("Purr");if(P&&P.audioMode)try{P.audioMode({mode:npWant?"radio":"radioOff"}).catch(function(){});}catch(e){}}
+  function npAudio(v){npWant=!!v;npApply();}
+  /* Game Center signs in during the first seconds of the app and shows its «welcome back» banner. If the station already owns
+     the sound by then, the banner interrupts it: iOS takes the sound away and the page is told to pause (the button went dark,
+     and the station stayed mute after that). So the station shares the sound until Game Center's banner has come and gone,
+     and only then takes it over for the lock screen buttons. A pause that arrives in those seconds is the banner's, not the listener's. */
+  try{if(nativePlugin("GameCenter")){npHold=true;
+    var npRel=function(){npHold=false;npApply();},npRelT=setTimeout(npRel,20000);
+    addEventListener("vv-native-ui",function(){if(!npHold)return;clearTimeout(npRelT);npRelT=setTimeout(npRel,6000);});}}catch(e){}
   function npCmd(c){
     if(c==="play"){if(!on&&!btn.disabled)btn.click();}
-    else if(c==="pause"){if(on)btn.click();}
+    else if(c==="pause"){if(on&&!npHold)btn.click();}
     else if(c==="toggle"){if(!btn.disabled)btn.click();}
     else if(c==="next")npStep(1);
     else if(c==="prev")npStep(-1);
@@ -4671,7 +4707,7 @@ html.calm #svitlo,html.mono #svitlo{display:none}
     cv.style.setProperty("--sv",fit(want).toFixed(3));
     return want;}
   function listen(){
-    if(an)return;try{var T=window.VV_RADIO_TAP;if(!T)return;an=T.ctx.createAnalyser();an.fftSize=128;an.smoothingTimeConstant=.6;T.node.connect(an);buf=new Uint8Array(an.frequencyBinCount);}catch(e){an=null;}}
+    if(an&&window.VV_RADIO_TAP&&an.context===window.VV_RADIO_TAP.ctx)return;an=null;try{var T=window.VV_RADIO_TAP;if(!T)return;an=T.ctx.createAnalyser();an.fftSize=128;an.smoothingTimeConstant=.6;T.node.connect(an);buf=new Uint8Array(an.frequencyBinCount);}catch(e){an=null;}}
   function frame(now){
     raf=requestAnimationFrame(frame);if(now-last<66)return;last=now;frames++;
     var t=(now-t0)/1000,W=cv.width,H=cv.height,tg=palette(now),i,s=0,v;

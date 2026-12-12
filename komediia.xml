@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Зібрано з komediia.html: node tools/komediia-rss.js. Руками не правити. -->
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Божествєнна комедія українського народу</title>
+    <link>https://minvaibvet.pp.ua/komediia</link>
+    <atom:link href="https://minvaibvet.pp.ua/komediia.xml" rel="self" type="application/rss+xml"/>
+    <description>Ксав'є Фьодорович Бриченко. Божествєнна комедія українського народу з deus ex machina нідерландського народу. Нові сцени, щойно автор їх напише. Далі буде.</description>
+    <language>uk</language>
+    <lastBuildDate>Thu, 26 Nov 2026 22:02:03 +0000</lastBuildDate>
+    <item>
+      <title>Лицар · Інтерлюдія. «Сенпай»</title>
+      <link>https://minvaibvet.pp.ua/komediia#lytsar/i7</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#lytsar/i7</guid>
+      <pubDate>Thu, 26 Nov 2026 22:02:03 +0000</pubDate>
+      <category>Книга друга · Лицар</category>
+      <description>Драма в діях, що пишуться наживо: лицар вирішує, шо і за чим. У другій дії — тричі змінені плани, дві богині й бал для одного глядача.</description>
+    </item>
+    <item>
+      <title>Лицар · Інтерлюдія. «Мій Вергілій»</title>
+      <link>https://minvaibvet.pp.ua/komediia#lytsar/v1</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#lytsar/v1</guid>
+      <pubDate>Thu, 26 Nov 2026 18:48:34 +0000</pubDate>
+      <category>Книга друга · Лицар</category>
+      <description>Драма в діях, що пишуться наживо: лицар вирішує, шо і за чим. У другій дії — тричі змінені плани, дві богині й бал для одного глядача.</description>
+    </item>
+    <item>
+      <title>Лицар · Інтерлюдія. «Туга за данським домом»</title>
+      <link>https://minvaibvet.pp.ua/komediia#lytsar/i6</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#lytsar/i6</guid>
+      <pubDate>Thu, 26 Nov 2026 17:49:25 +0000</pubDate>
+      <category>Книга друга · Лицар</category>
+      <description>Драма в діях, що пишуться наживо: лицар вирішує, шо і за чим. У другій дії — тричі змінені плани, дві богині й бал для одного глядача.</description>
+    </item>
+    <item>
+      <title>Лицар · Інтерлюдія. «Бібліотека, а не аптека»</title>
+      <link>https://minvaibvet.pp.ua/komediia#lytsar/i5</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#lytsar/i5</guid>
+      <pubDate>Thu, 26 Nov 2026 15:47:09 +0000</pubDate>
+      <category>Книга друга · Лицар</category>
+      <description>Драма в діях, що пишуться наживо: лицар вирішує, шо і за чим. У другій дії — тричі змінені плани, дві богині й бал для одного глядача.</description>
+    </item>
+    <item>
+      <title>Лицар · Інтерлюдія. «Слухняний хлопчик»</title>
+      <link>https://minvaibvet.pp.ua/komediia#lytsar/i4</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#lytsar/i4</guid>
+      <pubDate>Thu, 26 Nov 2026 15:47:09 +0000</pubDate>
+      <category>Книга друга · Лицар</category>
+      <description>Драма в діях, що пишуться наживо: лицар вирішує, шо і за чим. У другій дії — тричі змінені плани, дві богині й бал для одного глядача.</description>
+    </item>
+    <item>
+      <title>Лицар · Інтерлюдія. «Виховна бесіда на гейському фронті»</title>
+      <link>https://minvaibvet.pp.ua/komediia#lytsar/i3</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#lytsar/i3</guid>
+      <pubDate>Thu, 26 Nov 2026 15:47:08 +0000</pubDate>
+      <category>Книга друга · Лицар</category>
+      <description>Драма в діях, що пишуться наживо: лицар вирішує, шо і за чим. У другій дії — тричі змінені плани, дві богині й бал для одного глядача.</description>
+    </item>
+    <item>
+      <title>Лицар · Інтерлюдія. «Легенда про монокль»</title>
+      <link>https://minvaibvet.pp.ua/komediia#lytsar/i2</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#lytsar/i2</guid>
+      <pubDate>Thu, 26 Nov 2026 13:21:17 +0000</pubDate>
+      <category>Книга друга · Лицар</category>
+      <description>Драма в діях, що пишуться наживо: лицар вирішує, шо і за чим. У другій дії — тричі змінені плани, дві богині й бал для одного глядача.</description>
+    </item>
+    <item>
+      <title>Лицар · Інтерлюдія. «Виховна година»</title>
+      <link>https://minvaibvet.pp.ua/komediia#lytsar/i1</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#lytsar/i1</guid>
+      <pubDate>Thu, 26 Nov 2026 13:13:24 +0000</pubDate>
+      <category>Книга друга · Лицар</category>
+      <description>Драма в діях, що пишуться наживо: лицар вирішує, шо і за чим. У другій дії — тричі змінені плани, дві богині й бал для одного глядача.</description>
+    </item>
+    <item>
+      <title>Лицар · Дія друга. «Тричі за годину, або Бал у Абкауде»</title>
+      <link>https://minvaibvet.pp.ua/komediia#lytsar/d2</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#lytsar/d2</guid>
+      <pubDate>Thu, 26 Nov 2026 12:12:35 +0000</pubDate>
+      <category>Книга друга · Лицар</category>
+      <description>Драма в діях, що пишуться наживо: лицар вирішує, шо і за чим. У другій дії — тричі змінені плани, дві богині й бал для одного глядача.</description>
+    </item>
+    <item>
+      <title>Лицар · Дія перша. «Не земля, а черговість»</title>
+      <link>https://minvaibvet.pp.ua/komediia#lytsar/d1</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#lytsar/d1</guid>
+      <pubDate>Wed, 25 Nov 2026 18:54:43 +0000</pubDate>
+      <category>Книга друга · Лицар</category>
+      <description>Драма в діях, що пишуться наживо: лицар вирішує, шо і за чим. У другій дії — тричі змінені плани, дві богині й бал для одного глядача.</description>
+    </item>
+    <item>
+      <title>Комедія · Пісня третя. Рай (з машиною)</title>
+      <link>https://minvaibvet.pp.ua/komediia#komediia/p3</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#komediia/p3</guid>
+      <pubDate>Wed, 25 Nov 2026 18:54:43 +0000</pubDate>
+      <category>Книга перша · Комедія</category>
+      <description>Пекло з колами ЦНАПу й чату ОСББ, Чистилище на горі Ягодин, Рай на сім метрів нижче рівня моря, куди бог спускається на велосипеді.</description>
+    </item>
+    <item>
+      <title>Комедія · Пісня друга. Чистилище</title>
+      <link>https://minvaibvet.pp.ua/komediia#komediia/p2</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#komediia/p2</guid>
+      <pubDate>Wed, 25 Nov 2026 18:54:43 +0000</pubDate>
+      <category>Книга перша · Комедія</category>
+      <description>Пекло з колами ЦНАПу й чату ОСББ, Чистилище на горі Ягодин, Рай на сім метрів нижче рівня моря, куди бог спускається на велосипеді.</description>
+    </item>
+    <item>
+      <title>Комедія · Пісня перша. Пекло</title>
+      <link>https://minvaibvet.pp.ua/komediia#komediia/p1</link>
+      <guid isPermaLink="true">https://minvaibvet.pp.ua/komediia#komediia/p1</guid>
+      <pubDate>Wed, 25 Nov 2026 18:54:43 +0000</pubDate>
+      <category>Книга перша · Комедія</category>
+      <description>Пекло з колами ЦНАПу й чату ОСББ, Чистилище на горі Ягодин, Рай на сім метрів нижче рівня моря, куди бог спускається на велосипеді.</description>
+    </item>
+  </channel>
+</rss>

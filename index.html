@@ -2098,7 +2098,11 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
   var npMode=null,npWant=false,npHold=false;
   function npApply(){if(npHold&&npWant)return;if(npMode===npWant)return;npMode=npWant;
     var P=nativePlugin("Purr");if(P&&P.audioMode)try{P.audioMode({mode:npWant?"radio":"radioOff"}).catch(function(){});}catch(e){}}
-  function npAudio(v){npWant=!!v;npApply();}
+  /* The sound log (Dec 12) showed it: the moment the app's audio session stopped being mixable for the station, WebKit's own sound
+     (it plays from a separate process) was interrupted, the page got a «pause», and every context after that had a frozen clock.
+     Game Center only happened to come at the same moment. So the station never asks for that switch: the app's session stays mixable. */
+  var NP_OWN=false;
+  function npAudio(v){npWant=NP_OWN&&!!v;npApply();}
   /* Game Center signs in during the first seconds of the app and shows its «welcome back» banner. If the station already owns
      the sound by then, the banner interrupts it: iOS takes the sound away and the page is told to pause (the button went dark,
      and the station stayed mute after that). So the station shares the sound until Game Center's banner has come and gone,

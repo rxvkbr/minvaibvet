@@ -55,10 +55,10 @@
         o.seen=keys(bk).concat(o.seen.filter(function(k){return keys(bk).indexOf(k)<0;}));write(o);
         var p=planNext(L,bk);
         if(!fresh.length)return p.then(function(){return [];});
-        var f=find(bk,fresh[fresh.length-1]),title,body;
+        var f=find(bk,fresh[0]),title,body;
         if(fresh.length===1){title="Нова сцена в «"+f.b.title+"»";body=f.c.title;}
-        else{title="Нові сцени «Божествєнної комедії»: "+fresh.length;body="Остання: "+f.c.title;}
-        return p.then(function(){return L.schedule({notifications:[{id:NEW_ID,title:title,body:body,schedule:{at:new Date(Date.now()+1500)},extra:{komediia:fresh[fresh.length-1]}}]});})
+        else{title="Нові сцени «Божествєнної комедії»: "+fresh.length;body="Перша з них: "+f.c.title;}
+        return p.then(function(){return L.schedule({notifications:[{id:NEW_ID,title:title,body:body,schedule:{at:new Date(Date.now()+1500)},extra:{komediia:fresh[0]}}]});})
           .then(function(){return fresh;});
       }).catch(function(){return [];});
     }

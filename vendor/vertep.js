@@ -104,6 +104,7 @@
       '<g class="spinf" style="transform-origin:22px -11px"><path class="ink" d="M22 -21 L22 -1 M12 -11 L32 -11"/></g>'+
       '<path class="ink" d="M-22 -11 L-6 -30 L14 -30 L22 -11 M-6 -30 L0 -11 L14 -30 M-8 -34 L-2 -34 M14 -30 L12 -38 L18 -39"/>';
   }
+  var STAR="M0 -14 L3 -4 L13 -4 L5 2 L8 12 L0 6 L-8 12 L-5 2 L-13 -4 L-3 -4 Z";
   var F={
     lytsar:function(){return man({hood:true,coat:13});},
     kozak:function(){return man({must:true,hat:'<path class="dk" d="M-2 -69 Q8 -76 9 -62 Q6 -68 -2 -68 Z"/>'});},
@@ -192,7 +193,38 @@
     tserkva:function(){return '<rect class="pap" x="-14" y="-34" width="28" height="34"/><path class="pap" d="M-14 -34 L-14 -42 L-9 -42 L-9 -48 L-4 -48 L-4 -54 L4 -54 L4 -48 L9 -48 L9 -42 L14 -42 L14 -34 Z"/>'+
       '<path class="dk" d="M-4 0 L-4 -12 Q0 -17 4 -12 L4 0 Z"/><path class="pap2" d="M14 -26 L44 -26 L44 0 L14 0 Z"/><path class="pap2" d="M14 -26 L29 -40 L44 -26 Z"/>';},
     pedestal:function(){return '<rect class="pap2" x="-20" y="-30" width="40" height="30"/><rect class="pap" x="-24" y="-34" width="48" height="6"/><path class="ink" d="M-10 -20 L10 -20" style="opacity:.5"/>';},
-    likhtar:function(){return '<path class="ink" d="M-40 0 L-40 -86 Q-40 -94 -32 -94 L-28 -94"/><path class="gold tw" d="M-34 -92 L-22 -92 L-24 -84 L-32 -84 Z"/><g transform="translate(10,0) scale(.78)">'+F.god()+'</g>';}
+    likhtar:function(){return '<path class="ink" d="M-40 0 L-40 -86 Q-40 -94 -32 -94 L-28 -94"/><path class="gold tw" d="M-34 -92 L-22 -92 L-24 -84 L-32 -84 Z"/><g transform="translate(10,0) scale(.78)">'+F.god()+'</g>';},
+    /* December scenes */
+    slejterka:function(){return woman({dress:"cor",hair:'<path class="plat" d="M-11 -58 Q-15 -77 0 -77 Q15 -77 11 -58 L15 -34 L8 -38 L6 -54 L-6 -54 L-8 -38 L-15 -34 Z"/>',
+      arms:'<path class="ink" d="M-7 -48 L-15 -32 M7 -48 L13 -60"/>',
+      extra:'<circle class="dk" cx="14" cy="-63" r="3.2"/><g class="tw"><path class="gold" transform="translate(-21,-72) scale(.34)" d="'+STAR+'"/><path class="gold" transform="translate(22,-38) scale(.26)" d="'+STAR+'"/><path class="gold" transform="translate(-19,-22) scale(.22)" d="'+STAR+'"/></g>'});},
+    mitski:function(){return woman({dress:"pap2",hair:'<path class="dk" d="M-9 -60 Q-11 -70 0 -70 Q11 -70 9 -60 L9 -53 L-9 -53 Z"/>',
+      arms:'<path class="ink" d="M-7 -48 L-14 -30 M7 -48 L15 -64"/>',
+      extra:'<ellipse class="dk" cx="0" cy="-67" rx="16" ry="3"/><path class="dk" d="M-8 -67 Q-9 -80 0 -78 Q9 -80 8 -67 Z"/>'});},
+    hus:function(){return '<path class="ink" d="M-3 0 L-3 -6 M3 0 L3 -6"/><ellipse class="pap" cx="-2" cy="-12" rx="12" ry="7"/><path class="pap" d="M6 -15 Q12 -30 9 -37 L14 -37 Q16 -26 11 -11 Z"/>'+
+      '<path class="gold" d="M13 -37 L20 -35 L13 -33 Z"/><circle class="dk" cx="11" cy="-35" r="1"/><path class="ink" d="M-12 -14 L-16 -18"/>';},
+    konverty:function(){var e='<rect class="pap" x="-9" y="-6" width="18" height="12"/><path class="ink" d="M-9 -6 L0 1 L9 -6"/>';
+      return '<path class="ink" d="M-26 0 L-22 -17 M26 0 L22 -17"/><rect class="pap2" x="-30" y="-22" width="60" height="5"/>'+
+      '<g transform="translate(-17,-29) rotate(-6)">'+e+'</g><g transform="translate(0,-30) rotate(3)">'+e+'</g><g transform="translate(17,-29) rotate(-2)">'+e+'</g>';},
+    demon:function(){return '<path class="ink" d="M-5 -14 L-7 0 M5 -14 L7 0 M-12 -56 L-22 -44 M12 -56 L22 -44"/><path class="pap2" d="M-12 -60 L12 -60 L15 -14 L-15 -14 Z"/>'+
+      '<path class="ink" d="M-12 -52 L0 -45 L12 -52 M-13 -38 L0 -31 L13 -38 M-14 -24 L0 -17 L14 -24"/>'+
+      '<rect class="pap" x="-9" y="-76" width="18" height="14"/><path class="ink" d="M-9 -76 L0 -69 L9 -76"/><circle class="cor blink" cx="-4" cy="-66" r="1.6"/><circle class="cor blink" cx="4" cy="-66" r="1.6"/>';},
+    taksi:function(){return '<path class="gold" d="M-16 -22 L-10 -34 L12 -34 L18 -22 Z"/><rect class="gold" x="-28" y="-22" width="56" height="14" rx="4"/><rect class="dk" x="-8" y="-39" width="16" height="5" rx="1"/>'+
+      '<path class="blu" d="M-11 -23 L-7 -31 L-1 -31 L-1 -23 Z M2 -23 L2 -31 L10 -31 L14 -23 Z"/><circle class="dk" cx="-16" cy="-8" r="6"/><circle class="dk" cx="16" cy="-8" r="6"/><circle class="cor blink" cx="26" cy="-17" r="1.6"/>';},
+    pakunok:function(){return '<rect class="pap2" x="-16" y="-24" width="32" height="24"/><path class="ink" d="M0 -24 L0 0 M-16 -12 L16 -12" style="opacity:.6"/><rect class="pap" x="4" y="-21" width="9" height="6"/>';},
+    mayak:function(){return '<g class="tw"><path d="M6 -66 L44 -78 L44 -54 Z" fill="#e8c46a" opacity=".35"/></g><path class="pap" d="M-10 0 L-6 -60 L6 -60 L10 0 Z"/>'+
+      '<path class="cor" d="M-8.6 -20 L8.6 -20 L8 -30 L-8 -30 Z M-7.3 -40 L7.3 -40 L6.7 -50 L-6.7 -50 Z"/><rect class="dk" x="-7" y="-70" width="14" height="10"/><circle class="gold tw" cx="0" cy="-65" r="3.6"/><path class="pap2" d="M-9 -70 L0 -78 L9 -70 Z"/>';},
+    zamok:function(){return '<rect class="pap2" x="-34" y="-56" width="16" height="56"/><rect class="pap2" x="18" y="-56" width="16" height="56"/><rect class="pap" x="-18" y="-40" width="36" height="40"/>'+
+      '<path class="dk" d="M-37 -56 L-26 -70 L-15 -56 Z M15 -56 L26 -70 L37 -56 Z"/><path class="dk" d="M-7 0 L-7 -14 Q0 -22 7 -14 L7 0 Z"/><rect class="gold tw" x="-29" y="-46" width="6" height="8"/><rect class="gold tw" x="23" y="-46" width="6" height="8"/>'+
+      '<path class="ink" d="M-18 -40 L-18 -45 L-12 -45 L-12 -40 M-3 -40 L-3 -45 L3 -45 L3 -40 M12 -40 L12 -45 L18 -45 L18 -40"/>';},
+    vezha:function(){return '<path class="pap" d="M-32 0 L32 0 L28 -14 L-28 -14 Z"/><path class="pap2" d="M-26 -14 L26 -14 L22 -28 L-22 -28 Z"/><path class="pap" d="M-20 -28 L20 -28 L16 -42 L-16 -42 Z"/>'+
+      '<path class="pap2" d="M-14 -42 L14 -42 L10 -56 L-10 -56 Z"/><path class="pap" d="M-8 -56 L8 -56 L5 -68 L-5 -68 Z"/><path class="ink" d="M-28 -5 L28 -9 M-22 -19 L22 -23 M-16 -33 L16 -37 M-10 -47 L10 -51" style="opacity:.45"/>'+
+      '<g class="tw"><path class="gold" transform="translate(0,-76) scale(.36)" d="'+STAR+'"/></g>';},
+    doshka:function(){var t=function(y,s){return '<text x="0" y="'+y+'" text-anchor="middle" font-size="6" font-style="italic" font-family="Georgia,serif" fill="#efe6d2">'+s+'</text>';};
+      return '<path class="ink" d="M-26 0 L-20 -16 M26 0 L20 -16"/><rect class="pap2" x="-34" y="-64" width="68" height="50" rx="2"/><rect class="dk" x="-31" y="-61" width="62" height="44"/>'+
+      t(-49,"Heute ist es kalt.")+t(-39,"Vandaag is het koud.")+t(-29,"Сьогодні холодно.");},
+    knyha:function(){return '<path class="ink" d="M0 0 L0 -10"/><path class="dk" d="M-26 -12 L0 -8 L26 -12 L26 -40 L0 -36 L-26 -40 Z"/><path class="pap" d="M-24 -14 L-1 -10 L-1 -36 L-24 -39 Z M24 -14 L1 -10 L1 -36 L24 -39 Z"/>'+
+      '<path class="ink" d="M-20 -31 L-5 -29 M-20 -25 L-5 -23 M5 -29 L20 -31 M5 -23 L20 -25" style="opacity:.5"/><g class="tw"><path class="gold" transform="translate(0,-52) scale(.42)" d="'+STAR+'"/></g>';}
   };
 
   /* ================= the scenes =================
@@ -278,7 +310,75 @@
       {f:"stelia",at:"t",x:180,rod:0,sway:0,name:"Стеля",lines:["Стеля не відповіла. Стеля була нідерландська й у політику не лізла."]},
       {f:"pedestal",at:"t",x:256,name:"П'єдестал",lines:["дорослішання — це коли сенпаї знімаються з п'єдесталів."]},
       {f:"kozakLie",at:"b",x:170,name:"Ветеран",lines:["— Він був для мене як сенпай, — сказав ветеран у стелю.","Сенпай з дитинства не допоможе. Допоможе сон."]},
-      {f:"zirka",at:"b",x:300,y:-62,rod:0,name:"Ніч",lines:["Завтра о шостій тест."]}]}
+      {f:"zirka",at:"b",x:300,y:-62,rod:0,name:"Ніч",lines:["Завтра о шостій тест."]}]},
+    i8:{top:{bg:"polder",label:"Абкауде, полудень"},bot:{bg:"room",label:"Кімната"},items:[
+      {f:"afro",at:"t",x:96,name:"Афродіта",lines:["— Каса вільна, — сказала вона втомлено й лагідно, як касирка в Albert Heijn наприкінці зміни.","— Бережи себе, серденько. Ми давали тобі оцінки. Ці дадуть ритм."]},
+      {f:"diana",at:"t",x:184,name:"Діана",lines:["— Здаємо зміну, козаче. Ми довели тебе до Абкауде. Далі ведуть інші."]},
+      {f:"vitryak",at:"t",x:286,s:.8,name:"Вітряк",lines:["Діана поставила лук до вітряка на підвіконні."]},
+      {f:"slejterka",at:"b",x:80,name:"Пані Слейтерка",lines:["— Я дам тобі швидкість, — сказала пані Слейтерка. — І сміливість бути занадто.","Лише підморгує з уявної сцени, і лицарю цього досить."]},
+      {f:"mitski",at:"b",x:146,name:"Міцкі",lines:["— А я дам тобі паузу, — сказала Міцкі. — Щоб було куди поставити те «занадто»."]},
+      {f:"lytsar",at:"b",x:216,name:"Лицар",lines:["По черзі. Як у вогінгу: ви кажете позу, а я вже в іншій."]},
+      {f:"policiya",at:"b",x:292,name:"Поліція вайбів",lines:["Рапорт. Делюзія легка, декоративна, ліцензована. Загрози для суспільства не становить. Рекомендовано носити з блиском."]}]},
+    d3:{top:{bg:"sea",label:"Шторм над польдером"},bot:{bg:"ward",label:"Номер із видом на польдер"},items:[
+      {f:"dam",at:"t",x:140,s:.85,name:"Дамба",lines:["Сам ти її не втримаєш. І не треба: дамби в цій країні ніхто не тримає сам."]},
+      {f:"god",at:"t",x:256,s:.82,arrive:1,name:"Deus ex machina",lines:["Doe normaal. Чуєш? Це не твій характер і не твоя провина. Це погода.","Люди в білому. Їх тут цілий готель."]},
+      {f:"vikno",at:"b",x:62,name:"Вікно",lines:["Замість стелі тепер вікно: увечері крізь нього пробиваються геометричні промені світла й ділять стіну на світлові фігури"]},
+      {f:"lytsar",at:"b",x:122,name:"Лицар",lines:["Хоре, послухай мене. Тут не психушка. Тут п'ять зірок.","Перше вирішено. Спершу сон. Тоді сніданок. Тоді все інше."]},
+      {f:"mitski",at:"b",x:180,name:"Міцкі",lines:["Ні. Повільно. Так, щоб це тривало цілу хвилину."]},
+      {f:"khor",at:"b",x:232,name:"Хор",lines:["Шо?! У психушку?! Шо люди скажуть?! Шо мама скаже?!","То шо ж, до психіатра можна?"]},
+      {f:"policiya",at:"b",x:288,name:"Поліція вайбів",lines:["Рапорт. Вайб рівний. Ангостура знову крапля. Коктейль тримає форму."]}]},
+    i9:{top:{bg:"dark",label:"Третя ночі"},bot:{bg:"room",label:"Коли вода спала"},items:[
+      {f:"taksi",at:"t",x:120,name:"Таксі",lines:["Коли над польдером був шторм, хтось платив за таксі."]},
+      {f:"phone",at:"t",x:244,name:"Телефон",lines:["Хтось відповідав о третій ночі, хоча міг спати."]},
+      {f:"lytsar",at:"b",x:130,name:"Лицар",lines:["— Дякую за таксі. І за правду. Я почув."]},
+      {f:"pakunok",at:"b",x:236,name:"Пакунок",lines:["як приймають пакунок під дверима: спершу розписатися, потім розбиратися."]}]},
+    i10:{top:{bg:"sky",label:"Обрій"},bot:{bg:"room",label:"Абкауде"},items:[
+      {f:"kotl",at:"t",x:80,s:.9,name:"Котляревський",lines:["Котляревський і Шевченко вже передали його далі."]},
+      {f:"shev",at:"t",x:150,s:.9,name:"Шевченко",lines:["Тепер лицар сам собі холостяк, сам собі коханець і сам собі Вергілій."]},
+      {f:"mayak",at:"t",x:270,name:"Маяк",lines:["Маяк не докір, а напрямок."]},
+      {f:"vitryak",at:"b",x:66,s:.85,name:"Вітряк",lines:["Саме Давид відчинив йому нідерландську казку: показав вітряки, дамбу й десять пальців замість оцінки."]},
+      {f:"lytsar",at:"b",x:150,name:"Лицар",lines:["— Dank je wel. А далі я сам.","«Я - дух. Я - душа. Я - слово, триваліше від міді.»"]},
+      {f:"kavaX",at:"b",x:220,name:"Чашка",lines:["Лицар бере ключ і дряпає на чашці: «Давид калос»."]},
+      {f:"kanapa",at:"b",x:280,s:.6,name:"Диван",lines:["— Het ga je goed."]}]},
+    d4:{top:{bg:"dusk",label:"Замок і вежа"},bot:{bg:"room",label:"Кабінет Поліції вайбів"},items:[
+      {f:"zamok",at:"t",x:90,name:"Замок Сутінь",lines:["«Замок Сутінь» лицар будує як дофамінову гру, яка не забирає в людини гроші, а дає їй увагу."]},
+      {f:"kotl",at:"t",x:180,s:.9,name:"Котляревський",lines:["А суржик ти куди перекладеш?"]},
+      {f:"vezha",at:"t",x:276,name:"Вавилон",lines:["Вісім мов, сторінка за сторінкою, хвиля за хвилею."]},
+      {f:"policiya",at:"b",x:70,name:"Поліція вайбів",lines:["Ти автор. Автор завжди під підозрою.","Справу закрито. Винен не той, на кого думали. Голос радіо повернуто."]},
+      {f:"radio",at:"b",x:140,s:.85,name:"Радіо",lines:["Свідки кажуть: гра забирає в радіо голос."]},
+      {f:"hodynnyk",at:"b",x:200,s:.8,name:"Годинник",lines:["Годинник на руці лицаря теж хоче слухати і в кожному протоколі просить, щоб і йому дали ефір."]},
+      {f:"lytsar",at:"b",x:244,name:"Лицар",lines:["Нікуди. Суржик лишається вдома, як мамин борщ. Його не перекладають, його їдять."]},
+      {f:"khor",at:"b",x:290,s:.9,name:"Хор",lines:["Радіо, замок, вежа! А поїв?!"]}]},
+    i11:{top:{bg:"polder",label:"Під вітряки"},bot:{bg:"room",label:"Урок мов"},items:[
+      {f:"vitryak",at:"t",x:110,name:"Хор",lines:["Ik і ich! Maken, machen! Шо і за чим, а дієслово друге!"]},
+      {f:"stelia",at:"t",x:180,rod:0,sway:0,name:"Стеля",lines:["Eerst koffie."]},
+      {f:"doshka",at:"b",x:74,name:"Дошка",lines:["«Heute ist es kalt.» «Vandaag is het koud.» «Сьогодні холодно.»"]},
+      {f:"shev",at:"b",x:128,name:"Шевченко",lines:["— Бачиш? — каже Шевченко. — Спершу коли, потім що. Слово чекає своєї черги і не пхається вперед."]},
+      {f:"kotl",at:"b",x:180,name:"Котляревський",lines:["— Німецька, — каже Котляревський, — це міст."]},
+      {f:"god",at:"b",x:232,s:.6,name:"Deus ex machina",lines:["— Головне правило, — каже Deus ex machina, — дієслово завжди друге."]},
+      {f:"lytsar",at:"b",x:290,name:"Лицар",lines:["— У мене теж дієслово друге. Спершу кава, тоді рішення."]}]},
+    i12:{top:SKY,bot:{bg:"room",label:"Над ноутбуком"},items:[
+      {f:"diana",at:"t",x:120,name:"Діана",lines:["— Далі, — каже Діана. — У них там рух."]},
+      {f:"afro",at:"t",x:236,name:"Афродіта",lines:["— Чесний лист кращий за брехливе резюме, серденько."]},
+      {f:"noutbuk",at:"b",x:72,name:"Ноутбук",lines:["Бо регардс у нього завжди Kind."]},
+      {f:"kozak",at:"b",x:146,name:"Козак",lines:["— Куди ж вони всі рухаються? — питає козак.","Він натискає «Надіслати» на сорок перший і пише внизу, як завжди: Kind regards."]},
+      {f:"konverty",at:"b",x:222,name:"Відповіді",lines:["— «Ми вирішили рухатися далі з іншими кандидатами». Раз."]},
+      {f:"khor",at:"b",x:288,name:"Хор",lines:["«Підприємець! Мама питає, чи ти поїв, і чи ти вже платиш єдиний податок!»"]}]},
+    i13:{top:{bg:"dark",label:"Горище"},bot:{bg:"room",label:"Вітальня в Сан-Франциско"},items:[
+      {f:"knyha",at:"t",x:120,name:"Книга Тіней",lines:["Замість заклинання там таблиця відмінювання: ik, ich, я."]},
+      {f:"khor",at:"t",x:250,name:"Хор",lines:["Шо, знову сервант?! А хто за нього платитиме?!","А поїли?!"]},
+      {f:"slejterka",at:"b",x:62,name:"Слейтерка",lines:["Не в мою зміну, сонце. І не в цьому вбранні.","Нудно."]},
+      {f:"mitski",at:"b",x:120,name:"Міцкі",lines:["У нас є хвилина. Не біжіть. Подумайте.","Ефективно."]},
+      {f:"lytsar",at:"b",x:178,name:"Андрійко",lines:["Бачу… бачу видіння.","Тільки не це. Мої регардс завжди Kind."]},
+      {f:"demon",at:"b",x:234,name:"Демон Далі",lines:["Рухаймося далі. Ви всі. Далі, далі, далі."]},
+      {f:"policiya",at:"b",x:290,name:"Поліція вайбів",lines:["Рапорт. Демона знешкоджено. Сервант не врятовано. Вайб: три відьми, нуль паніки."]}]},
+    f1:{top:{bg:"dusk",label:"В уяві й у вухах"},bot:{bg:"ward",label:"Палата, вечір"},items:[
+      {f:"slejterka",at:"t",x:120,name:"Слейтерка",lines:["Слейтерка вимикає звук."]},
+      {f:"mitski",at:"t",x:240,name:"Міцкі",lines:["Міцкі надягає капелюх."]},
+      {f:"vikno",at:"b",x:60,name:"Вікно",lines:["Вікно мовчить, бо вікно нідерландське й у чужі конверти не зазирає."]},
+      {f:"kozakLie",at:"b",x:148,name:"Лицар",lines:["Я сам. Я сам собі Вергілій. А перше вирішено: я чекаю й не вирішую все сьогодні."]},
+      {f:"konverty",at:"b",x:244,name:"Три конверти",lines:["На столі три конверти, ще не відкриті."]},
+      {f:"hus",at:"b",x:294,name:"Гуси",lines:["Під вікнами гуляють місцеві гуси.","Учора вони не дали проїхати машині, і лицар ними пишається: так їй і треба."]}]}
   };
 
   /* plain text of a scene, the way a reader sees it (used for the default figure and for checks) */
@@ -300,13 +400,14 @@
   function backdrop(kind,y0,h,id){
     var g="",x0=36,w=288;
     var fills={sky:["#1b2147","#33407a"],dark:["#0c0a12","#1b1626"],dusk:["#2a1f44","#7a4a5a"],hell:["#3a0f0c","#120404"],mount:["#2a2530","#4a3a40"],
-      room:["#3a2a22","#22181a"],polder:["#3c5a7a","#7c9c6a"],sea:["#24364f","#5c7690"],border:["#2c2a3a","#4a4458"]}[kind]||["#22182a","#100c14"];
+      room:["#3a2a22","#22181a"],polder:["#3c5a7a","#7c9c6a"],sea:["#24364f","#5c7690"],border:["#2c2a3a","#4a4458"],ward:["#46536a","#2a3142"]}[kind]||["#22182a","#100c14"];
     g+='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+fills[0]+'"/><stop offset="1" stop-color="'+fills[1]+'"/></linearGradient></defs>';
     g+='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="url(#'+id+')"/>';
     if(kind==="sky"||kind==="dark"||kind==="dusk"){for(var i=0;i<9;i++){var sx=x0+18+((i*67)%(w-30)),sy=y0+10+((i*29)%(h-40));g+='<circle class="tw" cx="'+sx+'" cy="'+sy+'" r="'+(i%3?1:1.6)+'" fill="#efe6d2" style="animation-delay:-'+(i*.7)+'s"/>';}}
     if(kind==="hell"){g+='<g class="wave">';for(var j=0;j<8;j++){var fx=x0+10+j*38;g+='<path d="M'+fx+' '+(y0+h)+' q8 -18 4 -30 q12 12 10 30 Z" fill="#ff7a5c" opacity=".35"/>';}g+='</g>';}
     if(kind==="polder")g+='<rect x="'+x0+'" y="'+(y0+h-26)+'" width="'+w+'" height="26" fill="#6f8a52"/><path d="M'+x0+' '+(y0+h-26)+' L'+(x0+w)+' '+(y0+h-26)+'" stroke="#2a1b10" stroke-opacity=".3"/>';
     if(kind==="sea")g+='<g class="wave"><path d="M'+(x0-10)+' '+(y0+h-20)+' q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 L'+(x0+w+10)+' '+(y0+h)+' L'+(x0-10)+' '+(y0+h)+' Z" fill="#7fa8ff" opacity=".45"/></g>';
+    if(kind==="ward")g+='<path d="M'+(x0+44)+' '+y0+' L'+(x0+120)+' '+(y0+h-14)+' L'+(x0+168)+' '+(y0+h-14)+' Z" fill="#ffe9b0" opacity=".13"/><path d="M'+(x0+150)+' '+(y0+8)+' L'+(x0+186)+' '+(y0+40)+' L'+(x0+150)+' '+(y0+72)+' L'+(x0+114)+' '+(y0+40)+' Z" fill="#ffe9b0" opacity=".1"/><path d="M'+(x0+214)+' '+y0+' L'+(x0+288)+' '+(y0+60)+' L'+(x0+288)+' '+y0+' Z" fill="#ffe9b0" opacity=".12"/><path d="M'+x0+' '+(y0+h-14)+' L'+(x0+w)+' '+(y0+h-14)+'" stroke="#000" stroke-opacity=".3" stroke-width="2"/>';
     if(kind==="room")g+='<path d="M'+x0+' '+(y0+h-14)+' L'+(x0+w)+' '+(y0+h-14)+'" stroke="#000" stroke-opacity=".35" stroke-width="2"/>';
     if(kind==="mount")g+='<path d="M'+x0+' '+(y0+h-20)+' L'+(x0+60)+' '+(y0+30)+' L'+(x0+120)+' '+(y0+h-20)+' Z" fill="#000" opacity=".18"/>';
     return g;

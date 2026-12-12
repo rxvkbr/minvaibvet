@@ -3676,7 +3676,7 @@ html.app .sched li{padding:14px 14px;margin-bottom:10px;border:1px solid transpa
 html.app .backbar{margin-top:4px}
 </style>
 <style id="desknav-css">
-/* wide screens: one long page, so a table of contents rides along (sidebar when there's room, a bar when there isn't) */
+/* wide screens: one section at a time, picked in a menu that rides along (sidebar when there's room, a bar when there isn't) */
 .desknav{display:none}
 html:not(.app) .desknav{display:block;position:fixed;z-index:30;font-family:var(--f-mono)}
 html:not(.app) .desknav a{display:flex;align-items:center;gap:9px;overflow:hidden;text-overflow:ellipsis;color:var(--ivory-dim);text-decoration:none;border-radius:10px;padding:7px 10px;font-size:12.5px;letter-spacing:.02em;white-space:nowrap;transition:background .15s,color .15s}
@@ -3685,6 +3685,9 @@ html:not(.app) .desknav a[aria-current="true"]{color:var(--ink,#1a100b);backgrou
 html:not(.app) .desknav .dn-i{width:20px;text-align:center;flex:none}
 html:not(.app) .desknav .dn-h{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);opacity:.8;margin:14px 10px 6px}
 html:not(.app) .desknav .dn-h:first-child{margin-top:0}
+html.deskpane:not(.app) .wrap > section:not(.dn-on){display:none}
+html.deskpane:not(.app)[data-desk]:not([data-desk="efir"]):not([data-desk="wod"]) .wrap > header{display:none}
+html.deskpane:not(.app)[data-desk="wod"] .wrap > header > :not(#wod){display:none}
 html:not(.app) .desknav .dn-skins{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:2px 10px 8px}
 html:not(.app) .desknav .dn-skins button{position:relative;width:100%;aspect-ratio:1;min-width:22px;border-radius:50%;border:1px solid var(--panel-edge);padding:0;cursor:pointer;overflow:hidden}
 html:not(.app) .desknav .dn-skins button i{position:absolute;width:36%;height:36%;border-radius:50%;bottom:16%}
@@ -3808,15 +3811,33 @@ html:not(.app) .desknav .dn-skins button:focus-visible{outline:2px solid var(--i
       grid.appendChild(b);});
     paint();
     document.body.appendChild(nav);
-    /* the efir link always scrolls up, even when the hash is already #efir */
-    links[""].addEventListener("click",function(e){e.preventDefault();try{history.replaceState(null,"",location.pathname+location.search);}catch(er){}scrollTo({top:0,behavior:"smooth"});});
-    function mark(){
-      var y=innerHeight*.33,cur="";
-      SEC.forEach(function(x){var e=x[3]&&document.getElementById(x[3]);if(e&&e.getBoundingClientRect().top<y)cur=x[3];});
+    /* «Ефір» has no hash of its own: it is the front view */
+    links[""].addEventListener("click",function(e){e.preventDefault();if(location.hash){try{history.pushState(null,"",location.pathname+location.search);}catch(er){}}view("",false);});
+    function mark(cur){
       Object.keys(links).forEach(function(k){links[k].setAttribute("aria-current",k===cur?"true":"false");});
       var on=links[cur];if(on&&nav.scrollWidth>nav.clientWidth+4){var r=on.getBoundingClientRect(),nr=nav.getBoundingClientRect();if(r.left<nr.left||r.right>nr.right)nav.scrollLeft+=r.left-nr.left-40;}
     }
-    var raf=0;addEventListener("scroll",function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;mark();});},{passive:true});mark();
+    /* one section on screen at a time: «Ефір» is the header (radio), every other item is its own section; the footer stays under all of them */
+    var de=document.documentElement,wrap=document.querySelector(".wrap");
+    var DESK={gazeta:"novyny",novyny:"novyny",kolonka:"novyny",prognoz:"prognoz",prohramy:"prohramy",liniia:"liniia",invite:"liniia",hladyty:"hladyty",muzyka:"muzyka",
+      kalendar:"kalendar",holostiak:"holostiak",nederland:"nederland",hastrotur:"hastrotur",dodomu:"dodomu",slovo:"wod",more:"",efir:""};
+    function view(id,keep){
+      de.classList.add("deskpane");de.dataset.desk=id||"efir";
+      Array.prototype.forEach.call(wrap.children,function(c){if(c.tagName==="SECTION")c.classList.toggle("dn-on",c.id===id);});
+      mark(id);if(!keep)scrollTo(0,0);
+      try{window.dispatchEvent(new Event("resize"));}catch(e){}   /* canvases and lazy blocks measure themselves again once shown */
+    }
+    function fromHash(){
+      var h=location.hash.slice(1);
+      if(!h){view("",false);return;}
+      if(h in DESK){view(DESK[h],false);if(h==="invite"){var iv=document.getElementById("invite");if(iv)setTimeout(function(){iv.scrollIntoView({block:"center"});},60);}return;}
+      /* an anchor inside a section (a footnote, an article) opens that section and goes to it */
+      var t=document.getElementById(h),sec=t&&t.closest&&t.closest(".wrap > section, .wrap > header");
+      if(sec){view(sec.tagName==="HEADER"?"":sec.id,true);setTimeout(function(){t.scrollIntoView({block:"start"});},30);}
+    }
+    window.addEventListener("hashchange",fromHash);
+    window.addEventListener("popstate",fromHash);
+    fromHash();
   }
   var V=window.VV;if(!V)return;
   var C=window.Capacitor,native=!!(C&&C.isNativePlatform&&C.isNativePlatform());
@@ -3825,13 +3846,7 @@ html:not(.app) .desknav .dn-skins button:focus-visible{outline:2px solid var(--i
   var phone=false;try{phone=matchMedia("(max-width: 760px)").matches;}catch(e){}
   if(!native&&!forced&&!standalone&&!phone&&!window.VV_APP){
     document.documentElement.classList.remove("app");
-    /* wide screens get one long page: the same deep links (#gazeta, #hladyty…) scroll to their section */
-    var DESK={gazeta:"novyny",novyny:"novyny",kolonka:"novyny",prognoz:"prognoz",prohramy:"prohramy",liniia:"liniia",invite:"liniia",hladyty:"hladyty",muzyka:"muzyka",
-      kalendar:"kalendar",holostiak:"holostiak",nederland:"nederland",hastrotur:"hastrotur",dodomu:"dodomu",slovo:"wod",more:"",efir:""};
-    var deskGo=function(smooth){var h=location.hash.slice(1);if(!(h in DESK))return;var id=DESK[h],e=id&&document.getElementById(id);
-      if(e)e.scrollIntoView({behavior:smooth?"smooth":"auto",block:"start"});else scrollTo({top:0,behavior:smooth?"smooth":"auto"});};
-    if(location.hash)setTimeout(function(){deskGo(false);},60);
-    window.addEventListener("hashchange",function(){deskGo(true);});
+    /* wide screens: the menu shows one section at a time; the same deep links (#gazeta, #hladyty…) open their section */
     deskNav();
     return;
   }

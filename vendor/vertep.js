@@ -5,7 +5,7 @@
    а в кінці дороги стоїть «Далі буде», поки автор не поставить останню крапку ("krapka" у даних книги).
 
    Усе намальовано тут же, власними лініями, без чужої графіки й без портретної схожості на живих людей. Без мережі.
-   Хто вимкнув анімації в системі, бачить нерухомі картинки. Звук (🔊) вимкнений, поки його не ввімкнуть.
+   Хто вимкнув анімації в системі, бачить нерухомі картинки. Кожна фігурка звучить по-своєму: короткий світлий мотив, усі в одному ладі. Звук (🔊) можна вимкнути кнопкою.
 
    VV_VERTEP.stage(el, book, branch, chapter) — малює вертеп сцени в el.
    VV_VERTEP.map(book, info) → рядок SVG мапи; info(branch, chapter) → {read, fresh, next}.
@@ -513,17 +513,181 @@
     return h+'</svg>';
   }
 
-  /* ---- sound: a soft tap of paper and a little bell, only when 🔊 is on ---- */
-  var AC=null,SOUND=false;try{SOUND=localStorage.getItem("vv-vertep-zvuk")==="1";}catch(e){}
-  function ding(k){
+  /* ---- sound: every character has its own short, bright motif ----
+     All motifs live in one pentatonic key, so taps never clash. Tapping the same figure again lifts its motif a step
+     (three steps, then it starts over). Sound is on unless the reader turned it off with the 🔊 button.
+     A part: "voice [oN] [g.NN] [@.NN] [v.N] [d.N] [c] [: degrees]"  oN octave, g gap, @ start, v volume, d length, c chord. */
+  var AC=null,BUS=null,NOISE=null,SOUND=true;try{SOUND=localStorage.getItem("vv-vertep-zvuk")!=="0";}catch(e){}
+  var PENT=[0,2,4,7,9];
+  function hz(d,o){var q=Math.floor(d/5),r=d-q*5;return 440*Math.pow(2,(12*(o+q)+PENT[r]-9)/12);}
+  function ctx(){
+    var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    if(!AC){
+      AC=new C();var out=AC.destination;
+      if(AC.createDynamicsCompressor){var cp=AC.createDynamicsCompressor();cp.connect(AC.destination);out=cp;}
+      BUS=AC.createGain();BUS.gain.value=0.5;BUS.connect(out);
+      var dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=0.17;fb.gain.value=0.25;wet.gain.value=0.2;
+      BUS.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(out);
+    }
+    if(AC.state==="suspended"&&AC.resume)AC.resume();
+    return AC;
+  }
+  function env(t,a,dur,v,to){var g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(v,0.0002),t+a);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);g.connect(to||BUS);return g;}
+  function osc(type,f,t,dur,to){var o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(to);o.start(t);o.stop(t+dur+0.05);return o;}
+  function lp(f,to,q){var b=AC.createBiquadFilter();b.type="lowpass";b.frequency.value=f;b.Q.value=q||0.7;b.connect(to);return b;}
+  function fm(f,t,dur,v,ratio,depth){var g=env(t,0.004,dur,v),c=osc("sine",f,t,dur,g),mg=AC.createGain();
+    mg.gain.setValueAtTime(f*depth,t);mg.gain.exponentialRampToValueAtTime(1,t+dur);mg.connect(c.frequency);osc("sine",f*ratio,t,dur,mg);}
+  function part2(f,t,dur,v,ratio,v2,dur2,type){var g=env(t,0.004,dur,v);osc(type||"sine",f,t,dur,g);var h=env(t,0.003,dur2,v2);osc("sine",f*ratio,t,dur2,h);}
+  function sweep(type,f0,f1,t,dur,v,glide){var g=env(t,0.004,dur,v),o=osc(type,f0,t,dur,g);o.frequency.exponentialRampToValueAtTime(f1,t+(glide||dur*0.6));return o;}
+  function nz(t,dur,v,type,f0,f1,q,a){
+    if(!NOISE){var n=AC.sampleRate,b=AC.createBuffer(1,n,n),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=b;}
+    var s=AC.createBufferSource();s.buffer=NOISE;var fl=AC.createBiquadFilter();fl.type=type;fl.Q.value=q||1;
+    fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1||f0,t+dur);
+    s.connect(fl);fl.connect(env(t,a||Math.min(0.015,dur/3),dur,v));s.start(t);s.stop(t+dur+0.05);
+  }
+  var V={
+    bell:function(f,t,v,d){fm(f,t,1.6*d,0.22*v,3.5,2.2);},
+    bronze:function(f,t,v,d){fm(f,t,2.2*d,0.24*v,1.4,3);part2(f*2.01,t,1.2*d,0.05*v,3,0.02*v,0.3);},
+    glass:function(f,t,v,d){part2(f,t,1.1*d,0.16*v,2.76,0.06*v,0.4*d);},
+    celesta:function(f,t,v,d){part2(f,t,0.9*d,0.17*v,4,0.08*v,0.12);},
+    kalimba:function(f,t,v,d){part2(f,t,0.85*d,0.2*v,5.4,0.1*v,0.06);},
+    marimba:function(f,t,v,d){part2(f,t,0.45*d,0.24*v,4,0.12*v,0.04);},
+    musicbox:function(f,t,v,d){part2(f*2,t,0.75*d,0.12*v,3,0.05*v,0.08,"triangle");},
+    harp:function(f,t,v,d){part2(f,t,1.1*d,0.2*v,2,0.06*v,0.5*d,"triangle");},
+    piano:function(f,t,v,d){var g=env(t,0.004,1.3*d,0.2*v);osc("triangle",f,t,1.3*d,lp(f*5,g));part2(f*2,t,0.5*d,0.04*v,1.5,0.02*v,0.2);},
+    pluck:function(f,t,v,d){var g=env(t,0.003,0.7*d,0.18*v),fl=lp(f*9,g,4);fl.frequency.setValueAtTime(f*9,t);fl.frequency.exponentialRampToValueAtTime(f*1.4,t+0.35*d);osc("sawtooth",f,t,0.7*d,fl);},
+    choir:function(f,t,v,d){var g=env(t,0.07,0.8*d,0.08*v),fl=lp(1500,g,1);osc("sawtooth",f*1.0035,t,0.8*d,fl);osc("sawtooth",f*0.9965,t,0.8*d,fl);osc("triangle",f*2,t,0.8*d,g);},
+    organ:function(f,t,v,d){var g=env(t,0.04,0.9*d,0.09*v);osc("sine",f,t,0.9*d,g);osc("sine",f*2,t,0.9*d,g);osc("sine",f*3,t,0.9*d,env(t,0.04,0.9*d,0.02*v));},
+    horn:function(f,t,v,d){var g=env(t,0.05,0.7*d,0.2*v),o=osc("triangle",f,t,0.7*d,lp(f*3,g)),l=AC.createGain();l.gain.value=f*0.012;l.connect(o.frequency);osc("sine",5.5,t,0.7*d,l);},
+    brass:function(f,t,v,d){var g=env(t,0.02,0.5*d,0.12*v),fl=lp(f*2,g,2);fl.frequency.setValueAtTime(f*1.5,t);fl.frequency.exponentialRampToValueAtTime(f*6,t+0.06);osc("sawtooth",f,t,0.5*d,fl);},
+    chip:function(f,t,v,d){osc("square",f,t,0.16*d,lp(3200,env(t,0.003,0.16*d,0.12*v)));},
+    synth:function(f,t,v,d){var g=env(t,0.005,0.4*d,0.13*v),fl=lp(4000,g,6);fl.frequency.setValueAtTime(4000,t);fl.frequency.exponentialRampToValueAtTime(500,t+0.3*d);osc("sawtooth",f,t,0.4*d,fl);osc("sawtooth",f*1.007,t,0.4*d,fl);},
+    glow:function(f,t,v,d){var g=env(t,0.18,1.1*d,0.14*v);osc("sine",f,t,1.1*d,g);osc("sine",f*1.5,t,1.1*d,env(t,0.25,1*d,0.03*v));},
+    pop:function(f,t,v,d){sweep("sine",f*0.6,f*1.4,t,0.13*d,0.25*v,0.05);},
+    bubble:function(f,t,v,d){sweep("sine",f,f*2.2,t,0.1*d,0.2*v,0.08);},
+    drop:function(f,t,v,d){sweep("sine",f*2.4,f,t,0.3*d,0.22*v,0.04);},
+    wood:function(f,t,v,d){sweep("sine",f*1.6,f,t,0.09*d,0.3*v,0.015);nz(t,0.02,0.04*v,"highpass",3000);},
+    boing:function(f,t,v,d){var o=sweep("sine",f*0.6,f*1.5,t,0.4*d,0.22*v,0.3),l=AC.createGain();l.gain.value=f*0.06;l.connect(o.frequency);osc("sine",16,t,0.4*d,l);},
+    swish:function(f,t,v,d){nz(t,0.2*d,0.12*v,"bandpass",1200,4500,1.2);},
+    whoosh:function(f,t,v,d){nz(t,0.55*d,0.5*v,"bandpass",300,1800,2,0.2);},
+    fire:function(f,t,v,d){nz(t,0.6*d,0.12*v,"lowpass",500,3500,1,0.15);},
+    sizzle:function(f,t,v,d){nz(t,0.35*d,0.06*v,"highpass",5000,7000,1,0.01);},
+    clap:function(f,t,v,d){nz(t,0.07,0.2*v,"bandpass",1500,1300,1.5,0.002);},
+    crunch:function(f,t,v,d){nz(t,0.06,0.16*v,"bandpass",2600,1800,2,0.002);},
+    click:function(f,t,v,d){nz(t,0.025,0.12*v,"highpass",3500,3500,1,0.001);},
+    wave:function(f,t,v,d){nz(t,0.9*d,0.14*v,"lowpass",350,1100,1,0.3);},
+    radio:function(f,t,v,d){nz(t,0.35*d,0.18*v,"bandpass",400,3200,5,0.02);}
+  };
+  var NOISY={swish:1,whoosh:1,fire:1,sizzle:1,clap:1,crunch:1,click:1,wave:1,radio:1};
+  /* who sounds how: one entry per character (a few names are the same person and share it, see SAME) */
+  var SOUNDS={
+    "лицар":"harp g.07 : 0 2 4 7",
+    "ксав'є брік":"musicbox o1 g.1 : 4 2 4 7",
+    "хор":"choir c : 0 2 4|pop o1 @.12 : 4",
+    "хор у чорному":"organ o-1 c : -1 0 2",
+    "хор пам'ятників":"bronze o-1 g.28 : 0 3",
+    "поліція вайбів":"chip o1 g.08 : 3 7",
+    "котляревський":"pluck g.06 : 0 1 2 3",
+    "шевченко":"pluck o-1 g.12 : 0 3 5",
+    "deus ex machina":"bell o1 g.07 v.7 d.5 : 7 7|bell o1 @.24 g.07 v.7 d.6 : 7 7",
+    "пані слейтерка":"glass o1 g.035 v.8 : 5 6 7 8 9 10",
+    "міцкі":"kalimba g.3 : 2 4",
+    "афродіта":"glass g.08 : 4 7 9",
+    "діана":"swish d.6|pluck o1 @.1 d.5 : 7|bell o1 @.16 : 9",
+    "бйорк":"celesta o1 g.12 : 0 4 9",
+    "емі лі":"piano c : 0 2 4|piano @.22 : 7",
+    "тінаше":"synth g.09 : 3 5 7",
+    "землежерка":"fire|kalimba @.3 : 2 5",
+    "наомі й майлі":"click|click @.12|glass o1 @.14 g.06 : 7 9 12",
+    "таня калитенко":"clap|clap @.11|clap @.2|bell @.3 : 7",
+    "пауль целан":"wood o-1 : 0|glass o1 @.22 : 7",
+    "пан рихло":"marimba g.08 : 0 2 1 3",
+    "безіменний читач":"swish|kalimba @.14 : 4",
+    "лавка над дніпром":"wave|kalimba @.35 g.2 : 0 2",
+    "незабудка":"celesta o1 g.06 v.8 : 7 9",
+    "вогненний ланцюг":"fire d.7|harp @.2 g.05 : 4 7",
+    "тераса третя":"bubble g.09 : 0 2 4",
+    "прикордонна будка":"wood o-1 : 3|bell @.1 : 7",
+    "третє коло":"pop o-1 g.12 : 0 2 4",
+    "чайник":"click|bubble o1 @.06 g.05 : 0 2 4 7",
+    "черга":"wood o1 g.06 : 0 1 2 3 4",
+    "перше коло":"bell o1 : 9",
+    "дамба":"drop g.16 : 0 4",
+    "демон далі":"kalimba g.12 d.8 : 4 3 2|boing @.36 : 0",
+    "друге коло":"chip g.07 : 7 5 7",
+    "дошка":"wood g.11 : 2 4",
+    "гора чистилища":"horn g.15 : 0 3 7",
+    "гачки":"glass o1 g.05 d.5 : 7 9",
+    "годинник":"wood o1 g.22 : 7 4",
+    "годинникар":"click|click @.05|click @.1|bell o1 @.16 : 9",
+    "гуси":"horn d.3 g.16 : 2 2",
+    "дев'яте коло":"pop o1 g.06 : 9 12",
+    "книга тіней":"harp o1 g.025 v.8 d.7 : 0 1 2 3 4 5 6 7",
+    "бібліотека":"swish|swish @.12|wood @.24 : 2",
+    "конверти":"swish|pop o1 @.16 : 4",
+    "туманний гудок":"horn o-2 d2 : 0",
+    "квиток":"click|bell @.04 g.09 : 4 7",
+    "надворі":"glow g.2 : 4 7",
+    "маяк":"bell g.4 : 0 4",
+    "млинець":"sizzle|pop @.2 : 2",
+    "dizzy daisy":"boing : 2",
+    "диван":"boing o-1 : 0",
+    "ноутбук":"click|click @.07|click @.13|celesta o1 @.2 : 4",
+    "четверте коло":"pop o1 g.1 : 0 2",
+    "пакунок":"wood o-1 : 0|glass o1 @.12 : 7",
+    "п'єдестал":"brass g.09 : 0 2 4|brass @.3 d1.6 : 7",
+    "телефон":"chip o1 g.06 d.6 : 9 7 9 7",
+    "староста":"pop o1 g.09 : 4 7",
+    "найкращий зам":"pop o1 g.07 : 7 9 12",
+    "опублікувати":"whoosh d.5|bell o1 @.18 : 7",
+    "полиця":"wood o-1 g.08 : 0 2 4",
+    "88.1":"radio|chip o1 @.3 g.06 : 0 4 7",
+    "радіо":"radio|glow @.25 c : 0 2 4",
+    "стеля":"glow o1 g.25 : 7 12",
+    "строопвафель":"crunch|crunch @.07|glass @.16 g.07 : 4 7",
+    "світло":"glow o1 c : 9 12 14",
+    "жест":"swish d1.5|celesta @.18 : 7",
+    "таксі":"chip d1.6 g.14 : 4 4",
+    "данська церква":"bell g.2 : 4 2 7",
+    "телевізор":"chip g.05 : 0 4 7 12",
+    "вавилон":"kalimba g.06 : 0 2 4 7 9",
+    "вікно":"glass o1 g.11 v.7 : 7 9 12 14",
+    "гуртожиток":"marimba o1 g.07 : 4 2 0",
+    "вітряк":"whoosh|whoosh @.3",
+    "обидва ока":"pop o1 c v.7 : 4|pop o1 @.12 c v.7 : 4",
+    "праве око":"pop o2 : 0",
+    "замок сутінь":"bell g.18 : -1 2 4",
+    "ніч":"glass o1 g.07 : 12 9",
+    "рай":"glass g.06 : 0 2 4 7 9 12",
+    "хтось молодий":"musicbox g.12 : 2 4",
+    "кава":"bubble o-1 g.07 : 0 0 2|glow @.25 : 4",
+    "чашка":"glass o1 g.09 : 9 9"
+  };
+  var SAME={"я":"лицар","андрійко":"лицар","козак":"лицар","козак андрійко":"лицар","ветеран":"лицар",
+    "ксав'є брік у танці":"ксав'є брік","пан котляревський":"котляревський","тарас григорович":"шевченко","слейтерка":"пані слейтерка",
+    "годинники":"годинник","три конверти":"конверти","відповіді":"конверти"};
+  function who(name){var k=String(name||"").toLowerCase().replace(/\s+/g," ").trim();return SAME[k]||k;}
+  function spec(name){
+    var k=who(name);if(SOUNDS[k])return SOUNDS[k];
+    /* a character this list has not met yet still gets a stable motif of its own */
+    var h=0;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
+    var vs=["bell","glass","celesta","kalimba","marimba","musicbox","harp","piano","pluck"],ds=[];
+    for(var j=0;j<3;j++)ds.push((h>>>(4+j*3))%7);
+    return vs[h%vs.length]+" o"+((h>>>16)%2)+" g.0"+(6+(h>>>20)%4)+" : "+ds.join(" ");
+  }
+  function play(name,step){
     if(!SOUND)return;
     try{
-      var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=AC||new C();if(AC.state==="suspended")AC.resume();
-      var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=[523.25,587.33,659.25,783.99,880][k%5];
-      o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
-      o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+1);
-      var n=AC.createBuffer(1,AC.sampleRate*0.05|0,AC.sampleRate),d=n.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
-      var src=AC.createBufferSource(),ng=AC.createGain();src.buffer=n;ng.gain.value=0.05;src.connect(ng);ng.connect(AC.destination);src.start(t);
+      if(!ctx())return;var t0=AC.currentTime+0.03;
+      spec(name).split("|").forEach(function(p){
+        var m=p.split(":"),opt=m[0].trim().split(/\s+/),voice=opt[0],o=0,g=0.08,at=0,v=1,d=1,chord=false;
+        opt.slice(1).forEach(function(x){var n=parseFloat(x.slice(1));
+          if(x==="c")chord=true;else if(x[0]==="o")o=n;else if(x[0]==="g")g=n;else if(x[0]==="@")at=n;else if(x[0]==="v")v=n;else if(x[0]==="d")d=n;});
+        var ds=m[1]?m[1].trim().split(/\s+/).map(Number):[0];
+        if(!V[voice])return;
+        ds.forEach(function(dg,i){V[voice](hz(dg+(NOISY[voice]?0:(step||0)%3),o),t0+at+(chord?0:i*g),v,d);});
+      });
     }catch(e){}
   }
 
@@ -540,12 +704,12 @@
       var k=turn[i]||0,line=it.lines[k%it.lines.length];turn[i]=k+1;
       say.innerHTML='<b>'+esc(it.name)+'</b><q>'+esc(line)+'</q>';
       var hp=g.querySelector(".hp");if(hp){hp.classList.remove("on");void hp.getBoundingClientRect();hp.classList.add("on");}
-      ding(i+k);
+      play(it.name,k);
       try{window.VV_ACH&&VV_ACH.bump&&VV_ACH.bump("btn",1);}catch(e){}
     }
     el.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest(".fig");if(g)act(g);});
     el.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var g=e.target.closest&&e.target.closest(".fig");if(g){e.preventDefault();act(g);}});
-    zv.addEventListener("click",function(){SOUND=!SOUND;try{localStorage.setItem("vv-vertep-zvuk",SOUND?"1":"0");}catch(e){}zv.setAttribute("aria-pressed",SOUND);zv.textContent=SOUND?"🔊 звук":"🔈 без звуку";if(SOUND)ding(0);});
+    zv.addEventListener("click",function(){SOUND=!SOUND;try{localStorage.setItem("vv-vertep-zvuk",SOUND?"1":"0");}catch(e){}zv.setAttribute("aria-pressed",SOUND);zv.textContent=SOUND?"🔊 звук":"🔈 без звуку";if(SOUND)play("рай",0);});
     return sc;
   }
 
@@ -624,5 +788,5 @@
     return '<svg viewBox="0 0 '+W+' '+H+'" xmlns:xlink="http://www.w3.org/1999/xlink" role="navigation" aria-label="Мапа світу «Комедії»: кожна сцена — точка">'+h+'</svg>';
   }
 
-  window.VV_VERTEP={stage:stage,map:map,scene:scene,plain:plain,css:css};
+  window.VV_VERTEP={stage:stage,map:map,scene:scene,plain:plain,css:css,sound:spec,who:who};
 })();

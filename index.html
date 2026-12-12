@@ -3685,6 +3685,13 @@ html:not(.app) .desknav a[aria-current="true"]{color:var(--ink,#1a100b);backgrou
 html:not(.app) .desknav .dn-i{width:20px;text-align:center;flex:none}
 html:not(.app) .desknav .dn-h{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);opacity:.8;margin:14px 10px 6px}
 html:not(.app) .desknav .dn-h:first-child{margin-top:0}
+html:not(.app) .desknav .dn-skins{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:2px 10px 8px}
+html:not(.app) .desknav .dn-skins button{position:relative;width:100%;aspect-ratio:1;min-width:22px;border-radius:50%;border:1px solid var(--panel-edge);padding:0;cursor:pointer;overflow:hidden}
+html:not(.app) .desknav .dn-skins button i{position:absolute;width:36%;height:36%;border-radius:50%;bottom:16%}
+html:not(.app) .desknav .dn-skins button i:first-child{left:12%}
+html:not(.app) .desknav .dn-skins button i+i{right:12%}
+html:not(.app) .desknav .dn-skins button[aria-pressed="true"]{outline:2px solid var(--amber);outline-offset:2px}
+html:not(.app) .desknav .dn-skins button:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
 @media (min-width:1300px){
   html:not(.app) .desknav{left:max(16px,calc((100vw - 860px)/2 - 250px));top:24px;bottom:24px;width:220px;overflow:auto;scrollbar-width:none;padding:14px 8px;border:1px solid var(--panel-edge);border-radius:18px;background:#0000002e;backdrop-filter:blur(6px)}
   html:not(.app) .desknav::-webkit-scrollbar{display:none}
@@ -3694,23 +3701,46 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
   html:not(.app) .desknav::-webkit-scrollbar{display:none}
   html:not(.app) .desknav .dn-h{display:none}
   html:not(.app) .desknav a{padding:6px 10px;flex:none}
+  html:not(.app) .desknav .dn-skins{display:flex;flex:none;gap:5px;align-items:center;padding:0 6px 0 12px;border-left:1px solid var(--panel-edge)}
+  html:not(.app) .desknav .dn-skins button{width:24px;min-width:24px;height:24px}
   html:not(.app) body{padding-top:48px}
   html:not(.app) section{scroll-margin-top:72px}
 }
 </style>
 <script id="app-shell">
 (function(){
+  /* themes of «Конструктор ефіру»: [id, name, background, text, accents] */
+  var SKINS=[["","Ефір","#1a100b","#f2e3bd",["#f0a93a","#ff5d47","#58c9b9"]],["zona","Зона","#10130c","#e4e0c4",["#d9a441","#9fd66a","#6fc3b2"]],["nich","Нічна зміна","#070b12","#dfeaf7",["#6fc3ff","#ff6f91","#7af0d0"]],
+    ["burshtyn","Бурштин","#0e0900","#ffcf73",["#ffb000","#ff7a2f","#ffd590"]],["okop","Рожевий окоп","#120812","#ffd9f0",["#ff6fb5","#ff5d73","#c7a2ff"]],["pudra","Рожева пудра","#1b1417","#f3e4e8",["#e0a3b8","#d9908f","#b8c4d9"]],["pisok","Пісочниця","#1a160d","#f1e6c8",["#e8b04a","#e0603f","#9fd0c0"]],["fag","Бактеріофаг","#070d1a","#dff1ff",["#9ad0ff","#7a6cff","#5fe0c8"]],
+    ["nekro","Некро-ніч","#0b0812","#e8e2d0",["#9be564","#c77dff","#7fd4ff"]],["nekro-s","Некро-день","#e7e0cf","#1b1326",["#2e6b22","#8a2fc9","#17697a"]],
+    ["nekro-m","Некро-мікс","linear-gradient(180deg,#0b0812 0 30px,#e7e0cf 30px)","#1b1326",["#9be564","#c77dff","#7fd4ff"]],
+    ["nsh","not-so-хейтспіч💅","linear-gradient(180deg,#7a2596 0 10px,#cf46b5 10px 18px,#ff94cf 18px 24px,#170a24 24px)","#ffe6f7",["#ff5fc8","#b56cff","#6ff0b0"]],
+    ["sh","so-хейтспіч💀","linear-gradient(180deg,#3dff8f 0 10px,#2f9bff 10px 18px,#1e5a63 18px 24px,#03100f 24px)","#d8fff0",["#3dff8f","#2f9bff","#5ce1ff"]]];
   function deskNav(){
     var SEC=[["efir","📻","Ефір",""],["slovo","🔤","Слово дня","wod"],["gazeta","📰","Газета","novyny"],["prognoz","⛅","Прогноз","prognoz"],["prohramy","🗓","Сітка мовлення","prohramy"],
       ["liniia","☎️","Гаряча лінія","liniia"],["hladyty","🐾","Погладити","hladyty"],["muzyka","🎸","Музика","muzyka"],["kalendar","📆","Календар","kalendar"],["holostiak","🌹","Холостяк","holostiak"],
       ["nederland","🌷","Нідерландщина","nederland"],["hastrotur","🌭","Гастротур","hastrotur"],["dodomu","💌","Звіт для мами","dodomu"]];
-    var PG=[["kaleidoskop.html","🔮","Калейдоскоп: нейровайб"],["stil.html","🗃","Вайбкет Стіл"],["office.html","🗂","Вайбкет Офіс"],["dosiahnennia.html","🏅","Досягнення"],["racia.html","📻","Рація Мінвайбкету"],["maestro.html","🪄","Маестро: диригуй оркестром"],["dyryhent.html","🎼","Безкінечний диригент"],["zahubyvsia.html","🦔","Я загубився"],["dovidka.html","📄","Довідка з першого разу"],["kurs.html","🫁","Курс саморегуляції"],["mriya.html","✨","Мрія для свого"],["merch.html","🎖","Мерч: грамоти"]];
+    var PG=[["komediia.html","📖","Божествєнна комедія"],["kaleidoskop.html","🔮","Калейдоскоп: нейровайб"],["stil.html","🗃","Вайбкет Стіл"],["office.html","🗂","Вайбкет Офіс"],["dosiahnennia.html","🏅","Досягнення"],["racia.html","📻","Рація Мінвайбкету"],["maestro.html","🪄","Маестро: диригуй оркестром"],["dyryhent.html","🎼","Безкінечний диригент"],["zahubyvsia.html","🦔","Я загубився"],["dovidka.html","📄","Довідка з першого разу"],["kurs.html","🫁","Курс саморегуляції"],["mriya.html","✨","Мрія для свого"],["merch.html","🎖","Мерч: грамоти"]];
     var nav=document.createElement("nav");nav.className="desknav";nav.setAttribute("aria-label","Розділи");
     var h=document.createElement("div");h.className="dn-h";h.textContent="Розділи";nav.appendChild(h);
     var links={};
     SEC.forEach(function(x){if(x[3]&&!document.getElementById(x[3]))return;var a=document.createElement("a");a.href="#"+x[0];a.innerHTML='<span class="dn-i">'+x[1]+'</span>';a.appendChild(document.createTextNode(x[2]));nav.appendChild(a);links[x[3]]=a;});
     var h2=document.createElement("div");h2.className="dn-h";h2.textContent="Сторінки";nav.appendChild(h2);
     PG.forEach(function(x){var a=document.createElement("a");a.href=x[0];a.innerHTML='<span class="dn-i">'+x[1]+'</span>';a.appendChild(document.createTextNode(x[2]));nav.appendChild(a);});
+    /* themes: the same skins as «Конструктор ефіру», saved in the same vv-ui, so app and site remember one choice */
+    var de=document.documentElement,h3=document.createElement("div");h3.className="dn-h";nav.appendChild(h3);
+    var grid=document.createElement("div");grid.className="dn-skins";grid.setAttribute("role","group");grid.setAttribute("aria-label","Тема");nav.appendChild(grid);
+    function curSkin(){return de.dataset.skin||"";}
+    function paint(){var c=curSkin(),n="";SKINS.forEach(function(x){if(x[0]===c)n=x[1];});h3.textContent="Тема · "+(n||"Ефір");
+      Array.prototype.forEach.call(grid.children,function(b){b.setAttribute("aria-pressed",b.dataset.skin===c?"true":"false");});}
+    SKINS.forEach(function(x){var b=document.createElement("button");b.type="button";b.dataset.skin=x[0];b.title=x[1];b.setAttribute("aria-label",x[1]);
+      b.style.background=x[2];b.innerHTML='<i style="background:'+x[4][0]+'"></i><i style="background:'+x[4][1]+'"></i>';
+      b.addEventListener("click",function(){var U={};try{U=JSON.parse(localStorage.getItem("vv-ui")||"{}")||{};}catch(e){U={};}
+        if(x[0]){U.skin=x[0];de.dataset.skin=x[0];}else{delete U.skin;delete de.dataset.skin;}
+        try{localStorage.setItem("vv-ui",JSON.stringify(U));}catch(e){}
+        if(window.VV_SVITLA_TEMA)window.VV_SVITLA_TEMA();paint();});
+      grid.appendChild(b);});
+    paint();
     document.body.appendChild(nav);
     /* the efir link always scrolls up, even when the hash is already #efir */
     links[""].addEventListener("click",function(e){e.preventDefault();try{history.replaceState(null,"",location.pathname+location.search);}catch(er){}scrollTo({top:0,behavior:"smooth"});});
@@ -4194,12 +4224,7 @@ html:not(.app) .desknav .dn-h:first-child{margin-top:0}
   /* ---------- constructor: the listener rebuilds the station to taste ---------- */
   var UI={};try{UI=JSON.parse(store("vv-ui")||"{}")||{};}catch(e){UI={};}
   function saveUI(){store("vv-ui",JSON.stringify(UI));}
-  var SKINS=[["","Ефір","#1a100b","#f2e3bd",["#f0a93a","#ff5d47","#58c9b9"]],["zona","Зона","#10130c","#e4e0c4",["#d9a441","#9fd66a","#6fc3b2"]],["nich","Нічна зміна","#070b12","#dfeaf7",["#6fc3ff","#ff6f91","#7af0d0"]],
-    ["burshtyn","Бурштин","#0e0900","#ffcf73",["#ffb000","#ff7a2f","#ffd590"]],["okop","Рожевий окоп","#120812","#ffd9f0",["#ff6fb5","#ff5d73","#c7a2ff"]],["pudra","Рожева пудра","#1b1417","#f3e4e8",["#e0a3b8","#d9908f","#b8c4d9"]],["pisok","Пісочниця","#1a160d","#f1e6c8",["#e8b04a","#e0603f","#9fd0c0"]],["fag","Бактеріофаг","#070d1a","#dff1ff",["#9ad0ff","#7a6cff","#5fe0c8"]],
-    ["nekro","Некро-ніч","#0b0812","#e8e2d0",["#9be564","#c77dff","#7fd4ff"]],["nekro-s","Некро-день","#e7e0cf","#1b1326",["#2e6b22","#8a2fc9","#17697a"]],
-    ["nekro-m","Некро-мікс","linear-gradient(180deg,#0b0812 0 30px,#e7e0cf 30px)","#1b1326",["#9be564","#c77dff","#7fd4ff"]],
-    ["nsh","not-so-хейтспіч💅","linear-gradient(180deg,#7a2596 0 10px,#cf46b5 10px 18px,#ff94cf 18px 24px,#170a24 24px)","#ffe6f7",["#ff5fc8","#b56cff","#6ff0b0"]],
-    ["sh","so-хейтспіч💀","linear-gradient(180deg,#3dff8f 0 10px,#2f9bff 10px 18px,#1e5a63 18px 24px,#03100f 24px)","#d8fff0",["#3dff8f","#2f9bff","#5ce1ff"]]];
+  /* SKINS is defined at the top of app-shell, so the wide-screen menu offers the same themes */
   var APPICONS=[["efir","Ефір"],["zona","Зона"],["nich","Нічна зміна"],["burshtyn","Бурштин"],["okop","Рожевий окоп"],["ukr","Синьо-жовта"],["mono","Ч/Б"],["svitanok","Світанок"]];
   var FS=[["s","Дрібно"],["","Звично"],["l","Більше"],["xl","Для окулярів"]];
   var DOPA=[["full","Повний вайб"],["calm","Спокійно"],["mono","Чорно-біле"]];

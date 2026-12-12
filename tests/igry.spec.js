@@ -784,7 +784,7 @@ test('103.1 «Блиск»: Slayyyter with the brain of Mitski is on the dial in
   });
   expect(seen.out.map(x => x[0])).toEqual(['Слейтер', 'Міцкі', 'Надія']);
   for (const x of seen.out) { expect(x[1]).toBeGreaterThan(3); expect(x[3]).toBeGreaterThanOrEqual(124); expect(x[3]).toBeLessThanOrEqual(132); }
-  expect(seen.out[0][2]).toMatch(/ мажор$/); expect(seen.out[1][2]).toMatch(/ мінор$/); expect(seen.out[2][2]).toMatch(/ мажор$/);   // the bathroom door closes into the relative minor and opens a tone higher
+  expect(seen.out[0][2]).toMatch(/ мінор$/); expect(seen.out[1][2]).toMatch(/ мінор$/); expect(seen.out[2][2]).toMatch(/ мажор$/);   // a dorian dance floor, a darker bathroom in the same key, and hope in the major of the dance floor's one bright chord
   expect(seen.first).toBe('Слейтер');                       // a song starts on the dance floor
   expect(errs).toEqual([]);
 });
@@ -815,11 +815,11 @@ test('103.1 «Блиск»: rules, not notes — nothing rubs, the voice breathe
   expect(r.rubs).toBe(0);                                  // forty minutes in the club, and nobody sits a semitone above anybody
   expect(r.voiceInPause).toBe(0);                          // in «Міцкі» the voice breathes through every fourth bar
   expect(r.inHush).toBe(0);                                // the second half of the seventh bar in the bathroom is silence, and then the door
-  expect(r.chirpRest).toBe(0);                             // the chirpy voice of «Слейтер» sings three bars and rests in the fourth
+  expect(r.chirpRest).toBe(0);                             // the hook of «Слейтер» calls for three bars and leaves the fourth to the bass and the chords
   expect(r.climbs).toBeGreaterThan(50); expect(r.falls).toBe(0);
   expect(r.kinds).toEqual(expect.arrayContaining(['bass', 'bell', 'glit', 'gtr', 'lead', 'pad', 'stab', 'voice']));
   expect(r.sections).toEqual(['Міцкі', 'Надія', 'Слейтер']);
-  expect(r.pairs).toEqual(['Міцкі|min', 'Надія|maj', 'Слейтер|maj']);
+  expect(r.pairs).toEqual(['Міцкі|min', 'Надія|maj', 'Слейтер|min']);
 });
 
 test('газета: новина про 103.1 «Блиск» стоїть над новиною про «Трасу» й перекладена всіма мовами', async ({ page }) => {

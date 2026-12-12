@@ -5,16 +5,17 @@
    їхні пісні слухайте в них самих. 103.1 — бо +31 це код країни, де стоїть той дім.
 
    Сітка одна на всю пісню: такт на шістнадцять кроків, 124–132 удари на хвилину. Три манери, розділ на вісім тактів:
-     «Слейтер» — танцпол. Мажор, бочка на кожну долю, оплески на два й чотири, тарілка шістнадцятими з дрібним перекотом
-                 наприкінці четвірки. Акорди з розстроєних пилок, які кланяються бочці, саб-бас ковзає з ноти на ноту,
-                 блискітки — дзвіночки у верхньому регістрі, а синтезатор співає короткими фразами з під'їздом знизу,
-                 як голос, піднятий на октаву. Три такти співає, четвертий віддає акордам;
-     «Міцкі»   — двері вбиральні зачинились. Паралельний мінор. Клуб гупає крізь стіну (та сама бочка за фільтром),
+     «Слейтер» — танцпол. Дорійський мінор, темний і дорослий: акорди з септимами, ноною, ундецимою й затриманнями, а єдиний мажорний —
+                 IV із ноною. Бочка на кожну долю, оплески на два й чотири, тарілка шістнадцятими з перекотом наприкінці четвірки.
+                 Скляний лід у середньому регістрі кидає хук до десятого кроку такту: ноти здебільшого між долями, кілька повторів
+                 і стрибок на октаву чи квінту з ковзанням. Решту такту відповідають акорди, а кожен четвертий такт хук мовчить і
+                 відповідає бас. Перші чотири такти — темний куплет, наступні чотири — підйом у світлі акорди, хук на кварту вище й блискітки;
+     «Міцкі»   — двері вбиральні зачинились. Той самий мінор, але натуральний: зник навіть той один світлий акорд. Клуб гупає крізь стіну (та сама бочка за фільтром),
                  близька гітара перебирає акорд вісімками, а голос — тихий синус — каже фразу й замовкає:
                  кожен четвертий такт голос мовчить, гітара лише раз б'є акорд і дає йому звучати. Пауза тут теж нота.
                  В останньому такті розділу на третій долі стихає все, навіть стіна, і тільки шум піднімається вгору:
                  двері відчиняються;
-     «Надія»   — двері відчинились. Мажор на тон вище (той самий підйом, що в поп-пісні перед останнім приспівом),
+     «Надія»   — двері відчинились. Той один світлий акорд із танцполу стає тональністю: мажор на кварту вище мінору,
                  бочка повертається, фільтр над акордами відкривається такт за тактом, а мелодію веде карильйон,
                  як на ратуші нідерландського містечка. В останньому такті мелодія йде тільки вгору, до дому.
    Форма: пісня з трьох-чотирьох розділів, і кожна закінчується «Надією». Наступна пісня починається в спорідненій тональності,
@@ -38,12 +39,20 @@
     M7:{v:[4,7,11,14],s:[2,4,7,9,11],t:[2,4,7,11]},
     m:{v:[3,7,12,15],s:[0,3,5,7,10],t:[0,3,7]},
     m7:{v:[3,7,10,12],s:[0,3,5,7,10],t:[0,3,7,10]},
-    D:{v:[4,7,12,16],s:[0,4,7,10],t:[0,4,7]}
+    D:{v:[4,7,12,16],s:[0,4,7,10],t:[0,4,7]},
+    m11:{v:[3,7,10,17],s:[0,3,5,7,10],t:[0,3,7,10]},       /* the dance floor's dark home: minor seventh with the eleventh on top, its tune is the minor pentatonic */
+    D9:{v:[4,7,10,14],s:[0,2,4,7,10],t:[0,4,7,10]},        /* the dorian IV: the one major chord in a minor song, with seventh and ninth */
+    A:{v:[4,7,12,14],s:[0,2,4,7,9],t:[0,4,7]},             /* major with the ninth added */
+    s2:{v:[2,7,12,14],s:[0,2,5,7,9],t:[0,2,7]},            /* no third at all: open, undecided */
+    s7:{v:[5,7,10,14],s:[0,2,5,7,10],t:[0,5,7]}            /* seventh with the fourth held instead of the third */
   };
-  var SUF={M:"",M7:"Δ",m:"m",m7:"m⁷",D:""};
+  var SUF={M:"",M7:"Δ",m:"m",m7:"m⁷",D:"",m11:"m¹¹",D9:"⁹",A:"add9",s2:"sus2",s7:"⁷sus4"};
   /* rounds, one bar a chord: [semitones above the section's tonic, quality, name] */
-  var GLOSS=[[[0,"M","I"],[7,"M","V"],[9,"m","vi"],[5,"M","IV"]],[[9,"m","vi"],[5,"M","IV"],[0,"M","I"],[7,"M","V"]],[[0,"M","I"],[4,"m","iii"],[5,"M7","IV"],[7,"M","V"]],
-             [[5,"M7","IV"],[7,"M","V"],[4,"m7","iii"],[9,"m","vi"]],[[0,"M","I"],[9,"m7","vi"],[2,"m7","ii"],[7,"M","V"]]];
+  /* «Слейтер» is dorian: a minor song whose fourth chord is major. Four bars of verse in the dark, four bars of lift to the bright side */
+  var SLAY=[[[0,"m11","i"],[5,"D9","IV"],[0,"m11","i"],[10,"s2","VII"]],[[0,"m7","i"],[3,"A","III"],[10,"s7","VII"],[5,"D9","IV"]],[[0,"m11","i"],[7,"m7","v"],[3,"A","III"],[5,"D9","IV"]],
+            [[5,"D9","IV"],[0,"m11","i"],[10,"s2","VII"],[7,"s7","v"]],[[0,"m11","i"],[0,"m11","i"],[5,"D9","IV"],[10,"s7","VII"]]];
+  var LIFT=[[[3,"A","III"],[10,"A","VII"],[5,"D9","IV"],[7,"s7","v"]],[[5,"D9","IV"],[3,"A","III"],[10,"s2","VII"],[0,"m11","i"]],[[10,"A","VII"],[5,"D9","IV"],[3,"A","III"],[7,"s7","v"]],
+            [[3,"A","III"],[5,"D9","IV"],[10,"A","VII"],[10,"s7","VII"]]];
   var ROOM=[[[0,"m","i"],[8,"M","VI"],[3,"M","III"],[10,"M","VII"]],[[5,"m","iv"],[0,"m","i"],[10,"M","VII"],[8,"M","VI"]],[[0,"m7","i"],[5,"m7","iv"],[10,"M","VII"],[3,"M7","III"]],
             [[8,"M7","VI"],[10,"M","VII"],[0,"m","i"],[0,"m","i"]],[[0,"m","i"],[3,"M","III"],[8,"M7","VI"],[7,"m","v"]]];
   var HOPE=[[[0,"M","I"],[7,"M","V"],[9,"m","vi"],[5,"M","IV"]],[[5,"M","IV"],[7,"M","V"],[0,"M","I"],[0,"M","I"]],[[0,"M","I"],[5,"M","IV"],[9,"m","vi"],[7,"M","V"]],
@@ -52,7 +61,12 @@
   /* where things fall on the sixteen steps of a bar */
   var STABS=[[0,3,6,10,12],[0,6,10,14],[2,6,8,14],[0,3,7,10,14]],          /* the glossy chords */
       SUBS=[[0,8],[0,6,10],[0,3,8,11],[0,10]],                              /* the sub bass */
-      PICK=[[0,1,2,1,3,2,1,2],[0,2,1,2,3,2,1,0],[0,1,2,3,2,1,2,1]];         /* the close guitar, eighths over the chord */
+      PICK=[[0,1,2,1,3,2,1,2],[0,2,1,2,3,2,1,0],[0,1,2,3,2,1,2,1]],         /* the close guitar, eighths over the chord */
+      /* «Слейтер»'s hook. Where its notes fall: mostly off the beat, all of them before step ten, so the rest of the bar is left to the chords' answer */
+      HOOKR=[[[0,2],[3,1],[6,3]],[[0,1],[2,1],[3,2],[6,1],[7,2]],[[1,1],[3,2],[6,2],[9,1]],[[0,3],[3,3],[6,3]],[[2,1],[3,1],[6,2],[8,2]],[[3,2],[6,1],[7,3]]],
+      /* and what they sing: a — the anchor note, o — its octave, f — its fifth, d — the chord tone below. Repeats, then a leap */
+      HOOKS={3:["aao","aaf","aof","faa","oaa"],4:["aaoa","aaof","ffao","aafo","aoaa","oafa"],5:["aaaof","aaoaf","faaoa","aafoa","aaoaa"]},
+      RIFF=[[0,"b"],[3,"o"],[6,"b"],[8,"f"],[10,"o"],[14,"f"]];             /* the bass answers in the bar the hook keeps quiet */
 
   window.VV_BLYSK={make:function(ctx,out,opts){
     opts=opts||{};
@@ -139,13 +153,16 @@
     var echo=ctx.createDelay(1),echoFb=ctx.createGain(),echoLp=ctx.createBiquadFilter(),echoOut=ctx.createGain();
     echoFb.gain.value=.22;echoLp.type="lowpass";echoLp.frequency.value=3200;echoOut.gain.value=.24;echo.delayTime.value=.33;
     echo.connect(echoLp);echoLp.connect(echoFb);echoFb.connect(echo);echoLp.connect(echoOut);echoOut.connect(pan(D("lead"),.35));
-    function chirp(t,m,dur,v){
+    function chirp(t,m,dur,v,from){
       var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),end=t+dur+.35,sp=[-14,-6,0,6,14],os=[];
       echo.delayTime.value=Math.min(.9,E*3);
       lp.type="lowpass";lp.Q.value=.3;lp.frequency.setValueAtTime(Math.min(5000,f*2.2),t);lp.frequency.linearRampToValueAtTime(Math.min(7500,f*4.5),t+Math.min(.18,dur*.6));
       var L=pan(lp,-.28),R=pan(lp,.28);
       sp.forEach(function(c,i){os.push(O("sawtooth",f,t,end,i%2?L:R,c));});
-      var gl=ctx.createGain();gl.gain.value=.7;gl.connect(lp);os.push(O("sine",f*2,t,end,gl));       /* the glass: a clean octave on top */
+      var gl=ctx.createGain();gl.gain.value=.7;gl.connect(lp);var oc=O("sine",f*2,t,end,gl);       /* the glass: a clean octave on top */
+      if(from){var r0=mtof(from)/f;os.forEach(function(o){o.frequency.setValueAtTime(f*r0,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);});
+        oc.frequency.setValueAtTime(2*f*r0,t);oc.frequency.exponentialRampToValueAtTime(2*f,t+.07);}                  /* a leap glides up or down to its note */
+      os.push(oc);
       if(dur>.3){var vb=ctx.createOscillator(),vg=ctx.createGain();vb.frequency.value=5.2;vg.gain.setValueAtTime(0,t);vg.gain.setValueAtTime(0,t+dur*.45);vg.gain.linearRampToValueAtTime(f*.004,t+dur);
         vb.connect(vg);os.forEach(function(o){vg.connect(o.frequency);});vb.start(t);vb.stop(end);live.push({n:vb,end:end});}
       env(g,t,.028,v*.42,dur*.8,.28);lp.connect(g);g.connect(D("lead"));var s2=ctx.createGain();s2.gain.value=.55;g.connect(s2);s2.connect(echo);note("lead",t,m,dur);}
@@ -198,19 +215,21 @@
 
     var queue=[],nextT=null;
     function phrase(T,role,lastOne){
-      var sec=SEC[role],ton=sec===0?T.ton:sec===1?T.ton+9:T.ton+2,round=T[role],bars=[],i;
-      for(i=0;i<8;i++)bars.push(mk(ton,round[i%4]));
-      if(sec===0&&rnd()<.5)bars[7]=mk(ton,[7,"M","V"]);                                     /* the dance floor turns over on its dominant */
+      var sec=SEC[role],ton=sec<2?T.ton+9:T.ton+2,round=T[role],bars=[],i;
+      for(i=0;i<8;i++)bars.push(mk(ton,sec===0&&i>=4?T.L[i%4]:round[i%4]));
+      if(sec===0&&rnd()<.5)bars[7]=mk(ton,[7,"s7","v"]);                                    /* the dance floor turns over on a suspended v */
       if(sec===2&&lastOne)bars[7]=mk(ton,[0,"M","I"]);                                       /* the last bar of the song is home */
       var kind=sec===0?"chirp":sec===1?"voice":"bell";
-      var P={sec:sec,role:role,ton:ton,T:T.ton,bpm:T.bpm,bars:bars,last:lastOne,mel:{},home:sec===0?76:sec===1?69:79,
+      var P={sec:sec,role:role,ton:ton,T:T.ton,bpm:T.bpm,bars:bars,last:lastOne,mel:{},home:sec===0?64:sec===1?69:79,
         a:cell(kind),b:cell(kind),stab:pick(STABS),sub:pick(SUBS),pick:pick(PICK)};
       P.ca=contour(P.a.length);P.cb=contour(P.b.length);
+      if(sec===0){var r=pick(HOOKR),a=pick(HOOKS[r.length]),e=a.charAt(a.length-1);
+        P.hk={r:r,a:a,b:a.slice(0,-1)+pick("dfa".replace(e,"").split(""))};}                  /* the answer half repeats the call and ends elsewhere */
       return P;
     }
     function compose(start){
       var ton=nextT!=null?nextT:pick(KEYS);nextT=related(ton+2);
-      var T={ton:ton,bpm:opts.bpm||124+Math.floor(rnd()*9),S:pick(GLOSS),M:pick(ROOM),N:pick(HOPE)};
+      var T={ton:ton,bpm:opts.bpm||124+Math.floor(rnd()*9),S:pick(SLAY),L:pick(LIFT),M:pick(ROOM),N:pick(HOPE)};
       var form=start===1?["M","S","N"]:start===2?["N","S","M","N"]:pick(FORMS),i;
       for(i=0;i<form.length;i++)queue.push(phrase(T,form[i],i===form.length-1));
     }
@@ -237,6 +256,23 @@
       cl.forEach(function(ev,j){if(ev[0]!==pos)return;d=Math.min(E*ev[1]*len,E*(left-.3));m=sing(c,ev,j,bar%2?"b":"a",cont,lo,hi,t,d);if(m!=null)play(t+hum(),m,d);});
     }
 
+    var anc=null,hookLast=null;
+    function hook(c,pos,t){
+      var r=ph.hk.r,toks=bar%2?ph.hk.b:ph.hk.a,j,ev=null;
+      for(j=0;j<r.length;j++)if(r[j][0]===pos){ev=r[j];break;}
+      if(!ev)return;
+      var d=E*ev[1]*.92,lift=bar>=4,lo=55,hi=81,A=avail(c,lo,hi,false,t,d),S=avail(c,lo,hi,true,t,d),tok=toks.charAt(j),m,want;
+      if(!A.length)return;if(!S.length)S=A;
+      if(j===0||anc==null)anc=S[nearest(S,ph.home+(lift?5:0))];                              /* the anchor: the chord tone nearest the middle of the voice, a fourth higher in the lift */
+      want=tok==="o"?anc+12:tok==="f"?anc+7:tok==="d"?anc-3:anc;
+      if(want>hi)want-=12;
+      if(tok==="d"){var below=S.filter(function(x){return x<anc;});m=below.length?below[below.length-1]:A[nearest(A,want)];}
+      else m=A.indexOf(want)>=0?want:A[nearest(A,want)];
+      var accent=pos%4!==0;                                                                     /* the notes off the beat are the loud ones */
+      chirp(t+hum(),m,d,accent?.15:.11,hookLast!=null&&Math.abs(hookLast-m)>=5?hookLast:0);
+      hookLast=m;last=m;
+    }
+
     function tick(t){
       var pos=step%16,S=ph.sec,c=ph.bars[bar],left=16-pos,i,m;
       heard=c;
@@ -246,11 +282,13 @@
         if(pos===4||pos===12)clap(t+hum(),.3);
         hat(t+hum(),pos%4===2?.13:.06);
         if(bar%4===3&&pos>=12)hat(t+E/2,.07);                                                  /* the little roll before the next four bars */
-        if(bar===0&&pos===0)crash(t,.15);
-        if(ph.stab.indexOf(pos)>=0)gloss(t+hum(),c.vo.slice(0,3).map(function(x){return x+12;}),E*1.4,bar%4===3?.15:.11);
-        if(ph.sub.indexOf(pos)>=0)sub(t,pos===0?c.b:pick([c.b,c.oct,c.five]),E*Math.min(left-.5,6),.2);
-        if(pos%2===0&&rnd()<.55){var G=avail(c,84,100,false,t,.18);if(G.length)glitter(t+hum(),pick(G),.045);}
-        if(bar%4<3)tune(c,pos,left,67,88,t,function(tt,mm,dd){chirp(tt,mm,dd,.13);},.9);
+        if((bar===0||bar===4)&&pos===0)crash(t,bar?.12:.15);
+        var answer=bar%4===3;                                                                   /* call and response: the hook sings, the chords and the bass answer */
+        if(ph.stab.indexOf(pos)>=0&&(answer||pos>=10))gloss(t+hum(),c.vo.slice(0,3).map(function(x){return bar>=4?x+12:x;}),E*1.4,answer?.15:.12);
+        if(answer){for(i=0;i<RIFF.length;i++)if(RIFF[i][0]===pos){var rr=RIFF[i][1];sub(t,rr==="o"?c.oct:rr==="f"?c.five:c.b,E*2,.21);}}
+        else if(ph.sub.indexOf(pos)>=0)sub(t,pos===0?c.b:pick([c.b,c.oct,c.five]),E*Math.min(left-.5,6),.2);
+        if(bar>=4&&pos%2===0&&rnd()<.55){var G=avail(c,84,100,false,t,.18);if(G.length)glitter(t+hum(),pick(G),.045);}   /* the sequins come out only in the lift */
+        if(!answer)hook(c,pos,t);
       }else if(S===1){
         /* «Міцкі»: the bathroom. The club only thumps through the wall; the guitar is close, the voice closer */
         var hush=bar===7&&pos>=8;                                                               /* the last half-bar: everything stops, even the wall */
@@ -287,7 +325,7 @@
         while(next<now+.25){tick(next);next+=E;}
         var tt=ctx.currentTime;live=live.filter(function(x){return x.end>tt;});},
       stop:function(){dead=true;live.forEach(function(x){try{x.n.stop();}catch(e){}});live=[];try{bus.disconnect();}catch(e){}try{wallG.disconnect();}catch(e){}try{echoOut.disconnect();echoFb.disconnect();}catch(e){}},
-      info:function(){return {section:SECTIONS[ph.sec],key:ph.sec===1?PC[ph.ton%12]+" мінор":PCM[ph.ton%12]+" мажор",bar:bar+1,tonic:ph.ton,form:ph.role,bpm:ph.bpm,chord:heard?heard.n:""};}
+      info:function(){return {section:SECTIONS[ph.sec],key:ph.sec<2?PC[ph.ton%12]+" мінор":PCM[ph.ton%12]+" мажор",bar:bar+1,tonic:ph.ton,form:ph.role,bpm:ph.bpm,chord:heard?heard.n:""};}
     };
   }};
 })();

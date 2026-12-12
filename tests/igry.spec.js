@@ -762,13 +762,88 @@ test('107.7 «Траса»: rules, not notes — nothing rubs, the guitar strike
   expect(r.chords).toBeGreaterThanOrEqual(14);
 });
 
+test('103.1 «Блиск»: Slayyyter with the brain of Mitski is on the dial in the club bank, a sequinned line glitters under the scale, and its engine plays all three manners', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  await page.locator('.bank[data-b="club"] .preset[data-s="blysk"]').click();
+  await expect(page.locator('#freq')).toContainText('103.1');
+  await expect(page.locator('#show')).toContainText('Slayyyter з мозком Mitski');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.getElementById('needle')).backgroundColor), { timeout: 5000 }).toBe('rgb(255, 157, 226)');
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.dial'), '::after').backgroundImage)).toContain('radial-gradient');   // the sequins
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.dial'), '::after').animationName)).toBe('blglit');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.dial'), '::after').animationName)).toBe('none');               // the sequins hold still for those who ask for calm
+  await page.locator('.preset[data-s="main"]').click();
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.dial'), '::after').content)).toBe('none');
+  expect((await page.request.get('/img/radio/blysk.jpg')).ok()).toBe(true);                                                              // the lock screen has its cover
+  const seen = await page.evaluate(async () => {
+    const ctx = new OfflineAudioContext(2, 44100 * 4, 44100), out = [];
+    for (let s = 0; s < 3; s++) { const log = [], e = window.VV_BLYSK.make(ctx, ctx.destination, { section: s, seed: 3, log }); for (const t of [0.0001, 1, 2, 3]) e.schedule(t); const i = e.info(); out.push([i.section, log.length, i.key, i.bpm]); e.stop(); }
+    const plain = window.VV_BLYSK.make(ctx, ctx.destination); plain.schedule(0.0001); const first = plain.info().section; plain.stop();
+    return { out, first };
+  });
+  expect(seen.out.map(x => x[0])).toEqual(['Слейтер', 'Міцкі', 'Надія']);
+  for (const x of seen.out) { expect(x[1]).toBeGreaterThan(3); expect(x[3]).toBeGreaterThanOrEqual(124); expect(x[3]).toBeLessThanOrEqual(132); }
+  expect(seen.out[0][2]).toMatch(/ мажор$/); expect(seen.out[1][2]).toMatch(/ мінор$/); expect(seen.out[2][2]).toMatch(/ мажор$/);   // the bathroom door closes into the relative minor and opens a tone higher
+  expect(seen.first).toBe('Слейтер');                       // a song starts on the dance floor
+  expect(errs).toEqual([]);
+});
+
+test('103.1 «Блиск»: rules, not notes — nothing rubs, the voice breathes in the fourth bar, the seventh bar in the bathroom falls silent, the chirp rests, and hope only climbs', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
+    function quiet() { return new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? t.now || 0 : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? blob() : () => blob(), set: (t, k, v) => { t[k] = v; return true; } }); }
+    function run(seed, minutes, section) { const ctx = quiet(), log = [], e = window.VV_BLYSK.make(ctx, ctx.destination, { seed, log, section }), seen = { sections: new Set(), pairs: new Set() };
+      for (let t = 0.0001; t < minutes * 60; t += 0.1) { ctx.now = t; e.schedule(t); const i = e.info(); seen.sections.add(i.section); seen.pairs.add(i.section + '|' + (i.key.endsWith('мажор') ? 'maj' : 'min')); } return { log, seen }; }
+    const sig = l => l.slice(0, 300).map(n => n.k + n.m + '@' + n.t.toFixed(3)).join(' ');
+    const a = run(5, 2, 0), a2 = run(5, 2, 0), b = run(6, 2, 0);
+    let notes = 0, rubs = 0, voiceInPause = 0, inHush = 0, chirpRest = 0, climbs = 0, falls = 0; const kinds = new Set(), sections = new Set(), pairs = new Set();
+    for (const seed of [1, 2, 3, 4]) { const { log, seen } = run(seed, 10, seed % 3); notes += log.length; seen.sections.forEach(x => sections.add(x)); seen.pairs.forEach(x => pairs.add(x));
+      const ev = log.slice().sort((x, y) => x.t - y.t);
+      for (let i = 0; i < ev.length; i++) for (let j = i + 1; j < ev.length && ev[j].t < ev[i].t + ev[i].d; j++) { const x = ev[i], y = ev[j]; if (x.m === y.m || Math.min(x.t + x.d, y.t + y.d) - y.t < 0.25) continue; if ((Math.max(x.m, y.m) - Math.min(x.m, y.m)) % 12 === 1) rubs++; }
+      let prev = null;                                        // hope: in the last bar of «Надія» the carillon only goes up
+      for (const x of log) { kinds.add(x.k);
+        if (x.sec === 1 && x.k === 'voice' && x.bar % 4 === 3) voiceInPause++;
+        if (x.sec === 1 && x.bar === 7 && x.pos >= 8) inHush++;
+        if (x.sec === 0 && x.k === 'lead' && x.bar % 4 === 3) chirpRest++;
+        if (x.sec === 2 && x.k === 'bell' && x.bar === 7) { if (prev && prev.bar === 7 && x.t - prev.t < 0.5) { if (x.m > prev.m) climbs++; else falls++; } prev = x; } else if (x.k === 'bell') prev = null; } }
+    return { same: sig(a.log) === sig(a2.log), differ: sig(a.log) !== sig(b.log), notes, rubs, voiceInPause, inHush, chirpRest, climbs, falls, kinds: [...kinds].sort(), sections: [...sections].sort(), pairs: [...pairs].sort() };
+  });
+  expect(r.same).toBe(true); expect(r.differ).toBe(true);
+  expect(r.notes).toBeGreaterThan(15000);
+  expect(r.rubs).toBe(0);                                  // forty minutes in the club, and nobody sits a semitone above anybody
+  expect(r.voiceInPause).toBe(0);                          // in «Міцкі» the voice breathes through every fourth bar
+  expect(r.inHush).toBe(0);                                // the second half of the seventh bar in the bathroom is silence, and then the door
+  expect(r.chirpRest).toBe(0);                             // the chirpy voice of «Слейтер» sings three bars and rests in the fourth
+  expect(r.climbs).toBeGreaterThan(50); expect(r.falls).toBe(0);
+  expect(r.kinds).toEqual(expect.arrayContaining(['bass', 'bell', 'glit', 'gtr', 'lead', 'pad', 'stab', 'voice']));
+  expect(r.sections).toEqual(['Міцкі', 'Надія', 'Слейтер']);
+  expect(r.pairs).toEqual(['Міцкі|min', 'Надія|maj', 'Слейтер|maj']);
+});
+
+test('газета: новина про 103.1 «Блиск» стоїть над новиною про «Трасу» й перекладена всіма мовами', async ({ page }) => {
+  test.setTimeout(120000);
+  const errs = watch(page);
+  await page.goto('/index.html');
+  const heads = await page.locator('#breaking article h3').allTextContents();
+  expect(heads.findIndex(h => h.includes('103.1 «Блиск»'))).toBe(4);              // under the hate-speech news, the tale and the two updates, over the thirteenth station
+  const art = page.locator('#breaking article').nth(4);
+  for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
+    await expect.poll(async () => { const t = await art.innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
+  await page.evaluate(() => localStorage.setItem('lang', 'en')); await page.reload();
+  await page.locator('.preset[data-s="blysk"]').click();
+  await expect(page.locator('#show')).toContainText("Slayyyter with Mitski's brain");
+  expect(errs).toEqual([]);
+});
+
 test('газета: новина про 107.7 «Траса» стоїть під казкою й двома оновленнями та перекладена всіма мовами (назва вигляду «not-so-хейтспіч💅» лишається власною)', async ({ page }) => {
   test.setTimeout(120000);
   const errs = watch(page);
   await page.goto('/index.html');
   const heads = await page.locator('#breaking article h3').allTextContents();
-  expect(heads.findIndex(h => h.includes('107.7 «Траса»'))).toBe(4);              // under the hate-speech news, the tale and the two updates
-  const art = page.locator('#breaking article').nth(4);
+  expect(heads.findIndex(h => h.includes('107.7 «Траса»'))).toBe(5);              // under the hate-speech news, the tale, the two updates and the fourteenth station
+  const art = page.locator('#breaking article').nth(5);
   for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
     await expect.poll(async () => { const t = (await art.innerText()).split('not-so-хейтспіч💅').join(''); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
   expect(errs).toEqual([]);
@@ -823,7 +898,7 @@ test('105.5 «Подіум» and 104.5 «Діви»: the bass drum pumps the ban
     const P = AudioParam.prototype, seen = new Map(), orig = {};
     ['setValueAtTime', 'linearRampToValueAtTime', 'exponentialRampToValueAtTime', 'setTargetAtTime', 'cancelScheduledValues'].forEach(k => { orig[k] = P[k]; P[k] = function () { seen.set(this, (seen.get(this) || 0) + 1); return orig[k].apply(this, arguments); }; });
     const out = {};
-    for (const name of ['VV_PODIUM', 'VV_DIVY', 'VV_TRASA']) {
+    for (const name of ['VV_PODIUM', 'VV_DIVY', 'VV_TRASA', 'VV_BLYSK']) {
       seen.clear();
       const ctx = new OfflineAudioContext(2, 44100 * 2, 44100), e = window[name].make(ctx, ctx.destination, { seed: 5, section: 0 });
       for (let t = 0; t < 120; t += 0.08) e.schedule(t);                      // two minutes of the disco section, a bass drum on every beat
@@ -972,7 +1047,7 @@ test('газета: новина про «Замок Сутінь» стоїть
   for (const a of await art.locator('a').all()) expect(await a.evaluate(x => [x.target, x.rel])).toEqual(['_blank', 'noopener']);
   await expect(art.locator('a[href="https://claude.ai/artifact/58WZ7bRTHbbEaNnfgdSJmh"]')).toHaveCount(1);
   const heads = await page.locator('#breaking article h3').allTextContents();
-  expect(heads.findIndex(h => h.includes('дофамінову гру'))).toBe(5);                // the hate-speech news stands first, then the tale, the two updates and the thirteenth station
+  expect(heads.findIndex(h => h.includes('дофамінову гру'))).toBe(6);                // the hate-speech news stands first, then the tale, the two updates, the fourteenth and the thirteenth station
   for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
     await expect.poll(async () => { const t = await art.innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
   expect(errs).toEqual([]);
@@ -1324,8 +1399,8 @@ test('radio: the stations stand in three captioned banks, every button the same 
     expect(r.banks.map(b => b[0])).toEqual(['Приємний шум', 'Класика', 'У дусі перегаворки']);
     expect(r.banks[0][1]).toEqual(expect.arrayContaining(['news', 'son', 'weather', 'main']));
     expect(r.banks[1][1]).toEqual(expect.arrayContaining(['sumishi', 'vals']));
-    expect(r.banks[2][1]).toEqual(['akva', 'ledi', 'soul', 'divy', 'podium', 'music', 'trasa']);
-    expect(r.clubLines).toBe(2);                                    // seven club stations: six and one, and on the narrowest phones five and two, every button still the same size
+    expect(r.banks[2][1]).toEqual(['akva', 'ledi', 'soul', 'blysk', 'divy', 'podium', 'music', 'trasa']);
+    expect(r.clubLines).toBe(2);                                    // eight club stations: six and two, and on the narrowest phones five and three, every button still the same size
     for (const b of r.banks) expect(b[2]).toBe(b[1].length);        // a bank is told how many buttons it holds
     expect(r.loose).toBe(0);                                        // no station outside a bank
     expect(r.spread).toBeLessThan(1.5); expect(r.narrow).toBeGreaterThan(40);
@@ -3329,12 +3404,12 @@ test('Безкінечний діджей: на кожній деці вісім
   const errs = watch(page);
   await page.addInitScript(() => { try { localStorage.setItem('lang', 'uk'); } catch (e) {} });
   await page.goto('/dj.html');
-  for (const k of ['A', 'B']) expect(await page.locator('#s' + k + ' option').evaluateAll(o => o.map(x => x.value))).toEqual(['sumishi', 'vals', 'son', 'akvavita', 'ledi', 'soul', 'divy', 'trasa', 'perehavorka', 'file']);
+  for (const k of ['A', 'B']) expect(await page.locator('#s' + k + ' option').evaluateAll(o => o.map(x => x.value))).toEqual(['sumishi', 'vals', 'son', 'akvavita', 'ledi', 'soul', 'blysk', 'divy', 'trasa', 'perehavorka', 'file']);
   const names = await page.locator('#sA option').allTextContents();
-  for (const [i, re] of [[2, /^92\.3 · Відбій/], [3, /^97\.7 · Аква віта/], [4, /^99\.3 · Леді/], [5, /^101\.1 · Соул/], [6, /^104\.5 · Діви/], [7, /^107\.7 · Траса/]]) expect(names[i]).toMatch(re);
+  for (const [i, re] of [[2, /^92\.3 · Відбій/], [3, /^97\.7 · Аква віта/], [4, /^99\.3 · Леді/], [5, /^101\.1 · Соул/], [6, /^103\.1 · Блиск/], [7, /^104\.5 · Діви/], [8, /^107\.7 · Траса/]]) expect(names[i]).toMatch(re);
   await page.locator('#play').click();
   await page.locator('#xf').evaluate(e => { e.value = '1000'; e.dispatchEvent(new Event('input', { bubbles: true })); });   // the fader fully on deck B: only B reaches its meter
-  for (const s of ['son', 'akvavita', 'ledi', 'soul', 'divy', 'trasa']) {
+  for (const s of ['son', 'akvavita', 'ledi', 'soul', 'blysk', 'divy', 'trasa']) {
     await page.locator('#sB').selectOption(s);
     expect((await djState(page)).src.B).toBe(s);
     await expect(page.locator('#iB'), s).toContainText(' · ');                       // the engine reports its section and key: it is writing music

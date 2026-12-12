@@ -7,10 +7,10 @@ import UIKit
 ///
 /// report({ids}) marks those achievements as earned, without Game Center's own banner (the page already shows its toast).
 /// show() opens the Game Center achievements list, or Apple's sign-in screen if the player is not signed in yet.
-/// Sign-in starts when the app launches, before the page can play anything: Game Center's own "welcome back" banner
-/// interrupted the radio's audio when sign-in began mid-broadcast (the page reported the first achievement right after
-/// «Увімкнути звук»). If sign-in needs the player's input, the sign-in screen waits for show(),
-/// so nobody gets a sign-in screen thrown at them while listening to the radio.
+/// Sign-in starts only when the page first calls report() or show(). Game Center's own "welcome back" banner takes the sound
+/// from the radio (the station goes mute and WebKit tells the page to pause), so the page calls report() only while no station
+/// plays (vendor/dosiah.js), and show() only on the listener's own tap. Starting sign-in at launch (build 4) put the banner
+/// right on top of the first «Увімкнути звук». If sign-in needs the player's input, the sign-in screen waits for show().
 @objc(GameCenterPlugin)
 public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControllerDelegate {
     public let identifier = "GameCenterPlugin"
@@ -25,9 +25,6 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
     private var signIn: UIViewController?
     private var waiting: [() -> Void] = []
 
-    /// Start signing in at launch, while the page is still loading and silent.
-    override public func load() { whenKnown {} }
-
     /// Runs `then` on the main thread once Game Center has answered whether the player is signed in.
     private func whenKnown(_ then: @escaping () -> Void) {
         DispatchQueue.main.async {
@@ -41,6 +38,13 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
                     self.answered = true
                     self.signIn = GKLocalPlayer.local.isAuthenticated ? nil : vc
                     if GKLocalPlayer.local.isAuthenticated { self.notifyListeners("signedIn", data: [:]) }
+                    // the banner may have taken the audio session: take it back, and have the page wake its Web Audio
+                    for d in [0.5, 2.0, 5.0] {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + d) {
+                            SceneDelegate.audioOn()
+                            PurrPlugin.shared?.notifyListeners("audio", data: ["state": "after game center"])
+                        }
+                    }
                     let w = self.waiting
                     self.waiting = []
                     w.forEach { $0() }

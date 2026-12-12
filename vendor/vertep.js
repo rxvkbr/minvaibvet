@@ -195,6 +195,39 @@
     pedestal:function(){return '<rect class="pap2" x="-20" y="-30" width="40" height="30"/><rect class="pap" x="-24" y="-34" width="48" height="6"/><path class="ink" d="M-10 -20 L10 -20" style="opacity:.5"/>';},
     likhtar:function(){return '<path class="ink" d="M-40 0 L-40 -86 Q-40 -94 -32 -94 L-28 -94"/><path class="gold tw" d="M-34 -92 L-22 -92 L-24 -84 L-32 -84 Z"/><g transform="translate(10,0) scale(.78)">'+F.god()+'</g>';},
     /* December scenes */
+    brik:function(){return man({cls:"pap2",coat:14,hat:'<path class="dk" d="M-8 -64 Q-9 -71 0 -71 Q9 -71 8 -64 L8 -60 L-8 -60 Z"/>',
+      arms:'<path class="ink" d="M-8 -48 L-12 -30 M8 -48 L10 -36"/>',extra:'<rect class="gold" x="6" y="-44" width="14" height="18" rx="1"/><path class="ink" d="M8 -39 L18 -39 M8 -35 L16 -35"/>'});},
+    khorChorne:function(){var g="";[-20,0,20].forEach(function(x,i){g+='<g transform="translate('+x+','+(i===1?-4:0)+')"><path class="dk" d="M-7 -50 Q0 -53 7 -50 L11 -2 L-11 -2 Z"/><circle class="pap" cx="0" cy="-57" r="6.5"/><path class="dk" d="M-8 -57 Q-8 -68 0 -68 Q8 -68 8 -57 L6 -53 L-6 -53 Z"/></g>';});
+      return g+'<g class="tw"><path class="gold" transform="translate(-26,-66) scale(.22)" d="'+STAR+'"/><path class="cor" transform="translate(27,-62) scale(.2)" d="'+STAR+'"/></g>';},
+    tinashe:function(){return woman({dress:"blu",arms:'<path class="ink" d="M-7 -48 L-16 -40 M7 -48 L12 -60"/>',
+      extra:'<circle class="dk" cx="12" cy="-63" r="3"/><circle class="dk" cx="-22" cy="-38" r="9"/><circle class="gold" cx="-22" cy="-38" r="2.6"/>'});},
+    zemlezherka:function(){return woman({dress:"grn",hair:'<path class="dk" d="M-10 -58 Q-14 -76 0 -75 Q14 -76 10 -58 L13 -30 L7 -34 L6 -52 L-6 -52 L-7 -34 L-13 -30 Z"/>',
+      extra:'<g class="wave"><path class="cor" d="M-22 -2 q-4 -14 2 -22 q2 10 6 12 q0 -8 4 -12 q3 12 -2 22 Z" opacity=".85"/><path class="gold" d="M18 -2 q-3 -10 2 -16 q2 7 5 9 q1 -6 3 -8 q2 9 -2 15 Z"/></g>'});},
+    mailiNaomi:function(){return '<g transform="translate(-12,0)">'+woman({dress:"plat",arms:'<path class="ink" d="M-7 -48 L-14 -30 M7 -48 L12 -32"/>',hair:'<path class="gold" d="M-9 -60 Q-11 -73 0 -73 Q11 -73 9 -60 L11 -46 L-11 -46 Z"/>'})+'</g>'+
+      '<g transform="translate(12,0)">'+woman({dress:"dk",arms:'<path class="ink" d="M-7 -48 L-12 -32 M7 -48 L14 -30"/>'})+'</g>';},
+    biork:function(){return '<g opacity=".55"><circle class="pap2" cx="-20" cy="-50" r="5"/><circle class="pap2" cx="-12" cy="-58" r="5"/><circle class="pap2" cx="12" cy="-58" r="5"/><circle class="pap2" cx="20" cy="-50" r="5"/></g>'+
+      woman({dress:"grn",arms:'<path class="ink" d="M-7 -48 L-18 -62 M7 -48 L18 -62 M-15 -58 L-22 -60 M15 -58 L22 -60"/>',hair:'<path class="dk" d="M-10 -58 Q-12 -74 0 -74 Q12 -74 10 -58 Q0 -66 -10 -58 Z"/>',
+      extra:'<path class="grn" d="M-24 -64 q4 -6 8 0 q-4 4 -8 0 Z M16 -64 q4 -6 8 0 q-4 4 -8 0 Z"/>'});},
+    emiLi:function(){return '<rect class="dk" x="-30" y="-30" width="34" height="22" rx="2"/><rect class="plat" x="-30" y="-30" width="34" height="5"/><path class="ink" d="M-26 -30 L-26 -25 M-20 -30 L-20 -25 M-14 -30 L-14 -25 M-8 -30 L-8 -25 M-2 -30 L-2 -25 M-26 -8 L-26 0 M0 -8 L0 0"/>'+
+      '<g transform="translate(14,4)">'+woman({dress:"dk",arms:'<path class="ink" d="M-7 -48 L-18 -32 M7 -48 L0 -36"/>',hair:'<path class="dk" d="M-10 -58 Q-12 -74 0 -74 Q12 -74 10 -58 L12 -40 L-12 -40 Z"/>'})+'</g>';},
+    chytach:function(){return man({cls:"pap2",arms:'<path class="ink" d="M-8 -48 L-14 -38 M8 -48 L14 -38"/>',
+      extra:'<rect class="plat" x="-16" y="-46" width="32" height="20" rx="1"/><path class="ink" d="M-12 -41 L12 -41 M-12 -37 L10 -37 M-12 -33 L8 -33"/>'});},
+    tania:function(){return '<path d="M-22 -96 L22 -96 L34 0 L-34 0 Z" fill="#ffe9b0" opacity=".12"/><rect class="cor" x="-22" y="-36" width="44" height="26" rx="6"/><rect class="cor" x="-26" y="-20" width="52" height="16" rx="5"/><path class="ink" d="M-20 -4 L-20 0 M20 -4 L20 0"/>'+
+      '<g transform="translate(0,-14) scale(.8)">'+woman({dress:"pap",arms:'<path class="ink" d="M-7 -48 L-12 -36 M7 -48 L14 -58"/>'})+'</g>';},
+    tselan:function(){return man({cls:"plat",coat:14,arms:'<path class="ink" d="M-8 -48 L-13 -28 M8 -48 L14 -38"/>',
+      extra:'<rect class="dk" x="10" y="-44" width="10" height="13" rx="1"/><path class="pap2" d="M-2 -66 Q0 -71 6 -68"/>'});},
+    rykhlo:function(){return man({cls:"pap2",must:true,arms:'<path class="ink" d="M-8 -48 L-13 -28 M8 -48 L12 -24"/>',
+      extra:'<rect class="dk" x="6" y="-24" width="16" height="12" rx="2"/><path class="ink" d="M11 -24 Q14 -28 17 -24"/>'});},
+    pamiatnyky:function(){return '<g transform="translate(-30,0)"><rect class="pap2" x="-8" y="-12" width="16" height="12"/>'+man({cls:"pap2",arms:'<path class="ink" d="M-8 -48 L-13 -28 M8 -48 L12 -66"/>',extra:'<path class="ink" d="M12 -66 L12 -84 M7 -78 L17 -78"/>'}).replace(/<g/g,'<g')+'</g>'+
+      '<path class="pap2" d="M-14 -2 Q0 6 14 -2 L10 -8 L-10 -8 Z"/>'+
+      '<g transform="translate(32,0) scale(1.15)">'+woman({dress:"plat",arms:'<path class="ink" d="M-7 -48 L-16 -46 M7 -48 L12 -80"/>',extra:'<path class="plat" d="M10 -80 L14 -80 L13 -96 L11 -96 Z"/><path class="plat" d="M-24 -54 L-12 -54 L-12 -40 Q-18 -34 -24 -40 Z"/><path class="gold" d="M-18 -51 L-18 -43 M-21 -48 L-15 -48"/>'})+'</g>';},
+    nezabudka:function(){var p="";for(var i=0;i<5;i++){var a=i*72*Math.PI/180;p+='<circle class="blu" cx="'+(Math.sin(a)*6).toFixed(1)+'" cy="'+(-36-Math.cos(a)*6).toFixed(1)+'" r="4.6"/>';}
+      return '<path class="ink" d="M0 0 L0 -30 M0 -16 Q-8 -20 -10 -14"/>'+p+'<circle class="gold" cx="0" cy="-36" r="2.6"/>';},
+    lantsiug:function(){var g='<g class="spin" style="transform-origin:0px -40px">';for(var i=0;i<10;i++){var a=i*36*Math.PI/180;g+='<ellipse class="'+(i%2?"cor":"gold")+'" cx="'+(Math.sin(a)*24).toFixed(1)+'" cy="'+(-40-Math.cos(a)*24).toFixed(1)+'" rx="5" ry="3" transform="rotate('+(i*36+90)+' '+(Math.sin(a)*24).toFixed(1)+' '+(-40-Math.cos(a)*24).toFixed(1)+')"/>';}
+      return g+'</g>';},
+    plyamy:function(){return '<g class="tw"><circle fill="#f4b6c8" cx="-24" cy="-54" r="9" opacity=".9"/><circle fill="#3f6b4a" cx="-6" cy="-36" r="8" opacity=".9"/><circle fill="#7fa8ff" cx="10" cy="-62" r="10" opacity=".9"/><circle fill="#f2cf5b" cx="22" cy="-30" r="9" opacity=".9"/><circle fill="#8a7a6a" cx="-22" cy="-18" r="6" opacity=".8"/></g>';},
+    kashtan:function(){return '<path class="ink" d="M0 0 L0 -36 M0 -30 L-10 -40 M0 -26 L10 -36"/><ellipse class="grn" cx="0" cy="-56" rx="26" ry="22"/><circle class="pap2" cx="-8" cy="-50" r="2.4"/><circle class="pap2" cx="9" cy="-60" r="2.4"/><circle class="pap2" cx="3" cy="-46" r="2.4"/>';},
+    lavka:function(){return '<rect class="pap2" x="-30" y="-16" width="60" height="5" rx="1"/><rect class="pap2" x="-30" y="-28" width="60" height="5" rx="1"/><path class="ink" d="M-24 -11 L-24 0 M24 -11 L24 0 M-24 -28 L-24 -16 M24 -28 L24 -16"/>';},
     slejterka:function(){return woman({dress:"cor",hair:'<path class="plat" d="M-11 -58 Q-15 -77 0 -77 Q15 -77 11 -58 L15 -34 L8 -38 L6 -54 L-6 -54 L-8 -38 L-15 -34 Z"/>',
       arms:'<path class="ink" d="M-7 -48 L-15 -32 M7 -48 L13 -60"/>',
       extra:'<circle class="dk" cx="14" cy="-63" r="3.2"/><g class="tw"><path class="gold" transform="translate(-21,-72) scale(.34)" d="'+STAR+'"/><path class="gold" transform="translate(22,-38) scale(.26)" d="'+STAR+'"/><path class="gold" transform="translate(-19,-22) scale(.22)" d="'+STAR+'"/></g>'});},
@@ -378,7 +411,43 @@
       {f:"vikno",at:"b",x:60,name:"Вікно",lines:["Вікно мовчить, бо вікно нідерландське й у чужі конверти не зазирає."]},
       {f:"kozakLie",at:"b",x:148,name:"Лицар",lines:["Я сам. Я сам собі Вергілій. А перше вирішено: я чекаю й не вирішую все сьогодні."]},
       {f:"konverty",at:"b",x:244,name:"Три конверти",lines:["На столі три конверти, ще не відкриті."]},
-      {f:"hus",at:"b",x:294,name:"Гуси",lines:["Під вікнами гуляють місцеві гуси.","Учора вони не дали проїхати машині, і лицар ними пишається: так їй і треба."]}]}
+      {f:"hus",at:"b",x:294,name:"Гуси",lines:["Під вікнами гуляють місцеві гуси.","Учора вони не дали проїхати машині, і лицар ними пишається: так їй і треба."]}]},
+    d5:{top:{bg:"dusk",label:"Прекрасна школа"},bot:{bg:"ward",label:"Палата, північ"},items:[
+      {f:"kotl",at:"t",x:66,s:.9,name:"Котляревський",lines:["Ну хоч суржик лиши."]},
+      {f:"shev",at:"t",x:126,s:.9,name:"Шевченко",lines:["«Од молдаванина до фіна / На всіх язиках все мовчить, / Бо благоденствує!»"]},
+      {f:"lantsiug",at:"t",x:200,rod:0,name:"Ксав'є Брік у танці",lines:["Мій танець — це крик. Мій ланцюг — мій язик, мій голос, моя музика."]},
+      {f:"plyamy",at:"t",x:276,rod:0,name:"Пані Слейтерка",lines:["Рожевий мій. Колір чистого кохання й двотисячних."]},
+      {f:"brik",at:"b",x:62,name:"Ксав'є Брік",lines:["Вибач, що без стуку. Я йду шукати свій новий дім. Зараз північ, і я йду.","Я взяв із собою тільки документи, ключ і гроші. Похідний набір."]},
+      {f:"lytsar",at:"b",x:118,name:"Лицар",lines:["Це не нуль. 1 — це я: сам собі холостяк, сам собі коханець, сам собі Вергілій.","Ти люби себе!"]},
+      {f:"khorChorne",at:"b",x:176,s:.85,name:"Хор у чорному",lines:["Минає ніч і день, / Минає все, лиш тінь / Судьби нас гризе.","О грізний Фатум! Дай їм ще пожити."]},
+      {f:"tinashe",at:"b",x:234,name:"Тінаше",lines:["Ти показуєш, як писав тоді. А я покажу, як пишуть тепер.","Тоді він теперішній. Теперішнє й не буває готовим."]},
+      {f:"zemlezherka",at:"b",x:288,name:"Землежерка",lines:["Фенікс теж не знає. Просто горить і пише."]}]},
+    i14:{top:{bg:"dark",label:"Карнавал"},bot:{bg:"room",label:"Антракт"},items:[
+      {f:"slejterka",at:"t",x:90,name:"Пані Слейтерка",lines:["Карнавал прийшов, сонце. Я карнавал."]},
+      {f:"mailiNaomi",at:"t",x:186,name:"Наомі й Майлі",lines:["Подіум теж карнавал. Ти ж записуєш влоги під мене.","А під мене він співає, коли ніхто не чує."]},
+      {f:"mitski",at:"t",x:278,name:"Міцкі",lines:["Ось теперішнє."]},
+      {f:"chytach",at:"b",x:72,name:"Безіменний читач",lines:["Не пам'ятаю. Але це не важливо. За Іґлтоном, персонаж живе, поки про нього читають."]},
+      {f:"lytsar",at:"b",x:146,name:"Лицар",lines:["А я ділюся. Цю комедію читає цілий народ.","А я з нього виходжу."]},
+      {f:"khor",at:"b",x:216,name:"Хор",lines:["Читаємо! Поки поїмо, то й прочитаємо!","То ти живий, поки ми читаємо?!"]},
+      {f:"konverty",at:"b",x:282,name:"Конверти",lines:["Тепер їх чотири"]}]},
+    d5b:{top:{bg:"sky",label:"Два дерева"},bot:{bg:"ward",label:"Палата, синє світло"},items:[
+      {f:"biork",at:"t",x:78,name:"Бйорк",lines:["This is divine intervention.","Ми переграємо цю сцену. Не про розбите серце, яке хоче зупинитися. Про серце, яке вже неможливо розбити."]},
+      {f:"nezabudka",at:"t",x:178,rod:0,name:"Хор у чорному",lines:["І яскраво цвітуть незабудки."]},
+      {f:"emiLi",at:"t",x:270,name:"Емі Лі",lines:["Бо його тримають усі, хто тут є. Разом. Аби тільки воно билося далі.","Bring me to life. Це не прохання, це рецепт: оживляють разом."]},
+      {f:"brik",at:"b",x:58,name:"Ксав'є Брік",lines:["Я люблю життя, навіть якщо мені судилися лише вічні страждання."]},
+      {f:"lytsar",at:"b",x:114,name:"Лицар",lines:["До цього. Шторм над польдером був. Я прокинувся. І не один.","Не забуду. Ти мій перший Вергілій."]},
+      {f:"tselan",at:"b",x:170,name:"Пауль Целан",lines:["Schwerer werden. Leichter sein."]},
+      {f:"rykhlo",at:"b",x:226,name:"Пан Рихло",lines:["Ставати важчим. Бути легшим.","Ми з Чернівців. У нас спершу годують, а тоді вже читають."]},
+      {f:"tania",at:"b",x:284,s:.8,rod:0,name:"Таня Калитенко",lines:["Агонію я вже написала. Тут хай буде комедія."]}]},
+    f2:{top:{bg:"kyiv",label:"Вечірній Київ"},bot:{bg:"ward",label:"Палата, глибока ніч"},items:[
+      {f:"pamiatnyky",at:"t",x:84,s:.8,name:"Хор пам'ятників",lines:["Ходімо гуляти."]},
+      {f:"tania",at:"t",x:178,s:.7,rod:0,name:"Таня Калитенко",lines:["Вечірнім Києвом. У цьому світі немає обстрілів, відключень і русні."]},
+      {f:"lavka",at:"t",x:270,rod:0,name:"Лавка над Дніпром",lines:["Пізно ввечері лицар сідає на лавку над Дніпром і заплющує очі."]},
+      {f:"brik",at:"b",x:60,name:"Ксав'є Брік",lines:["Тека тепер твоя. Я піду через вікно, там світліше."]},
+      {f:"vikno",at:"b",x:120,rod:0,name:"Вікно",lines:["Воно нідерландське, воно не зачиняється перед носом."]},
+      {f:"lytsar",at:"b",x:180,name:"Лицар",lines:["Брік — світло зірки, якої вже нема.","Ритм, з яким рухається світ, відбивається в моїх жилах серцебиттям. Єднання."]},
+      {f:"policiya",at:"b",x:238,name:"Поліція вайбів",lines:["Рапорт. Ранні твори доставлено за адресою."]},
+      {f:"hus",at:"b",x:292,name:"Гуси",lines:["Під вікном сплять гуси."]}]}
   };
 
   /* plain text of a scene, the way a reader sees it (used for the default figure and for checks) */
@@ -400,7 +469,7 @@
   function backdrop(kind,y0,h,id){
     var g="",x0=36,w=288;
     var fills={sky:["#1b2147","#33407a"],dark:["#0c0a12","#1b1626"],dusk:["#2a1f44","#7a4a5a"],hell:["#3a0f0c","#120404"],mount:["#2a2530","#4a3a40"],
-      room:["#3a2a22","#22181a"],polder:["#3c5a7a","#7c9c6a"],sea:["#24364f","#5c7690"],border:["#2c2a3a","#4a4458"],ward:["#46536a","#2a3142"]}[kind]||["#22182a","#100c14"];
+      room:["#3a2a22","#22181a"],polder:["#3c5a7a","#7c9c6a"],sea:["#24364f","#5c7690"],border:["#2c2a3a","#4a4458"],ward:["#46536a","#2a3142"],kyiv:["#141c3a","#2a2f5a"]}[kind]||["#22182a","#100c14"];
     g+='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+fills[0]+'"/><stop offset="1" stop-color="'+fills[1]+'"/></linearGradient></defs>';
     g+='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="url(#'+id+')"/>';
     if(kind==="sky"||kind==="dark"||kind==="dusk"){for(var i=0;i<9;i++){var sx=x0+18+((i*67)%(w-30)),sy=y0+10+((i*29)%(h-40));g+='<circle class="tw" cx="'+sx+'" cy="'+sy+'" r="'+(i%3?1:1.6)+'" fill="#efe6d2" style="animation-delay:-'+(i*.7)+'s"/>';}}
@@ -408,6 +477,7 @@
     if(kind==="polder")g+='<rect x="'+x0+'" y="'+(y0+h-26)+'" width="'+w+'" height="26" fill="#6f8a52"/><path d="M'+x0+' '+(y0+h-26)+' L'+(x0+w)+' '+(y0+h-26)+'" stroke="#2a1b10" stroke-opacity=".3"/>';
     if(kind==="sea")g+='<g class="wave"><path d="M'+(x0-10)+' '+(y0+h-20)+' q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 L'+(x0+w+10)+' '+(y0+h)+' L'+(x0-10)+' '+(y0+h)+' Z" fill="#7fa8ff" opacity=".45"/></g>';
     if(kind==="ward")g+='<path d="M'+(x0+44)+' '+y0+' L'+(x0+120)+' '+(y0+h-14)+' L'+(x0+168)+' '+(y0+h-14)+' Z" fill="#ffe9b0" opacity=".13"/><path d="M'+(x0+150)+' '+(y0+8)+' L'+(x0+186)+' '+(y0+40)+' L'+(x0+150)+' '+(y0+72)+' L'+(x0+114)+' '+(y0+40)+' Z" fill="#ffe9b0" opacity=".1"/><path d="M'+(x0+214)+' '+y0+' L'+(x0+288)+' '+(y0+60)+' L'+(x0+288)+' '+y0+' Z" fill="#ffe9b0" opacity=".12"/><path d="M'+x0+' '+(y0+h-14)+' L'+(x0+w)+' '+(y0+h-14)+'" stroke="#000" stroke-opacity=".3" stroke-width="2"/>';
+    if(kind==="kyiv"){var bx=[[0,40,26],[30,56,22],[56,34,30],[90,62,18],[112,44,28],[146,70,16],[166,38,26],[196,52,24],[224,30,28],[256,48,32]];bx.forEach(function(b,k){g+='<rect x="'+(x0+b[0])+'" y="'+(y0+h-20-b[1])+'" width="'+b[2]+'" height="'+b[1]+'" fill="#0b0f22"/>';for(var r=0;r<3;r++)g+='<rect x="'+(x0+b[0]+5+((k+r)%3)*6)+'" y="'+(y0+h-14-b[1]+r*10)+'" width="3" height="4" fill="#ffd77a" opacity=".85"/>';});g+='<rect x="'+x0+'" y="'+(y0+h-20)+'" width="'+w+'" height="20" fill="#24406e"/><g class="wave"><path d="M'+x0+' '+(y0+h-12)+' q14 -4 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke="#efe6d2" stroke-opacity=".25" fill="none"/></g>';}
     if(kind==="room")g+='<path d="M'+x0+' '+(y0+h-14)+' L'+(x0+w)+' '+(y0+h-14)+'" stroke="#000" stroke-opacity=".35" stroke-width="2"/>';
     if(kind==="mount")g+='<path d="M'+x0+' '+(y0+h-20)+' L'+(x0+60)+' '+(y0+30)+' L'+(x0+120)+' '+(y0+h-20)+' Z" fill="#000" opacity=".18"/>';
     return g;

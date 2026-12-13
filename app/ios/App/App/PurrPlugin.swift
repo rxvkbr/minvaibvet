@@ -303,17 +303,21 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve(["ok": true])
     }
 
-    /// The «Газета» and «Лонгріди» widgets (VaibvetWidgets/Novyny.swift): widgetFeed({snap}) from vendor/vidzhet.js,
-    /// the paper's fresh news and the long texts, already in the reader's language. Kept in the App Group the
-    /// widgets read; the two widgets redraw at once.
+    /// The «Газета», «Лонгріди» and «Читалка» widgets (VaibvetWidgets/Novyny.swift): widgetFeed({snap}) from
+    /// vendor/vidzhet.js, the paper's fresh news, the long texts and the book's new scenes, already in the reader's
+    /// language. A snapshot may carry only some parts (komediia.html sends just the book), so the parts are merged
+    /// into what the App Group already holds; the widgets redraw at once.
     @objc func widgetFeed(_ call: CAPPluginCall) {
         guard let snap = call.getString("snap"), let data = snap.data(using: .utf8), data.count < 200_000,
+              let part = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let defaults = UserDefaults(suiteName: "group.ua.pp.minvaibvet.watch") else {
             call.resolve(["ok": false]); return
         }
-        defaults.set(data, forKey: "feed")
-        WidgetCenter.shared.reloadTimelines(ofKind: "NovynyWidget")
-        WidgetCenter.shared.reloadTimelines(ofKind: "LonhrydyWidget")
+        var all = defaults.data(forKey: "feed").flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] } ?? [:]
+        for (k, v) in part { all[k] = v }
+        guard let merged = try? JSONSerialization.data(withJSONObject: all) else { call.resolve(["ok": false]); return }
+        defaults.set(merged, forKey: "feed")
+        for kind in ["NovynyWidget", "LonhrydyWidget", "KomediiaWidget"] { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
         call.resolve(["ok": true])
     }
 

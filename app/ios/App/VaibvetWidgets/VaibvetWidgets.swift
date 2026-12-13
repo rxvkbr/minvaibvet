@@ -277,5 +277,6 @@ struct MoreWidgets: WidgetBundle {
         KotoIsland()
         NovynyWidget()
         LonhrydyWidget()
+        KomediiaWidget()
     }
 }

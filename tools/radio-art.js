@@ -16,6 +16,7 @@ const ST = [
   ["main", "102.4", "ефір", "waves", ["#ff5d47", "#ff2a68", "#7a0f3c"], "#ffe0d6"],
   ["sumishi", "88.1", "суміші", "keys", ["#ffe082", "#ffb300", "#8d4b00"], "#2b1600"],
   ["vals", "90.5", "вальс", "swirl", ["#e1bee7", "#b388ff", "#5e35b1"], "#ffffff"],
+  ["mertva", "96.66", "мертва", "well", ["#3d5563", "#16222b", "#050809"], "#9fb6c3"],
   ["akva", "97.7", "жібао", "sea", ["#64ffda", "#00bfa5", "#004d40"], "#e0fff7"],
   ["ledi", "99.3", "леді", "vinyl", ["#ffccbc", "#ff8a65", "#6d1b2c"], "#fff1ea"],
   ["soul", "101.1", "соул", "heart", ["#ff4081", "#d81b60", "#4a0026"], "#ffe3ee"],
@@ -121,6 +122,17 @@ function draw([f, name, motif, stops, accent]) {
     g.strokeStyle = "#ffffff"; g.lineWidth = 6; g.globalAlpha = 0.5;
     [[120, 400, 1], [270, 380, 1.3], [420, 410, 0.9]].forEach(([cx, cy, s]) => { g.beginPath(); for (let a = 0; a < 16; a += 0.1) { const r = 4 * a * s; g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.6); } g.stroke(); });
     g.globalAlpha = 0.35; g.font = "800 120px Unbounded"; g.fillStyle = "#fff"; g.fillText("3/4", 330, 140);
+  } else if (motif === "well") {                   // looking down a stone well at night: rings of stone, black water, one ripple and the moon in it
+    const cx = W / 2, cy = 410;
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(220,235,245,${0.15 + R() * 0.35})`; g.beginPath(); g.arc(R() * W, R() * 150, R() * 1.4 + 0.3, 0, 7); g.fill(); }
+    g.fillStyle = "#0b1116"; g.beginPath(); g.ellipse(cx, cy, 250, 110, 0, 0, 7); g.fill();
+    for (let k = 0; k < 4; k++) { const rx = 250 - k * 22, ry = 110 - k * 10;                                             // courses of stone going down
+      for (let a = 0; a < 360; a += 15) { const r0 = a * Math.PI / 180, r1 = (a + 13) * Math.PI / 180;
+        g.fillStyle = `rgba(${90 - k * 18},${105 - k * 20},${115 - k * 22},${0.9 - k * 0.15})`;
+        g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, r0, r1); g.ellipse(cx, cy, rx - 18, ry - 8, 0, r1, r0, true); g.fill(); } }
+    g.fillStyle = "#020405"; g.beginPath(); g.ellipse(cx, cy, 160, 70, 0, 0, 7); g.fill();                                // the water
+    g.strokeStyle = "#9fb6c355"; g.lineWidth = 2; [30, 58, 90].forEach((r, i) => { g.globalAlpha = 0.7 - i * 0.2; g.beginPath(); g.ellipse(cx + 30, cy + 6, r, r * 0.42, 0, 0, 7); g.stroke(); });
+    g.globalAlpha = 1; g.fillStyle = rad(cx - 40, cy - 8, 2, 26, ["#dfe9eecc", "#dfe9ee00"]); g.fillRect(cx - 70, cy - 40, 60, 60);   // the moon, drowned
   } else if (motif === "sea") {                    // layered waves
     for (let k = 0; k < 5; k++) { g.fillStyle = `rgba(255,255,255,${0.08 + k * 0.05})`; g.beginPath(); g.moveTo(0, W);
       for (let x = 0; x <= W; x += 8) g.lineTo(x, 330 + k * 36 + Math.sin(x / 40 + k) * 14); g.lineTo(W, W); g.fill(); }
@@ -181,7 +193,7 @@ function draw([f, name, motif, stops, accent]) {
   g.fillStyle = "#fff"; g.font = "500 20px Unbounded"; g.textAlign = "center"; g.fillText("ВАЙБКЕТ FM", W / 2, 61);
 
   // frequency
-  g.font = `800 ${f.length > 4 ? 138 : 158}px Unbounded`;
+  g.font = `800 ${f.length > 5 ? 116 : f.length > 4 ? 138 : 158}px Unbounded`;   // 96.66 has five figures and a dot
   g.lineJoin = "round"; g.lineWidth = 14; g.strokeStyle = "#00000055"; g.strokeText(f, W / 2, 248);
   g.fillStyle = "#ffffff"; g.shadowColor = "#00000066"; g.shadowBlur = 24; g.fillText(f, W / 2, 248); g.shadowBlur = 0;
 

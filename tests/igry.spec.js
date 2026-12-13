@@ -789,6 +789,29 @@ test('103.1 «Блиск»: Slayyyter with the brain of Mitski is on the dial in
   expect(errs).toEqual([]);
 });
 
+test('96.66 «Мертва вода»: the night edition of 97.7 stands first in the club bank, its lamp is cold, and its engine has no beat and none of the ДахаБраха light', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  await page.locator('.bank[data-b="club"] .preset[data-s="mertva"]').click();
+  await expect(page.locator('#freq')).toContainText('96.66');
+  await expect(page.locator('#show')).toContainText('«Мертва вода»');
+  await expect(page.locator('#akvalink')).toBeHidden();                                                                                   // the link to ДахаБраха stays with 97.7
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.getElementById('needle')).backgroundColor), { timeout: 5000 }).toBe('rgb(127, 156, 171)');
+  expect(await page.evaluate(() => document.getElementById('needle').style.left)).toBe('43%');                                          // between 95.5 and 97.7 on the scale
+  expect((await page.request.get('/img/radio/mertva.jpg')).ok()).toBe(true);                                                             // the lock screen has its cover
+  const seen = await page.evaluate(async () => {
+    const ctx = new OfflineAudioContext(2, 44100 * 4, 44100), out = [];
+    for (let s = 0; s < 3; s++) { const log = [], e = window.VV_MERTVA.make(ctx, ctx.destination, { section: s, log }); for (let t = 0.0001; t < 60; t += 0.1) e.schedule(t); const i = e.info(); out.push([log.find(x => x.k === 'section').name, log.map(x => x.k), i.key]); e.stop(); }
+    return out;
+  });
+  expect(seen.map(x => x[0])).toEqual(['Колодязь', 'Голосіння', 'Тиша']);
+  for (const x of seen) { expect(x[1]).toContain('drone'); expect(x[1]).toContain('beat'); expect(x[2]).toMatch(/ локрійський$/); }
+  expect(seen[1][1]).toContain('wail');                     // голосіння without words in its own section
+  expect(seen[2][1]).toContain('thud');                     // and out of the silence, one thud
+  expect(await page.evaluate(() => Object.keys(window.VV_MERTVA))).toEqual(['make']);
+  expect(errs).toEqual([]);
+});
+
 test('103.1 «Блиск»: rules, not notes — nothing rubs, the voice breathes in the fourth bar, the seventh bar in the bathroom falls silent, the chirp rests, and hope only climbs', async ({ page }) => {
   await page.goto('/index.html');
   const r = await page.evaluate(() => {
@@ -1399,8 +1422,8 @@ test('radio: the stations stand in three captioned banks, every button the same 
     expect(r.banks.map(b => b[0])).toEqual(['Приємний шум', 'Класика', 'У дусі перегаворки']);
     expect(r.banks[0][1]).toEqual(expect.arrayContaining(['news', 'son', 'weather', 'main']));
     expect(r.banks[1][1]).toEqual(expect.arrayContaining(['sumishi', 'vals']));
-    expect(r.banks[2][1]).toEqual(['akva', 'ledi', 'soul', 'blysk', 'divy', 'podium', 'music', 'trasa']);
-    expect(r.clubLines).toBe(2);                                    // eight club stations: six and two, and on the narrowest phones five and three, every button still the same size
+    expect(r.banks[2][1]).toEqual(['mertva', 'akva', 'ledi', 'soul', 'blysk', 'divy', 'podium', 'music', 'trasa']);
+    expect(r.clubLines).toBe(2);                                    // nine club stations: six and three, and on the narrowest phones five and four, every button still the same size
     for (const b of r.banks) expect(b[2]).toBe(b[1].length);        // a bank is told how many buttons it holds
     expect(r.loose).toBe(0);                                        // no station outside a bank
     expect(r.spread).toBeLessThan(1.5); expect(r.narrow).toBeGreaterThan(40);
@@ -3404,12 +3427,12 @@ test('Безкінечний діджей: на кожній деці вісім
   const errs = watch(page);
   await page.addInitScript(() => { try { localStorage.setItem('lang', 'uk'); } catch (e) {} });
   await page.goto('/dj.html');
-  for (const k of ['A', 'B']) expect(await page.locator('#s' + k + ' option').evaluateAll(o => o.map(x => x.value))).toEqual(['sumishi', 'vals', 'son', 'akvavita', 'ledi', 'soul', 'blysk', 'divy', 'trasa', 'perehavorka', 'file']);
+  for (const k of ['A', 'B']) expect(await page.locator('#s' + k + ' option').evaluateAll(o => o.map(x => x.value))).toEqual(['sumishi', 'vals', 'son', 'mertva', 'akvavita', 'ledi', 'soul', 'blysk', 'divy', 'trasa', 'perehavorka', 'file']);
   const names = await page.locator('#sA option').allTextContents();
-  for (const [i, re] of [[2, /^92\.3 · Відбій/], [3, /^97\.7 · Аква віта/], [4, /^99\.3 · Леді/], [5, /^101\.1 · Соул/], [6, /^103\.1 · Блиск/], [7, /^104\.5 · Діви/], [8, /^107\.7 · Траса/]]) expect(names[i]).toMatch(re);
+  for (const [i, re] of [[2, /^92\.3 · Відбій/], [3, /^96\.66 · Мертва вода/], [4, /^97\.7 · Аква віта/], [5, /^99\.3 · Леді/], [6, /^101\.1 · Соул/], [7, /^103\.1 · Блиск/], [8, /^104\.5 · Діви/], [9, /^107\.7 · Траса/]]) expect(names[i]).toMatch(re);
   await page.locator('#play').click();
   await page.locator('#xf').evaluate(e => { e.value = '1000'; e.dispatchEvent(new Event('input', { bubbles: true })); });   // the fader fully on deck B: only B reaches its meter
-  for (const s of ['son', 'akvavita', 'ledi', 'soul', 'blysk', 'divy', 'trasa']) {
+  for (const s of ['son', 'mertva', 'akvavita', 'ledi', 'soul', 'blysk', 'divy', 'trasa']) {
     await page.locator('#sB').selectOption(s);
     expect((await djState(page)).src.B).toBe(s);
     await expect(page.locator('#iB'), s).toContainText(' · ');                       // the engine reports its section and key: it is writing music

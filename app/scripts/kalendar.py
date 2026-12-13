@@ -111,8 +111,8 @@ page = open(idx, encoding="utf-8").read()
 a, b = "<!--days-->", "<!--/days-->"
 if a in page and b in page:
     items = "".join(
-        '<li class="kal-day"><i>щороку · %d %s</i><b>%s</b><span>%s</span><span>%s</span></li>' % (
-            int(md[2:]), MONTHS[int(md[:2]) - 1], html.escape(t), html.escape(wa), html.escape(wr))
+        '<li class="kal-day" id="day-%s"><i>щороку · %d %s</i><b>%s</b><span>%s</span><span>%s</span></li>' % (
+            _u, int(md[2:]), MONTHS[int(md[:2]) - 1], html.escape(t), html.escape(wa), html.escape(wr))
         for md, _u, t, wa, wr, _l in sorted(DAYS))
     page = page[:page.index(a) + len(a)] + items + page[page.index(b):]
     open(idx, "w", encoding="utf-8").write(page)

@@ -812,6 +812,30 @@ test('96.66 «Мертва вода»: the night edition of 97.7 stands first in
   expect(errs).toEqual([]);
 });
 
+test('96.66 «Мертва вода» darkens the whole room while it plays, over any skin, and gives the saved skin back on the next station', async ({ page }) => {
+  const errs = watch(page);
+  await page.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('vv-ui', JSON.stringify({ skin: 'sh' })); sessionStorage.setItem('seeded', '1'); } } catch (e) {} });
+  await page.goto('/index.html');
+  const look = () => page.evaluate(() => { const g = s => getComputedStyle(document.querySelector(s)); const lum = c => { const m = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number); return (m[0] * 0.2126 + m[1] * 0.7152 + m[2] * 0.0722) / 255; };
+    return { skin: document.documentElement.dataset.skin, saved: JSON.parse(localStorage.getItem('vv-ui') || '{}').skin, html: lum(g('html').backgroundColor), dial: g('.dial').backgroundImage, key: g('.preset:not([aria-pressed="true"])').backgroundImage, keyText: lum(g('.preset:not([aria-pressed="true"])').color), paper: lum(g('.paper').backgroundColor), paperText: lum(g('.paper').color) }; });
+  const before = await look();
+  expect(before.skin).toBe('sh');
+  await page.locator('.preset[data-s="mertva"]').click();
+  await expect.poll(async () => (await look()).html).toBeLessThan(0.03);
+  const dark = await look();
+  expect(dark.skin).toBe('sh'); expect(dark.saved).toBe('sh');                                          // nothing saved: the dark is the station's, not a new skin
+  expect(dark.dial).not.toBe(before.dial); expect(dark.dial).toContain('rgb(23, 37, 44)');                  // dark glass instead of the skin's bone-green dial
+  expect(dark.key).toContain('rgb(28, 42, 49)'); expect(dark.keyText).toBeGreaterThan(0.7);                // slate keys, pale letters
+  expect(dark.paper).toBeLessThan(0.1); expect(dark.paperText).toBeGreaterThan(0.6);                       // the newsprint goes dark too
+  await page.locator('.preset[data-s="akva"]').click();
+  await expect.poll(async () => (await look()).dial).toBe(before.dial);                                     // the next station brings the skin back
+  const after = await look();
+  expect(after.key).toBe(before.key); expect(after.paper).toBeCloseTo(before.paper, 2);
+  await page.locator('.preset[data-s="mertva"]').click(); await page.reload();                               // the station is remembered, and so is its dark
+  await expect.poll(async () => (await look()).dial).toContain('rgb(23, 37, 44)');
+  expect(errs).toEqual([]);
+});
+
 test('103.1 «Блиск»: rules, not notes — nothing rubs, the voice breathes in the fourth bar, the seventh bar in the bathroom falls silent, the chirp rests, and hope only climbs', async ({ page }) => {
   await page.goto('/index.html');
   const r = await page.evaluate(() => {

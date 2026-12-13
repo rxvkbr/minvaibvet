@@ -1,4 +1,4 @@
-# Вайбкет FM · Мінвайбкет
+# Вайбкет FM · Мінвайбвет
 
 **A satirical Ukrainian radio station whose music is written live in your browser.**
 Сатирична українська радіостанція, музику якої браузер пише наживо.

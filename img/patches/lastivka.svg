@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><title>Петч «Ластівка» · Мінвайбкет</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><title>Петч «Ластівка» · Мінвайбвет</title>
 <defs><filter id="st"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feColorMatrix in="n" type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .18"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter>
 <path id="arcT" d="M74 200a126 126 0 0 1 252 0"/><path id="arcB" d="M30 200a170 170 0 0 0 340 0"/></defs>
 <g filter="url(#st)">

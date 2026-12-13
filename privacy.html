@@ -2,6 +2,8 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<script src="vendor/tema.js"></script>
+<script src="vendor/nazad.js" defer></script>
 <script src="vendor/huchnist.js"></script><script src="vendor/taptic.js"></script><script src="vendor/legion.js" defer></script>
 <script src="vendor/hvylyna.js"></script>
 <script src="vendor/vkladky.js" defer></script>
@@ -13,7 +15,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ivory);font:17px/1.6 Georgia,"PT Serif",serif}
 main{max-width:720px;margin:0 auto;padding:40px 18px calc(60px + env(safe-area-inset-bottom))}
-.back{position:sticky;top:0;z-index:5;display:flex;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(var(--bg) 70%,#1a100b00)}
+.back{position:sticky;top:0;z-index:5;display:flex;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
 .back a{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--edge);background:var(--panel);border-radius:999px;padding:9px 16px;color:var(--ivory);text-decoration:none;font:14px ui-monospace,Menlo,monospace;-webkit-tap-highlight-color:transparent}
 .back a:active{transform:scale(.96)}
 h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:0 0 6px;text-wrap:balance}

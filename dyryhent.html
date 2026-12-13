@@ -2,6 +2,8 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<script src="vendor/tema.js"></script>
+<script src="vendor/nazad.js" defer></script>
 <script src="vendor/huchnist.js"></script><script src="vendor/taptic.js"></script><script src="vendor/legion.js" defer></script>
 <script src="vendor/hvylyna.js"></script>
 <script src="vendor/vkladky.js" defer></script>
@@ -23,11 +25,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.32;filter:saturate(.6) sepia(.35)}
 #cv{position:absolute;inset:0;width:100%;height:100%}
 .top{position:fixed;left:0;right:0;top:0;z-index:12;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
-.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--edge);background:#2b1a11cc;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:7px 13px;color:var(--ivory);text-decoration:none;font:13px "PT Mono",monospace;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--edge);background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:7px 13px;color:var(--ivory);text-decoration:none;font:13px "PT Mono",monospace;white-space:nowrap}
 .pill[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
 .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 #chord{position:fixed;left:0;right:0;top:calc(64px + env(safe-area-inset-top));text-align:center;pointer-events:none;z-index:4}
-#chord b{display:block;font:400 clamp(54px,13vw,120px)/1 "Yeseva One",Georgia,serif;color:var(--ivory);text-shadow:0 4px 40px #f0a93a55;transition:transform .25s}
+#chord b{display:block;font:400 clamp(54px,13vw,120px)/1 "Yeseva One",Georgia,serif;color:var(--ivory);text-shadow:0 4px 40px color-mix(in srgb,var(--amber) 33%,transparent);transition:transform .25s}
 #chord b.pop{transform:scale(1.06)}
 #chord span{display:block;margin-top:6px;font:13px "PT Mono",monospace;color:var(--dim);letter-spacing:.12em}
 #trail{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;text-align:center;font:12px "PT Mono",monospace;color:var(--dim);pointer-events:none;padding:0 10px}
@@ -35,7 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #forms{position:fixed;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom));z-index:5;display:none;gap:6px;padding:0 10px 0 60px;overflow-x:auto;scrollbar-width:none;pointer-events:none}#forms::-webkit-scrollbar{display:none}
 #forms .pill{flex:none;pointer-events:auto}#forms .pill:first-child{margin-inline-start:auto}#forms .pill:last-child{margin-inline-end:auto}   /* six shapes do not fit a phone: the row is centred when it fits and scrolls sideways when it does not; the left padding keeps it clear of the volume knob */
 body.pointer #forms{display:flex}
-#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:start center;padding:calc(64px + env(safe-area-inset-top)) 20px 20px;background:radial-gradient(circle at 50% 30%,#2b1a11,#120b08 70%);overflow:auto}
+#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:start center;padding:calc(64px + env(safe-area-inset-top)) 20px 20px;background:radial-gradient(circle at 50% 30%,var(--panel),var(--bg) 70%);overflow:auto}
 #intro .card{max-width:560px;text-align:center;margin:auto}
 #intro .mova .vv-mova{justify-content:center;margin:0 0 14px}
 @media (max-width:350px){#intro{padding-top:calc(100px + env(safe-area-inset-top))}}
@@ -45,10 +47,10 @@ body.pointer #forms{display:flex}
 #intro ul{text-align:start;color:var(--ivory);margin:14px auto 18px;padding-inline-start:20px;max-width:440px;font-size:15px}
 #intro li{margin:4px 0}
 #intro .go{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-.big{border:0;border-radius:999px;padding:13px 22px;background:var(--amber);color:#1a100b;font:700 15px "PT Mono",monospace}
+.big{border:0;border-radius:999px;padding:13px 22px;background:var(--amber);color:var(--ink,#1a100b);font:700 15px "PT Mono",monospace}
 .big.alt{background:none;border:1px solid var(--edge);color:var(--ivory);font-weight:400}
 #intro small{display:block;margin-top:16px;color:var(--dim);font:12px/1.6 "PT Mono",monospace}
-#msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;font:13px "PT Mono",monospace;color:var(--dim);background:#2b1a11ee;border:1px solid var(--edge);border-radius:12px;padding:10px 14px;display:none;max-width:86vw;text-align:center}
+#msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;font:13px "PT Mono",monospace;color:var(--dim);background:color-mix(in srgb,var(--panel) 93%,transparent);border:1px solid var(--edge);border-radius:12px;padding:10px 14px;display:none;max-width:86vw;text-align:center}
 @media (max-width:560px){.tools .lb{display:none}}
 </style>
 <script src="vendor/dosiah.js" defer></script>

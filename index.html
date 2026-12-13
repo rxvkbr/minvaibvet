@@ -4848,6 +4848,60 @@ html.svitlo body{background-color:transparent}   /* the page lets the light thro
 html.calm #svitlo,html.mono #svitlo{display:none}
 @media (prefers-reduced-motion:reduce){#svitlo{display:none}}
 </style>
+<style id="mertva-room">
+/* 96.66 «Мертва вода»: while this station is on, the whole room goes dark, whatever skin is saved. Nothing is written to vv-ui:
+   tune to another station and the saved skin comes back by itself. The rules hang off html:has(body[data-st="mertva"]), so the
+   colours reach html (the overscroll and the safe areas) as well, and they outrank every skin's own html[data-skin] rules.
+   The palette is cold well water on black: text #cfdbe0 on #030607 is about 14:1, the dim text #8a9ca4 about 7:1, the keys' text
+   #c3d2d9 on #1c2a31 about 10:1, and the pressed key's #eef5f8 on #3d5563 about 7:1. --ink stays dark, because some pages put it on --amber. */
+html:has(body[data-st="mertva"]),html:has(body[data-st="mertva"]) #novyny{--bakelite:#030607;--panel:#0a1114;--panel-edge:#22323a;--ivory:#cfdbe0;--ivory-dim:#8a9ca4;
+  --amber:#9fb6c3;--neon:#7f9cab;--mint:#8fb3c2;--ink:#040708;--s-acc:#9fb6c3}
+html.app:has(body[data-st="mertva"]){--edge:linear-gradient(135deg,#3d556370,#16222b40 45%,#7f9cab50)}
+html:has(body[data-st="mertva"]) body{background:radial-gradient(ellipse 90% 40% at 50% 0,#0e1a20 0,transparent 70%),#030607}
+html:has(body[data-st="mertva"]) body::before{opacity:0}
+html:has(body[data-st="mertva"]) #novyny{background:none;box-shadow:none}
+/* the neon sign goes out to a cold glow */
+html:has(body[data-st="mertva"]) .sign{color:#dbe6ea;text-shadow:0 0 6px #7f9cab88,0 0 22px #3d556388;animation:none}
+html:has(body[data-st="mertva"]) .sign .fm{color:#cfdbe0;text-shadow:0 0 6px #8fb3c266,0 0 18px #3d556366}
+html:has(body[data-st="mertva"]) .motto{color:#9fb6c3}
+html:has(body[data-st="mertva"]) .abrand{color:#cfdbe0;text-shadow:0 0 8px #7f9cab66}
+/* the bars and their chips */
+html:has(body[data-st="mertva"]) .abar{background:#030607f7;border-bottom-color:#22323a99}
+html:has(body[data-st="mertva"]) .tbar{background:#030607f7;border-top-color:#22323a99}
+html.app:has(body[data-st="mertva"]) .tbar{background:linear-gradient(#05090bf5,#05090bf5) padding-box,var(--edge) border-box;box-shadow:0 14px 40px #000c,0 0 0 1px #0008,0 0 28px #7f9cab1a}
+html:has(body[data-st="mertva"]) :is(.achip,.asnd,.arac,.alang){border-color:#22323a;background:#0a1114;color:#cfdbe0}
+html:has(body[data-st="mertva"]) .asnd[aria-pressed="true"]{background:#9fb6c3;border-color:#9fb6c3;color:#040708;box-shadow:0 0 14px #7f9cab66}
+html:has(body[data-st="mertva"]) .alangs{background:#0a1114fa;border-color:#22323a}
+html:has(body[data-st="mertva"]) .install{color:#040708;box-shadow:0 3px 0 #22323a,0 0 18px #7f9cab44}
+/* the radio set: a black-water bezel, a dark glass with pale ticks, a black display, slate keys */
+html:has(body[data-st="mertva"]) body .radio{background:linear-gradient(180deg,#1f2d34 0,#111b20 18%,#070c0e 100%);border-color:#2c3f48;
+  box-shadow:inset 0 2px 0 #34484f,inset 0 -8px 20px #000,0 24px 60px #000c,0 0 40px #3d55631f}
+html:has(body[data-st="mertva"]) body .dial{--ink:#a9bcc6;color:#a9bcc6;background:linear-gradient(180deg,#17252c,#0d171c 60%,#081014);
+  box-shadow:inset 0 0 26px #000,inset 0 0 0 2px #2c3f48}
+html:has(body[data-st="mertva"]) body .dial::after{display:none}
+html:has(body[data-st="mertva"]) .onair{background:#020405;color:#a9bcc6;box-shadow:inset 0 0 0 1px #22323a}
+html:has(body[data-st="mertva"]) body :is(.display,.meter){background:#020405;border-color:#1a2a31;box-shadow:inset 0 0 26px #000}
+html:has(body[data-st="mertva"]) #line{color:#b9ccd6;text-shadow:0 0 12px #7f9cab44}
+html:has(body[data-st="mertva"]) .bank-t,html:has(body[data-st="mertva"]) .bank[data-b] .bank-t{color:#8fa6b2}
+html:has(body[data-st="mertva"]) body .preset{border-color:#020405;background:linear-gradient(180deg,#1c2a31,#111b20);color:#c3d2d9;box-shadow:0 4px 0 #050a0c,0 6px 10px #000a}
+html:has(body[data-st="mertva"]) body .preset[aria-pressed="true"]{background:linear-gradient(180deg,#3d5563,#2a3d48);color:#eef5f8;box-shadow:0 1px 0 #050a0c,0 0 16px -3px var(--lamp)}
+html:has(body[data-st="mertva"]) body .grille{background:repeating-linear-gradient(90deg,#020405 0 5px,#22333b 5px 8px)}
+html:has(body[data-st="mertva"]) body .sound{border-color:#020405;color:#cfdbe0;background:radial-gradient(circle at 35% 30%,#34484f,#16222b);box-shadow:0 4px 0 #050a0c,0 8px 14px #000a}
+html:has(body[data-st="mertva"]) body .sound[aria-pressed="true"]{color:#040708;background:radial-gradient(circle at 35% 30%,#d6e4ea,#7f9cab)}
+/* the newsprint sheet and the longreads shelf turn to wet slate; inside them the paper's own two colours swap */
+html:has(body[data-st="mertva"]) :is(.paper,.lr){--ivory:#0d171b;--ink:#c3d2d9;background-color:#0d171b;color:#c3d2d9;background-image:radial-gradient(#ffffff08 1px,transparent 1px);box-shadow:0 14px 34px #000a,0 0 0 1px #22323a}
+html:has(body[data-st="mertva"]) .masthead,html:has(body[data-st="mertva"]) .webnews small{color:#8a9ca4}
+html:has(body[data-st="mertva"]) .news article{border-bottom-color:#22323a}
+html:has(body[data-st="mertva"]) .news p{color:#aebfc7}
+html:has(body[data-st="mertva"]) .tag{color:#9fb6c3}
+html:has(body[data-st="mertva"]) .webnews .links a{background:#22323a;color:#e1ebef;box-shadow:0 3px 0 #050a0c}
+html:has(body[data-st="mertva"]) .lr-go{border-bottom-color:#7f9cab}
+html:has(body[data-st="mertva"]) .breaking{border-color:#3d5563;box-shadow:0 0 26px #3d556330,0 14px 30px #0008}
+html:has(body[data-st="mertva"]) .bk-bar{background:repeating-linear-gradient(135deg,#2a3d48 0 14px,#22323a 14px 28px)}
+html:has(body[data-st="mertva"]) .breaking article+article{border-top-color:#3d556366}
+html:has(body[data-st="mertva"]) #answer{color:#b9ccd6}
+html:has(body[data-st="mertva"]) .vibe.pop{background:#7f9cab;border-color:#7f9cab;color:#040708}
+</style>
 <script id="svitlo-js">
 /* Світломузика. A small canvas stretched under the whole page: four soft patches of light in the colour of the station lamp, each leaning towards one
    accent of the skin. They drift slowly and breathe with the loudness of the broadcast. The canvas is 96 pixels a side and is redrawn about fifteen times

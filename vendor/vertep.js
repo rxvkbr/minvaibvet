@@ -236,6 +236,19 @@
       extra:'<ellipse class="dk" cx="0" cy="-67" rx="16" ry="3"/><path class="dk" d="M-8 -67 Q-9 -80 0 -78 Q9 -80 8 -67 Z"/>'});},
     hus:function(){return '<path class="ink" d="M-3 0 L-3 -6 M3 0 L3 -6"/><ellipse class="pap" cx="-2" cy="-12" rx="12" ry="7"/><path class="pap" d="M6 -15 Q12 -30 9 -37 L14 -37 Q16 -26 11 -11 Z"/>'+
       '<path class="gold" d="M13 -37 L20 -35 L13 -33 Z"/><circle class="dk" cx="11" cy="-35" r="1"/><path class="ink" d="M-12 -14 L-16 -18"/>';},
+    panPesyk:function(){return man({coat:13,must:true,
+      arms:'<path class="ink" d="M-8 -48 L-6 -34 L6 -36 M8 -48 L10 -36"/>',
+      extra:'<path class="ink" d="M-7 -57 Q-3 -53 0 -56 Q3 -53 7 -57" style="stroke-width:2.6"/><path class="gold" d="M-9 -50 L9 -24 L6 -22 L-11 -47 Z"/>'+
+        '<g class="tw"><ellipse class="pap2" cx="0" cy="-36" rx="8" ry="5"/><circle class="pap2" cx="8" cy="-41" r="4"/><path class="pap2" d="M9 -45 L12 -49 L12 -43 Z"/><circle class="dk" cx="9" cy="-41" r=".8"/></g>'});},
+    ohr:function(){return man({coat:16,cls:"pap2",
+      extra:'<circle class="grn" cx="0" cy="-61" r="10"/><path class="grn" d="M-10 -63 L-17 -66 L-15 -60 Z M10 -63 L17 -66 L15 -60 Z"/>'+
+        '<circle class="dk" cx="-3.5" cy="-62" r="1.1"/><circle class="dk" cx="3.5" cy="-62" r="1.1"/><path class="ink" d="M-4 -56 Q0 -53 4 -56"/>'+
+        '<path class="grn" d="M-14 -4 Q0 -10 14 -4 L14 0 L-14 0 Z" style="opacity:.7"/>'});},
+    rekruter:function(){return F.phone()+'<g class="tw"><path class="cor" d="M0 -62 C-4 -68 -12 -64 -6 -57 L0 -51 L6 -57 C12 -64 4 -68 0 -62 Z"/></g>';},
+    ikonostas:function(){var fr=function(x,y,c){return '<rect class="'+c+'" x="'+x+'" y="'+y+'" width="16" height="20" rx="2"/><circle class="pap" cx="'+(x+8)+'" cy="'+(y+8)+'" r="3.5"/>';};
+      return '<rect class="pap2" x="-34" y="-82" width="68" height="82" rx="3"/><path class="gold" d="M-34 -82 Q0 -100 34 -82 Z"/>'+
+        fr(-28,-76,"gold")+fr(-8,-76,"gold")+fr(12,-76,"gold")+fr(-28,-50,"gold")+fr(-8,-50,"gold")+fr(12,-50,"gold")+
+        '<rect class="pap" x="-8" y="-24" width="16" height="20" rx="2"/><g class="tw"><path class="gold" transform="translate(0,-14) scale(.3)" d="'+STAR+'"/></g>';},
     konverty:function(){var e='<rect class="pap" x="-9" y="-6" width="18" height="12"/><path class="ink" d="M-9 -6 L0 1 L9 -6"/>';
       return '<path class="ink" d="M-26 0 L-22 -17 M26 0 L22 -17"/><rect class="pap2" x="-30" y="-22" width="60" height="5"/>'+
       '<g transform="translate(-17,-29) rotate(-6)">'+e+'</g><g transform="translate(0,-30) rotate(3)">'+e+'</g><g transform="translate(17,-29) rotate(-2)">'+e+'</g>';},
@@ -447,7 +460,18 @@
       {f:"vikno",at:"b",x:120,rod:0,name:"Вікно",lines:["Воно нідерландське, воно не зачиняється перед носом."]},
       {f:"lytsar",at:"b",x:180,name:"Лицар",lines:["Брік — світло зірки, якої вже нема.","Ритм, з яким рухається світ, відбивається в моїх жилах серцебиттям. Єднання."]},
       {f:"policiya",at:"b",x:238,name:"Поліція вайбів",lines:["Рапорт. Ранні твори доставлено за адресою."]},
-      {f:"hus",at:"b",x:292,name:"Гуси",lines:["Під вікном сплять гуси."]}]}
+      {f:"hus",at:"b",x:292,name:"Гуси",lines:["Під вікном сплять гуси."]}]},
+    i15:{top:{bg:"dark",label:"Ринг під софітами"},bot:{bg:"room",label:"Ліжко, ранок, капюшон"},items:[
+      {f:"panPesyk",at:"t",x:64,name:"Вусатий пан з песиком",lines:["Паперова фігура кланяється у відповідь.","Песик гавкає паперово, без звуку."]},
+      {f:"slejterka",at:"t",x:136,name:"Пані Слейтерка",lines:["Сонце, правила прості. Три раунди. Хто більше блищить, той і ікона.","Це найквірніше, що я чула за вечір."]},
+      {f:"mitski",at:"t",x:196,name:"Міцкі",lines:["Або хто вміє вчасно замовкнути.","Нічия теж результат."]},
+      {f:"ohr",at:"t",x:250,name:"Шрек",lines:["Огри як цибуля. У нас шари. То й ікони мають бути з шарами, а не з одного пояса."]},
+      {f:"ikonostas",at:"t",x:296,s:.55,rod:0,name:"Іконостас",lines:["В іконостасі не перемагають. Там стоять."]},
+      {f:"lytsar",at:"b",x:60,name:"Лицар",lines:["Перш за все, щиро дякую, ще раз щиро дякую.","В мене теж вуса є.","Перше — duckwalk. На час."]},
+      {f:"rekruter",at:"b",x:124,name:"Прекрасний пан моторний рекрутер",lines:["Вау. Квір ікона."]},
+      {f:"khor",at:"b",x:184,name:"Хор",lines:["Шо і за чим?! Йому кажуть «ікона», а він дякує, як на весіллі!","Буде бійка!"]},
+      {f:"policiya",at:"b",x:240,name:"Поліція вайбів",lines:["Рапорт. Бійок у цьому творі не буває. Бувають уявні поєдинки з повагою до суперника.","Рапорт. Ганьби не виявлено. Справу закрито за відсутністю сорому."]},
+      {f:"chaynyk",at:"b",x:294,rod:0,name:"Чайник",lines:["Пауза. Чайник не клацає."]}]}
   };
 
   /* plain text of a scene, the way a reader sees it (used for the default figure and for checks) */
@@ -582,6 +606,10 @@
   var NOISY={swish:1,whoosh:1,fire:1,sizzle:1,clap:1,crunch:1,click:1,wave:1,radio:1};
   /* who sounds how: one entry per character (a few names are the same person and share it, see SAME) */
   var SOUNDS={
+    "вусатий пан з песиком":"marimba o-1 g.14 : 0 4|pop o1 @.2 g.5 : 9",
+    "шрек":"boing o-1 g.2 : 0 2|drop o-1 @.18 : 0",
+    "прекрасний пан моторний рекрутер":"celesta o1 g.06 : 7 9 11",
+    "іконостас":"bronze g.4 : 0 4 7|bell o1 @.3 g.1 : 11",
     "лицар":"harp g.07 : 0 2 4 7",
     "ксав'є брік":"musicbox o1 g.1 : 4 2 4 7",
     "хор":"choir c : 0 2 4|pop o1 @.12 : 4",

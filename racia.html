@@ -427,13 +427,19 @@ function draw(cv,theme){var W=1080,H=1920,g=cv.getContext("2d");cv.width=W;cv.he
   g.fillStyle=sk?"#0b0d08":"#1b1d22";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))g.fillRect(bx+pad+c*m,by+pad+r*m,m,m);
   g.textAlign="center";g.fillStyle=sk?C.dim:"#0057b7";g.font="700 34px "+(sk?MONO:SANS);g.fillText(T("cardScan"),W/2,by+box+80);
   g.fillStyle=sk?"#7f8a66":"#3a3e46";g.font="26px "+MONO;g.fillText("minvaibvet.pp.ua/racia",W/2,by+box+128);g.textAlign="left";}
+// In the iOS app (WKWebView) and Mac app a link with "download" does nothing, so there "save" opens the system sheet,
+// whose first row is "Save Image" (to Photos/Files). A plain browser still downloads the PNG.
+function vvSaveCard(b,name,title){var nat=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(nat||ios){try{var f=new File([b],name,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:title||name}).catch(function(){});return;}}catch(e){}
+    var r=new FileReader();r.onload=function(){var w=window.open();if(w)w.document.write('<title>'+name+'</title><img src="'+r.result+'" style="max-width:100%">');else location.href=r.result;};r.readAsDataURL(b);return;}
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}
 var theme="by";
 function open(){var m=document.createElement("div");m.className="vcm";m.setAttribute("role","dialog");var cv=document.createElement("canvas");
   var r1=document.createElement("div");r1.className="r";var r2=document.createElement("div");r2.className="r";
   function tb(id,k){var b=document.createElement("button");b.className="btn";b.type="button";b.textContent=T(k);b.onclick=function(){theme=id;paint();};b.dataset.t=id;return b;}
   var b1=tb("by","cardBY"),b2=tb("sk","cardSk");r1.appendChild(b1);r1.appendChild(b2);
   function paint(){draw(cv,theme);[b1,b2].forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.t===theme));});}
-  var sv=document.createElement("button");sv.className="btn pri";sv.type="button";sv.textContent=T("cardSave");sv.onclick=function(){var a=document.createElement("a");a.download="vaib-"+me.code+".png";a.href=cv.toDataURL("image/png");a.click();};
+  var sv=document.createElement("button");sv.className="btn pri";sv.type="button";sv.textContent=T("cardSave");sv.onclick=function(){cv.toBlob(function(bl){vvSaveCard(bl,"vaib-"+me.code+".png",T("cardH"));},"image/png");};
   var sh=document.createElement("button");sh.className="btn";sh.type="button";sh.textContent=T("cardShare");sh.onclick=function(){cv.toBlob(function(bl){var f=new File([bl],"vaib-"+me.code+".png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:T("cardH")}).catch(function(){});else sv.click();});};
   var x=document.createElement("button");x.className="btn";x.type="button";x.textContent="✕";x.onclick=function(){m.remove();};
   r2.appendChild(sv);r2.appendChild(sh);r2.appendChild(x);m.appendChild(r1);m.appendChild(cv);m.appendChild(r2);document.body.appendChild(m);paint();

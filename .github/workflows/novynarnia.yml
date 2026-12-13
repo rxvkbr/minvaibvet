@@ -1,0 +1,57 @@
+name: Новинарня з rxvkbr/novynarnia
+
+# «Новинарня» тепер живе в окремому репозиторії rxvkbr/novynarnia (Відділ новин, департамент «Діджитал влада»).
+# Щогодини й на кнопку: забрати чинні накази з гілки didzhytal-vlada, зібрати novynarnia.html і додатки kolonka-*.html
+# у корінь сайту, оновити стрічку Газети в index.html (між <!--ГАЗЕТА:…--> і <!--/ГАЗЕТА:…-->)
+# і, якщо щось змінилося, закомітити й запустити випуск застосунку без App Store.
+# Запобіжник: якщо текст Газети чи «Новинарні» додали або виправили просто тут, а не в rxvkbr/novynarnia,
+# видання зупиняється з помилкою й нічого не стирає. Тоді текст треба перенести в rxvkbr/novynarnia.
+# Коміт від GITHUB_TOKEN сам по собі не запускає інші workflow, тому випуск запускаємо явно.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 * * * *"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: novynarnia
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: rxvkbr/novynarnia
+          ref: didzhytal-vlada
+          path: .novynarnia
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Зібрати видання
+        id: build
+        run: |
+          node .novynarnia/tools/zibraty.js --perevirka
+          FILES=$(node .novynarnia/tools/zibraty.js --vydaty . | sed 's/^видано: //; s/,//g')
+          echo "files=$FILES" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git -C .novynarnia rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Закомітити й випустити
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: ${{ steps.build.outputs.files }}
+          SHA: ${{ steps.build.outputs.sha }}
+        run: |
+          git add -- $FILES
+          git diff --cached --quiet && { echo "Змін немає"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Новинарня: видання з rxvkbr/novynarnia@$SHA"
+          ok=
+          for i in 1 2 3; do git pull --rebase -q && git push && { ok=1; break; }; sleep 5; done
+          [ -n "$ok" ] || exit 1
+          gh workflow run app-bundle.yml --ref main

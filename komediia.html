@@ -157,7 +157,7 @@ dl.people dt{font-weight:700;margin-top:14px}dl.people dd{margin:2px 0 0;color:v
     });
     h+='</div><h2 class="sect">Додатки</h2><div class="extra"><button class="pill" id="follow" aria-expanded="false" aria-controls="fpanel">🔔 Стежити за комедією</button><a class="pill" href="#osoby">🎭 Дійові особи</a><a class="pill" href="#kasting">🎬 Кастинг</a>'+
       (Object.keys(st.read).length?'<button class="pill" id="reset">↺ почати все спочатку</button>':'')+'</div>'+
-      followPanel()+'<div class="end">'+esc(B.hush)+'<br>Данте, Котляревський і голландські дамби справжні, решта на совісті Мінвайбкету.</div>';
+      followPanel()+'<div class="end">'+esc(B.hush)+'<br>Данте, Котляревський і голландські дамби справжні, решта на совісті Мінвайбвету.</div>';
     app.innerHTML=h;
     var r=document.getElementById("reset");if(r)r.onclick=function(){if(confirmIn(r)){st.read={};st.pos={};st.last={};st.lastBranch=null;save();home();}};
     wireFollow();
@@ -217,7 +217,7 @@ dl.people dt{font-weight:700;margin-top:14px}dl.people dd{margin:2px 0 0;color:v
   function others(id){
     if(id==="osoby"){now.textContent="Дійові особи";app.innerHTML='<div class="chap"><div class="kick">Додаток</div><h1>Дійові особи</h1><dl class="people">'+
       B.people.map(function(p){return '<dt>'+esc(p[0])+'</dt><dd>'+esc(p[1])+'</dd>';}).join("")+'</dl><div class="nav"><a href="#"><small>←</small>Усі гілки</a><a class="nx" href="#kasting"><small>→</small>Кастинг</a></div></div>';}
-    else{now.textContent="Кастинг";app.innerHTML='<div class="chap"><div class="kick">Додаток</div><h1>Кастинг</h1><p class="note">неофіційний · у мріях Мінвайбкету · агентів ще не повідомлено</p><dl class="people">'+
+    else{now.textContent="Кастинг";app.innerHTML='<div class="chap"><div class="kick">Додаток</div><h1>Кастинг</h1><p class="note">неофіційний · у мріях Мінвайбвету · агентів ще не повідомлено</p><dl class="people">'+
       B.casting.map(function(p){return '<dt>'+esc(p[0])+'</dt><dd><b style="color:var(--ivory)">'+esc(p[1])+(/[.!?…]»?$/.test(p[1])?'':'.')+'</b>'+(p[2]?' '+esc(p[2]):'')+'</dd>';}).join("")+'</dl><div class="nav"><a href="#osoby"><small>←</small>Дійові особи</a><a class="nx" href="#"><small>→</small>Усі гілки</a></div></div>';}
   }
 

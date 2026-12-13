@@ -7,7 +7,7 @@
 <script src="vendor/vkladky.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Вайбкет FM · завантажити й тестувати</title>
-<meta name="description" content="Мінвайбкет набирає тестувальників для Вайбкет FM, сатиричного радіо про життя українського ветерана. Три кроки, без довідок.">
+<meta name="description" content="Мінвайбвет набирає тестувальників для Вайбкет FM, сатиричного радіо про життя українського ветерана. Три кроки, без довідок.">
 <meta property="og:title" content="Вайбкет FM · потрібні тестувальники">
 <meta property="og:description" content="Сатиричне радіо про життя ветерана. Новини тільки хороші, котика можна погладити. Три кроки, без довідок.">
 <meta property="og:type" content="website">
@@ -65,7 +65,7 @@ footer a{color:var(--amber)}
 </head>
 <body>
 <div class="wrap">
-  <div class="mono kick">Мінвайбкет оголошує набір</div>
+  <div class="mono kick">Мінвайбвет оголошує набір</div>
   <a class="sign" href="./">Вайбкет<b>FM</b></a>
   <h1>Потрібні тестувальники. Досвід не потрібен, довідки теж</h1>
   <p class="sub">Вайбкет FM — сатиричне радіо про те, як класно бути українським ветераном. Новини тільки хороші, котика можна погладити, відпустку не обіцяємо. Щоб Google пустив застосунок у магазин, потрібні дванадцять людей, які протримають його чотирнадцять днів.</p>
@@ -93,7 +93,7 @@ footer a{color:var(--amber)}
 
   <div class="card" id="desk">
     <h3>Вайбкет Офіс для комп'ютера</h3>
-    <p>Браузер-офіс Мінвайбкету з вкладками, Столом, радіо і всіма сторінками застосунку. Для Mac поки без підпису Apple: після першого запуску відкрий Системні параметри → Приватність і безпека й натисни «Відкрити все одно». Це потрібно один раз.</p>
+    <p>Браузер-офіс Мінвайбвету з вкладками, Столом, радіо і всіма сторінками застосунку. Для Mac поки без підпису Apple: після першого запуску відкрий Системні параметри → Приватність і безпека й натисни «Відкрити все одно». Це потрібно один раз.</p>
     <div class="row" id="desk-row">
       <a class="btn" data-k="arm" href="https://github.com/rxvkbr/minvaibvet/releases/tag/office-latest">Mac · Apple Silicon (M1–M4)</a>
       <a class="btn" data-k="x64" href="https://github.com/rxvkbr/minvaibvet/releases/tag/office-latest">Mac · Intel</a>
@@ -105,7 +105,7 @@ footer a{color:var(--amber)}
 
   <div class="card" id="invite">
     <h3>Поклич своїх</h3>
-    <p>Кожен новий тестувальник наближає реліз. Мінвайбкет зарахує це як службу.</p>
+    <p>Кожен новий тестувальник наближає реліз. Мінвайбвет зарахує це як службу.</p>
     <div class="row">
       <a class="btn x" id="i-x" href="#" target="_blank" rel="noopener">Поділитися в X</a>
       <button class="btn ig" id="i-ig" type="button">Для Instagram</button>
@@ -123,13 +123,13 @@ footer a{color:var(--amber)}
   </details>
 
   <footer>
-    <p>Це сатира. Мінвайбкет вигаданий і не пов'язаний з жодним державним органом. · <a href="./">На сайт</a> · <a href="privacy.html">Конфіденційність</a></p>
+    <p>Це сатира. Мінвайбвет вигаданий і не пов'язаний з жодним державним органом. · <a href="./">На сайт</a> · <a href="privacy.html">Конфіденційність</a></p>
   </footer>
 </div>
 <script>
 (function(){
   var URL_JOIN="https://minvaibvet.pp.ua/join";
-  var TEXT="Мінвайбкет набирає тестувальників для Вайбкет FM — радіо про те, як класно бути українським ветераном. Новини тільки хороші, котика можна погладити. Три кроки, без довідок:";
+  var TEXT="Мінвайбвет набирає тестувальників для Вайбкет FM — радіо про те, як класно бути українським ветераном. Новини тільки хороші, котика можна погладити. Три кроки, без довідок:";
   var stat=document.getElementById("i-stat");
   function say(m){stat.textContent=m;clearTimeout(say.t);say.t=setTimeout(function(){stat.textContent="";},5000);}
   document.getElementById("i-x").href="https://x.com/intent/post?text="+encodeURIComponent(TEXT)+"&url="+encodeURIComponent(URL_JOIN);

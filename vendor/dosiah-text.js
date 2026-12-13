@@ -4,15 +4,15 @@
   "use strict";
   var A=window.VV_ACH;if(!A||!A.TX||A.TX.uk.title)return;
   var T={
-  uk:{title:"Досягнення",kicker:"Мінвайбкет · відділ нагород",lead:"Усе, що ти наслухав, начитав і натиснув. Рахується на твоїх пристроях і нікуди більше не йде.",back:"← назад",
+  uk:{title:"Досягнення",kicker:"Мінвайбвет · відділ нагород",lead:"Усе, що ти наслухав, начитав і натиснув. Рахується на твоїх пристроях і нікуди більше не йде.",back:"← назад",
     d_radio:"час на будь-якій станції, поки вона справді грає",d_waves:"станції, на яких послухав хоч хвилину",d_gazeta:"новини, статті, страви й легенди, що побули на екрані",d_kolonka:"прочитані блоки колонки",
     d_btn:"натиснуті кнопки, плитки й посилання",d_shch:"почуто на 101.1, у Бібліотеці й від Берегині в Чарівній школі",d_disko:"час, поки на 105.5 «Подіум» справді грає диско",d_vog:"пози на 105.5 «Подіум»: щоразу, коли музика завмирає на один удар",d_pet:"погладжування котика, капібари й одеської кішки",d_vibe:"натиснуті «+ вайб» під новинами",
     next:"до рівня «{l}»: {n}",done:"усі три рівні здобуто",hm:"{h} год {m} хв",mi:"{m} хв",
-    sync_on:"Спарено пристроїв: {n}. Досягнення спільні.",sync_off:"Щоб досягнення були спільні на телефоні й планшеті, спаруй пристрої в Котобанку →",foot:"Сатира Мінвайбкету. Лічильники живуть тільки на твоїх пристроях.",
+    sync_on:"Спарено пристроїв: {n}. Досягнення спільні.",sync_off:"Щоб досягнення були спільні на телефоні й планшеті, спаруй пристрої в Котобанку →",foot:"Сатира Мінвайбвету. Лічильники живуть тільки на твоїх пристроях.",
     issue:"Виписати на себе",locked:"ще не здобуто",nm:"На кого виписати",dl:"⬇ Завантажити",share:"Поділитися",close:"Закрити",anon:"Хтось хороший",
     w_min:"МІНІСТЕРСТВО ВАЙБУ ВЕТЕРАНІВ · ВАЙБКЕТ FM",w_given:"видана на ім'я",w_award:"нагороджується",w_that:"у тому, що за цією особою справді числиться:",
     w_radio:"{n} в ефірі Вайбкет FM",w_waves:"прослуханих станцій: {n}",w_gazeta:"прочитаного в газеті: {n}",w_kolonka:"прочитаних блоків колонки: {n}",w_btn:"натиснутих кнопок: {n}",w_shch:"почутих «Щедриків»: {n}",w_disko:"{n} диско на 105.5 «Подіум»",w_vog:"витриманих поз на 105.5 «Подіум»: {n}",w_pet:"погладжувань: {n}",w_vibe:"доданого вайбу: {n}",
-    w_stamp:"ВИДАНО",w_window:"вікно № 4",w_sign:"Міністр вайбу",w_place:"м. Перегаворка",w_foot:"сатира Мінвайбкету · не є офіційним документом"},
+    w_stamp:"ВИДАНО",w_window:"вікно № 4",w_sign:"Міністр вайбу",w_place:"м. Перегаворка",w_foot:"сатира Мінвайбвету · не є офіційним документом"},
   en:{title:"Achievements",kicker:"MinVibeCat · awards department",lead:"Everything you have listened to, read and pressed. Counted on your devices and sent nowhere else.",back:"← back",
     d_radio:"time on any station while it is really playing",d_waves:"stations you have listened to for at least a minute",d_gazeta:"news, articles, dishes and legends that stayed on screen",d_kolonka:"column blocks read",
     d_btn:"buttons, tiles and links pressed",d_shch:"heard on 101.1, in the Library and from the Keeper in the Magic School",d_disko:"time while 105.5 “Runway” is really playing disco",d_vog:"poses on 105.5 “Runway”: every time the music freezes for one beat",d_pet:"strokes for the kitten, the capybara and the Odesa cat",d_vibe:"“+ vibe” presses under the news",

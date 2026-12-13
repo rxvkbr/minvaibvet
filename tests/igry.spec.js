@@ -1051,7 +1051,7 @@ test('газета: новина про хейтспіч стоїть першо
   await expect(art.locator('.tag')).toHaveText('Суспільство · Мова ворожнечі');
   await expect(art.locator('h3')).toContainText('перевірив хейтспіч');
   await expect(art.locator('a[href="kolonka-hejtspich.html"]')).toHaveCount(2);
-  expect(await (await page.request.get('/index.html')).text()).toContain('хороші щороку",lines:[\n      "Мінвайбкет перевірив хейтспіч.');   // 89.3 reads it first
+  expect(await (await page.request.get('/index.html')).text()).toContain('хороші щороку",lines:[\n      "Мінвайбвет перевірив хейтспіч.');   // 89.3 reads it first
   for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
     await expect.poll(async () => { const t = await page.locator('#breaking article').nth(4).innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
   expect(errs).toEqual([]);
@@ -3587,7 +3587,7 @@ test('рядок, що біжить: шістнадцять фраз, «вайб
   expect(r.seam, 'друга половина повторює першу: шов кола не видно').toBe(true);
   expect(new Set(r.one).size).toBe(16);
   const at = w => r.one.findIndex(t => t.startsWith(w)), around = (a, b) => { const d = Math.abs(a - b); return Math.min(d, 16 - d); };   // how many phrases apart, going round the loop
-  const ket = at('вайбкет '), kit = at('вайбкіт '), min = at('мінвайбкет ');
+  const ket = at('вайбкет '), kit = at('вайбкіт '), min = at('мінвайбвет ');
   expect([ket, kit, min].every(i => i >= 0)).toBe(true);
   expect(around(ket, kit), 'назва станції й девіз із котом').toBe(8);                 // a loop of sixteen allows no more
   expect(around(min, ket)).toBeGreaterThanOrEqual(4); expect(around(min, kit)).toBeGreaterThanOrEqual(4);
@@ -3707,7 +3707,7 @@ const W5 = {
   kava: { h: 'h1', uk: 'Талон на безкоштовну каву', en: 'A coupon for a free coffee', back: () => document.getElementById('back').textContent.trim()[0],
     act: async page => { await page.fill('#who', 'Олена'); for (const v of ['ESP', 'AMR', 'LAT', 'FLW', '3V1', 'TEA', 'CAP']) { await page.selectOption('#what', v); await page.locator('#showb').click(); await page.locator('#close').click(); }
       await page.fill('#who', ''); await page.locator('#showb').click(); await page.locator('#close').click(); await page.locator('#new').click(); },
-    more: async (page, l) => { const UA = /МІНВАЙБКЕТ|Мінвайбкет|світі|українц|Пригостиш|безкоштовну/;      // words only Ukrainian has: «Талон» is Russian too
+    more: async (page, l) => { const UA = /МІНВАЙБВЕТ|Мінвайбвет|світі|українц|Пригостиш|безкоштовну/;      // words only Ukrainian has: «Талон» is Russian too
       await page.evaluate(() => { window.__ft = []; window.__sh = null; const f = CanvasRenderingContext2D.prototype.fillText; if (!f.__spy) { const g = function (t, x) { window.__ft.push({ t: String(t), x, dir: this.direction, w: this.canvas.width, mw: this.measureText(String(t)).width }); return f.apply(this, arguments); }; g.__spy = 1; CanvasRenderingContext2D.prototype.fillText = g; }
         navigator.canShare = () => false; navigator.share = d => { window.__sh = d; return Promise.resolve(); }; });
       await page.locator('#share').click(); await page.waitForFunction(() => window.__sh && window.__ft.length > 5);
@@ -3733,7 +3733,7 @@ const W5 = {
   dovidka: { h: 'h1', uk: 'Довідка з першого разу', en: 'A certificate on the first try', back: () => document.getElementById('back').textContent.trim()[0],
     act: async page => { await page.fill('#who', 'Олена'); await page.selectOption('#what', { index: 3 }); await page.selectOption('#where', { index: 1 }); await w5Spy(page);
       await page.locator('#go').click(); await page.locator('#out.on').waitFor(); await page.waitForTimeout(100); },
-    more: async (page, l) => { const UA = /ДОВІДКА|Видана|вікна|ВІКНО|Мінвайбкет|МІНІСТЕРСТВО|ПЕРШОГО|довідк|Отримав/, out = [];
+    more: async (page, l) => { const UA = /ДОВІДКА|Видана|вікна|ВІКНО|Мінвайбвет|МІНІСТЕРСТВО|ПЕРШОГО|довідк|Отримав/, out = [];
       await page.locator('#share').click(); await page.waitForFunction(() => window.__sh);
       const r = await page.evaluate(() => ({ ft: window.__ft.filter(x => x.w === 1200), sh: window.__sh }));
       if (r.ft.length < 12) out.push('довідку не намальовано');
@@ -3745,7 +3745,7 @@ const W5 = {
   merch: { h: 'h1', uk: 'Грамота в рамці', en: 'A framed certificate', back: () => document.getElementById('back').textContent.trim()[0],
     act: async page => { await w5Spy(page); await page.locator('#sty button').nth(1).click(); await page.locator('#sty button').nth(0).click(); await page.locator('#noms button').nth(1).click(); await page.locator('#noms button').nth(9).click();
       await page.locator('#dl').click(); await page.locator('.toast').waitFor(); },
-    more: async (page, l) => { const UA = /НАГОРОДЖУЄТЬСЯ|нагороджується|Мінвайбкет|МІНВАЙБКЕТ|МІНІСТЕРСТВО|ЗАСВІДЧЕНО|Хтось|Київ|вайбу|січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня|Андрійко|^[ІЇЄҐ]$/, out = [];
+    more: async (page, l) => { const UA = /НАГОРОДЖУЄТЬСЯ|нагороджується|Мінвайбвет|МІНВАЙБВЕТ|МІНІСТЕРСТВО|ЗАСВІДЧЕНО|Хтось|Київ|вайбу|січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня|Андрійко|^[ІЇЄҐ]$/, out = [];
       await page.locator('#share').click(); await page.waitForFunction(() => window.__sh);
       const r = await page.evaluate(() => ({ ft: window.__ft.filter(x => x.w === 3508), sh: window.__sh, nm: document.getElementById('nm').value }));
       if (r.ft.length < 60) out.push('грамоту не намальовано');

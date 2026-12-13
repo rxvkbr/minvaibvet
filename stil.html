@@ -912,7 +912,7 @@ R.cal=function(){
   function add(){if(!inp.value.trim())return;var a=load("events",[]);a.push({id:uid(),d:cdSel,tm:tin.value||"",t:inp.value.trim()});save("events",a);R.cal();}
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")add();});
   side.appendChild(h("div",{class:"row",style:"margin-top:10px"},[tin,inp,h("button",{class:"btn pri",text:"Додати",onclick:add})]));
-  side.appendChild(h("a",{class:"btn sm ghost",style:"margin-top:8px;text-decoration:none",href:"webcal://minvaibvet.pp.ua/kalendar.ics",text:"🗓 + Календар Мінвайбкету"}));
+  side.appendChild(h("a",{class:"btn sm ghost",style:"margin-top:8px;text-decoration:none",href:"webcal://minvaibvet.pp.ua/kalendar.ics",text:"🗓 + Календар Мінвайбвету"}));
   side.appendChild(h("button",{class:"btn sm ghost",style:"margin-top:8px",text:"⇩ .ics для Google/Apple Календаря",onclick:function(){
     var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Vaibvet Stil//UK"];load("events",[]).forEach(function(x){var dt=x.d.replace(/-/g,"");L.push("BEGIN:VEVENT","UID:"+x.id+"@stil","DTSTAMP:"+dt+"T000000Z",x.tm?"DTSTART:"+dt+"T"+x.tm.replace(":","")+"00":"DTSTART;VALUE=DATE:"+dt,"SUMMARY:"+x.t.replace(/[,;\\]/g,function(c){return "\\"+c;}),"END:VEVENT");});L.push("END:VCALENDAR");download("vaibvet-stil.ics",L.join("\r\n"),"text/calendar");}}));
 };
@@ -996,7 +996,7 @@ function syncUI(){
       row.appendChild(h("button",{class:"btn danger",text:"Вимкнути на цьому пристрої",onclick:function(){confirmBox("Вимкнути синхронізацію тут? Дані на цьому пристрої й файл у хмарі залишаться.",function(){keyDel();SY.key=null;SY.meta=null;save("sync",null);var N=nativeSync();if(N)N.unlink().catch(function(){});draw();});}}));
       box.appendChild(row);
     }else{
-      box.appendChild(h("p",{class:"muted",text:"Нотатки, таблиці, задачі, картки й календар з'являться на всіх твоїх пристроях. Усе шифрується тут, твоєю фразою-паролем: ні Apple, ні Мінвайбкет, ні будь-хто інший її не бачить і прочитати дані не може. Загубиш фразу — дані з хмари не відновити, тож запиши її на папері."}));
+      box.appendChild(h("p",{class:"muted",text:"Нотатки, таблиці, задачі, картки й календар з'являться на всіх твоїх пристроях. Усе шифрується тут, твоєю фразою-паролем: ні Apple, ні Мінвайбвет, ні будь-хто інший її не бачить і прочитати дані не може. Загубиш фразу — дані з хмари не відновити, тож запиши її на папері."}));
       var p1=h("input",{type:"password",placeholder:"Фраза-пароль: кілька слів, від 12 символів",autocomplete:"new-password",style:"width:100%;margin-top:6px"}),
           p2=h("input",{type:"password",placeholder:"Ще раз",autocomplete:"new-password",style:"width:100%;margin-top:6px"}),
           meter=h("div",{class:"muted",style:"font-size:12px;margin-top:4px"});

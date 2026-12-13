@@ -4620,7 +4620,7 @@ document.addEventListener("click",function(e){
    VV_OPEN(url) picks the way; VV_OVERLAY = {open, close, isOpen, quiet}. */
 (function(){
   var QUIET=/^(dovidka|finansy|fotored|join|kava|kolonka-[a-z-]+|komediia|kotobank|kurs|merch|mriya|privacy|prosvita-[a-z-]+|radbez|sceny|shi|vidnovlennia)\.html$/;
-  var ov=null,fr=null,ttl=null,lastFocus=null;
+  var ov=null,fr=null,ttl=null,lastFocus=null,stack=[];   /* stack: pages opened in this frame, for «← назад» one level up */
   /* Inside «Вайбкет Офіс» this page is one frame among others, and all frames share one history: a step back made here
      landed in Стіл (it jumped to another section), and Стіл's own «назад» closed this overlay. Framed, history is left alone. */
   var framed=false;try{framed=window.top!==window;}catch(e){framed=true;}
@@ -4629,13 +4629,14 @@ document.addEventListener("click",function(e){
   function home(u){var f=file(u);return !!(f&&f.name==="index.html");}
   function close(fromHistory){
     if(!ov)return;
-    ov.remove();ov=fr=ttl=null;document.documentElement.classList.remove("ovl-open");
+    ov.remove();ov=fr=ttl=null;stack=[];document.documentElement.classList.remove("ovl-open");
     if(!fromHistory&&!framed){try{if(history.state&&history.state.vvOverlay)history.back();}catch(e){}}
     if(lastFocus&&lastFocus.focus){try{lastFocus.focus({preventScroll:true});}catch(e){}}
   }
   /* A framed page is drawn below the bar, yet on iPhone its env(safe-area-inset-top) still counts the notch, so it opened with an empty strip
-     the height of the status bar. Take that inset back off the body and its top header. Its own «←» goes home, which here only closes the
-     overlay, so it is hidden: the bar already has «← до ефіру», and the page no longer shows two back buttons and two titles. */
+     the height of the status bar. Take that inset back off the body and its top header. Its own «←» is hidden: the bar already has «← назад»,
+     which goes one level up (the previous page in this frame, or closes the frame back to where the reader was), and the page no longer
+     shows two back buttons and two titles. */
   var insetTop=-1;
   function inset(){if(insetTop<0){var p=document.createElement("div");p.style.cssText="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)";
     document.body.appendChild(p);insetTop=parseFloat(getComputedStyle(p).paddingTop)||0;p.remove();}return insetTop;}
@@ -4648,7 +4649,7 @@ document.addEventListener("click",function(e){
       var head=b.querySelector(":scope > .top, :scope > .back, :scope > header"),bk=d.getElementById("back");
       if(!(bk&&bk.tagName==="A"))bk=null;
       if(!bk&&head)[].some.call(head.querySelectorAll("a[href]"),function(a){if(/^←/.test((a.textContent||"").trim())){bk=a;return true;}});
-      if(bk&&home(bk.href)){bk.style.display="none";
+      if(bk){bk.style.display="none";
         if(head&&head.contains(bk)&&![].some.call(head.children,function(c){return w.getComputedStyle(c).display!=="none";}))head.style.display="none";}
     }catch(e){}
   }
@@ -4667,7 +4668,7 @@ document.addEventListener("click",function(e){
          to the system, so inside a frame «подзвонити» did nothing */
       if(/^(tel|mailto|sms|webcal|facetime|geo):/i.test(h)){e.preventDefault();outside(a.href);return;}
       if(home(a.href)){e.preventDefault();close();return;}
-      if(quiet(a.href)&&a.target!=="_blank"){e.preventDefault();try{w.location.replace(a.href);}catch(er){location.href=a.href;}return;}
+      if(quiet(a.href)&&a.target!=="_blank"){e.preventDefault();stack.push(a.href);label();try{w.location.replace(a.href);}catch(er){location.href=a.href;}return;}
       e.preventDefault();
       if(a.target==="_blank"||!file(a.href))window.open(a.href,"_blank","noopener");else location.href=a.href;
     },true);
@@ -4675,11 +4676,11 @@ document.addEventListener("click",function(e){
   }
   function open(u){
     var f=file(u);if(!f)return false;
-    if(ov){try{fr.contentWindow.location.replace(f.url.href);}catch(e){fr.src=f.url.href;}return true;}
+    if(ov){stack.push(f.url.href);label();try{fr.contentWindow.location.replace(f.url.href);}catch(e){fr.src=f.url.href;}return true;}
     lastFocus=document.activeElement;
     ov=document.createElement("div");ov.className="ovl";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
     var bar=document.createElement("div");bar.className="ovl-bar";
-    var x=document.createElement("button");x.type="button";x.className="ovl-x";x.textContent="← до ефіру";x.addEventListener("click",function(){close();});
+    var x=document.createElement("button");x.type="button";x.className="ovl-x";x.textContent="← назад";x.addEventListener("click",up);stack=[f.url.href];
     ttl=document.createElement("b");ttl.className="ovl-t";ttl.textContent="…";
     var live=document.createElement("span");live.className="ovl-live";live.textContent="● радіо грає далі";
     var snd=document.getElementById("sound");live.hidden=!(snd&&snd.getAttribute("aria-pressed")==="true");
@@ -4691,6 +4692,13 @@ document.addEventListener("click",function(e){
     try{x.focus({preventScroll:true});}catch(e){}
     return true;
   }
+  /* «← назад»: the previous page in this frame if there is one, otherwise close the frame (one level up is where the reader opened it) */
+  function up(){
+    if(!ov)return;
+    if(stack.length>1){stack.pop();var prev=stack[stack.length-1];label();try{fr.contentWindow.location.replace(prev);}catch(e){fr.src=prev;}return;}
+    close();
+  }
+  function label(){var b=ov&&ov.querySelector(".ovl-x");if(b)b.setAttribute("aria-label",stack.length>1?"Назад до попередньої сторінки":"Назад, закрити сторінку");}
   addEventListener("popstate",function(){if(ov)close(true);});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov)close();});
   document.addEventListener("click",function(e){

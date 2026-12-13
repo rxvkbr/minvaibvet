@@ -2,6 +2,8 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<script src="vendor/tema.js"></script>
+<script src="vendor/nazad.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Аудіотека й студія читання · Вайбкет FM</title>
 <meta name="description" content="Слухай читання й наспіви Вайбкет FM через SoundCloud, а в студії прочитай чи заспівай класику поверх нашої станції. Запис лишається на твоєму телефоні.">
@@ -18,9 +20,9 @@ h2{font:800 18px system-ui;margin:18px 2px 8px}.lead{color:var(--dim);margin:0 2
 .trk{background:var(--card);border-radius:16px;padding:10px 12px;margin-bottom:8px}.trk b{display:block}.trk small{color:var(--dim)}
 .trk button{margin-top:8px;border:0;border-radius:999px;padding:7px 12px;font:700 13px system-ui;background:var(--sc);color:#fff;cursor:pointer}
 .trk iframe{width:100%;height:120px;border:0;border-radius:12px;margin-top:8px}
-.studio{background:linear-gradient(160deg,#2a1214,#16161a);border:1px solid #ff3b3033;border-radius:22px;padding:14px}
-select,textarea,input[type=range]{width:100%}select,textarea{background:#0e0e11;border:1px solid #ffffff1c;color:var(--tx);border-radius:12px;padding:9px 10px;font:600 14px system-ui;margin-bottom:8px}
-.prompter{background:#0e0e11;border-radius:14px;padding:14px 16px;max-height:260px;overflow:auto;font:500 19px/1.6 Georgia,"PT Serif",serif;white-space:pre-wrap;margin-bottom:10px}
+.studio{background:linear-gradient(160deg,var(--vv-card2,#2a1214),var(--vv-card,#16161a));border:1px solid #ff3b3033;border-radius:22px;padding:14px}
+select,textarea,input[type=range]{width:100%}select,textarea{background:var(--vv-in,#0e0e11);border:1px solid color-mix(in srgb,var(--vv-fg,#fff) 11%,transparent);color:var(--tx);border-radius:12px;padding:9px 10px;font:600 14px system-ui;margin-bottom:8px}
+.prompter{background:var(--vv-in,#0e0e11);border-radius:14px;padding:14px 16px;max-height:260px;overflow:auto;font:500 19px/1.6 Georgia,"PT Serif",serif;white-space:pre-wrap;margin-bottom:10px}
 .lbl{font:700 12px system-ui;color:var(--dim);margin:4px 2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row button{flex:1;min-width:130px;border:0;border-radius:14px;padding:13px 8px;font:800 14px system-ui;cursor:pointer;background:var(--card2);color:var(--tx)}
 .rec{background:var(--rec)!important;color:#fff!important}.rec.on{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.6}}

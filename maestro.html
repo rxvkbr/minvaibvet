@@ -2,6 +2,8 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<script src="vendor/tema.js"></script>
+<script src="vendor/nazad.js" defer></script>
 <script src="vendor/huchnist.js"></script><script src="vendor/taptic.js"></script><script src="vendor/legion.js" defer></script>
 <script src="vendor/hvylyna.js"></script>
 <script src="vendor/vkladky.js" defer></script>
@@ -16,24 +18,24 @@
 <style>
 :root{--bg:#0f0a07;--panel:#24160e;--edge:#4a2f1f;--ivory:#f2e3bd;--dim:#b9a47f;--amber:#f0a93a;--coral:#ff5d47;--mint:#58c9b9;--gold:#e8c46a;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 110%,#3a1e12 0,var(--bg) 60%);color:var(--ivory);font:16px/1.5 "PT Serif",Georgia,serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 110%,var(--glow,#3a1e12) 0,var(--bg) 60%);color:var(--ivory);font:16px/1.5 "PT Serif",Georgia,serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 button,select{font:inherit;color:inherit;cursor:pointer}
 #stage{position:fixed;inset:0;touch-action:none;cursor:crosshair}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.16;filter:grayscale(1) sepia(.5)}
 #cv{position:absolute;inset:0;width:100%;height:100%}
 .top{position:fixed;left:0;right:0;top:0;z-index:12;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
-.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--edge);background:#24160ecc;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:7px 13px;color:var(--ivory);text-decoration:none;font:13px "PT Mono",monospace;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--edge);background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:7px 13px;color:var(--ivory);text-decoration:none;font:13px "PT Mono",monospace;white-space:nowrap}
 .hud{position:fixed;left:0;right:0;top:calc(58px + env(safe-area-inset-top));z-index:4;text-align:center;pointer-events:none}
 .hud .pc{font:400 clamp(26px,5vw,40px)/1.1 "Yeseva One",Georgia,serif}
 .hud .cm{font:13px "PT Mono",monospace;color:var(--dim);letter-spacing:.1em;margin-top:4px}
 .meters{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:10px;pointer-events:none}
-.m{min-width:92px;text-align:center;border:1px solid var(--edge);background:#24160ecc;border-radius:14px;padding:8px 12px}
+.m{min-width:92px;text-align:center;border:1px solid var(--edge);background:color-mix(in srgb,var(--panel) 80%,transparent);border-radius:14px;padding:8px 12px}
 .m b{display:block;font:400 26px/1 "Yeseva One",Georgia,serif;color:var(--gold)}
 .m small{font:10px "PT Mono",monospace;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
 @media (max-width:560px){.m{min-width:74px;padding:6px 8px;border-radius:12px}.m b{font-size:20px}.m small{font-size:9px;letter-spacing:.08em}}
 .bar{position:fixed;left:0;right:0;bottom:0;height:4px;z-index:4;background:#ffffff10}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--coral));transition:width .2s}
-#hint{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;font:15px "PT Mono",monospace;color:var(--ivory);background:#24160ee6;border:1px solid var(--edge);border-radius:14px;padding:10px 16px;text-align:center;max-width:88vw;pointer-events:none;transition:opacity .4s}
-#intro,#bravo{position:fixed;inset:0;z-index:10;display:grid;place-items:start center;padding:calc(64px + env(safe-area-inset-top)) 20px 20px;background:radial-gradient(circle at 50% 30%,#2b1a11f2,#0f0a07f8 70%);overflow:auto}
+#hint{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;font:15px "PT Mono",monospace;color:var(--ivory);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--edge);border-radius:14px;padding:10px 16px;text-align:center;max-width:88vw;pointer-events:none;transition:opacity .4s}
+#intro,#bravo{position:fixed;inset:0;z-index:10;display:grid;place-items:start center;padding:calc(64px + env(safe-area-inset-top)) 20px 20px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--panel) 95%,transparent),color-mix(in srgb,var(--bg) 97%,transparent) 70%);overflow:auto}
 #bravo{display:none}
 .card{max-width:600px;text-align:center;margin:auto}
 .mova .vv-mova{justify-content:center;margin:0 0 14px}
@@ -46,7 +48,7 @@ h1{font:400 clamp(38px,8vw,60px)/1.05 "Yeseva One",Georgia,serif;margin:10px 0 1
 .pieces button[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .pieces small{font:12px "PT Mono",monospace;color:var(--dim)}
 .go{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
-.big{border:0;border-radius:999px;padding:13px 22px;background:var(--gold);color:#1a100b;font:700 15px "PT Mono",monospace}
+.big{border:0;border-radius:999px;padding:13px 22px;background:var(--gold);color:var(--ink,#1a100b);font:700 15px "PT Mono",monospace}
 .big.alt{background:none;border:1px solid var(--edge);color:var(--ivory);font-weight:400}
 .card small.note{display:block;margin-top:14px;color:var(--dim);font:12px/1.6 "PT Mono",monospace}
 .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}

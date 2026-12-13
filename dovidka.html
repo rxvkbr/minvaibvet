@@ -2,6 +2,8 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<script src="vendor/tema.js"></script>
+<script src="vendor/nazad.js" defer></script>
 <script src="vendor/huchnist.js"></script><script src="vendor/taptic.js"></script><script src="vendor/legion.js" defer></script>
 <script src="vendor/hvylyna.js"></script>
 <script src="vendor/vkladky.js" defer></script>
@@ -27,9 +29,9 @@ h1{font:400 clamp(32px,7vw,46px)/1.1 "Yeseva One",Georgia,serif;text-align:cente
 .win{border:1px solid var(--edge);background:var(--panel);border-radius:18px;padding:18px}
 .win h2{margin:0 0 4px;font:700 14px "PT Mono",monospace;letter-spacing:.1em;color:var(--amber)}
 label{display:block;margin:12px 0 4px;font:12px "PT Mono",monospace;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
-input,select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--edge);background:#140c08;outline:0;font-size:16px}
+input,select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--edge);background:color-mix(in srgb,var(--bg) 80%,#000);outline:0;font-size:16px}
 input:focus,select:focus{border-color:var(--amber)}
-.go{display:block;width:100%;margin-top:16px;border:0;border-radius:999px;padding:14px;background:var(--amber);color:#1a100b;font:700 16px "PT Mono",monospace;cursor:pointer}
+.go{display:block;width:100%;margin-top:16px;border:0;border-radius:999px;padding:14px;background:var(--amber);color:var(--ink,#1a100b);font:700 16px "PT Mono",monospace;cursor:pointer}
 .go:disabled{opacity:.5}
 .log{list-style:none;padding:0;margin:16px 0 0;font:14px/1.5 "PT Mono",monospace}
 .log li{display:flex;gap:10px;padding:7px 0;border-top:1px dashed var(--edge);opacity:0;animation:in .35s forwards}
@@ -42,7 +44,7 @@ canvas{width:100%;height:auto;border-radius:10px;box-shadow:0 20px 60px #000a}
 .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .row .go{flex:1;margin:0;min-width:150px}
 .row .go.alt{background:none;border:1px solid var(--edge);color:var(--ivory);font-weight:400}
-.gov{margin-top:18px;border:1px solid var(--mint);border-radius:16px;padding:14px 16px;background:#1d2a24}
+.gov{margin-top:18px;border:1px solid var(--mint);border-radius:16px;padding:14px 16px;background:color-mix(in srgb,var(--mint) 14%,var(--bg))}
 .gov b{color:var(--mint);font:700 13px "PT Mono",monospace;letter-spacing:.1em}
 .gov p{margin:6px 0 0}
 .count{text-align:center;font:12px "PT Mono",monospace;color:var(--dim);margin-top:16px}

@@ -2,6 +2,8 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<script src="vendor/tema.js"></script>
+<script src="vendor/nazad.js" defer></script>
 <script src="vendor/huchnist.js"></script><script src="vendor/taptic.js"></script><script src="vendor/legion.js" defer></script>
 <script src="vendor/hvylyna.js"></script>
 <script src="vendor/vkladky.js" defer></script>
@@ -17,14 +19,14 @@
 <style>
 :root{--bg:#1a100b;--panel:#2b1a11;--edge:#4a2f1f;--ivory:#f2e3bd;--dim:#b9a47f;--amber:#f0a93a;--coral:#ff5d47;--mint:#58c9b9;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse 90% 40% at 50% 0,#3a2114 0,transparent 70%),var(--bg);color:var(--ivory);font:18px/1.6 "PT Serif",Georgia,serif}
-.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(var(--bg) 70%,#1a100b00)}
+body{margin:0;background:radial-gradient(ellipse 90% 40% at 50% 0,var(--glow,#3a2114) 0,transparent 70%),var(--bg);color:var(--ivory);font:18px/1.6 "PT Serif",Georgia,serif}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
 .top a{border:1px solid var(--edge);background:var(--panel);border-radius:999px;padding:8px 15px;color:var(--ivory);text-decoration:none;font:13px "PT Mono",monospace}
 main{max-width:760px;margin:0 auto;padding:10px 18px calc(80px + env(safe-area-inset-bottom))}
 .mova .vv-mova{margin:0 0 8px}
 .kicker{font:12px "PT Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
-h1{font:400 clamp(40px,10vw,68px)/1 "Lobster",Georgia,cursive;margin:10px 0 12px;color:#ffe9e2;text-shadow:0 0 14px #ff5d4788,0 0 40px #ff5d4744}
-.lead{font-size:20px;font-style:italic;color:#fff3d6;margin:0 0 22px;max-width:36em}
+h1{font:400 clamp(40px,10vw,68px)/1 "Lobster",Georgia,cursive;margin:10px 0 12px;color:var(--lead,#ffe9e2);text-shadow:0 0 14px color-mix(in srgb,var(--coral) 53%,transparent),0 0 40px color-mix(in srgb,var(--coral) 27%,transparent)}
+.lead{font-size:20px;font-style:italic;color:var(--lead,#fff3d6);margin:0 0 22px;max-width:36em}
 h2{font:400 26px "Yeseva One",Georgia,serif;margin:38px 0 12px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 10px}
 .steps div{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:14px;font-size:15px;line-height:1.45}
@@ -40,16 +42,16 @@ h2{font:400 26px "Yeseva One",Georgia,serif;margin:38px 0 12px}
 .tag{position:absolute;top:12px;left:12px;z-index:2;font:11px "PT Mono",monospace;letter-spacing:.1em;background:#000a;color:var(--ivory);border:1px solid #fff3;border-radius:999px;padding:3px 9px}
 .card .lbl{font:11.5px "PT Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:12px 0 2px}
 .card p{margin:0;font-size:16.5px;line-height:1.55}
-.card .wish{font-size:19px;font-style:italic;color:#fff3d6}
+.card .wish{font-size:19px;font-style:italic;color:var(--lead,#fff3d6)}
 .need{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .need span{font:12.5px "PT Mono",monospace;background:#0004;border:1px solid var(--edge);border-radius:999px;padding:4px 10px}
-.go{margin-top:16px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font:15px "PT Mono",monospace;letter-spacing:.06em;cursor:pointer;background:linear-gradient(135deg,var(--amber),var(--coral));color:#1a100b;box-shadow:0 5px 0 #8a3a22}
-.go:active{transform:translateY(3px);box-shadow:0 2px 0 #8a3a22}
+.go{margin-top:16px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font:15px "PT Mono",monospace;letter-spacing:.06em;cursor:pointer;background:linear-gradient(135deg,var(--amber),var(--coral));color:var(--ink,#1a100b);box-shadow:0 5px 0 color-mix(in srgb,var(--coral) 50%,#000)}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--coral) 50%,#000)}
 .panel{background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:18px 20px}
 .panel ul{margin:8px 0 0;padding-left:1.2em}.panel li{margin:.25em 0;font-size:16.5px}
-.safe{border-color:var(--mint);background:linear-gradient(135deg,#2b1a11,#1d2a27)}
+.safe{border-color:var(--mint);background:linear-gradient(135deg,var(--panel),color-mix(in srgb,var(--mint) 14%,var(--bg)))}
 .safe h3{margin:0 0 6px;font:400 22px "Yeseva One",serif;color:var(--mint)}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b1a11;border:1px solid var(--amber);border-radius:999px;padding:10px 18px;font:14px "PT Mono",monospace;z-index:9;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel);border:1px solid var(--amber);border-radius:999px;padding:10px 18px;font:14px "PT Mono",monospace;z-index:9;max-width:92vw;text-align:center}
 .foot{margin-top:34px;font:12.5px/1.6 "PT Mono",monospace;color:var(--dim)}
 .foot a{color:var(--amber)}
 @media (max-width:620px){.card{grid-template-columns:1fr}.card .vis{min-height:170px}.steps{grid-template-columns:1fr}}

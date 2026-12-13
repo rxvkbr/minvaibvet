@@ -23,6 +23,7 @@ const ST = [
   ["podium", "105.5", "подіум", "spot", ["#a1c4fd", "#c2e9fb", "#fbc2eb"], "#2a1b3d"],
   ["music", "106.7", "музика", "disco", ["#ff4fae", "#9c27b0", "#1a0033"], "#ffe4f4"],
   ["trasa", "107.7", "траса", "road", ["#ff7ad9", "#b44dff", "#2a0f3d"], "#2a0f3d"],
+  ["blysk", "103.1", "блиск", "glitter", ["#ff9de2", "#c58cff", "#6a3fd0"], "#8fd3ff"],
 ];
 
 const root = path.join(__dirname, "..");
@@ -142,6 +143,26 @@ function draw([f, name, motif, stops, accent]) {
     g.fillStyle = "#ffffff66"; [[90, 0], [422, 0]].forEach(([x]) => { g.beginPath(); g.moveTo(x - 20, 0); g.lineTo(x + 20, 0); g.lineTo(W / 2 + 120, W); g.lineTo(W / 2 - 120, W); g.fill(); });
     g.fillStyle = "#2a1b3d"; g.beginPath(); g.moveTo(W / 2 - 60, 380); g.lineTo(W / 2 + 60, 380); g.lineTo(W / 2 + 170, W); g.lineTo(W / 2 - 170, W); g.fill();
     g.fillStyle = "#fff59d"; for (let i = 0; i < 6; i++) { const t = i / 5, y = 392 + t * 110, hw = 66 + t * 100; [-1, 1].forEach(s => { g.beginPath(); g.arc(W / 2 + s * hw, y, 4 + t * 3, 0, 7); g.fill(); }); }
+  } else if (motif === "glitter") {                // sequins over a row of Dutch canal houses, one window lit for the home to come
+    g.fillStyle = "#ffffffd9";
+    [[60, 110, 7], [118, 300, 4], [150, 90, 5], [430, 120, 8], [470, 250, 5], [40, 230, 5], [380, 330, 4], [300, 100, 3], [250, 352, 5], [90, 350, 6], [462, 352, 4], [205, 110, 3], [350, 262, 3]].forEach(([x, y, s]) => {
+      g.beginPath(); g.moveTo(x, y - s * 2); g.lineTo(x + s / 2, y); g.lineTo(x, y + s * 2); g.lineTo(x - s / 2, y); g.fill();
+      g.beginPath(); g.moveTo(x - s * 2, y); g.lineTo(x, y + s / 2); g.lineTo(x + s * 2, y); g.lineTo(x, y - s / 2); g.fill(); });
+    const B = 468, houses = [[0, 70, 92, "step"], [70, 58, 110, "neck"], [128, 64, 84, "point"], [192, 62, 118, "step"], [254, 56, 96, "neck"], [310, 68, 106, "point"], [378, 60, 88, "step"], [438, 74, 112, "neck"]];
+    const gable = (x, w, T, kind) => kind === "point" ? [[x, T + 30], [x + w / 2, T], [x + w, T + 30]]
+      : kind === "neck" ? [[x, T + 30], [x + w * .25, T + 30], [x + w * .25, T], [x + w * .75, T], [x + w * .75, T + 30], [x + w, T + 30]]
+      : [[x, T + 30], [x + w / 8, T + 30], [x + w / 8, T + 20], [x + w * 2 / 8, T + 20], [x + w * 2 / 8, T + 10], [x + w * 3 / 8, T + 10], [x + w * 3 / 8, T], [x + w * 5 / 8, T], [x + w * 5 / 8, T + 10], [x + w * 6 / 8, T + 10], [x + w * 6 / 8, T + 20], [x + w * 7 / 8, T + 20], [x + w * 7 / 8, T + 30], [x + w, T + 30]];   // a stepped gable
+    houses.forEach(([x, w, h, kind], i) => {
+      const T = B - h; g.fillStyle = i % 2 ? "#3a1458" : "#2a0d42"; g.beginPath(); g.moveTo(x, B);
+      gable(x, w, T, kind).forEach(([px, py]) => g.lineTo(px, py)); g.lineTo(x + w, B); g.closePath(); g.fill();
+      for (let y = T + 40; y < B - 16; y += 22) [x + w * .25 - 6, x + w * .75 - 6].forEach((wx, j) => {
+        const lit = i === 3 && y === T + 62 && j === 0;
+        if (lit) { g.fillStyle = rad(wx + 6, y + 7, 2, 34, ["#ffd36baa", "#ffd36b00"]); g.fillRect(wx - 30, y - 30, 72, 74); }
+        g.fillStyle = lit ? "#ffd36b" : "#4f2470"; g.fillRect(wx, y, 12, 14); });
+    });
+    g.fillStyle = "#24103a"; g.fillRect(0, B, W, W - B);
+    g.fillStyle = "#8fd3ff55"; [[20, 478, 60], [130, 490, 80], [300, 480, 70], [420, 498, 60], [60, 502, 50]].forEach(([x, y, l]) => g.fillRect(x, y, l, 2));
+    g.fillStyle = "#ffd36b99"; [[200, 476, 12], [202, 486, 8], [203, 496, 6]].forEach(([x, y, l]) => g.fillRect(x, y, l, 2));
   } else if (motif === "disco") {                  // a mirror ball
     g.translate(W / 2, 400);
     g.fillStyle = rad(-30, -40, 10, 120, ["#ffffff", "#e1bee7", "#7b1fa2"]); g.beginPath(); g.arc(0, 0, 110, 0, 7); g.fill();

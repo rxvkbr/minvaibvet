@@ -31,6 +31,24 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func sceneWillEnterForeground(_ scene: UIScene) { SceneDelegate.audioOn() }
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        #if targetEnvironment(macCatalyst)
+        // The Mac window: it can shrink to the phone layout and grow to the site's wide-screen sections.
+        if let ws = scene as? UIWindowScene {
+            ws.title = "Вайбкет FM"
+            ws.sizeRestrictions?.minimumSize = CGSize(width: 420, height: 640)
+            ws.sizeRestrictions?.maximumSize = CGSize(width: 5000, height: 4000)
+            ws.titlebar?.titleVisibility = .hidden
+            ws.titlebar?.toolbar = nil
+            // The very first launch opens a wide window (the system then keeps whatever size the user gives it).
+            if #available(macCatalyst 16.0, *), !UserDefaults.standard.bool(forKey: "vv-mac-sized") {
+                UserDefaults.standard.set(true, forKey: "vv-mac-sized")
+                let screen = ws.screen.bounds.size
+                let size = CGSize(width: min(1280, screen.width - 80), height: min(860, screen.height - 120))
+                let origin = CGPoint(x: max(0, (screen.width - size.width) / 2), y: 60)
+                ws.requestGeometryUpdate(.Mac(systemFrame: CGRect(origin: origin, size: size))) { _ in }
+            }
+        }
+        #endif
         NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { n in
             let raw = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
             if raw == AVAudioSession.InterruptionType.ended.rawValue {

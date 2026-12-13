@@ -57,12 +57,12 @@ enum VV {
 
     static func open(_ section: String) -> URL { URL(string: "vaibvet://section/\(section)")! }
 
-    static let bg = Color(red: 0.102, green: 0.063, blue: 0.043)        // #1a100b
-    static let ivory = Color(red: 0.949, green: 0.890, blue: 0.741)     // #f2e3bd
-    static let dim = Color(red: 0.725, green: 0.643, blue: 0.498)       // #b9a47f
-    static let amber = Color(red: 0.941, green: 0.663, blue: 0.227)     // #f0a93a
-    static let neon = Color(red: 1.0, green: 0.365, blue: 0.278)        // #ff5d47
-    static let mint = Color(red: 0.345, green: 0.788, blue: 0.725)      // #58c9b9
+    static let bg = Color(red: 0.039, green: 0.102, blue: 0.200)        // #0a1a33
+    static let ivory = Color(red: 0.992, green: 0.965, blue: 0.890)     // #fdf6e3
+    static let dim = Color(red: 0.663, green: 0.741, blue: 0.859)       // #a9bddb
+    static let amber = Color(red: 1.000, green: 0.824, blue: 0.341)     // #ffd257
+    static let neon = Color(red: 1.000, green: 0.541, blue: 0.239)        // #ff8a3d
+    static let mint = Color(red: 0.486, green: 0.769, blue: 1.000)      // #7cc4ff
     static let mono = Font.system(size: 10, weight: .bold, design: .monospaced)
 }
 

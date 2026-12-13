@@ -37,7 +37,7 @@ SUMMARY:🕯 Загальнонаціональна хвилина мов
  чання
 DESCRIPTION:Щодня о 9:00 за Києвом. За всіма\, чи
  є життя забрала війна.\nУ цю хвилину Вайб
- вет FM замовкає разом з країною.
+ кет FM замовкає разом з країною.
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -155,6 +155,24 @@ DESCRIPTION:Для автора: пісні\, під які можна б
  Вимкнути світло\, увімкнути фортепіано\,
   подумати про своїх. Страждати глибоко\, 
  але мирно.\nhttps://minvaibvet.pp.ua/#gazeta
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:day-dekryminalizatsiia@minvaibvet.pp.ua
+DTSTAMP:20261124T000000Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+RRULE:FREQ=YEARLY
+SUMMARY:🏳️‍🌈 День декриміналізації гомо
+ сексуальності в Україні
+DESCRIPTION:Для автора: людина завжди суб'єкт\
+ , а не стаття кодексу.\n\nДля читачів: 12 гр
+ удня 1991 року\, менш ніж за чотири місяці 
+ після проголошення незалежності\, Верхо
+ вна Рада змінила статтю 122 Кримінальног
+ о кодексу\, і добровільні стосунки між д
+ орослими чоловіками перестали бути зло
+ чином.\nhttps://minvaibvet.pp.ua/#kalendar
 TRANSP:TRANSPARENT
 END:VEVENT
 END:VCALENDAR

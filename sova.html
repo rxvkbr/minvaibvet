@@ -6,8 +6,8 @@
 <script src="vendor/hvylyna.js"></script>
 <script src="vendor/vkladky.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Δ онлайн · FlyEye 3.0 (китайська збірка) · Мінвайбкет</title>
-<meta name="description" content="Δ онлайн: мультиплеєр Мінвайбкету. Літай на FlyEye 3.0 китайської збірки (飞眼 3.0 Pro Max) над коровами, котами й ЦНАПами разом з іншими. Сатира, усе вигадане.">
+<title>Δ онлайн · Крилатик 3.0 (китайська збірка) · Мінвайбкет</title>
+<meta name="description" content="Δ онлайн: мультиплеєр Мінвайбкету. Літай на Крилатику 3.0 китайської збірки (小翅膀 3.0 Pro Max) над коровами, котами й ЦНАПами разом з іншими. Сатира, усе вигадане.">
 <meta name="theme-color" content="#0d0f0a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314170f'/%3E%3Ccircle cx='22' cy='30' r='10' fill='none' stroke='%23d9a441' stroke-width='5'/%3E%3Ccircle cx='42' cy='30' r='10' fill='none' stroke='%23d9a441' stroke-width='5'/%3E%3Ccircle cx='22' cy='30' r='3' fill='%239fd66a'/%3E%3Ccircle cx='42' cy='30' r='3' fill='%239fd66a'/%3E%3C/svg%3E">
 <style>
@@ -170,7 +170,7 @@ html.touch .radio{right:180px}
 <canvas id="world" aria-label="Мапа Δ онлайн"></canvas>
 
 <header class="top">
-  <a class="logo" href="index.html" data-back title="Назад" style="color:inherit;text-decoration:none"><span class="ow">Δ</span><b>ОНЛАЙН</b><small>飞眼 FlyEye 3.0 · китайська збірка</small></a>
+  <a class="logo" href="index.html" data-back title="Назад" style="color:inherit;text-decoration:none"><span class="ow">Δ</span><b>ОНЛАЙН</b><small>小翅膀 Крилатик 3.0 · китайська збірка</small></a>
   <div class="live" id="live" title="Зв'язок з іншими гравцями"><i></i><span id="liveTxt">підключаємось…</span></div>
   <div class="sp"></div>
   <div class="stat hide-s"><span>позивний</span><b id="sName">—</b></div>
@@ -211,8 +211,8 @@ html.touch .radio{right:180px}
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="iT">
   <div class="card">
     <h1 id="iT"><span class="ow">Δ</span>онлайн</h1>
-    <div class="sub">Ситуаційна вайб-обізнаність · мультиплеєр · борт 飞眼 FlyEye 3.0</div>
-    <p>Тобі видали <b>FlyEye 3.0 китайської збірки</b>: на коробці 飞眼 3.0 Pro Max, в інструкції «крило тримати крилом». Це літак, а не квадрокоптер: зависати не вміє, гальмувати майже теж. Тримай швидкість і закладай віражі.</p><p>Над мапою вже літають інші: переписують корів, фотографують котів, шукають загублені довідки й обминають ЦНАПи.</p>
+    <div class="sub">Ситуаційна вайб-обізнаність · мультиплеєр · борт 小翅膀 Крилатик 3.0</div>
+    <p>Тобі видали <b>Крилатик 3.0 китайської збірки</b>: на коробці 小翅膀 3.0 Pro Max, в інструкції «крило тримати крилом». Це літак, а не квадрокоптер: зависати не вміє, гальмувати майже теж. Тримай швидкість і закладай віражі.</p><p>Над мапою вже літають інші: переписують корів, фотографують котів, шукають загублені довідки й обминають ЦНАПи.</p>
     <div class="cs"><div><small>твій позивний</small><b id="iName">—</b></div><button id="iRoll" type="button" title="Інший позивний" aria-label="Інший позивний">🎲</button></div>
     <div class="keys keyhint">
       <kbd>A D / ← →</kbd><span>крен і віраж</span>
@@ -226,7 +226,7 @@ html.touch .radio{right:180px}
     <p class="keyhint" style="color:var(--dim);font-size:12.5px">Заряд поповнюється, коли пролітаєш над точками ☕ і Перегаворкою. Над 🏛 ЦНАПом заряд тане втричі швидше.</p>
     <p style="display:none;color:var(--dim);font-size:12.5px" id="iTouch">Ліва частина екрана — джойстик: вбік віраж, вгору газ, вниз гальмо. ФОТО і ⚡ форсаж справа.</p>
     <button class="go" id="iGo" type="button">ЗЛЕТІТИ</button>
-    <div class="note">Гра-сатира Мінвайбкету. Усе вигадане: дрони, мапа, корови й навіть ЦНАП. Це не тренажер і не має стосунку до справжніх «Дельти», FlyEye чи будь-яких реальних систем. <a href="privacy.html">Приватність</a></div>
+    <div class="note">Гра-сатира Мінвайбкету. Усе вигадане: дрони, мапа, корови й навіть ЦНАП. Це не тренажер і не має стосунку до справжніх «Дельти» чи будь-яких реальних систем. <a href="privacy.html">Приватність</a></div>
   </div>
 </div>
 
@@ -590,7 +590,7 @@ function drawDrone(x,y,a,col,name,opts){
   /* pusher prop */
   var sp=performance.now()/30;g.globalAlpha=.55;g.beginPath();g.moveTo(-13,-6*Math.sin(sp));g.lineTo(-13,6*Math.sin(sp));g.stroke();g.globalAlpha=.18;g.beginPath();g.ellipse(-13,0,1.5,6,0,0,7);g.fillStyle=col;g.fill();g.globalAlpha=1;
   /* chinese decal */
-  g.save();g.rotate(Math.PI/2);g.font="bold 6px system-ui, sans-serif";g.textAlign="center";g.fillStyle="#e0603f";g.fillText("飞眼",-11*ws,-3.6);g.restore();
+  g.save();g.rotate(Math.PI/2);g.font="bold 6px system-ui, sans-serif";g.textAlign="center";g.fillStyle="#e0603f";g.fillText("翅膀",-11*ws,-3.6);g.restore();
   g.restore();
   g.font="11px PT Mono, monospace";g.textAlign="center";g.fillStyle=col;g.fillText(name,x,y+28);
   if(opts.bubble&&opts.bubbleT>0){
@@ -610,7 +610,7 @@ function frame(tm){
     if(keys.a||keys.arrowleft||keys["ф"])ix--;if(keys.d||keys.arrowright||keys["в"])ix++;if(keys.w||keys.arrowup||keys["ц"])iy--;if(keys.s||keys.arrowdown||keys["і"]||keys["ы"])iy++;
     var keyIn=!!(ix||iy);
     if(joy.on){ix=joy.dx;iy=joy.dy;keyIn=true;}
-    /* FlyEye 3.0: fixed wing. ix = bank/turn, iy<0 = throttle up, iy>0 = throttle down */
+    /* Крилатик 3.0: fixed wing. ix = bank/turn, iy<0 = throttle up, iy>0 = throttle down */
     var steer=ix,thr=-iy;
     if(mouseGoal&&!keyIn){var gd=Math.atan2(mouseGoal[1]-me.y,mouseGoal[0]-me.x),dd=((gd-me.a+Math.PI*3)%(Math.PI*2))-Math.PI;steer=clamp(dd*1.6,-1,1);thr=Math.hypot(mouseGoal[0]-me.x,mouseGoal[1]-me.y)>260?.6:0;}
     /* map edge: autopilot turns home */
@@ -757,7 +757,7 @@ function hudTick(tm){
 var AMB=[["y","🏛 ЦНАП відкрився о 9:00. Черга вже о 8:15."],["g","🐈 Кіт зайняв теплу зупинку. Утримує позицію."],["y","🌫 Туман війни переходить у туман побуту."],
   ["g","☕ Поповнено запас кави 3в1 на всіх точках."],["y","🐄 Корова перетнула лінію розмежування між двома городами."],["y","📡 Сигнал слабкий. Дрон думає про вічне."],
   ["g","🕊 Ластівки повертаються додому. Ти теж."],["r","⚠ Нарада. Тривалість невідома."],["g","✅ Рапорт подано. Статус: на розгляді з 2025 року."],["y","💨 Вітер змінив напрям. Корови — ні."]];
-var CN=[["y","📦 飞眼 3.0: «Дякуємо за покупку! Залиште п'ять зірок 好评», — просить дрон посеред польоту."],["y","🔋 电量 100%. Реальний заряд — державна таємниця виробника."],
+var CN=[["y","📦 小翅膀 3.0: «Дякуємо за покупку! Залиште п'ять зірок 好评», — просить дрон посеред польоту."],["y","🔋 电量 100%. Реальний заряд — державна таємниця виробника."],
   ["y","🛰 正在搜索卫星… Знайдено 3 супутники й одну корову."],["y","⚙ 固件更新: доступна прошивка 3.0.1 (4 ГБ). Дрон важить 2 кг."],["g","🧧 Бонус за вірність бренду: +0 вайбів. 谢谢!"],
   ["y","📖 Інструкцію переклали через три мови. Розділ 7: «Не літати в дощ, якщо дощ»."],["g","🎁 У коробці знайшовся ще один пропелер. Від іншого дрона."],["y","🔊 Голосовий помічник дрона перейшов на мандаринську. Корови не заперечують."]];
 setInterval(function(){if(started&&Math.random()<.6){var e=Math.random()<.4?pick(CN):pick(AMB);feed(e[0],e[1]);}},14000);
@@ -766,7 +766,7 @@ setInterval(function(){if(started&&Math.random()<.6){var e=Math.random()<.4?pick
 $("iGo").addEventListener("click",function(){
   store("cs",JSON.stringify(myCs));$("sName").textContent=csName(myCs);$("intro").remove();started=true;
   beep(660,.08,.03);setTimeout(function(){beep(990,.1,.03);},90);
-  feed("c","Δ Ласкаво просимо до Δ онлайн, "+csName(myCs)+". Борт 飞眼 FlyEye 3.0 розпаковано. Зв'язок стабільний, загроз: 0.");
+  feed("c","Δ Ласкаво просимо до Δ онлайн, "+csName(myCs)+". Борт 小翅膀 Крилатик 3.0 розпаковано. Зв'язок стабільний, загроз: 0.");
   toast("固件更新… Оновлення прошивки 99%… готово. Мова: 中文 / українська.");
   board[myId]={cs:myCs,s:me.score,ts:Date.now(),me:true};
   showMission();publishScore();

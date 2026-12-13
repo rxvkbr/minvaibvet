@@ -27,7 +27,9 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
 
     /// Runs `then` on the main thread once Game Center has answered whether the player is signed in.
     private func whenKnown(_ then: @escaping () -> Void) {
-        DispatchQueue.main.async {
+        // [weak self] here too: a strong capture in this outer closure would make the inner [weak self] below meaningless
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
             if GKLocalPlayer.local.isAuthenticated || self.answered { then(); return }
             self.waiting.append(then)
             if self.started { return }

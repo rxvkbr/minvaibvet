@@ -2790,7 +2790,7 @@ test('Конструктор: три некромантські теми сто�
   await page.setViewportSize({ width: 390, height: 844 });
   await openConstructor(page);
   const sw = page.locator('#s-nalashtuvannia .grp', { hasText: 'Колір ефіру' }).locator('.sw button');
-  await expect(sw).toHaveCount(12);
+  await expect(sw).toHaveCount(14);
   for (const [id, name] of NEKRO) {
     await sw.filter({ hasText: name }).click();
     await expect(page.locator('html')).toHaveAttribute('data-skin', id);

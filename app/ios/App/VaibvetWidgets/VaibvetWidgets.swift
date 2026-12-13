@@ -267,6 +267,17 @@ struct VaibvetWidgets: WidgetBundle {
         ShipIsland()
         RaciaIsland()
         RadioIsland()
+        MoreWidgets().body
+    }
+}
+
+/// A bundle's body takes at most ten widgets, so the rest come in here.
+struct MoreWidgets: WidgetBundle {
+    var body: some Widget {
         KotoIsland()
+        NovynyWidget()
+        LonhrydyWidget()
+        KomediiaWidget()
+        KalendarWidget()
     }
 }

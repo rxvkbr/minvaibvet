@@ -7,6 +7,7 @@ import Capacitor
 import CoreHaptics
 import UIKit
 import UniformTypeIdentifiers
+import WidgetKit
 
 /// The same API as the Android Purr plugin: play({pattern, intensity}), stop(), tick({kind}).
 /// A cat purrs at about 25 Hz with a breathing rhythm, a dog thumps its tail, a rat chatters its teeth.
@@ -26,6 +27,7 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "koto", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "raciaWatch", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "watchDay", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "widgetFeed", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "torch", returnType: CAPPluginReturnPromise)
     ]
 
@@ -298,6 +300,24 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
     /// for this time of day), already in the phone's language, passed to the watch as it is (App/WatchLink.swift).
     @objc func watchDay(_ call: CAPPluginCall) {
         WatchLink.shared.day(call.getString("snap") ?? "")
+        call.resolve(["ok": true])
+    }
+
+    /// The «Газета», «Лонгріди» and «Читалка» widgets (VaibvetWidgets/Novyny.swift): widgetFeed({snap}) from
+    /// vendor/vidzhet.js, the paper's fresh news, the long texts and the book's new scenes, already in the reader's
+    /// language. A snapshot may carry only some parts (komediia.html sends just the book), so the parts are merged
+    /// into what the App Group already holds; the widgets redraw at once.
+    @objc func widgetFeed(_ call: CAPPluginCall) {
+        guard let snap = call.getString("snap"), let data = snap.data(using: .utf8), data.count < 200_000,
+              let part = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let defaults = UserDefaults(suiteName: "group.ua.pp.minvaibvet.watch") else {
+            call.resolve(["ok": false]); return
+        }
+        var all = defaults.data(forKey: "feed").flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] } ?? [:]
+        for (k, v) in part { all[k] = v }
+        guard let merged = try? JSONSerialization.data(withJSONObject: all) else { call.resolve(["ok": false]); return }
+        defaults.set(merged, forKey: "feed")
+        for kind in ["NovynyWidget", "LonhrydyWidget", "KomediiaWidget", "KalendarWidget"] { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
         call.resolve(["ok": true])
     }
 

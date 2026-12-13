@@ -112,6 +112,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     /// Widgets open "vaibvet://section/<name>": the same sections as the Android widgets.
     private func open(_ url: URL) {
+        if url.host == "read" { read(url); return }
         let allowed = ["dron", "hladyty", "prognoz", "gazeta", "kolonka"]
         guard url.host == "section", let section = url.pathComponents.last else { return }
         let bridge = window?.rootViewController as? CAPBridgeViewController
@@ -128,6 +129,19 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
         guard allowed.contains(section) else { return }
         let js = "if(/stil\\.html$/.test(location.pathname)){location.href='index.html#\(section)';}else{location.hash='';location.hash='\(section)';}"
+        bridge?.webView?.evaluateJavaScript(js, completionHandler: nil)
+    }
+
+    /// The «Газета», «Лонгріди» and «Читалка» widgets open "vaibvet://read?u=<page>": an article of the paper (index.html#w=<key>,
+    /// vendor/vidzhet.js finds it), a Новинарня text (novynarnia.html#<id>), a column page or a scene of
+    /// «Божествєнна комедія» (komediia.html#<branch>/<scene>). Only these pages.
+    private func read(_ url: URL) {
+        guard let u = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "u" })?.value,
+              u.range(of: "^(index|novynarnia|komediia|kolonka-[a-z0-9-]+)\\.html(#[A-Za-z0-9=_/-]+)?$", options: .regularExpression) != nil
+        else { return }
+        let js = "(function(u){var i=u.indexOf('#'),f=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i+1),here=location.pathname.split('/').pop()||'index.html';" +
+            "if(here===f&&h){if(f!=='index.html')location.hash='';location.hash=h;}else if(here!==f){location.href=u;}})('\(u)');"
+        let bridge = window?.rootViewController as? CAPBridgeViewController
         bridge?.webView?.evaluateJavaScript(js, completionHandler: nil)
     }
 }

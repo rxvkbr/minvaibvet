@@ -1,4 +1,15 @@
 import Foundation
+
+#if targetEnvironment(macCatalyst)
+/// On the Mac there is no Apple Watch pairing (WatchConnectivity is iPhone-only), so the Mac build gets the same calls doing nothing.
+final class WatchLink {
+    static let shared = WatchLink()
+    func start() {}
+    func radio(_ state: [String: Any]?) {}
+    func racia(_ json: String) {}
+    func day(_ json: String) {}
+}
+#else
 import WatchConnectivity
 
 /// The phone's end of the Apple Watch app (VaibvetWatch/Remote.swift): the radio remote, Рація and the day.
@@ -95,3 +106,4 @@ final class WatchLink: NSObject, WCSessionDelegate {
         }
     }
 }
+#endif

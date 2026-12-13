@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The Mac build (Mac Catalyst). The Mac App Store requires the sandbox; each line below opens only what the app already uses on the phone. -->
+	<key>com.apple.developer.game-center</key>
+	<true/>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- the radio streams, news, sync and over-the-air content -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<!-- Дудка, Тестовий політ and Студія читання -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<!-- notes' photos, Котопереказ QR codes, Безкінечний диригент -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+	<!-- «Ластівки» remembers your places -->
+	<key>com.apple.security.personal-information.location</key>
+	<true/>
+	<!-- the sync file you pick yourself (export and import) -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<!-- saving a note's photo to Photos when you ask -->
+	<key>com.apple.security.personal-information.photos-library</key>
+	<true/>
+</dict>
+</plist>

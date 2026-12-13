@@ -137,7 +137,7 @@ function T(k){return TX[LN][k];}
 function isPro(){try{return localStorage.getItem("polit-vet")==="1";}catch(e){return false;}}
 var list=[];
 function paint(){document.documentElement.lang=LN;document.documentElement.dir=LN==="ar"?"rtl":"ltr";$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={uk:"UA",ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});
   var pro=isPro();$("gate").hidden=pro;$("order").hidden=!pro;$("gT").textContent=T("gT");$("gS").textContent=T("gS");$("gGo").textContent=T("gGo");
   var G=$("gal");G.innerHTML="";
   if(!list.length){var e=document.createElement("div");e.className="empty";e.textContent=T("empty");G.appendChild(e);}

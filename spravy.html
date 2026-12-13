@@ -284,7 +284,7 @@ function render(){
     li.appendChild(d);});
   var pr=$("presets");pr.innerHTML="";PRE.forEach(function(p){var b=document.createElement("button");b.textContent=p.e+" "+X.pre[p.k];b.onclick=function(){addChore({k:p.k});};pr.appendChild(b);});
   seg("rep",X.rep,"rep");seg("size",X.size,"sz");
-  $("langs").innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}render();};$("langs").appendChild(b);});
+  $("langs").innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={uk:"UA",ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}render();};$("langs").appendChild(b);});
   remPaint();
 }
 var form={rep:0,sz:1};

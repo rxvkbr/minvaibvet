@@ -3283,7 +3283,7 @@ test('мови, хвиля 2: Бібліотека говорить польсь
   const chrome = () => page.evaluate(() => ['#h1', '#sub', '#note', '#tabs', '#flt', '#kN'].map(s => document.querySelector(s).textContent).concat([...document.querySelectorAll('.era, .it a, .it button, .card .btns')].map(e => e.textContent)).join(' | '));
   await page.goto('/biblioteka.html');
   await expect(page.locator('#h1')).toHaveText('Biblioteka kultury ludzkości');
-  expect(await page.locator('#lang button').allTextContents()).toEqual(['UK', 'EN', 'NL', 'DE', 'PL', 'RU', 'ع', '中']);
+  expect(await page.locator('#lang button').allTextContents()).toEqual(['UA', 'EN', 'NL', 'DE', 'PL', 'RU', 'ع', '中']);
   await expect(page.locator('#lang button[aria-pressed="true"]')).toHaveText('PL');
   expect(await page.locator('#tabs button').allTextContents()).toEqual(['🎵 Muzyka', '📚 Literatura', '🃏 Autorki']);
   expect(await page.locator('#flt button').allTextContents()).toEqual(['wszystko', '🇺🇦 ukraińska', '🌍 światowa', 'rosyjska']);
@@ -3366,7 +3366,7 @@ test('мови, хвиля 3: Бібліотека говорить російс
   const tab = async i => { await page.locator('#tabs button').nth(i).click(); return grab(); };
   await page.goto('/biblioteka.html');
   await expect(page.locator('#h1')).toHaveText('Библиотека культуры человечества');
-  expect(await page.locator('#lang button').allTextContents()).toEqual(['UK', 'EN', 'NL', 'DE', 'PL', 'RU', 'ع', '中']);
+  expect(await page.locator('#lang button').allTextContents()).toEqual(['UA', 'EN', 'NL', 'DE', 'PL', 'RU', 'ع', '中']);
   await expect(page.locator('#lang button[aria-pressed="true"]')).toHaveText('RU');
   expect(await page.locator('#tabs button').allTextContents()).toEqual(['🎵 Музыка', '📚 Литература', '🃏 Авторки']);
   expect(await page.locator('#flt button').allTextContents()).toEqual(['всё', '🇺🇦 украинская', '🌍 мировая', 'русская']);
@@ -3386,7 +3386,7 @@ test('мови, хвиля 3: Бібліотека говорить російс
   await page.locator('#tabs button').nth(2).click();
   await expect(page.locator('.card .btns button').first()).toHaveText('Открыть за 3 🐾');
   expect(await chrome()).not.toMatch(UKR); expect(await wide()).toBeLessThanOrEqual(0);
-  for (const other of ['EN', 'UK']) {                                               // neither the English shown for want of a Russian, nor the Ukrainian copied over
+  for (const other of ['EN', 'UA']) {                                               // neither the English shown for want of a Russian, nor the Ukrainian copied over
     await openMova(page);
     await page.locator('#lang button', { hasText: other }).click();
     const o = (await tab(0)).concat(await tab(1)); expect(o.length).toBe(61);
@@ -3607,7 +3607,7 @@ test('мови, хвиля 4: Бібліотека говорить нідерл
     zh: { btn: '中', dir: 'ltr', h1: '人类文化图书馆', tabs: ['🎵 音乐', '📚 文学', '🃏 女作家'], flt: ['全部', '🇺🇦 乌克兰', '🌍 世界', '俄罗斯'], k: /^已打开 \d+ \/ 61$/, toast: '+1 🐾 奖励新知识', open: '花 3 🐾 打开',
       eras: ['古代', '中世纪', '文艺复兴', '19 世纪', '20 世纪', '21 世纪'], titles: ['《天鹅湖》', '《科布扎尔》', '《森林之歌》', '《寄宿学校》'] } };
   await page.goto('/biblioteka.html');
-  expect(await page.locator('#lang button').allTextContents()).toEqual(['UK', 'EN', 'NL', 'DE', 'PL', 'RU', 'ع', '中']);
+  expect(await page.locator('#lang button').allTextContents()).toEqual(['UA', 'EN', 'NL', 'DE', 'PL', 'RU', 'ع', '中']);
   for (const [l, W] of Object.entries(WANT)) {
     await page.evaluate(x => { localStorage.clear(); localStorage.setItem('lang', x); }, l); await page.reload();
     await expect(page.locator('#h1'), l).toHaveText(W.h1);
@@ -3774,7 +3774,7 @@ for (const [file, P] of Object.entries(W5)) test('Вавилон, хвиля 5: 
     expect(await w5Left(page, l, P.skip), file + ' ' + l + ': лишилось українською').toEqual([]);
     if (P.more) expect(await P.more(page, l), file + ' ' + l).toEqual([]);
     expect(await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir]), file + ' ' + l).toEqual([l, l === 'ar' ? 'rtl' : 'ltr']);
-    expect(await mova.labels(), file).toEqual(['UK', 'EN', 'NL', 'DE', 'PL', 'RU', 'ع', '中']);
+    expect(await mova.labels(), file).toEqual(['UA', 'EN', 'NL', 'DE', 'PL', 'RU', 'ع', '中']);
     expect(await mova.now(), file + ' ' + l + ': позначено обрану мову').toBe(LAB(l));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), file + ' ' + l + ': не ширшає').toBeLessThanOrEqual(0);
     expect(await mova.shape(), file + ' ' + l + (P.menu ? ': список мов не менший за 44 px' : ': кнопки мов в аркуші за глобусом, два рядки по 40 px')).toBe(0);

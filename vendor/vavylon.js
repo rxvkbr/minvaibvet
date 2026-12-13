@@ -12,7 +12,7 @@
    VV_T("рядок"). Дати й числа форматує за VV_LOCALE(). Вміст, який перекладати не треба, позначається data-noi18n. */
 (function(){
   "use strict";
-  var LANGS=["uk","en","nl","de","pl","ru","ar","zh"],LAB={ar:"ع",zh:"中"},
+  var LANGS=["uk","en","nl","de","pl","ru","ar","zh"],LAB={uk:"UA",ar:"ع",zh:"中"},
       LOCALE={uk:"uk-UA",en:"en-GB",nl:"nl-NL",de:"de-DE",pl:"pl-PL",ru:"ru-RU",ar:"ar-u-nu-latn",zh:"zh-CN"},
       HAS=/[А-Яа-яЇїІіЄєҐґ]/,ATTRS=["aria-label","aria-valuetext","title","placeholder","alt"],SKIP="script,style,[data-noi18n]";
   var D={};try{D=JSON.parse(document.getElementById("i18n").textContent)||{};}catch(e){}

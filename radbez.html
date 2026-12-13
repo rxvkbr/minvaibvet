@@ -206,7 +206,7 @@ $("pause").onclick=function(){paused=!paused;this.textContent=paused?T("resume")
 $("mine").onclick=function(){var X=TX[LN],q=prompt(X.mine,pick(X.verbs)+" "+pick(X.objs));if(!q)return;newItem(q.slice(0,90));tap("light");};
 function paint(){document.documentElement.lang=LN;document.documentElement.dir=LN==="ar"?"rtl":"ltr";$("ttl").textContent=T("ttl");$("lead").textContent=T("lead");$("mine").textContent=T("mine");$("pause").textContent=paused?T("resume"):T("pause");
   $("hLog").textContent=T("hLog");$("note").textContent=T("note");drawStage();if(cur){$("aNo").textContent=T("no",{n:meet});paintVotes();}paintLog();
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();newItem();};L.appendChild(b);});}
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={uk:"UA",ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();newItem();};L.appendChild(b);});}
 paint();newItem();clock=setInterval(beat,1700);
 window.VV_RADBEZ={state:function(){return {meet:meet,resN:resN,cur:cur};}};
 })();

@@ -458,7 +458,7 @@ body[data-st="music"] .dish h3{font-family:var(--f-club);font-weight:800;text-tr
 .langs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
 /* on a phone German, Polish and Russian share the last row between themselves; on wider screens German and Polish simply follow Dutch */
 @media (max-width:560px){.langs{display:grid;grid-template-columns:repeat(5,max-content);justify-content:start;justify-items:start}.langs button[data-l="de"]{grid-row:2;grid-column:1}.langs button[data-l="pl"]{grid-row:2;grid-column:2}.langs button[data-l="ru"]{grid-row:2;grid-column:3}}
-.langs button{border:1px solid var(--panel-edge);background:transparent;color:var(--ivory-dim);border-radius:999px;padding:5px 11px;
+.langs button{border:1px solid var(--panel-edge);border-color:color-mix(in srgb,var(--ivory) 45%,transparent);background:rgba(0,0,0,.35);background:color-mix(in srgb,var(--bakelite) 55%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--ivory);border-radius:999px;padding:5px 11px;
   font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;line-height:1.2}
 .langs button[lang="ar"],.langs button[lang="zh"]{letter-spacing:0;font-family:system-ui,sans-serif}
 .langs button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:var(--bakelite)}

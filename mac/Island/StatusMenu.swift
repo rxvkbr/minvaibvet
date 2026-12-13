@@ -1,0 +1,87 @@
+import AppKit
+import ServiceManagement
+
+/// The menu bar item. On a Mac without a notch it is the whole app; with a notch it sits next to the island.
+@MainActor
+final class StatusMenu: NSObject, NSMenuDelegate {
+    private unowned let app: AppDelegate
+    private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private var timer: Timer?
+
+    init(app: AppDelegate) {
+        self.app = app
+        super.init()
+        let menu = NSMenu()
+        menu.delegate = self
+        item.menu = menu
+        refreshTitle()
+        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in Task { @MainActor in self?.refreshTitle() } }
+    }
+
+    private func refreshTitle() {
+        let radio = app.radio
+        let title = radio.playing && !radio.frequency.isEmpty ? "📻 \(radio.frequency)" : "📻"
+        if item.button?.title != title { item.button?.title = title }
+        item.button?.toolTip = "Вайбкет FM"
+    }
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        if let h = app.news.current {
+            let head = NSMenuItem(title: "Терміново: " + Self.short(h.title), action: #selector(openNews), keyEquivalent: "")
+            head.target = self
+            menu.addItem(head)
+            menu.addItem(.separator())
+        }
+        let play = NSMenuItem(title: app.radio.playing ? "Пауза" : "Слухати радіо", action: #selector(toggle), keyEquivalent: "")
+        play.target = self
+        play.isEnabled = app.radio.ready
+        menu.addItem(play)
+        let next = NSMenuItem(title: "Наступна станція", action: #selector(nextStation), keyEquivalent: "")
+        next.target = self
+        next.isEnabled = app.radio.ready
+        menu.addItem(next)
+        if !app.radio.station.isEmpty {
+            let st = NSMenuItem(title: app.radio.station, action: nil, keyEquivalent: "")
+            st.isEnabled = false
+            menu.addItem(st)
+        }
+        menu.addItem(.separator())
+
+        let island = NSMenuItem(title: "Острівець біля вирізу", action: #selector(toggleIsland), keyEquivalent: "")
+        island.target = self
+        island.state = app.islandWanted ? .on : .off
+        island.isEnabled = app.hasNotch
+        menu.addItem(island)
+        let login = NSMenuItem(title: "Запускати при вході", action: #selector(toggleLogin), keyEquivalent: "")
+        login.target = self
+        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        menu.addItem(login)
+        menu.addItem(.separator())
+
+        let site = NSMenuItem(title: "Відкрити сайт", action: #selector(openSite), keyEquivalent: "")
+        site.target = self
+        menu.addItem(site)
+        menu.addItem(NSMenuItem(title: "Вийти", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    }
+
+    private static func short(_ s: String) -> String { s.count > 60 ? String(s.prefix(59)) + "…" : s }
+
+    @objc private func openNews() {
+        guard let h = app.news.current else { return }
+        app.news.markRead()
+        app.open(app.news.link(for: h))
+    }
+    @objc private func toggle() { app.radio.toggle() }
+    @objc private func nextStation() { app.radio.next() }
+    @objc private func toggleIsland() { app.islandWanted.toggle() }
+    @objc private func openSite() { app.open(Radio.site) }
+    @objc private func toggleLogin() {
+        do {
+            if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() }
+            else { try SMAppService.mainApp.register() }
+        } catch {
+            NSSound.beep()
+        }
+    }
+}

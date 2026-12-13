@@ -317,7 +317,7 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
         for (k, v) in part { all[k] = v }
         guard let merged = try? JSONSerialization.data(withJSONObject: all) else { call.resolve(["ok": false]); return }
         defaults.set(merged, forKey: "feed")
-        for kind in ["NovynyWidget", "LonhrydyWidget", "KomediiaWidget"] { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
+        for kind in ["NovynyWidget", "LonhrydyWidget", "KomediiaWidget", "KalendarWidget"] { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
         call.resolve(["ok": true])
     }
 

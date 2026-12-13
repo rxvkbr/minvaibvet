@@ -1,8 +1,9 @@
 import SwiftUI
 import WidgetKit
 
-// «Газета» (the paper's fresh news, «Терміново» first), «Лонгріди» (Новинарня's long texts and the columns) and
-// «Читалка» (the newest scenes of «Божествєнна комедія», unread ones marked).
+// «Газета» (the paper's fresh news, «Терміново» first), «Лонгріди» (Новинарня's long texts and the columns),
+// «Читалка» (the newest scenes of «Божествєнна комедія», unread ones marked) and «Календар» (the Ministry's
+// proclaimed days and today's regular entries; the dates are worked out here from each entry's rule).
 // The app writes one snapshot when the paper or the book opens (vendor/vidzhet.js → Purr.widgetFeed → App Group "feed"),
 // in the language the reader picked in the app, so these widgets need no network and show what the app shows.
 // The book itself is written in Ukrainian only, so its scene titles stay Ukrainian; the widget's own words follow the language.
@@ -25,6 +26,16 @@ struct FeedSnap: Codable {
     let n: [FeedItem]?
     let l: [FeedItem]?
     let c: [FeedItem]?
+    let k: [CalItem]?
+}
+
+/// One entry of the paper's calendar (#kalendar in index.html), its title already in the reader's language.
+struct CalItem: Codable, Hashable {
+    let k: String   // rule: "y1212" a proclaimed day (every year, 12 Dec), "d" daily, "w1"…"w7" weekly (Monday = 1),
+                    // "m1" monthly on that day, "n11-4-6" the 4th Saturday of November
+    let h: String   // title
+    let u: String   // index.html#kal=<k>
+    let t: String?  // time in Kyiv, "0900"; none = the whole day
 }
 
 enum Feed {
@@ -277,6 +288,218 @@ struct KomediiaWidget: Widget {
         StaticConfiguration(kind: "KomediiaWidget", provider: FeedProvider()) { FeedView(entry: $0, kind: .book) }
             .configurationDisplayName(Feed.t(Feed.bookName, Feed.deviceLang))
             .description(Feed.t(Feed.bookDesc, Feed.deviceLang))
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+// MARK: - «Календар Мінвайбвету»
+
+extension Feed {
+    static let calHead = ["uk": "КАЛЕНДАР МІНВАЙБВЕТУ", "en": "MINVIBECAT CALENDAR", "nl": "KALENDER VAN MINVIBECAT",
+                          "de": "KALENDER DES MINVIBECAT", "pl": "KALENDARZ MINVIBECAT", "ru": "КАЛЕНДАРЬ МИНВАЙБКЕТА",
+                          "ar": "تقويم وزارة الفايب", "zh": "MINVIBECAT 日历"]
+    static let today = ["uk": "Сьогодні", "en": "Today", "nl": "Vandaag", "de": "Heute", "pl": "Dziś",
+                        "ru": "Сегодня", "ar": "اليوم", "zh": "今天"]
+    static let tomorrow = ["uk": "Завтра", "en": "Tomorrow", "nl": "Morgen", "de": "Morgen", "pl": "Jutro",
+                           "ru": "Завтра", "ar": "غدًا", "zh": "明天"]
+    static let emptyCal = ["uk": "Відкрийте Вайбкет FM, і тут з'явиться календар Мінвайбвету.",
+                           "en": "Open VibeCat FM and the MinVibeCat calendar will show up here.",
+                           "nl": "Open VibeCat FM en de kalender van MinVibeCat verschijnt hier.",
+                           "de": "Öffnen Sie VibeCat FM, dann erscheint hier der Kalender des MinVibeCat.",
+                           "pl": "Otwórz VibeCat FM, a tutaj pojawi się kalendarz MinVibeCat.",
+                           "ru": "Откройте Вайбкет FM, и здесь появится календарь Минвайбкета.",
+                           "ar": "افتح فايبكات FM وسيظهر هنا تقويم وزارة الفايب.",
+                           "zh": "打开 VibeCat FM，MinVibeCat 日历就会出现在这里。"]
+    static let calName = ["uk": "Календар", "en": "Calendar", "nl": "Kalender", "de": "Kalender", "pl": "Kalendarz",
+                          "ru": "Календарь", "ar": "التقويم", "zh": "日历"]
+    static let calDesc = ["uk": "Проголошені дні Мінвайбвету: сьогоднішні й найближчі", "en": "MinVibeCat's proclaimed days: today's and the next ones",
+                          "nl": "De uitgeroepen dagen van MinVibeCat: vandaag en de volgende", "de": "Die ausgerufenen Tage des MinVibeCat: heute und die nächsten",
+                          "pl": "Ogłoszone dni MinVibeCat: dzisiejsze i najbliższe", "ru": "Провозглашённые дни Минвайбкета: сегодняшние и ближайшие",
+                          "ar": "الأيام المعلنة لوزارة الفايب: اليوم وما يليه", "zh": "MinVibeCat 宣布的纪念日：今天和接下来的"]
+}
+
+/// One date of a calendar entry, on the phone's own calendar (times are set in Kyiv and shown in the phone's time zone).
+struct CalOcc: Hashable {
+    let item: CalItem
+    let day: Date     // the phone's local start of that day
+    let at: Date?     // the moment, for an entry with a time
+    var proclaimed: Bool { item.k.hasPrefix("y") }
+}
+
+enum Kal {
+    static let kyiv = TimeZone(identifier: "Europe/Kyiv") ?? TimeZone(identifier: "Europe/Kiev") ?? .current
+
+    /// Monday = 1 … Sunday = 7
+    static func iso(_ weekday: Int) -> Int { (weekday + 5) % 7 + 1 }
+
+    static func matches(_ k: String, month m: Int, day d: Int, weekday wd: Int) -> Bool {
+        let rest = String(k.dropFirst())
+        switch k.first {
+        case "y": return rest == String(format: "%02d%02d", m, d)
+        case "d": return rest.isEmpty
+        case "w": return Int(rest) == wd
+        case "m": return Int(rest) == d
+        case "n":
+            let p = rest.split(separator: "-").compactMap { Int($0) }
+            return p.count == 3 && p[0] == m && p[2] == wd && (d - 1) / 7 + 1 == p[1]
+        default: return false
+        }
+    }
+
+    /// Every date of every entry from today's start for `days` days, sorted: by day, the proclaimed first, then by time.
+    static func occurrences(_ items: [CalItem], from now: Date, days: Int) -> [CalOcc] {
+        let local = Calendar.current
+        var kc = Calendar(identifier: .gregorian); kc.timeZone = kyiv
+        let start = local.startOfDay(for: now)
+        guard let end = local.date(byAdding: .day, value: days, to: start) else { return [] }
+        var out: [CalOcc] = []
+        let allDay = items.filter { $0.t == nil }, timed = items.filter { $0.t != nil }
+        for off in 0..<days {
+            guard let day = local.date(byAdding: .day, value: off, to: start) else { continue }
+            let c = local.dateComponents([.month, .day, .weekday], from: day)
+            for it in allDay where matches(it.k, month: c.month ?? 0, day: c.day ?? 0, weekday: iso(c.weekday ?? 1)) {
+                out.append(CalOcc(item: it, day: day, at: nil))
+            }
+        }
+        // a time set in Kyiv can fall on another day here, so walk Kyiv's days and keep what lands inside the range
+        let kStart = kc.startOfDay(for: start)
+        for off in -1...days {
+            guard let kday = kc.date(byAdding: .day, value: off, to: kStart) else { continue }
+            let c = kc.dateComponents([.month, .day, .weekday], from: kday)
+            for it in timed where matches(it.k, month: c.month ?? 0, day: c.day ?? 0, weekday: iso(c.weekday ?? 1)) {
+                guard let t = it.t, t.count == 4, let hh = Int(t.prefix(2)), let mm = Int(t.suffix(2)),
+                      let at = kc.date(bySettingHour: hh, minute: mm, second: 0, of: kday), at >= start, at < end else { continue }
+                out.append(CalOcc(item: it, day: local.startOfDay(for: at), at: at))
+            }
+        }
+        return out.sorted {
+            if $0.day != $1.day { return $0.day < $1.day }
+            if $0.proclaimed != $1.proclaimed { return $0.proclaimed }
+            return ($0.at ?? $0.day) < ($1.at ?? $1.day)
+        }
+    }
+
+    /// What the widget lists: today's entries, then the next proclaimed days (one row is always kept for them),
+    /// then, on the large size, the week's other entries. Daily ones show only for today.
+    static func rows(_ items: [CalItem], now: Date, count: Int) -> [CalOcc] {
+        let all = occurrences(items, from: now, days: 367)
+        let start = Calendar.current.startOfDay(for: now)
+        let weekEnd = Calendar.current.date(byAdding: .day, value: 7, to: start) ?? start
+        let today = all.filter { $0.day == start }
+        var seen = Set<String>()
+        let nextDays = all.filter { $0.day > start && $0.proclaimed && seen.insert($0.item.k).inserted }
+        let week = all.filter { $0.day > start && $0.day < weekEnd && !$0.proclaimed && $0.item.k != "d" }
+        let reserve = min(count >= 6 ? 3 : 1, nextDays.count)
+        var rows = Array(today.prefix(count - reserve))
+        var tail = Array(nextDays.prefix(reserve))
+        for o in nextDays.dropFirst(reserve) + week where rows.count + tail.count < count { tail.append(o) }
+        rows += tail.sorted { ($0.at ?? $0.day) < ($1.at ?? $1.day) }
+        return rows
+    }
+
+    /// "Сьогодні · 08:00", "Завтра", "пн, 14 груд.", "24 лист. 2027"
+    static func label(_ o: CalOcc, now: Date, _ l: String) -> String {
+        let cal = Calendar.current
+        let start = cal.startOfDay(for: now)
+        let days = cal.dateComponents([.day], from: start, to: o.day).day ?? 0
+        let f = DateFormatter(); f.locale = Locale(identifier: l)
+        var parts: [String] = []
+        if days == 0 { parts.append(Feed.t(Feed.today, l)) }
+        else if days == 1 { parts.append(Feed.t(Feed.tomorrow, l)) }
+        else {
+            let sameYear = cal.component(.year, from: o.day) == cal.component(.year, from: now)
+            f.setLocalizedDateFormatFromTemplate(days < 7 ? "EdMMM" : sameYear ? "dMMM" : "dMMMy")
+            parts.append(f.string(from: o.day))
+        }
+        if let at = o.at {
+            let tf = DateFormatter(); tf.locale = Locale(identifier: l); tf.dateStyle = .none; tf.timeStyle = .short
+            parts.append(tf.string(from: at))
+        }
+        return parts.joined(separator: " · ")
+    }
+}
+
+/// Redraw at every midnight of the next three days, so «Сьогодні» moves on by itself.
+struct KalProvider: TimelineProvider {
+    func placeholder(in context: Context) -> FeedEntry { FeedEntry(date: .now, snap: nil) }
+    func getSnapshot(in context: Context, completion: @escaping (FeedEntry) -> Void) {
+        completion(FeedEntry(date: .now, snap: Feed.load()))
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<FeedEntry>) -> Void) {
+        let snap = Feed.load(), cal = Calendar.current
+        var entries = [FeedEntry(date: .now, snap: snap)]
+        for i in 1...3 {
+            if let d = cal.date(byAdding: .day, value: i, to: cal.startOfDay(for: .now)) { entries.append(FeedEntry(date: d, snap: snap)) }
+        }
+        completion(Timeline(entries: entries, policy: .atEnd))
+    }
+}
+
+struct KalView: View {
+    let entry: FeedEntry
+    @Environment(\.widgetFamily) var family
+
+    var body: some View {
+        let l = Feed.lang(entry.snap)
+        let p = FeedPalette.gazeta
+        let big = family == .systemLarge || family == .systemExtraLarge
+        let items = entry.snap?.k ?? []
+        // the small size shows one proclaimed day: today's, or the next one
+        let rows: [CalOcc] = family == .systemSmall
+            ? Array(Kal.occurrences(items, from: entry.date, days: 367).filter { $0.proclaimed }.prefix(1))
+            : Kal.rows(items, now: entry.date, count: big ? 6 : 3)
+        let fallback = Feed.link("index.html#kalendar")
+
+        VStack(alignment: .leading, spacing: family == .systemSmall ? 6 : 8) {
+            Text(Feed.t(Feed.calHead, l))
+                .font(VV.mono).foregroundColor(p.accent).lineLimit(1).minimumScaleFactor(0.6)
+            if rows.isEmpty {
+                Spacer(minLength: 0)
+                Text(Feed.t(Feed.emptyCal, l))
+                    .font(.system(size: 13, weight: .semibold, design: .serif)).foregroundColor(p.ivory).minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+            } else if family == .systemSmall, let o = rows.first {
+                row(o, p, l, big: true)
+                Spacer(minLength: 0)
+            } else {
+                ForEach(Array(rows.enumerated()), id: \.offset) { i, o in
+                    if i > 0 { Rectangle().fill(p.dim.opacity(0.25)).frame(height: 0.5) }
+                    Link(destination: Feed.link(o.item.u)) { row(o, p, l, big: false) }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .environment(\.layoutDirection, l == "ar" ? .rightToLeft : .leftToRight)
+        .widgetURL(family == .systemSmall ? (rows.first.map { Feed.link($0.item.u) } ?? fallback) : fallback)
+        .feedBackground(p.bg)
+    }
+
+    @ViewBuilder func row(_ o: CalOcc, _ p: FeedPalette, _ l: String, big: Bool) -> some View {
+        let isToday = o.day == Calendar.current.startOfDay(for: entry.date)
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                if o.proclaimed { Circle().fill(p.mark).frame(width: 6, height: 6) }
+                Text(Kal.label(o, now: entry.date, l))
+                    .font(.system(size: 9, weight: isToday ? .heavy : .semibold))
+                    .foregroundColor(isToday ? p.mark : p.dim).lineLimit(1)
+            }
+            Text(o.item.h)
+                .font(.system(size: big ? 15 : 13, weight: o.proclaimed ? .bold : .semibold, design: .serif))
+                .foregroundColor(p.ivory)
+                .lineLimit(big ? 5 : 2)
+                .multilineTextAlignment(.leading)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct KalendarWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "KalendarWidget", provider: KalProvider()) { KalView(entry: $0) }
+            .configurationDisplayName(Feed.t(Feed.calName, Feed.deviceLang))
+            .description(Feed.t(Feed.calDesc, Feed.deviceLang))
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

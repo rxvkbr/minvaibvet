@@ -1,5 +1,5 @@
-/* Віджети на головному екрані iPhone: «Газета» (стрічка свіжих новин), «Лонгріди» (Новинарня й колонки)
-   і «Читалка» «Божествєнної комедії» (нові сцени, непрочитані з позначкою).
+/* Віджети на головному екрані iPhone: «Газета» (стрічка свіжих новин), «Лонгріди» (Новинарня й колонки),
+   «Читалка» «Божествєнної комедії» (нові сцени, непрочитані з позначкою) і «Календар Мінвайбвету» (проголошені дні).
    index.html and komediia.html load this file. It reads what the page already shows, in the language the reader picked in the app (Вавилон),
    and hands one snapshot to the widgets through Purr.widgetFeed (App/PurrPlugin.swift keeps it in the App Group,
    VaibvetWidgets/Novyny.swift draws it). So the widgets speak the same 8 languages and follow every over-the-air
@@ -12,8 +12,12 @@
      Читалка:  the dated scenes of the book in komediia.html (its #book data, the same the RSS feed is built from),
                newest first; what the reader has finished there ("vv-komediia" read marks) shows as read.
                On komediia.html only this part is sent, so the marks follow the reading at once.
+     Календар: the entries of the paper's calendar (#kalendar li[data-k], translated): the proclaimed days
+               (data-k "y<MMDD>", written by app/scripts/kalendar.py) and the regular ones ("d" daily, "w<1-7>" weekly,
+               "m<day>" monthly, "n<month>-<nth>-<weekday>"), with Kyiv time in data-t. The widget works out the dates itself.
    A tap on a widget opens "vaibvet://read?u=…" (App/SceneDelegate.swift): the paper's article (index.html#w=<key>),
-   a Новинарня text (novynarnia.html#<id>), a column page or a scene (komediia.html#<branch>/<scene>).
+   a Новинарня text (novynarnia.html#<id>), a column page, a scene (komediia.html#<branch>/<scene>)
+   or a calendar entry (index.html#kal=<key>).
    The native side keeps the parts it gets and merges them. Nothing here leaves the phone. */
 (function(){
   "use strict";
@@ -68,6 +72,18 @@
   }
 
   /* ---- the book: «Божествєнна комедія» ---- */
+  /* ---- the calendar ---- */
+  function calendar(){
+    var out=[];
+    [].forEach.call(document.querySelectorAll("#kalendar li[data-k]"),function(li){
+      var k=li.getAttribute("data-k"),h=txt(li.querySelector("b"));
+      if(!/^(y\d{4}|d|w[1-7]|m\d{1,2}|n\d{1,2}-[1-5]-[1-7])$/.test(k)||!h)return;
+      var o={k:k,h:h,u:"index.html#kal="+k},t=li.getAttribute("data-t");
+      if(t&&/^\d{4}$/.test(t))o.t=t;
+      out.push(o);
+    });
+    return out;
+  }
   function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
   function bookOf(doc){try{return JSON.parse(txt(doc.getElementById("book"))||"null");}catch(e){return null;}}
   function scenes(book){
@@ -103,7 +119,7 @@
   function snap(done){
     comedy(function(c){
       if(PAGE===KOMEDIIA){done(c?{v:1,ln:lang(),c:c}:null);return;}
-      longreads(function(l){var s={v:1,ln:lang(),tema:tema(),n:news(),l:l};if(c)s.c=c;done(s);});
+      longreads(function(l){var s={v:1,ln:lang(),tema:tema(),n:news(),l:l,k:calendar()};if(c)s.c=c;done(s);});
     });
   }
   var wt=null,last="";
@@ -120,10 +136,12 @@
   var css=document.createElement("style");
   css.textContent=".vv-w-hit{outline:2px solid #ffd257;outline-offset:6px;border-radius:14px;transition:outline-color 1.2s}.vv-w-hit.vv-w-off{outline-color:transparent}";
   document.head.appendChild(css);
-  function go(k){
-    var L=articles(),el=null;for(var i=0;i<L.length;i++)if(key(L,i)===k){el=L[i];break;}
-    if(location.hash==="#novyny")location.hash="";
-    location.hash="novyny";   /* the app opens the paper (index.html hashNav), the wide-screen menu too */
+  function go(k,cal){
+    var el=null,sec=cal?"kalendar":"novyny";
+    if(cal)el=document.querySelector('#kalendar li[data-k="'+k+'"]');
+    else{var L=articles();for(var i=0;i<L.length;i++)if(key(L,i)===k){el=L[i];break;}}
+    if(location.hash==="#"+sec)location.hash="";
+    location.hash=sec;   /* the app opens that section (index.html hashNav), the wide-screen menu too */
     if(!el)return;
     setTimeout(function(){
       try{el.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){el.scrollIntoView();}
@@ -133,9 +151,9 @@
     },450);
   }
   function fromHash(){
-    var m=/^#w=([A-Za-z0-9_-]+)$/.exec(location.hash);if(!m)return;
+    var m=/^#(w|kal)=([A-Za-z0-9_-]+)$/.exec(location.hash);if(!m)return;
     try{history.replaceState(history.state,"",location.pathname+location.search);}catch(e){}
-    go(m[1]);
+    go(m[2],m[1]==="kal");
   }
   if(PAGE!==KOMEDIIA)window.addEventListener("hashchange",fromHash);
   window.VV_WIDGET={go:go,push:push,snap:snap};

@@ -278,5 +278,6 @@ struct MoreWidgets: WidgetBundle {
         NovynyWidget()
         LonhrydyWidget()
         KomediiaWidget()
+        KalendarWidget()
     }
 }

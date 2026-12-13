@@ -33,7 +33,7 @@
 <meta name="twitter:image" content="https://minvaibvet.pp.ua/invite/og.jpg">
 <link rel="stylesheet" href="fonts.css">
 <script>window.NO_REMOTE_FONTS=true;</script>
-<script>try{var de=document.documentElement;try{if(localStorage.getItem("mono")==="1")de.classList.add("mono");var U=JSON.parse(localStorage.getItem("vv-ui")||"{}");if(U.skin)de.dataset.skin=U.skin;if(U.fs)de.dataset.fs=U.fs;if(U.calm)de.classList.add("calm");}catch(e){}if(window.VV_APP){de.classList.add("app","native");var vp=document.querySelector('meta[name="viewport"]');if(vp)vp.content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";}else if(/[?&]app\b/.test(location.search)||matchMedia("(display-mode: standalone)").matches||matchMedia("(max-width: 760px)").matches)de.classList.add("app");}catch(e){}</script>
+<script>try{var de=document.documentElement;try{if(localStorage.getItem("mono")==="1")de.classList.add("mono");var U=JSON.parse(localStorage.getItem("vv-ui")||"{}");de.dataset.skin=U.skin||"nebo";if(U.fs)de.dataset.fs=U.fs;if(U.calm)de.classList.add("calm");}catch(e){}if(window.VV_APP){de.classList.add("app","native");var vp=document.querySelector('meta[name="viewport"]');if(vp)vp.content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";}else if(/[?&]app\b/.test(location.search)||matchMedia("(display-mode: standalone)").matches||matchMedia("(max-width: 760px)").matches)de.classList.add("app");}catch(e){}</script>
 <style>
 :root{
   /* Layout: one bakelite radio set as the hero, then a newsprint sheet, then dark studio panels. Single theme by choice. */
@@ -3393,6 +3393,29 @@ html[data-skin="nekro"],html[data-skin="nekro-m"]{--bakelite:#0b0812;--panel:#18
 html[data-skin="nekro-s"],html[data-skin="nekro-m"] #novyny{--bakelite:#e7e0cf;--panel:#f4efe2;--panel-edge:#b9ad92;--ivory:#1b1326;--ivory-dim:#5a5068;--amber:#2e6b22;--neon:#8a2fc9;--mint:#17697a;--ink:#f4efe2;color-scheme:light}
 html[data-skin="nekro-m"] #novyny{background:var(--bakelite);color:var(--ivory);border-radius:4px;box-shadow:0 0 0 14px var(--bakelite),0 26px 60px 10px #000a}   /* the spread paints the margin of the sheet without moving anything */
 html[data-skin] body{background:radial-gradient(ellipse 90% 40% at 50% 0,var(--panel) 0,transparent 70%),var(--bakelite)}
+/* «Небо», the default since Dec 2026: the colours of the icon. With nothing saved in vv-ui the page wears data-skin="nebo". Deep sky blue, the sun's yellow on buttons and the dial, the headphones' orange on the needle and the light. */
+html[data-skin="nebo"]{--bakelite:#0a1a33;--panel:#132a52;--panel-edge:#2f5a9a;--ivory:#fdf6e3;--ivory-dim:#a9bddb;--amber:#ffd257;--neon:#ff8a3d;--mint:#7cc4ff;--ink:#0a1a33}
+html[data-skin="nebo"] body{background:radial-gradient(ellipse 110% 46% at 50% 0,#2d6fc9 0,#173f7a 38%,transparent 78%),var(--bakelite)}
+html[data-skin="nebo"] .sign{color:#fffaf0;text-shadow:0 0 6px #ffe08a,0 0 18px #ffb347,0 0 44px var(--neon),0 0 90px #c4561a}
+html[data-skin="nebo"] .sign .fm{color:#f2f9ff;text-shadow:0 0 6px #cfe8ff,0 0 18px var(--mint),0 0 40px #3d8cef}
+html[data-skin="nebo"] .motto{color:#ffd98a}
+html[data-skin="nebo"] body .radio{background:linear-gradient(180deg,#3f7fd6 0,#24539c 18%,#16336a 100%);border-color:#4f8de0;box-shadow:inset 0 2px 0 #74a8ef,inset 0 -8px 20px #08142b,0 24px 50px #0008}
+html[data-skin="nebo"] body .dial{background:linear-gradient(180deg,#fff8dc,#ffe08a 60%,#f6c14f);box-shadow:inset 0 0 22px #d9962a,inset 0 0 0 2px #2f5a9a}
+html[data-skin="nebo"] body .display{background:#07122a;border-color:#04091a}
+html[data-skin="nebo"] #line{color:#ffe7a8;text-shadow:0 0 12px #ffd25755}
+html[data-skin="nebo"] body .preset{border-color:#0a1a33;background:linear-gradient(180deg,#fdf6e3,#dfe9f7);box-shadow:0 4px 0 #2f5a9a,0 6px 10px #0007}
+html[data-skin="nebo"] body .grille{background:repeating-linear-gradient(90deg,#07122a 0 5px,#2f5a9a 5px 8px)}
+html[data-skin="nebo"] body .sound{border-color:#0a1a33;background:radial-gradient(circle at 35% 30%,#fff8dc,#ffd257);box-shadow:0 4px 0 #2f5a9a,0 8px 14px #0008}
+html[data-skin="nebo"] .tbar{background:#0a1a33f7;border-top-color:#2f5a9a99}
+html[data-skin="nebo"] .install{box-shadow:0 3px 0 #c4561a,0 0 18px #ffd25755}
+html[data-skin="nebo"] .abar{background:#0a1a33f7;border-bottom-color:#2f5a9a99}
+html[data-skin="nebo"] :is(.achip,.asnd,.arac,.alang){border-color:#2f5a9a;background:#132a52}
+html[data-skin="nebo"] .alangs{background:#0e2246fa;border-color:#2f5a9a}
+html[data-skin="nebo"] body .display,html[data-skin="nebo"] .meter{background:#07122a}
+html[data-skin="nebo"] body .preset[aria-pressed="true"]{background:linear-gradient(180deg,#ffe08a,#ffc533);box-shadow:0 1px 0 #2f5a9a,0 0 16px -3px var(--lamp,#ffd257)}
+/* «Ефір», the old red-brown default, stays as a theme of its own: it keeps the :root colours and its own glow */
+html[data-skin="efir"] body{background:radial-gradient(ellipse 90% 40% at 50% 0,#3a2114 0,transparent 70%),var(--bakelite)}
+
 /* «not-so-хейтспіч💅»: a pink pixel dusk over the whole app, after the road on 107.7. Square corners, hard pixel shadows,
    the small captions in pixel letters (Press Start 2P, ours, never fetched from anyone else's server); the long text stays readable */
 html[data-skin="nsh"]{--bakelite:#170a24;--panel:#2a1240;--panel-edge:#7a2f9e;--ivory:#ffe6f7;--ivory-dim:#c9a0dc;--amber:#ff5fc8;--neon:#b56cff;--mint:#6ff0b0;--ink:#170a24;--f-pixel:"Press Start 2P",var(--f-mono)}
@@ -3739,7 +3762,8 @@ html:not(.app) .desknav .dn-skins button:focus-visible{outline:2px solid var(--i
 <script id="app-shell">
 (function(){
   /* themes of «Конструктор ефіру»: [id, name, background, text, accents] */
-  var SKINS=[["","Ефір","#1a100b","#f2e3bd",["#f0a93a","#ff5d47","#58c9b9"]],["zona","Зона","#10130c","#e4e0c4",["#d9a441","#9fd66a","#6fc3b2"]],["nich","Нічна зміна","#070b12","#dfeaf7",["#6fc3ff","#ff6f91","#7af0d0"]],
+  var SKINS=[["","Небо","#0a1a33","#fdf6e3",["#ffd257","#ff8a3d","#7cc4ff"]],["efir","Ефір","#1a100b","#f2e3bd",["#f0a93a","#ff5d47","#58c9b9"]],   /* "" = the default, worn as data-skin="nebo" */
+    ["zona","Зона","#10130c","#e4e0c4",["#d9a441","#9fd66a","#6fc3b2"]],["nich","Нічна зміна","#070b12","#dfeaf7",["#6fc3ff","#ff6f91","#7af0d0"]],
     ["burshtyn","Бурштин","#0e0900","#ffcf73",["#ffb000","#ff7a2f","#ffd590"]],["okop","Рожевий окоп","#120812","#ffd9f0",["#ff6fb5","#ff5d73","#c7a2ff"]],["pudra","Рожева пудра","#1b1417","#f3e4e8",["#e0a3b8","#d9908f","#b8c4d9"]],["pisok","Пісочниця","#1a160d","#f1e6c8",["#e8b04a","#e0603f","#9fd0c0"]],["fag","Бактеріофаг","#070d1a","#dff1ff",["#9ad0ff","#7a6cff","#5fe0c8"]],
     ["nekro","Некро-ніч","#0b0812","#e8e2d0",["#9be564","#c77dff","#7fd4ff"]],["nekro-s","Некро-день","#e7e0cf","#1b1326",["#2e6b22","#8a2fc9","#17697a"]],
     ["nekro-m","Некро-мікс","linear-gradient(180deg,#0b0812 0 30px,#e7e0cf 30px)","#1b1326",["#9be564","#c77dff","#7fd4ff"]],
@@ -3825,13 +3849,13 @@ html:not(.app) .desknav .dn-skins button:focus-visible{outline:2px solid var(--i
     /* themes: the same skins as «Конструктор ефіру», saved in the same vv-ui, so app and site remember one choice */
     var de=document.documentElement,h3=document.createElement("div");h3.className="dn-h";nav.appendChild(h3);
     var grid=document.createElement("div");grid.className="dn-skins";grid.setAttribute("role","group");grid.setAttribute("aria-label","Тема");nav.appendChild(grid);
-    function curSkin(){return de.dataset.skin||"";}
-    function paint(){var c=curSkin(),n="";SKINS.forEach(function(x){if(x[0]===c)n=x[1];});h3.textContent="Тема · "+(n||"Ефір");
+    function curSkin(){var s=de.dataset.skin||"";return s==="nebo"?"":s;}
+    function paint(){var c=curSkin(),n="";SKINS.forEach(function(x){if(x[0]===c)n=x[1];});h3.textContent="Тема · "+(n||"Небо");
       Array.prototype.forEach.call(grid.children,function(b){b.setAttribute("aria-pressed",b.dataset.skin===c?"true":"false");});}
     SKINS.forEach(function(x){var b=document.createElement("button");b.type="button";b.dataset.skin=x[0];b.title=x[1];b.setAttribute("aria-label",x[1]);
       b.style.background=x[2];b.innerHTML='<i style="background:'+x[4][0]+'"></i><i style="background:'+x[4][1]+'"></i>';
       b.addEventListener("click",function(){var U={};try{U=JSON.parse(localStorage.getItem("vv-ui")||"{}")||{};}catch(e){U={};}
-        if(x[0]){U.skin=x[0];de.dataset.skin=x[0];}else{delete U.skin;delete de.dataset.skin;}
+        if(x[0]){U.skin=x[0];de.dataset.skin=x[0];}else{delete U.skin;de.dataset.skin="nebo";}
         try{localStorage.setItem("vv-ui",JSON.stringify(U));}catch(e){}
         if(window.VV_SVITLA_TEMA)window.VV_SVITLA_TEMA();paint();});
       grid.appendChild(b);});
@@ -3877,7 +3901,9 @@ html:not(.app) .desknav .dn-skins button:focus-visible{outline:2px solid var(--i
     return;
   }
 
-  var t=V.t,tf=V.tf,de=document.documentElement;de.classList.add("app");
+  /* words added after the big #i18n line; kept here so that line, which most pull requests touch, does not collide */
+  var MORE={"Небо":{en:"Sky",nl:"Hemel",pl:"Niebo",ar:"السماء",zh:"天空",ru:"Небо",de:"Himmel"}};
+  var t=function(s){var m=MORE[s],L="uk";if(m){try{L=localStorage.getItem("lang")||"uk";}catch(e){}if(m[L])return m[L];}return V.t(s);},tf=V.tf,de=document.documentElement;de.classList.add("app");
   var $=function(s,r){return (r||document).querySelector(s);};
   var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
   function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
@@ -4288,7 +4314,7 @@ html:not(.app) .desknav .dn-skins button:focus-visible{outline:2px solid var(--i
   function byId(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i];}
   var hidtabs=el("div","hidtabs");S.more.insertBefore(hidtabs,mcats);
   function applyUI(){
-    if(UI.skin)de.dataset.skin=UI.skin;else delete de.dataset.skin;
+    de.dataset.skin=UI.skin||"nebo";
     if(window.VV_SVITLA_TEMA)window.VV_SVITLA_TEMA();
     if(UI.fs)de.dataset.fs=UI.fs;else delete de.dataset.fs;
     de.classList.toggle("calm",!!UI.calm);

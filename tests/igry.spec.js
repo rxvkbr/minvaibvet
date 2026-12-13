@@ -827,8 +827,8 @@ test('газета: новина про 103.1 «Блиск» стоїть над
   const errs = watch(page);
   await page.goto('/index.html');
   const heads = await page.locator('#breaking article h3').allTextContents();
-  expect(heads.findIndex(h => h.includes('103.1 «Блиск»'))).toBe(4);              // under the hate-speech news, the tale and the two updates, over the thirteenth station
-  const art = page.locator('#breaking article').nth(4);
+  expect(heads.findIndex(h => h.includes('103.1 «Блиск»'))).toBe(8);              // under the hate-speech news, the tale and the two updates, over the thirteenth station
+  const art = page.locator('#breaking article').nth(8);
   for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
     await expect.poll(async () => { const t = await art.innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
   await page.evaluate(() => localStorage.setItem('lang', 'en')); await page.reload();
@@ -842,8 +842,8 @@ test('газета: новина про 107.7 «Траса» стоїть під
   const errs = watch(page);
   await page.goto('/index.html');
   const heads = await page.locator('#breaking article h3').allTextContents();
-  expect(heads.findIndex(h => h.includes('107.7 «Траса»'))).toBe(5);              // under the hate-speech news, the tale, the two updates and the fourteenth station
-  const art = page.locator('#breaking article').nth(5);
+  expect(heads.findIndex(h => h.includes('107.7 «Траса»'))).toBe(9);              // under the hate-speech news, the tale, the two updates and the fourteenth station
+  const art = page.locator('#breaking article').nth(9);
   for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
     await expect.poll(async () => { const t = (await art.innerText()).split('not-so-хейтспіч💅').join(''); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
   expect(errs).toEqual([]);
@@ -1000,13 +1000,13 @@ test('газета: новина про хейтспіч стоїть першо
   test.setTimeout(120000);
   const errs = watch(page);
   await page.goto('/index.html');
-  const art = page.locator('#breaking article').first();
+  const art = page.locator('#breaking article').nth(4);
   await expect(art.locator('.tag')).toHaveText('Суспільство · Мова ворожнечі');
   await expect(art.locator('h3')).toContainText('перевірив хейтспіч');
   await expect(art.locator('a[href="kolonka-hejtspich.html"]')).toHaveCount(2);
   expect(await (await page.request.get('/index.html')).text()).toContain('хороші щороку",lines:[\n      "Мінвайбкет перевірив хейтспіч.');   // 89.3 reads it first
   for (const l of ['en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh']) { await page.evaluate(l => localStorage.setItem('lang', l), l); await page.reload();
-    await expect.poll(async () => { const t = await page.locator('#breaking article').first().innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
+    await expect.poll(async () => { const t = await page.locator('#breaking article').nth(4).innerText(); return (l === 'ru' ? /[ІіЇїЄєҐґ]/ : /[А-Яа-яІіЇїЄєҐґ]/).test(t) ? l + ': ' + t.slice(0, 70) : ''; }, { timeout: 8000 }).toBe(''); }
   expect(errs).toEqual([]);
 });
 
@@ -1026,7 +1026,7 @@ test('газета: казка про короля вайбу стоїть пі�
   const art = page.locator('#breaking article', { has: page.locator('.kv-scene') });
   await expect(art).toHaveCount(1);
   await expect(art.locator('.tag')).toHaveText('Казки · Для діточок');
-  expect((await page.locator('#breaking article h3').allTextContents()).findIndex(h => h.includes('Король вайбу'))).toBe(1);
+  expect((await page.locator('#breaking article h3').allTextContents()).findIndex(h => h.includes('Король вайбу'))).toBe(5);
   await expect(art.locator('svg[role="img"]')).toHaveAttribute('aria-label', /король/);
   expect(await art.locator('.kv-mill').evaluate(e => getComputedStyle(e).animationName)).toBe('kvspin');
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload();
@@ -2979,11 +2979,11 @@ test('світломузика: «Спокійно», увімкнене пос�
 });
 
 /* ---------- Новини про оновлення, колонка про сліпу пляму, картка авторки ---------- */
-test('газета: першою стоїть новина про київську прописку, за нею відповідь Папі, новина про хейтспіч, казка про короля вайбу й дві новини про оновлення, і все перекладено', async ({ page }) => {
+test('газета: першою стоїть новина про ШІ-помічника з новорічною випискою, за нею колонка про Telegram у Європі з джерелами, новина про київську прописку, відповідь Папі, новина про хейтспіч і казка про короля вайбу, і все перекладено', async ({ page }) => {
   for (const l of ['uk', 'en', 'de', 'ar', 'zh']) {
     await lang(page, l); await page.goto('/index.html');
     const top = await page.evaluate(() => [...document.querySelectorAll('#breaking article')].slice(0, 6).map(a => ({ h: a.querySelector('h3').textContent, body: a.textContent, link: (a.querySelector('a') || {}).href || '' })));
-    if (l === 'uk') { expect(top[0].h).toContain('Вершина піраміди Маслоу'); expect(top[1].h).toContain('Кисень спершу собі'); expect(top[1].body).toContain('sorry babe the pope says i cant do situationships anymore'); expect(top[2].h).toContain('перевірив хейтспіч'); expect(top[2].link).toMatch(/kolonka-hejtspich\.html$/); expect(top[3].h).toContain('Король вайбу'); expect(top[4].h).toContain('узаконив некромантію'); expect(top[5].h).toContain('Вислугу вайбу'); expect(top[5].body).toContain('Глянути вислугу'); expect(top[5].link).toMatch(/dosiahnennia\.html$/); }
+    if (l === 'uk') { expect(top[0].h).toContain('Ваш ШІ-помічник щойно привітав'); expect(top[0].body).toContain('вчасно й без вкладень'); expect(top[1].h).toContain('Вокзал без контролерів'); expect(top[1].body).toContain('Джерела:'); expect(top[1].link).toMatch(/therecord\.media/); expect(top[2].h).toContain('Вершина піраміди Маслоу'); expect(top[3].h).toContain('Кисень спершу собі'); expect(top[3].body).toContain('sorry babe the pope says i cant do situationships anymore'); expect(top[4].h).toContain('перевірив хейтспіч'); expect(top[4].link).toMatch(/kolonka-hejtspich\.html$/); expect(top[5].h).toContain('Король вайбу'); }
     else expect(top.map(x => x.body).join(' ').split('(не)Сам_по_собі').join('').match(/[а-яіїєґ]{3,}/gi) || [], l).toEqual([]);   // nothing left in Ukrainian but the quoted account's own name
   }
 });
@@ -3834,5 +3834,25 @@ test('мови однією кнопкою: глобус на сторінці �
     await page.locator('.ovl-x').click();
     await expect(page.locator('.ovl')).toHaveCount(0);
   }
+  expect(errs).toEqual([]);
+});
+
+test('«Новинарня»: усі довгі тексти на одній сторінці, колонка про Telegram читається повністю вісьмома мовами, полиця Лонгрідів веде сюди', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/novynarnia.html');
+  await expect(page.locator('h1')).toHaveText('Новинарня');
+  await expect(page.locator('.sub')).toHaveText('Відділ новин МінВайбВету');
+  await expect(page.locator('#telegram-vokzal h2')).toContainText('Вокзал без контролерів');
+  await page.locator('#telegram-vokzal summary').click();
+  await expect(page.locator('#telegram-vokzal .src a')).toHaveCount(9);
+  for (const k of ['hejtspich', 'heohrafiia', 'vidpovidalnist', 'vidaty', 'arendt']) await expect(page.locator(`a[href="kolonka-${k}.html"]`).first()).toBeVisible();
+  for (const l of ['en', 'nl', 'pl', 'de', 'ru', 'ar', 'zh']) {
+    await page.evaluate(x => localStorage.setItem('lang', x), l); await page.reload();
+    await expect(page.locator('h1')).not.toHaveText('Новинарня');
+    expect(await page.locator('#telegram-vokzal').innerText()).not.toMatch(/[іїєґ]/i);
+  }
+  await page.evaluate(() => localStorage.setItem('lang', 'uk'));
+  await page.goto('/index.html');
+  await expect(page.locator('#longridy a.lr-all')).toHaveAttribute('href', 'novynarnia.html');
   expect(errs).toEqual([]);
 });

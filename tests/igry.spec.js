@@ -2979,12 +2979,12 @@ test('світломузика: «Спокійно», увімкнене пос�
 });
 
 /* ---------- Новини про оновлення, колонка про сліпу пляму, картка авторки ---------- */
-test('газета: першою стоїть новина про хейтспіч, за нею казка про короля вайбу й дві новини про оновлення, і все перекладено', async ({ page }) => {
+test('газета: першою стоїть новина про київську прописку, за нею відповідь Папі, новина про хейтспіч, казка про короля вайбу й дві новини про оновлення, і все перекладено', async ({ page }) => {
   for (const l of ['uk', 'en', 'de', 'ar', 'zh']) {
     await lang(page, l); await page.goto('/index.html');
-    const top = await page.evaluate(() => [...document.querySelectorAll('#breaking article')].slice(0, 4).map(a => ({ h: a.querySelector('h3').textContent, body: a.textContent, link: (a.querySelector('a') || {}).href || '' })));
-    if (l === 'uk') { expect(top[0].h).toContain('перевірив хейтспіч'); expect(top[0].link).toMatch(/kolonka-hejtspich\.html$/); expect(top[1].h).toContain('Король вайбу'); expect(top[2].h).toContain('узаконив некромантію'); expect(top[3].h).toContain('Вислугу вайбу'); expect(top[3].body).toContain('Глянути вислугу'); expect(top[3].link).toMatch(/dosiahnennia\.html$/); }
-    else expect(top.map(x => x.body).join(' ').match(/[а-яіїєґ]{3,}/gi) || [], l).toEqual([]);   // nothing left in Ukrainian
+    const top = await page.evaluate(() => [...document.querySelectorAll('#breaking article')].slice(0, 6).map(a => ({ h: a.querySelector('h3').textContent, body: a.textContent, link: (a.querySelector('a') || {}).href || '' })));
+    if (l === 'uk') { expect(top[0].h).toContain('Вершина піраміди Маслоу'); expect(top[1].h).toContain('Кисень спершу собі'); expect(top[1].body).toContain('sorry babe the pope says i cant do situationships anymore'); expect(top[2].h).toContain('перевірив хейтспіч'); expect(top[2].link).toMatch(/kolonka-hejtspich\.html$/); expect(top[3].h).toContain('Король вайбу'); expect(top[4].h).toContain('узаконив некромантію'); expect(top[5].h).toContain('Вислугу вайбу'); expect(top[5].body).toContain('Глянути вислугу'); expect(top[5].link).toMatch(/dosiahnennia\.html$/); }
+    else expect(top.map(x => x.body).join(' ').split('(не)Сам_по_собі').join('').match(/[а-яіїєґ]{3,}/gi) || [], l).toEqual([]);   // nothing left in Ukrainian but the quoted account's own name
   }
 });
 

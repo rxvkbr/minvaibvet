@@ -3,12 +3,12 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 48;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		04597D2E30DD2AF38DA73577 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 540FA6AD0CA08837700B9BD6 /* Assets.xcassets */; };
-		13B2C81711C8FE3C5EAF277E /* VaibvetWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F12F9831970CE87E34388049 /* VaibvetWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		13B2C81711C8FE3C5EAF277E /* VaibvetWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F12F9831970CE87E34388049 /* VaibvetWidgets.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		192A693EE5CCBF703A83F48D /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 666BFA06104AA48FCD39E0C0 /* WidgetKit.framework */; };
 		26F107730E4205EC6B43B845 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF1796D431114CD43477B60B /* WatchLink.swift */; };
 		276AAC99F84732ACD094A56C /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5AAFBCED9827D151BD1235E4 /* SwiftUI.framework */; };
@@ -32,7 +32,7 @@
 		9714BEFA65461901C5234759 /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65BC55000C3578F5C566974F /* Remote.swift */; };
 		9FEB23408CD186CCA2643993 /* ShipIsland.swift in Sources */ = {isa = PBXBuildFile; fileRef = 450C2DB9BFB5B8114F801AFE /* ShipIsland.swift */; };
 		A084ECDBA7D38E1E42DFC39D /* Pods_App.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */; };
-		A11BD3805ACA5BA9DB292E1D /* VaibvetWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 0391C66C5D4CDA7684D64F33 /* VaibvetWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A11BD3805ACA5BA9DB292E1D /* VaibvetWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 0391C66C5D4CDA7684D64F33 /* VaibvetWatch.app */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		ABD33F9CAB14C8BE4339A897 /* VaibvetWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C88F8671F68C8B4F86F87585 /* VaibvetWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		AC70F7CB89F09DFD411FAFF5 /* GameKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 72009BAFDFF013B6A4F16689 /* GameKit.framework */; };
 		AF1DC1EF872FB4F56284DF78 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05E867165EE431E00416C8BC /* Shared.swift */; };
@@ -560,6 +560,7 @@
 		8A3489110D63F2B66EAACD4C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = VaibvetWatch;
+			platformFilter = ios;
 			target = E9FE8108AF47DAB16C028834 /* VaibvetWatch */;
 			targetProxy = 5861FC540E038DAD320CC3A2 /* PBXContainerItemProxy */;
 		};
@@ -572,6 +573,7 @@
 		B315F6898355D5C8345DDEF9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = VaibvetWidgets;
+			platformFilter = ios;
 			target = 8E85553DCD2ED2C58D632E35 /* VaibvetWidgets */;
 			targetProxy = 6C39046317D2B567E1ABBEDE /* PBXContainerItemProxy */;
 		};
@@ -761,7 +763,9 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "App/App-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				CURRENT_PROJECT_VERSION = 5;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -775,6 +779,10 @@
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				"PRODUCT_NAME[sdk=macosx*]" = "Вайбкет FM";
+				PRODUCT_MODULE_NAME = App;
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -788,7 +796,9 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "App/App-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				CURRENT_PROJECT_VERSION = 5;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -801,6 +811,10 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = ua.pp.minvaibvet;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				"PRODUCT_NAME[sdk=macosx*]" = "Вайбкет FM";
+				PRODUCT_MODULE_NAME = App;
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";

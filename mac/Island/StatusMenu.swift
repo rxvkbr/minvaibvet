@@ -48,6 +48,19 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         }
         menu.addItem(.separator())
 
+        let pet = NSMenuItem(title: "Погладити кота (♥ \(app.vibe.pets) · \(app.vibe.levelName))",
+                             action: #selector(petCat), keyEquivalent: "")
+        pet.target = self
+        menu.addItem(pet)
+        let prompter = NSMenuItem(title: app.prompter.shown ? "Сховати суфлер" : "Суфлер (текст з буфера)",
+                                  action: #selector(togglePrompter), keyEquivalent: "")
+        prompter.target = self
+        menu.addItem(prompter)
+        let racia = NSMenuItem(title: "Рація", action: #selector(toggleRacia), keyEquivalent: "")
+        racia.target = self
+        menu.addItem(racia)
+        menu.addItem(.separator())
+
         let island = NSMenuItem(title: "Острівець біля вирізу", action: #selector(toggleIsland), keyEquivalent: "")
         island.target = self
         island.state = app.islandWanted ? .on : .off
@@ -76,6 +89,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func nextStation() { app.radio.next() }
     @objc private func toggleIsland() { app.islandWanted.toggle() }
     @objc private func openSite() { app.open(Radio.site) }
+    @objc private func petCat() { app.vibe.pet() }
+    @objc private func togglePrompter() { app.prompter.toggle() }
+    @objc private func toggleRacia() { app.racia.toggle() }
     @objc private func toggleLogin() {
         do {
             if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() }

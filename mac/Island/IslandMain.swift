@@ -17,6 +17,10 @@ enum IslandMain {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let radio = Radio()
     let news = NewsFeed()
+    let vibe = Vibe()
+    let prompter = Prompter()
+    let racia = Racia()
+    private lazy var effects = EffectsController(vibe: vibe)
     private var island: IslandController?
     private var menu: StatusMenu?
 
@@ -31,6 +35,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         radio.start()
         news.start()
+        vibe.start()
+        news.onFresh = { [weak self] in self?.vibe.startle() }
         menu = StatusMenu(app: self)
         applyIsland()
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged),
@@ -41,11 +47,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applyIsland() {
         if islandWanted, let notch = Notch.find() {
-            if island == nil { island = IslandController(radio: radio, news: news) }
+            if island == nil {
+                island = IslandController(radio: radio, news: news, vibe: vibe, prompter: prompter,
+                                          racia: racia, effects: effects)
+            }
             island?.place(at: notch)
         } else {
             island?.close()
             island = nil
+            vibe.eyesAt = nil
+            // Without the island, bubbles and «грамоти» hang from the menu bar.
+            if let s = NSScreen.main { effects.place(topCenter: CGPoint(x: s.frame.midX, y: s.visibleFrame.maxY)) }
         }
     }
 

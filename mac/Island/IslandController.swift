@@ -11,9 +11,15 @@ final class IslandController {
     private let hosting: HoverHostingView
     private var notch: Notch?
     private var collapseTask: Task<Void, Never>?
+    private let effects: EffectsController
+    private let vibe: Vibe
 
-    init(radio: Radio, news: NewsFeed) {
+    init(radio: Radio, news: NewsFeed, vibe: Vibe, prompter: Prompter, racia: Racia, effects: EffectsController) {
         model = IslandModel(radio: radio, news: news)
+        model.prompter = prompter
+        model.racia = racia
+        self.vibe = vibe
+        self.effects = effects
         panel = IslandPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
                             backing: .buffered, defer: false)
         panel.isOpaque = false
@@ -24,7 +30,7 @@ final class IslandController {
         panel.isMovable = false
         panel.hidesOnDeactivate = false
 
-        hosting = HoverHostingView(rootView: IslandView(model: model, radio: radio, news: news))
+        hosting = HoverHostingView(rootView: IslandView(model: model, radio: radio, news: news, vibe: vibe))
         panel.contentView = hosting
         hosting.onHover = { [weak self] inside in self?.hover(inside) }
 
@@ -60,17 +66,20 @@ final class IslandController {
 
     private func layout(animated: Bool) {
         guard let notch else { return }
-        let wing: CGFloat = 70
+        let wing: CGFloat = 80
         let w: CGFloat, h: CGFloat
         if model.expanded {
             w = max(440, notch.rect.width + 2 * wing)
-            h = notch.rect.height + 118
+            h = notch.rect.height + 150
         } else {
             w = notch.rect.width + 2 * wing
             h = notch.rect.height + (model.tucked ? 0 : 24)
         }
         let top = notch.screen.frame.maxY
         let frame = NSRect(x: (notch.rect.midX - w / 2).rounded(), y: top - h, width: w, height: h)
+        // The cat's eyes sit in the left wing; the effects hang under the island.
+        vibe.eyesAt = CGPoint(x: notch.rect.minX - wing + 12 + 11, y: notch.rect.midY)
+        effects.place(topCenter: CGPoint(x: notch.rect.midX, y: frame.minY))
         if animated {
             NSAnimationContext.runAnimationGroup { ctx in
                 ctx.duration = 0.18
@@ -115,6 +124,8 @@ final class HoverHostingView: NSHostingView<IslandView> {
 final class IslandModel: ObservableObject {
     let radio: Radio
     let news: NewsFeed
+    var prompter: Prompter?
+    var racia: Racia?
     var onTuck: (() -> Void)?
     @Published var expanded = false
     @Published var tucked = UserDefaults.standard.bool(forKey: "vv-tucked") {
@@ -156,6 +167,7 @@ struct IslandView: View {
     @ObservedObject var model: IslandModel
     @ObservedObject var radio: Radio
     @ObservedObject var news: NewsFeed
+    @ObservedObject var vibe: Vibe
 
     private let accent = Color(red: 1.0, green: 0.84, blue: 0.0)   // the yellow of the icon
     private let urgent = Color(red: 1.0, green: 0.27, blue: 0.23)
@@ -165,6 +177,11 @@ struct IslandView: View {
             HangingShape(radius: model.expanded ? 18 : 10).fill(Color.black)
             VStack(spacing: 0) {
                 wings.frame(height: model.notchHeight)
+                    .contentShape(Rectangle())
+                    .onTapGesture { vibe.pet() }
+                    .scaleEffect(vibe.squish ? 0.94 : 1, anchor: .top)
+                    .animation(.spring(response: 0.18, dampingFraction: 0.45), value: vibe.squish)
+                    .help("Погладь кота")
                 if model.expanded {
                     expandedBody
                 } else if !model.tucked {
@@ -181,9 +198,9 @@ struct IslandView: View {
     /// The two strips left and right of the camera.
     private var wings: some View {
         HStack(spacing: 0) {
-            HStack(spacing: 4) {
+            HStack(spacing: 5) {
+                CatEyes(vibe: vibe, color: accent)
                 if radio.playing {
-                    Image(systemName: "waveform").font(.system(size: 10, weight: .semibold)).foregroundColor(accent)
                     Text(radio.frequency).font(.system(size: 11, weight: .semibold).monospacedDigit())
                 }
             }
@@ -193,6 +210,9 @@ struct IslandView: View {
             HStack {
                 if news.fresh {
                     Circle().fill(urgent).frame(width: 7, height: 7)
+                } else if vibe.pets > 0 {
+                    Text("♥ \(vibe.pets)").font(.system(size: 10, weight: .semibold).monospacedDigit())
+                        .foregroundColor(.white.opacity(0.7))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -258,9 +278,26 @@ struct IslandView: View {
                     .buttonStyle(.plain)
                     .font(.system(size: 10)).foregroundColor(.white.opacity(0.55))
             }
+
+            HStack(spacing: 8) {
+                chip("📻 Рація") { model.racia?.toggle() }
+                chip("📜 Суфлер") { model.prompter?.toggle() }
+                Spacer()
+                Text("\(vibe.levelName) · ♥ \(vibe.pets)")
+                    .font(.system(size: 10, weight: .medium)).foregroundColor(.white.opacity(0.55))
+                    .lineLimit(1)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 6)
         .padding(.bottom, 12)
+    }
+
+    private func chip(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.system(size: 11, weight: .semibold))
+                .padding(.horizontal, 10).padding(.vertical, 4)
+                .background(Capsule().fill(Color.white.opacity(0.14)))
+        }.buttonStyle(.plain)
     }
 }

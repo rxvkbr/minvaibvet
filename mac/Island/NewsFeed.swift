@@ -7,6 +7,7 @@ final class NewsFeed: ObservableObject {
     @Published private(set) var items: [Headline] = []
     @Published private(set) var index = 0
     @Published private(set) var fresh = false      // a headline came that we hadn't seen
+    var onFresh: (() -> Void)?
 
     static let page = URL(string: "https://minvaibvet.pp.ua/index.html")!
 
@@ -51,6 +52,6 @@ final class NewsFeed: ObservableObject {
         guard !list.isEmpty else { return }
         let newOnes = list.filter { !$0.id.isEmpty && !seen.contains($0.id) }
         if items.map(\.id) != list.map(\.id) { items = list; index = 0 }
-        if !newOnes.isEmpty { fresh = true }
+        if !newOnes.isEmpty { fresh = true; onFresh?() }
     }
 }

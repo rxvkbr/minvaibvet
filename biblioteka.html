@@ -689,14 +689,14 @@ function render(){
     d.onclick=function(){d.classList.toggle("open");window.VV_TAPTIC&&VV_TAPTIC("tick");
       if(!seen[id]){seen[id]=1;try{localStorage.setItem("lib-seen",JSON.stringify(seen));}catch(er){}d.classList.add("seen");if(window.VV_KOTO)VV_KOTO.earn(1,"📚 "+e[2],true);toast(X.new);count();}};
     line.appendChild(d);});
-  var ll=$("lang");ll.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
+  var ll=$("lang");ll.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={uk:"UA",ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
   count();
 }
 /* ===== author cards: open for 3, +1 for reading, gift through Котоперекази ===== */
 function J(k){try{return JSON.parse(localStorage.getItem(k)||"{}");}catch(e){return {};}}
 function S(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function cards(){var X=U(),line=$("line"),D=window.VV_AVTORKY||[],own=J("avtorky-own"),rd=J("avtorky-read");line.innerHTML="";
-  var ll=$("lang");ll.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
+  var ll=$("lang");ll.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={uk:"UA",ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
   if(!D.length){var e=document.createElement("p");e.className="empty";e.textContent=X.cEmpty;line.appendChild(e);return;}
   D.forEach(function(c){var L=function(o){return o?(o[LN]||(LN!=="uk"&&o.en)||o.uk||""):"";},has=!!own[c.id],d=document.createElement("div");d.className="card"+(has?"":" locked");
     d.innerHTML='<div class="hd"><div class="em"></div><div><b></b><div class="y"></div></div></div><p class="tx"></p><div class="wk"></div><div class="btns"></div>';

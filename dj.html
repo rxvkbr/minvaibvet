@@ -256,7 +256,7 @@ function paint(){document.documentElement.lang=LN;document.documentElement.dir=L
   [["pace",["rare","norm","often"],T("paces"),pace],["style",["mix","filter","bass","echo"],T("styles"),style]].forEach(function(q){var S=$(q[0]);S.innerHTML="";q[1].forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=q[2][v];S.appendChild(o);});S.value=q[3];});
   $("play").textContent=running?T("stop"):T("play");$("auto").textContent=T("auto");$("echo").textContent=T("echo");$("sweep").textContent=T("sweep");if(!running)$("now").textContent=T("idle");
   var n=$("note");n.textContent=T("note");var a=document.createElement("a");a.href="https://soundcloud.com/user-897685701/tuman-i-vals-sonyachna-versiya";a.target="_blank";a.rel="noopener";a.textContent="SoundCloud ↗";n.appendChild(a);
-  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});}
+  var L=$("langs");L.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={uk:"UA",ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.appendChild(b);});}
 paint();
 function per(f){return {A:f(decks.A),B:f(decks.B)};}
 window.VV_DJ={state:function(){return {running:running,auto:auto,xf:xf,phase:phase,pace:pace,style:style,styleNow:styleNow,mixLen:mixLen,left:running&&phase==="hold"?phaseEnd-ctx.currentTime:0,

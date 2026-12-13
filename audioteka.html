@@ -232,7 +232,7 @@ function paint(){document.documentElement.lang=LN;document.documentElement.dir=L
   var B=$("back"),cb=B.value;B.innerHTML="";["none","vals","sumishi","perehavorka"].forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=T("back")[k];B.appendChild(o);});B.value=cb||"vals";
   $("own").placeholder=T("own");$("lBack").textContent=T("lBack");$("lVol").textContent=T("lVol");$("rec").textContent=rec&&rec.state==="recording"?T("stop"):T("rec");$("scroll").textContent=T("scroll");
   $("share").textContent=T("share");$("sc").textContent=T("sc");$("note").textContent=T("note");$("lock").textContent=T("lock");paintPrompter();paintLib();var D=$("dc"),u=window.VV_AUDIOTEKA_DISCORD;D.hidden=!(u&&/^https:\/\/discord\.gg\/[A-Za-z0-9]+$/.test(u));if(!D.hidden){D.href=u;D.textContent=T("dc");}
-  var Lg=$("langs");Lg.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};Lg.appendChild(b);});}
+  var Lg=$("langs");Lg.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={uk:"UA",ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};Lg.appendChild(b);});}
 paint();
 })();
 </script>

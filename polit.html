@@ -288,7 +288,7 @@ function intro(){
   var own=false;try{own=localStorage.getItem("polit-vet")==="1";}catch(e){}
   card('<div class="big">🐈✈️🎵</div><h1>'+esc(T().title)+'</h1><p>'+esc(T().intro)+'</p><small>'+esc(T().micNote)+'</small><button class="go" id="go">'+esc(T().fly)+'</button>'+
     '<p style="margin-top:14px"><b>'+esc(T().vet)+'</b><br><small>'+esc(T().vetT)+'</small><button class="alt" id="vetB">'+esc(own?(vet?"✓ "+T().vetHave:T().vetHave):T().vetBuy)+'</button></p>'+
-    '<div class="lang">'+["uk","en","nl","de","pl","ru","ar","zh"].map(function(l){return '<button data-l="'+l+'" aria-pressed="'+(l===LN)+'">'+({ar:"ع",zh:"中"}[l]||l.toUpperCase())+'</button>';}).join("")+'</div>');
+    '<div class="lang">'+["uk","en","nl","de","pl","ru","ar","zh"].map(function(l){return '<button data-l="'+l+'" aria-pressed="'+(l===LN)+'">'+({uk:"UA",ar:"ع",zh:"中"}[l]||l.toUpperCase())+'</button>';}).join("")+'</div>');
   [].forEach.call(document.querySelectorAll(".lang button"),function(b){b.onclick=function(){LN=b.dataset.l;try{localStorage.setItem("lang",LN);}catch(e){}paint();intro();};});
   $("vetB").onclick=function(){
     if(own){vet=!vet;try{localStorage.setItem("polit-vet-on",vet?"1":"0");}catch(e){}feel("click");paint();intro();return;}

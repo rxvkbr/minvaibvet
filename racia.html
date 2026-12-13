@@ -223,7 +223,7 @@ function paintStatic(){var X=RL[LN].ui;document.documentElement.lang=LN;document
   if(!open){$("chatName").textContent=T("pick");var e=$("lEmpty");if(e)e.textContent=T("empty");}
   var S=$("stSel");S.innerHTML="";S.setAttribute("aria-label",T("status"));STS.forEach(function(x,i){var o=document.createElement("option");o.value=i;o.textContent=x[0]+" "+stName(i);S.appendChild(o);});S.value=myS;
   $("isl").title=T("islT");paintIsl();
-  var Lg=$("langs");Lg.innerHTML="";["uk","en","nl","de","pl","ar","zh","ru"].forEach(function(l){var b=document.createElement("button");b.type="button";b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));
+  var Lg=$("langs");Lg.innerHTML="";["uk","en","nl","de","pl","ar","zh","ru"].forEach(function(l){var b=document.createElement("button");b.type="button";b.textContent=l==="uk"?"UA":l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));
     b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paintStatic();paintMe();paintPad();paintList();if(open)openChat(open);var q=document.getElementById("quiet");q&&q.onclick&&q.dispatchEvent(new Event("vv-paint"));};Lg.appendChild(b);});}
 function last(code){var c=chats[code];if(!c||!c.length)return "";var m=c[c.length-1],p=m.w?{t:T(m.me?"wakeMe":"wakeYou",{h:hm(m.w)})}:phrase(m.p);return (m.me?T("you"):"")+(p?p.t:"…");}
 function paintList(){

@@ -142,7 +142,7 @@ struct PrompterView: View {
             hovering = inside
             prompter.paused = inside
         }
-        .onChange(of: prompter.offset) { off in
+        .onChange(of: prompter.offset) { _, off in
             // At the end the text starts over after a short breath.
             if textHeight > 0 && off > Double(textHeight) + 120 { prompter.offset = -40 }
         }

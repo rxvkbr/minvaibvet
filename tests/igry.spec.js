@@ -2979,11 +2979,11 @@ test('світломузика: «Спокійно», увімкнене пос�
 });
 
 /* ---------- Новини про оновлення, колонка про сліпу пляму, картка авторки ---------- */
-test('газета: першою стоїть новина про хейтспіч, за нею казка про короля вайбу й дві новини про оновлення, і все перекладено', async ({ page }) => {
+test('газета: першою стоїть відповідь Папі, за нею новина про хейтспіч, казка про короля вайбу й дві новини про оновлення, і все перекладено', async ({ page }) => {
   for (const l of ['uk', 'en', 'de', 'ar', 'zh']) {
     await lang(page, l); await page.goto('/index.html');
-    const top = await page.evaluate(() => [...document.querySelectorAll('#breaking article')].slice(0, 4).map(a => ({ h: a.querySelector('h3').textContent, body: a.textContent, link: (a.querySelector('a') || {}).href || '' })));
-    if (l === 'uk') { expect(top[0].h).toContain('перевірив хейтспіч'); expect(top[0].link).toMatch(/kolonka-hejtspich\.html$/); expect(top[1].h).toContain('Король вайбу'); expect(top[2].h).toContain('узаконив некромантію'); expect(top[3].h).toContain('Вислугу вайбу'); expect(top[3].body).toContain('Глянути вислугу'); expect(top[3].link).toMatch(/dosiahnennia\.html$/); }
+    const top = await page.evaluate(() => [...document.querySelectorAll('#breaking article')].slice(0, 5).map(a => ({ h: a.querySelector('h3').textContent, body: a.textContent, link: (a.querySelector('a') || {}).href || '' })));
+    if (l === 'uk') { expect(top[0].h).toContain('Кисень спершу собі'); expect(top[0].body).toContain('sorry babe the pope says i cant do situationships anymore'); expect(top[1].h).toContain('перевірив хейтспіч'); expect(top[1].link).toMatch(/kolonka-hejtspich\.html$/); expect(top[2].h).toContain('Король вайбу'); expect(top[3].h).toContain('узаконив некромантію'); expect(top[4].h).toContain('Вислугу вайбу'); expect(top[4].body).toContain('Глянути вислугу'); expect(top[4].link).toMatch(/dosiahnennia\.html$/); }
     else expect(top.map(x => x.body).join(' ').match(/[а-яіїєґ]{3,}/gi) || [], l).toEqual([]);   // nothing left in Ukrainian
   }
 });

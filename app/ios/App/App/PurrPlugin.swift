@@ -1,4 +1,4 @@
-#if canImport(ActivityKit)
+#if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
 import ActivityKit
 #endif
 import AppIntents
@@ -182,6 +182,10 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
     /// «Верф» in the Dynamic Island and on the Lock Screen: a local Live Activity, started and updated from the game.
     /// island({action: "start"|"update"|"end", ship, stage, pct, icon, until (ms since 1970, 0 = none)}).
     @objc func island(_ call: CAPPluginCall) {
+        #if targetEnvironment(macCatalyst)
+        // no Live Activities on the Mac
+        call.resolve(["ok": false])
+        #else
         guard #available(iOS 16.2, *) else { call.resolve(["ok": false]); return }
         let action = call.getString("action") ?? "update"
         let untilMs = call.getDouble("until") ?? 0
@@ -203,10 +207,15 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             call.resolve(["ok": true])
         }
+        #endif
     }
     /// «Рація» statuses in the Dynamic Island: racia({action: "start"|"update"|"end", title, me, meLine, friend, friendName, friendLine}).
     /// Mine on the left, a friend's on the right. Local only: it updates while the app is open.
     @objc func racia(_ call: CAPPluginCall) {
+        #if targetEnvironment(macCatalyst)
+        // no Live Activities on the Mac
+        call.resolve(["ok": false])
+        #else
         guard #available(iOS 16.2, *) else { call.resolve(["ok": false]); return }
         let action = call.getString("action") ?? "update"
         let state = RaciaAttributes.ContentState(
@@ -226,6 +235,7 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             call.resolve(["ok": true])
         }
+        #endif
     }
 
     /// Радіо in the Dynamic Island: the station, framed in its lamp's colour.
@@ -238,6 +248,10 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
             "freq": call.getString("freq") ?? "", "name": call.getString("name") ?? "",
             "show": call.getString("show") ?? "", "detail": call.getString("detail") ?? "",
             "color": call.getString("color") ?? "#ff5d47", "playing": call.getBool("playing") ?? true])
+        #if targetEnvironment(macCatalyst)
+        // no Live Activities on the Mac
+        call.resolve(["ok": false])
+        #else
         guard #available(iOS 16.2, *) else { call.resolve(["ok": false]); return }
         let state = RadioAttributes.ContentState(
             freq: call.getString("freq") ?? "", name: call.getString("name") ?? "",
@@ -271,6 +285,7 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             call.resolve(["ok": true])
         }
+        #endif
     }
 
     /// Рація on Apple Watch: raciaWatch({snap}) — racia.html's snapshot as JSON text, passed to the watch as it is (App/WatchLink.swift).
@@ -290,6 +305,10 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
     /// koto({icon, title, line, amount}). The island opens for a moment (with a sound) and the card stays
     /// on the Lock Screen for a quarter of an hour.
     @objc func koto(_ call: CAPPluginCall) {
+        #if targetEnvironment(macCatalyst)
+        // no Live Activities on the Mac
+        call.resolve(["ok": false])
+        #else
         guard #available(iOS 16.2, *) else { call.resolve(["ok": false]); return }
         let state = KotoAttributes.ContentState(
             icon: call.getString("icon") ?? "🐾", title: call.getString("title") ?? "",
@@ -312,18 +331,26 @@ public class PurrPlugin: CAPPlugin, CAPBridgedPlugin {
                 await a.end(content, dismissalPolicy: .after(until))
             }
         }
+        #endif
     }
 
     /// A Live Activity left over from a run that ended without saying goodbye (the app was swiped away).
     static func endLeftovers() {
+        #if targetEnvironment(macCatalyst)
+        // no Live Activities on the Mac
+        return
+        #else
         guard #available(iOS 16.2, *) else { return }
         Task {
             for a in Activity<RadioAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
             for a in Activity<KotoAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
         }
+        #endif
     }
 }
 
+// Live Activities (Dynamic Island, Lock Screen) exist only on iPhone; the Mac build leaves these types out.
+#if !targetEnvironment(macCatalyst)
 /// The same type lives in VaibvetWidgets/ShipIsland.swift: the system matches the two by name.
 @available(iOS 16.1, *)
 struct RadioAttributes: ActivityAttributes {
@@ -391,6 +418,7 @@ struct ShipAttributes: ActivityAttributes {
     }
     var ship: String
 }
+#endif
 
 
 /// Lets the listener pick a coloured app icon (Конструктор → Іконка застосунку).

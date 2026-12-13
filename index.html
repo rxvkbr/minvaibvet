@@ -3779,6 +3779,14 @@ html:not(.app) .desknav .dn-skins button i:first-child{left:12%}
 html:not(.app) .desknav .dn-skins button i+i{right:12%}
 html:not(.app) .desknav .dn-skins button[aria-pressed="true"]{outline:2px solid var(--amber);outline-offset:2px}
 html:not(.app) .desknav .dn-skins button:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
+/* arrows that show the side menu goes on: one at each end where there is more to scroll, gone at the end */
+.dn-arr{display:none}
+html:not(.app) .dn-arr{display:flex;position:fixed;z-index:31;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--panel-edge);background:var(--bakelite);color:var(--amber);font:600 13px/1 var(--f-mono);cursor:pointer;box-shadow:0 4px 14px #0008;opacity:0;pointer-events:none;transition:opacity .2s}
+html:not(.app) .dn-arr.on{opacity:.95;pointer-events:auto}
+html:not(.app) .dn-arr:hover{opacity:1;color:var(--ivory)}
+html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){html:not(.app) .dn-arr.on.dn-hint{animation:dnHint 1.6s ease-in-out 2}}
+@keyframes dnHint{50%{transform:translate(var(--dx,0),var(--dy,3px))}}
 @media (min-width:1300px){
   html:not(.app) .desknav{left:max(16px,calc((100vw - 860px)/2 - 250px));top:24px;bottom:24px;width:220px;overflow:auto;scrollbar-width:none;padding:14px 8px;border:1px solid var(--panel-edge);border-radius:18px;background:#0000002e;backdrop-filter:blur(6px)}
   html:not(.app) .desknav::-webkit-scrollbar{display:none}
@@ -3897,6 +3905,30 @@ html:not(.app) .desknav .dn-skins button:focus-visible{outline:2px solid var(--i
       grid.appendChild(b);});
     paint();
     document.body.appendChild(nav);
+    /* scroll arrows: the menu is often taller (or, as a top bar, wider) than the screen, so an arrow shows at each end where it goes on */
+    (function(){
+      var A={};
+      [["a","‹"],["b","›"]].forEach(function(k){var b=document.createElement("button");b.type="button";b.className="dn-arr";b.tabIndex=-1;b.setAttribute("aria-hidden","true");
+        b.addEventListener("click",function(){var row=isRow(),d=(row?nav.clientWidth:nav.clientHeight)*.7*(k[0]==="a"?-1:1);
+          try{nav.scrollBy(row?{left:d,behavior:"smooth"}:{top:d,behavior:"smooth"});}catch(e){if(row)nav.scrollLeft+=d;else nav.scrollTop+=d;}});
+        document.body.appendChild(b);A[k[0]]=b;});
+      function isRow(){return getComputedStyle(nav).display==="flex";}
+      var hinted=false;
+      function upd(){
+        var r=nav.getBoundingClientRect(),row=isRow(),shown=nav.offsetParent!==null&&r.width>0;
+        var pos=row?nav.scrollLeft:nav.scrollTop,max=row?nav.scrollWidth-nav.clientWidth:nav.scrollHeight-nav.clientHeight;
+        var ga=shown&&pos>4,gb=shown&&max-pos>4;
+        A.a.textContent=row?"‹":"▲";A.b.textContent=row?"›":"▼";
+        if(row){A.a.style.cssText="left:"+(r.left+6)+"px;top:"+(r.top+(r.height-30)/2)+"px";A.b.style.cssText="left:"+(r.right-36)+"px;top:"+(r.top+(r.height-30)/2)+"px;--dx:3px;--dy:0";}
+        else{A.a.style.cssText="left:"+(r.left+(r.width-30)/2)+"px;top:"+(r.top+6)+"px";A.b.style.cssText="left:"+(r.left+(r.width-30)/2)+"px;top:"+(r.bottom-36)+"px";}
+        A.a.classList.toggle("on",ga);A.b.classList.toggle("on",gb);
+        if(gb&&!hinted){hinted=true;A.b.classList.add("dn-hint");}
+      }
+      nav.addEventListener("scroll",upd,{passive:true});
+      window.addEventListener("resize",upd);
+      if(window.ResizeObserver)new ResizeObserver(upd).observe(nav);
+      upd();setTimeout(upd,400);
+    })();
     /* «Ефір» has no hash of its own: it is the front view */
     links[""].addEventListener("click",function(e){e.preventDefault();if(location.hash){try{history.pushState(null,"",location.pathname+location.search);}catch(er){}}view("",false);});
     function mark(cur){

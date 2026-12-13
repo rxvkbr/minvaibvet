@@ -3836,3 +3836,23 @@ test('мови однією кнопкою: глобус на сторінці �
   }
   expect(errs).toEqual([]);
 });
+
+test('«Новинарня»: усі довгі тексти на одній сторінці, колонка про Telegram читається повністю вісьмома мовами, полиця Лонгрідів веде сюди', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/novynarnia.html');
+  await expect(page.locator('h1')).toHaveText('Новинарня');
+  await expect(page.locator('.sub')).toHaveText('Відділ новин МінВайбВету');
+  await expect(page.locator('#telegram-vokzal h2')).toContainText('Вокзал без контролерів');
+  await page.locator('#telegram-vokzal summary').click();
+  await expect(page.locator('#telegram-vokzal .src a')).toHaveCount(9);
+  for (const k of ['hejtspich', 'heohrafiia', 'vidpovidalnist', 'vidaty', 'arendt']) await expect(page.locator(`a[href="kolonka-${k}.html"]`).first()).toBeVisible();
+  for (const l of ['en', 'nl', 'pl', 'de', 'ru', 'ar', 'zh']) {
+    await page.evaluate(x => localStorage.setItem('lang', x), l); await page.reload();
+    await expect(page.locator('h1')).not.toHaveText('Новинарня');
+    expect(await page.locator('#telegram-vokzal').innerText()).not.toMatch(/[іїєґ]/i);
+  }
+  await page.evaluate(() => localStorage.setItem('lang', 'uk'));
+  await page.goto('/index.html');
+  await expect(page.locator('#longridy a.lr-all')).toHaveAttribute('href', 'novynarnia.html');
+  expect(errs).toEqual([]);
+});

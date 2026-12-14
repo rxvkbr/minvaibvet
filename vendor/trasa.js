@@ -78,13 +78,19 @@
     /* a narrow pulse (a quarter of the cycle) for the game section: the sound of an old console */
     var pulse=null;try{var re=new Float32Array(32),im=new Float32Array(32);for(k=1;k<32;k++)im[k]=2*Math.sin(Math.PI*k*.25)/(Math.PI*k);pulse=ctx.createPeriodicWave(re,im);}catch(e){pulse=null;}
     var live=[];
+    /* every node a note makes is written down with the moment its last sound ends, and unplugged after that.
+       Safari keeps a played note's filters and gains in the graph until someone unplugs them: on an iPad
+       half an hour or so of notes left plugged in makes a station stutter and then fall silent (Dec 14, 100.7) */
+    var made=null,bins=[];
+    function A(k){var n=ctx["create"+k]();if(made)made.push(n);return n;}
+    function unplug(b){for(var i=0;i<b.ns.length;i++){try{b.ns[i].disconnect();}catch(e){}}}
 
     /* ---- building blocks ---- */
-    function O(type,f,t,end,dest,cents){var o=ctx.createOscillator();if(type==="pulse"){if(pulse&&o.setPeriodicWave)o.setPeriodicWave(pulse);else o.type="square";}else o.type=type;
+    function O(type,f,t,end,dest,cents){var o=A("Oscillator");if(type==="pulse"){if(pulse&&o.setPeriodicWave)o.setPeriodicWave(pulse);else o.type="square";}else o.type=type;
       o.frequency.value=f;if(cents)o.detune.value=cents;o.connect(dest);o.start(t);o.stop(end);live.push({n:o,end:end});return o;}
     function env(g,t,a,v,hold,r){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,hold));g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(a,hold)+r);}
     function pluck(g,t,v,dec){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dec);}
-    function N(t,dur,type,freq,q,v,dest,a){var s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nb;f.type=type;f.frequency.value=freq;f.Q.value=q;
+    function N(t,dur,type,freq,q,v,dest,a){var s=A("BufferSource"),f=A("BiquadFilter"),g=A("Gain");s.buffer=nb;f.type=type;f.frequency.value=freq;f.Q.value=q;
       g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+(a||.002));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
       s.connect(f);f.connect(g);g.connect(dest);s.start(t,nz()*.5,dur+.05);live.push({n:s,end:t+dur+.05});}
 
@@ -99,58 +105,58 @@
     /* the pump is written on a short-lived source that adds to the pump's gain, never on the gain itself:
        WebKit keeps every point ever scheduled on a param, and an hour of bass drums would make an iPad stutter */
     function duck(t,depth,len){
-      if(ctx.createConstantSource){var k=ctx.createConstantSource();k.offset.value=0;k.offset.setValueAtTime(-depth,t);k.offset.linearRampToValueAtTime(0,t+len);
+      if(ctx.createConstantSource){var k=A("ConstantSource");k.offset.value=0;k.offset.setValueAtTime(-depth,t);k.offset.linearRampToValueAtTime(0,t+len);
         k.connect(pump.gain);k.start(t);k.stop(t+len+.02);live.push({n:k,end:t+len+.02});}}
     function kick(t,v,deep){
-      var o=ctx.createOscillator(),g=ctx.createGain(),ws=ctx.createWaveShaper();ws.curve=curve;o.type="sine";
+      var o=A("Oscillator"),g=A("Gain"),ws=A("WaveShaper");ws.curve=curve;o.type="sine";
       o.frequency.setValueAtTime(deep?140:180,t);o.frequency.exponentialRampToValueAtTime(deep?40:52,t+(deep?.16:.09));g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+(deep?.42:.2));
       o.connect(g);g.connect(ws);ws.connect(D("drums"));o.start(t);o.stop(t+.45);live.push({n:o,end:t+.45});N(t,.012,"highpass",2800,.7,v*.22,D("drums"));
       duck(t,deep?.55:.4,E*(deep?3:1.6));}
-    function snare(t,v,fat){N(t,fat?.2:.12,"bandpass",fat?1700:2300,.8,v,D("drums"));var g=ctx.createGain();pluck(g,t,v*.55,.08);O("triangle",fat?180:210,t,t+.09,g);g.connect(D("drums"));}
+    function snare(t,v,fat){N(t,fat?.2:.12,"bandpass",fat?1700:2300,.8,v,D("drums"));var g=A("Gain");pluck(g,t,v*.55,.08);O("triangle",fat?180:210,t,t+.09,g);g.connect(D("drums"));}
     function rim(t,v){N(t,.03,"bandpass",3200,6,v,D("drums"));}
     function hat(t,v){N(t,.028,"highpass",8400,.7,v,D("drums"));}
     function ohat(t,v){N(t,.14,"highpass",7200,.6,v,D("drums"),.004);}
     function crash(t,v){N(t,1.2,"highpass",5200,.5,v,D("drums"),.006);}
     function chipDrum(t,kind,v){            /* the console's noise channel: short, bright, a little crushed */
-      if(kind==="k"){var o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(48,t+.08);pluck(g,t,v,.12);
+      if(kind==="k"){var o=A("Oscillator"),g=A("Gain");o.type="triangle";o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(48,t+.08);pluck(g,t,v,.12);
         o.connect(g);g.connect(D("drums"));o.start(t);o.stop(t+.14);live.push({n:o,end:t+.14});duck(t,.3,E*1.2);}
       else if(kind==="s")N(t,.11,"bandpass",1500,.5,v,D("drums"));
       else N(t,.02,"highpass",6000,.5,v,D("drums"));}
 
     /* ---- what plays the notes ---- */
     function skank(t,ms,v){                 /* an overdriven guitar chord, cut short: the off-beat */
-      var g=ctx.createGain(),ws=ctx.createWaveShaper(),hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter(),pre=ctx.createGain();ws.curve=fuzz;pre.gain.value=.5;
+      var g=A("Gain"),ws=A("WaveShaper"),hp=A("BiquadFilter"),lp=A("BiquadFilter"),pre=A("Gain");ws.curve=fuzz;pre.gain.value=.5;
       hp.type="highpass";hp.frequency.value=380;lp.type="lowpass";lp.frequency.value=3400;pluck(g,t,v,.11);
       ms.forEach(function(m,i){O("sawtooth",mtof(m),t+i*.004,t+.14,pre,i%2?5:-5);note("skank",t,m,.1);});
       pre.connect(ws);ws.connect(hp);hp.connect(lp);lp.connect(g);g.connect(D("keys"));}
     function walk(t,m,dur,v){               /* the punk bass: a pick on a string */
-      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),h=ctx.createGain();lp.type="lowpass";lp.frequency.setValueAtTime(1100,t);lp.frequency.exponentialRampToValueAtTime(300,t+dur);
+      var f=mtof(m),g=A("Gain"),lp=A("BiquadFilter"),h=A("Gain");lp.type="lowpass";lp.frequency.setValueAtTime(1100,t);lp.frequency.exponentialRampToValueAtTime(300,t+dur);
       pluck(g,t,v,Math.max(.12,dur));h.gain.value=.5;O("triangle",f,t,t+dur+.05,lp);O("sawtooth",f,t,t+dur+.05,h);h.connect(lp);lp.connect(g);g.connect(P("bass"));note("bass",t,m,dur);}
     function trumpet(t,m,dur,v){            /* a brassy saw: scoops up into the note, opens the filter, a little vibrato on long notes */
-      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),end=t+dur+.08,o=O("sawtooth",f,t,end,lp),o2=O("sawtooth",f,t,end,lp,7);
+      var f=mtof(m),g=A("Gain"),lp=A("BiquadFilter"),end=t+dur+.08,o=O("sawtooth",f,t,end,lp),o2=O("sawtooth",f,t,end,lp,7);
       o.frequency.setValueAtTime(f*.94,t);o.frequency.exponentialRampToValueAtTime(f,t+.045);
       lp.type="lowpass";lp.Q.value=1.2;lp.frequency.setValueAtTime(700,t);lp.frequency.linearRampToValueAtTime(Math.min(4800,f*6),t+.05);lp.frequency.exponentialRampToValueAtTime(Math.max(900,f*2.5),t+dur);
-      if(dur>.3){var vb=ctx.createOscillator(),vg=ctx.createGain();vb.frequency.value=5.5;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.006,t+dur);vb.connect(vg);vg.connect(o.frequency);vb.start(t);vb.stop(end);live.push({n:vb,end:end});}
+      if(dur>.3){var vb=A("Oscillator"),vg=A("Gain");vb.frequency.value=5.5;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.006,t+dur);vb.connect(vg);vg.connect(o.frequency);vb.start(t);vb.stop(end);live.push({n:vb,end:end});}
       env(g,t,.03,v,dur*.85,.07);lp.connect(g);g.connect(D("lead"));note("lead",t,m,dur);}
     function stab(t,ms,v){                  /* the brass section: one short chord */
-      var g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=1;lp.frequency.setValueAtTime(3800,t);lp.frequency.exponentialRampToValueAtTime(900,t+.16);pluck(g,t,v,.2);
+      var g=A("Gain"),lp=A("BiquadFilter");lp.type="lowpass";lp.Q.value=1;lp.frequency.setValueAtTime(3800,t);lp.frequency.exponentialRampToValueAtTime(900,t+.16);pluck(g,t,v,.2);
       ms.forEach(function(m){var f=mtof(m);O("sawtooth",f,t,t+.22,lp,-6);O("sawtooth",f,t,t+.22,lp,6);note("stab",t,m,.16);});lp.connect(g);g.connect(D("keys"));}
     var slideFrom=0;
     function glide(t,m,dur,v){              /* the long bass of the half-step: slides in from the last note and growls */
-      var f=mtof(m),g=ctx.createGain(),ws=ctx.createWaveShaper(),lp=ctx.createBiquadFilter(),o=ctx.createOscillator(),end=t+dur+.12;ws.curve=curve;lp.type="lowpass";lp.frequency.value=480;o.type="sine";
+      var f=mtof(m),g=A("Gain"),ws=A("WaveShaper"),lp=A("BiquadFilter"),o=A("Oscillator"),end=t+dur+.12;ws.curve=curve;lp.type="lowpass";lp.frequency.value=480;o.type="sine";
       o.frequency.setValueAtTime(slideFrom?mtof(slideFrom):f,t);o.frequency.exponentialRampToValueAtTime(f,t+(slideFrom?.08:.01));
       g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setValueAtTime(v,t+dur*.65);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.1);
       o.connect(g);g.connect(ws);ws.connect(lp);lp.connect(P("bass"));o.start(t);o.stop(end);live.push({n:o,end:end});slideFrom=m;note("bass",t,m,dur);}
     function pad(t,ms,dur,v,dark){          /* detuned saws behind a low filter; dark under the half-step, brighter in the game */
-      var g=ctx.createGain(),lp=ctx.createBiquadFilter(),end=t+dur+.2;lp.type="lowpass";lp.Q.value=.5;lp.frequency.setValueAtTime(dark?520:1400,t);lp.frequency.linearRampToValueAtTime(dark?900:2200,t+dur);
+      var g=A("Gain"),lp=A("BiquadFilter"),end=t+dur+.2;lp.type="lowpass";lp.Q.value=.5;lp.frequency.setValueAtTime(dark?520:1400,t);lp.frequency.linearRampToValueAtTime(dark?900:2200,t+dur);
       env(g,t,.12,v,dur*.8,dur*.2);ms.forEach(function(m){var f=mtof(m);O("sawtooth",f,t,end,lp,-9);O("sawtooth",f,t,end,lp,8);note("pad",t,m,dur);});lp.connect(g);g.connect(P("pad"));}
     function rhodes(t,m,dur,v){             /* the electric piano: a sine with a bell in its attack */
-      var f=mtof(m),g=ctx.createGain(),dec=Math.max(.3,dur*1.4),mo=ctx.createOscillator(),mg=ctx.createGain(),o=O("sine",f,t,t+dec+.05,g);
+      var f=mtof(m),g=A("Gain"),dec=Math.max(.3,dur*1.4),mo=A("Oscillator"),mg=A("Gain"),o=O("sine",f,t,t+dec+.05,g);
       mo.frequency.value=f*7;mg.gain.setValueAtTime(f*1.6,t);mg.gain.exponentialRampToValueAtTime(f*.02,t+.18);mo.connect(mg);mg.connect(o.frequency);mo.start(t);mo.stop(t+dec+.05);live.push({n:mo,end:t+dec+.05});
       g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(v*.4,t+.25);g.gain.exponentialRampToValueAtTime(.0001,t+dec);g.connect(D("lead"));note("loop",t,m,dur);}
     function chip(t,m,dur,v,kind){          /* the console's square: arpeggio, lead or bass */
-      var f=mtof(m),g=ctx.createGain(),end=t+dur+.03,o=O(kind==="tri"?"triangle":kind==="arp"?"pulse":"square",f,t,end,g);
-      if(kind==="lead"&&dur>.25){var vb=ctx.createOscillator(),vg=ctx.createGain();vb.frequency.value=6.5;vg.gain.setValueAtTime(0,t);vg.gain.setValueAtTime(0,t+.12);vg.gain.linearRampToValueAtTime(f*.012,t+dur);vb.connect(vg);vg.connect(o.frequency);vb.start(t);vb.stop(end);live.push({n:vb,end:end});}
+      var f=mtof(m),g=A("Gain"),end=t+dur+.03,o=O(kind==="tri"?"triangle":kind==="arp"?"pulse":"square",f,t,end,g);
+      if(kind==="lead"&&dur>.25){var vb=A("Oscillator"),vg=A("Gain");vb.frequency.value=6.5;vg.gain.setValueAtTime(0,t);vg.gain.setValueAtTime(0,t+.12);vg.gain.linearRampToValueAtTime(f*.012,t+dur);vb.connect(vg);vg.connect(o.frequency);vb.start(t);vb.stop(end);live.push({n:vb,end:end});}
       g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.setValueAtTime(v,t+dur*.8);g.gain.linearRampToValueAtTime(.0001,t+dur);
       g.connect(kind==="tri"?P("bass"):kind==="arp"?D("keys"):D("lead"));note(kind==="tri"?"bass":kind==="arp"?"arp":"lead",t,m,dur);}
 
@@ -273,9 +279,13 @@
 
     return {
       schedule:function(now){if(dead)return;now=now||ctx.currentTime;if(next<now-.5)next=now+.05;
-        while(next<now+.25){tick(next);next+=E;}
-        var tt=ctx.currentTime;live=live.filter(function(x){return x.end>tt;});},
-      stop:function(){dead=true;live.forEach(function(x){try{x.n.stop();}catch(e){}});live=[];try{bus.disconnect();}catch(e){}},
+        while(next<now+.25){var l0=live.length,end=next;made=[];tick(next);
+          for(var i=l0;i<live.length;i++)if(live[i].end>end)end=live[i].end;
+          if(made.length)bins.push({end:end+.5,ns:made});made=null;next+=E;}
+        var tt=ctx.currentTime;live=live.filter(function(x){return x.end>tt;});
+        while(bins.length&&bins[0].end<tt)unplug(bins.shift());
+        if(bins.length>64)bins=bins.filter(function(b){if(b.end<tt){unplug(b);return false;}return true;});},
+      stop:function(){dead=true;live.forEach(function(x){try{x.n.stop();}catch(e){}});live=[];bins.forEach(unplug);bins=[];try{bus.disconnect();}catch(e){}},
       info:function(){return {section:SECTIONS[ph.sec],key:ph.sec===2?PCM[(ph.ton+3)%12]+" мажор":PC[ph.ton%12]+" мінор",bar:bar+1,tonic:ph.ton,form:ph.role,bpm:ph.bpm,chord:heard?heard.n:""};}
     };
   }};

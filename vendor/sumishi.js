@@ -57,8 +57,22 @@
   var KEYNAME={59:"сі",60:"до",61:"до-дієз",62:"ре",64:"мі",65:"фа"};
 
   window.VV_SUMISHI={make:function(ctx,out){
+    /* every node the music makes while a slice of time is being written is kept in that slice's bin, with the moment its
+       last sound ends, and unplugged after that. Safari keeps a played note's filters and gains in the graph until someone
+       unplugs them: on an iPad half an hour or so of notes left plugged in makes a station stutter and fall silent (Dec 14) */
+    var made=null,bins=[];
+    function A(k){var n=ctx["create"+k]();var b=made;if(!b)return n;b.ns.push(n);
+      if(typeof n.stop==="function"){var s0=n.start,s1=n.stop;
+        n.start=function(t,o,d){var t0=t||ctx.currentTime;if(d!=null){if(t0+d>b.end)b.end=t0+d;}else if(!n.__e){n.__t0=t0;b.open.push(n);}return s0.apply(n,arguments);};
+        n.stop=function(t){var e=t==null?ctx.currentTime:t;n.__e=true;var i=b.open.indexOf(n);if(i>=0)b.open.splice(i,1);if(e>b.end)b.end=e;return s1.apply(n,arguments);};}
+      return n;}
+    function unplug(b){for(var i=0;i<b.ns.length;i++){try{b.ns[i].disconnect();}catch(e){}}}
+    function due(b,now){                         /* a buffer that plays out by itself ends when it runs out; a loop never ends until it is stopped */
+      for(var i=0;i<b.open.length;i++){var n=b.open[i];if(n.loop||!n.buffer)return false;var r=n.playbackRate&&n.playbackRate.value>0?n.playbackRate.value:1;if(n.__t0+n.buffer.duration/r+.5>now)return false;}
+      return b.end+.5<now;}
+    function sweepBins(now){if(bins.length)bins=bins.filter(function(b){if(due(b,now)){unplug(b);return false;}return true;});}
     /* ---- room: a warm hall built from decaying noise ---- */
-    var dry=ctx.createGain(),wet=ctx.createGain(),rev=ctx.createConvolver(),bus=ctx.createGain();
+    var dry=A("Gain"),wet=A("Gain"),rev=A("Convolver"),bus=A("Gain");
     var len=Math.floor(ctx.sampleRate*3.2),ir=ctx.createBuffer(2,len,ctx.sampleRate);
     for(var c=0;c<2;c++){var d=ir.getChannelData(c);for(var i=0;i<len;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)*(i<ctx.sampleRate*0.012?i/(ctx.sampleRate*0.012):1);}}
     rev.buffer=ir;dry.gain.value=0.78;wet.gain.value=0.42;bus.gain.value=0.9;
@@ -67,9 +81,9 @@
 
     /* ---- instruments ---- */
     function piano(t,m,vel,dur){
-      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),o1=ctx.createOscillator(),o2=ctx.createOscillator(),o3=ctx.createOscillator();
+      var f=mtof(m),g=A("Gain"),lp=A("BiquadFilter"),o1=A("Oscillator"),o2=A("Oscillator"),o3=A("Oscillator");
       o1.type="triangle";o1.frequency.value=f;o2.type="sine";o2.frequency.value=f*2.003;o3.type="sine";o3.frequency.value=f*0.999;
-      var g2=ctx.createGain();g2.gain.value=0.28;var g3=ctx.createGain();g3.gain.value=0.5;
+      var g2=A("Gain");g2.gain.value=0.28;var g3=A("Gain");g3.gain.value=0.5;
       lp.type="lowpass";var bright=Math.min(9000,f*7+900);lp.frequency.setValueAtTime(bright,t);lp.frequency.exponentialRampToValueAtTime(Math.max(300,f*1.6),t+Math.min(2.5,dur+0.6));
       var decay=Math.min(4.5,Math.max(0.5,dur*1.6))*(m<52?1.5:1);
       g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vel,t+0.005);
@@ -80,7 +94,7 @@
     function bell(t,m,vel){
       var f=mtof(m);
       [[1,1,4.5],[2.01,.5,3.2],[2.76,.35,2.4],[5.4,.18,1.4],[8.93,.08,.8]].forEach(function(p){
-        var o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f*p[0];
+        var o=A("Oscillator"),g=A("Gain");o.type="sine";o.frequency.value=f*p[0];
         g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vel*p[1],t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+p[2]);
         o.connect(g);g.connect(bus);o.start(t);o.stop(t+p[2]+0.05);
       });
@@ -120,13 +134,13 @@
     var sea=null;
     function seaOn(t){
       if(sea)return;
-      var n=ctx.createBufferSource(),buf=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),dd=buf.getChannelData(0),last=0;
+      var n=A("BufferSource"),buf=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),dd=buf.getChannelData(0),last=0;
       for(var i=0;i<dd.length;i++){last=(last+0.02*(Math.random()*2-1))/1.02;dd[i]=last*3.5;}
       n.buffer=buf;n.loop=true;
-      var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=700;
-      var g=ctx.createGain(),swell=ctx.createGain(),lfo=ctx.createOscillator();
+      var lp=A("BiquadFilter");lp.type="lowpass";lp.frequency.value=700;
+      var g=A("Gain"),swell=A("Gain"),lfo=A("Oscillator");
       g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(1,t+4);
-      swell.gain.value=0.05;lfo.frequency.value=0.09;var depth=ctx.createGain();depth.gain.value=0.04;
+      swell.gain.value=0.05;lfo.frequency.value=0.09;var depth=A("Gain");depth.gain.value=0.04;
       lfo.connect(depth);depth.connect(swell.gain);
       n.connect(lp);lp.connect(swell);swell.connect(g);g.connect(bus);
       n.start(t);lfo.start(t);sea={n:n,g:g,lfo:lfo};
@@ -137,10 +151,10 @@
       try{s0.n.stop(t+5.2);s0.lfo.stop(t+5.2);}catch(e){}
     }
     function foghorn(t,m){
-      var lp=ctx.createBiquadFilter(),g=ctx.createGain();lp.type="lowpass";lp.frequency.value=380;
+      var lp=A("BiquadFilter"),g=A("Gain");lp.type="lowpass";lp.frequency.value=380;
       g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.07,t+1.2);g.gain.setValueAtTime(0.07,t+2.6);g.gain.exponentialRampToValueAtTime(0.0001,t+4.4);
-      [1,2.002,3.01].forEach(function(h,i){var o=ctx.createOscillator();o.type=i?"sine":"sawtooth";o.frequency.value=mtof(m)*h;
-        var og=ctx.createGain();og.gain.value=[0.5,0.35,0.15][i];o.connect(og);og.connect(lp);o.start(t);o.stop(t+4.5);});
+      [1,2.002,3.01].forEach(function(h,i){var o=A("Oscillator");o.type=i?"sine":"sawtooth";o.frequency.value=mtof(m)*h;
+        var og=A("Gain");og.gain.value=[0.5,0.35,0.15][i];o.connect(og);og.connect(lp);o.start(t);o.stop(t+4.5);});
       lp.connect(g);g.connect(bus);
     }
     newHymn();
@@ -243,7 +257,7 @@
 
     var stopped=false;
     return {
-      schedule:function(now){
+      schedule:function(now){sweepBins(ctx.currentTime);var bin=made={end:0,ns:[],open:[]};try{(function(){
         if(stopped)return;
         if(next<now)next=now+0.05;
         while(next<now+0.3){
@@ -252,8 +266,8 @@
           if(step%128!==0)this._turned=false;
           next+=playStep(next,step);step++;
         }
-      },
-      stop:function(){stopped=true;seaOff(ctx.currentTime);try{bus.disconnect();}catch(e){}},
+      }).call(this);}finally{made=null;if(bin.ns.length)bins.push(bin);}},
+      stop:function(){bins.forEach(unplug);bins=[];stopped=true;seaOff(ctx.currentTime);try{bus.disconnect();}catch(e){}},
       info:function(){var bar=Math.floor(step/16);return {section:SECTIONS[section],key:(KEYNAME[tonic]||"")+(section===TUGA?"-мажор":"-мінор"),chord:chordAt(bar).n,bar:bar%8+1};}
     };
   }};

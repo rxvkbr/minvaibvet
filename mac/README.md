@@ -19,3 +19,5 @@
 3. ⌘R.
 
 Bundle ID той самий, що в iPhone-застосунку (`ua.pp.minvaibvet`), тож у App Store це буде одна покупка для iPhone, iPad і Mac.
+
+Публікація в Mac App Store: див. [APPSTORE.md](APPSTORE.md).

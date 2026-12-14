@@ -12,6 +12,9 @@ final class IslandController {
     private let hosting: HoverHostingView
     private var notch: Notch?
     private var collapseTask: Task<Void, Never>?
+    private var monitors: [Any] = []
+    /// Whether the pointer is over the visible card right now.
+    private var inside = false
     private let effects: EffectsController
     private let vibe: Vibe
 
@@ -33,79 +36,130 @@ final class IslandController {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.isMovable = false
         panel.hidesOnDeactivate = false
+        // The window never moves or resizes on hover: it stays at the open size, and only the card inside
+        // it grows and shrinks. While the pointer is away, the empty part lets every click through.
+        panel.acceptsMouseMovedEvents = true
+        panel.ignoresMouseEvents = true
 
         hosting = HoverHostingView(rootView: IslandView(model: model, radio: radio, news: news, vibe: vibe,
                                                         themes: themes, kolonka: kolonka, tasks: tasks))
-        // The island alone decides its window's frame. By default the hosting view also pushes the
-        // SwiftUI content's minimum size onto the window, and when the content opened before the frame
-        // did, AppKit grew the window from its bottom edge: the top jumped and then slid back.
+        // The island alone decides its window's frame; the hosting view must not push the content's
+        // size onto the window.
         hosting.sizingOptions = []
         panel.contentView = hosting
-        hosting.onHover = { [weak self] inside in self?.hover(inside) }
 
-        model.onTuck = { [weak self] in self?.layout(animated: true) }
+        model.onTuck = { [weak self] in self?.layout() }
         // A menu from the island holds it open; when the menu closes, it folds if the pointer has left.
         model.onMenuClosed = { [weak self] in
             guard let self else { return }
-            if !self.panel.frame.contains(NSEvent.mouseLocation) { self.hover(false) }
+            self.track()
+            if !self.inside { self.hover(false) }
         }
+
+        // Hover is followed by the pointer's position, not by the window's edges, so the window can stay
+        // still. Watching where the pointer moves needs no permission; key presses are never watched.
+        if let m = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: { [weak self] _ in
+            MainActor.assumeIsolated { self?.track() }
+        }) { monitors.append(m) }
+        if let m = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: { [weak self] event in
+            MainActor.assumeIsolated { self?.track() }
+            return event
+        }) { monitors.append(m) }
     }
 
     func place(at notch: Notch) {
         self.notch = notch
         model.notchWidth = notch.rect.width
         model.notchHeight = notch.rect.height
-        layout(animated: false)
+        layout()
         panel.orderFrontRegardless()
     }
 
-    func close() { panel.orderOut(nil) }
+    func close() {
+        panel.orderOut(nil)
+        monitors.forEach(NSEvent.removeMonitor)
+        monitors = []
+    }
+
+    /// Checks whether the pointer is over the card as it is drawn now, and opens or folds the island.
+    private func track() {
+        guard let notch else { return }
+        let p = NSEvent.mouseLocation
+        let card = cardRect(open: model.expanded, notch: notch)
+        // The top row of pixels counts too: the pointer pushed against the screen's edge is on the island.
+        let now = p.x >= card.minX && p.x <= card.maxX && p.y >= card.minY && p.y <= card.maxY + 1
+        guard now != inside else { return }
+        inside = now
+        panel.ignoresMouseEvents = !now
+        hover(now)
+    }
 
     private func hover(_ inside: Bool) {
         collapseTask?.cancel()
         if inside {
             guard !model.expanded else { return }
-            // The frame starts to grow first, so the opened content never asks for more room than it has.
-            layout(animated: true, expanded: true)
             model.expanded = true
             model.news.markRead()
+            placeEffects()
+            watchWhileOpen()
         } else {
             guard !model.holding else { return }
             collapseTask = Task { [weak self] in
                 try? await Task.sleep(nanoseconds: 350_000_000)
                 guard !Task.isCancelled, let self, self.model.expanded, !self.model.holding else { return }
                 self.model.expanded = false
-                self.layout(animated: true)
+                self.placeEffects()
             }
         }
     }
 
-    private func layout(animated: Bool, expanded: Bool? = nil) {
-        guard let notch else { return }
-        let open = expanded ?? model.expanded
-        let wing: CGFloat = 80
-        let w: CGFloat, h: CGFloat
-        if open {
-            w = max(480, notch.rect.width + 2 * wing)
-            h = notch.rect.height + 206
-        } else {
-            w = notch.rect.width + 2 * wing
-            h = notch.rect.height + (model.tucked ? 0 : 24)
-        }
-        let top = notch.screen.frame.maxY
-        let frame = NSRect(x: (notch.rect.midX - w / 2).rounded(), y: top - h, width: w, height: h)
-        // The cat's eyes sit in the left wing; the effects hang under the island.
-        vibe.eyesAt = CGPoint(x: notch.rect.minX - wing + 12 + 11, y: notch.rect.midY)
-        effects.place(topCenter: CGPoint(x: notch.rect.midX, y: frame.minY))
-        if animated {
-            NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.18
-                ctx.allowsImplicitAnimation = true
-                panel.animator().setFrame(frame, display: true)
+    /// Mouse-moved events over a panel that never takes focus are not always delivered, so while the
+    /// island is open it also looks where the pointer is a few times a second.
+    private var watchTask: Task<Void, Never>?
+    private func watchWhileOpen() {
+        watchTask?.cancel()
+        watchTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                guard let self, self.model.expanded else { return }
+                self.track()
             }
-        } else {
-            panel.setFrame(frame, display: true)
         }
+    }
+
+    private static let wing: CGFloat = 80
+
+    private func openSize(_ notch: Notch) -> CGSize {
+        CGSize(width: max(480, notch.rect.width + 2 * Self.wing), height: notch.rect.height + 206)
+    }
+
+    private func closedSize(_ notch: Notch) -> CGSize {
+        CGSize(width: notch.rect.width + 2 * Self.wing, height: notch.rect.height + (model.tucked ? 0 : 24))
+    }
+
+    /// Where the visible card is on screen, open or closed; it always hangs from the top of the screen.
+    private func cardRect(open: Bool, notch: Notch) -> NSRect {
+        let size = open ? openSize(notch) : closedSize(notch)
+        let top = notch.screen.frame.maxY
+        return NSRect(x: (notch.rect.midX - size.width / 2).rounded(), y: top - size.height,
+                      width: size.width, height: size.height)
+    }
+
+    private func placeEffects() {
+        guard let notch else { return }
+        effects.place(topCenter: CGPoint(x: notch.rect.midX, y: cardRect(open: model.expanded, notch: notch).minY))
+    }
+
+    /// Sets the window once, at the open size. Opening and folding only change the card inside it.
+    private func layout() {
+        guard let notch else { return }
+        model.openSize = openSize(notch)
+        model.closedSize = closedSize(notch)
+        // The cat's eyes sit in the left wing.
+        vibe.eyesAt = CGPoint(x: notch.rect.minX - Self.wing + 12 + 11, y: notch.rect.midY)
+        let frame = cardRect(open: true, notch: notch)
+        if panel.frame != frame { panel.setFrame(frame, display: true) }
+        placeEffects()
     }
 }
 
@@ -117,23 +171,8 @@ final class IslandPanel: NSPanel {
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
-/// Hosts the SwiftUI island, reports when the pointer comes and goes, and takes the first click
-/// without needing the app to be active.
+/// Hosts the SwiftUI island and takes the first click without needing the app to be active.
 final class HoverHostingView: NSHostingView<IslandView> {
-    var onHover: ((Bool) -> Void)?
-    private var area: NSTrackingArea?
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        if let area { removeTrackingArea(area) }
-        let a = NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
-                               owner: self, userInfo: nil)
-        addTrackingArea(a)
-        area = a
-    }
-
-    override func mouseEntered(with event: NSEvent) { onHover?(true) }
-    override func mouseExited(with event: NSEvent) { onHover?(false) }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     /// The island sits over the camera on purpose. Without this, macOS reports the notch as an unsafe
@@ -161,6 +200,9 @@ final class IslandModel: ObservableObject {
     }
     @Published var notchWidth: CGFloat = 180
     @Published var notchHeight: CGFloat = 32
+    /// The card's size open and closed; the window itself always has the open size.
+    @Published var openSize = CGSize(width: 480, height: 238)
+    @Published var closedSize = CGSize(width: 340, height: 56)
 
     init(radio: Radio, news: NewsFeed, themes: ThemeStore) {
         self.radio = radio
@@ -307,6 +349,7 @@ struct IslandView: View {
     private var theme: Theme { themes.current }
     private var glow: Color { radio.lamp ?? theme.lamp }
     private var radius: CGFloat { model.expanded ? 18 : 10 }
+    private var cardSize: CGSize { model.expanded ? model.openSize : model.closedSize }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -335,10 +378,13 @@ struct IslandView: View {
                 Spacer(minLength: 0)
             }
         }
+        // The card grows and shrinks inside a window that stays still, hanging from the top edge.
+        .frame(width: cardSize.width, height: cardSize.height, alignment: .top)
+        .clipShape(HangingShape(radius: radius))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .foregroundColor(.white)
         .ignoresSafeArea()
-        .animation(.easeOut(duration: 0.15), value: model.expanded)
+        .animation(.easeOut(duration: 0.18), value: model.expanded)
     }
 
     /// The edge of the island, lit in the station's colour and breathing slowly while the radio plays.

@@ -67,10 +67,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
                              action: #selector(petCat), keyEquivalent: "")
         pet.target = self
         menu.addItem(pet)
-        let prompter = NSMenuItem(title: app.prompter.shown ? "Сховати суфлер" : "Суфлер (текст з буфера)",
-                                  action: #selector(togglePrompter), keyEquivalent: "")
-        prompter.target = self
-        menu.addItem(prompter)
         let racia = NSMenuItem(title: "Рація", action: #selector(toggleRacia), keyEquivalent: "")
         racia.target = self
         menu.addItem(racia)
@@ -108,7 +104,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func toggleIsland() { app.islandWanted.toggle() }
     @objc private func openSite() { app.open(Radio.site) }
     @objc private func petCat() { app.vibe.pet() }
-    @objc private func togglePrompter() { app.prompter.toggle() }
     @objc private func toggleRacia() { app.racia.toggle() }
     @objc private func toggleLogin() {
         do {

@@ -18,7 +18,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let radio = Radio()
     let news = NewsFeed()
     let vibe = Vibe()
-    let prompter = Prompter()
     let racia = Racia()
     let themes = ThemeStore()
     let kolonka = Kolonka()
@@ -57,7 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applyIsland() {
         if islandWanted, let notch = Notch.find() {
             if island == nil {
-                island = IslandController(radio: radio, news: news, vibe: vibe, prompter: prompter,
+                island = IslandController(radio: radio, news: news, vibe: vibe,
                                           racia: racia, effects: effects, themes: themes, kolonka: kolonka,
                                           tasks: tasks, vertep: vertep)
             }

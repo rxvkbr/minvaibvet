@@ -4,7 +4,7 @@ import SwiftUI
 /// The island under the notch. Closed, it is the notch itself with two small wings (frequency on the
 /// left, a red dot for fresh news on the right) and one line of news under it. Hovering opens it wider,
 /// in the chosen theme: the rubrics, the radio with its stations, the column, and the doors to
-/// Рація, Суфлер, Задачі and Вертеп. While the radio plays, its edge glows in the station's light.
+/// Рація, Задачі and Вертеп. While the radio plays, its edge glows in the station's light.
 @MainActor
 final class IslandController {
     let model: IslandModel
@@ -18,10 +18,9 @@ final class IslandController {
     private let effects: EffectsController
     private let vibe: Vibe
 
-    init(radio: Radio, news: NewsFeed, vibe: Vibe, prompter: Prompter, racia: Racia, effects: EffectsController,
+    init(radio: Radio, news: NewsFeed, vibe: Vibe, racia: Racia, effects: EffectsController,
          themes: ThemeStore, kolonka: Kolonka, tasks: Tasks, vertep: Vertep) {
         model = IslandModel(radio: radio, news: news, themes: themes)
-        model.prompter = prompter
         model.racia = racia
         model.tasks = tasks
         model.vertep = vertep
@@ -49,6 +48,8 @@ final class IslandController {
         panel.contentView = hosting
 
         model.onTuck = { [weak self] in self?.layout() }
+        // The open card is as tall as what it shows (a long Колонка line takes more rows).
+        model.onOpenHeight = { [weak self] in self?.track(); self?.placeEffects() }
         // A menu from the island holds it open; when the menu closes, it folds if the pointer has left.
         model.onMenuClosed = { [weak self] in
             guard let self else { return }
@@ -129,8 +130,16 @@ final class IslandController {
 
     private static let wing: CGFloat = 80
 
+    /// The window's size: wide as the open card and tall enough for the longest Колонка line.
+    private func windowSize(_ notch: Notch) -> CGSize {
+        CGSize(width: max(480, notch.rect.width + 2 * Self.wing), height: notch.rect.height + 206 + 160)
+    }
+
+    /// The open card: as wide as the window and as tall as its content measures, never taller than the window.
     private func openSize(_ notch: Notch) -> CGSize {
-        CGSize(width: max(480, notch.rect.width + 2 * Self.wing), height: notch.rect.height + 206)
+        let window = windowSize(notch)
+        let measured = model.openHeight > 0 ? model.openHeight : notch.rect.height + 206
+        return CGSize(width: window.width, height: min(measured, window.height))
     }
 
     private func closedSize(_ notch: Notch) -> CGSize {
@@ -139,7 +148,10 @@ final class IslandController {
 
     /// Where the visible card is on screen, open or closed; it always hangs from the top of the screen.
     private func cardRect(open: Bool, notch: Notch) -> NSRect {
-        let size = open ? openSize(notch) : closedSize(notch)
+        rect(open ? openSize(notch) : closedSize(notch), notch: notch)
+    }
+
+    private func rect(_ size: CGSize, notch: Notch) -> NSRect {
         let top = notch.screen.frame.maxY
         return NSRect(x: (notch.rect.midX - size.width / 2).rounded(), y: top - size.height,
                       width: size.width, height: size.height)
@@ -150,14 +162,15 @@ final class IslandController {
         effects.place(topCenter: CGPoint(x: notch.rect.midX, y: cardRect(open: model.expanded, notch: notch).minY))
     }
 
-    /// Sets the window once, at the open size. Opening and folding only change the card inside it.
+    /// Sets the window once, at its full size. Opening and folding only change the card inside it.
     private func layout() {
         guard let notch else { return }
-        model.openSize = openSize(notch)
+        model.maxOpenHeight = windowSize(notch).height
+        model.openWidth = windowSize(notch).width
         model.closedSize = closedSize(notch)
         // The cat's eyes sit in the left wing.
         vibe.eyesAt = CGPoint(x: notch.rect.minX - Self.wing + 12 + 11, y: notch.rect.midY)
-        let frame = cardRect(open: true, notch: notch)
+        let frame = rect(windowSize(notch), notch: notch)
         if panel.frame != frame { panel.setFrame(frame, display: true) }
         placeEffects()
     }
@@ -186,7 +199,6 @@ final class IslandModel: ObservableObject {
     let radio: Radio
     let news: NewsFeed
     let themes: ThemeStore
-    var prompter: Prompter?
     var racia: Racia?
     var tasks: Tasks?
     var vertep: Vertep?
@@ -200,8 +212,14 @@ final class IslandModel: ObservableObject {
     }
     @Published var notchWidth: CGFloat = 180
     @Published var notchHeight: CGFloat = 32
-    /// The card's size open and closed; the window itself always has the open size.
-    @Published var openSize = CGSize(width: 480, height: 238)
+    /// The open card's height as measured from its content (0 until first measured), and the most it may take.
+    @Published var openHeight: CGFloat = 0 {
+        didSet { if openHeight != oldValue { onOpenHeight?() } }
+    }
+    var onOpenHeight: (() -> Void)?
+    @Published var maxOpenHeight: CGFloat = 400
+    @Published var openWidth: CGFloat = 480
+    /// The closed card's size.
     @Published var closedSize = CGSize(width: 340, height: 56)
 
     init(radio: Radio, news: NewsFeed, themes: ThemeStore) {
@@ -298,6 +316,12 @@ final class ClosureItem: NSMenuItem {
     @objc private func fire() { handler() }
 }
 
+/// The open card's content height, measured inside the island.
+struct OpenHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
 /// A black shape that hangs from the top of the screen, square on top and round at the bottom,
 /// so it reads as part of the notch.
 struct HangingShape: Shape {
@@ -349,7 +373,11 @@ struct IslandView: View {
     private var theme: Theme { themes.current }
     private var glow: Color { radio.lamp ?? theme.lamp }
     private var radius: CGFloat { model.expanded ? 18 : 10 }
-    private var cardSize: CGSize { model.expanded ? model.openSize : model.closedSize }
+    private var cardSize: CGSize {
+        guard model.expanded else { return model.closedSize }
+        let h = model.openHeight > 0 ? model.openHeight : model.notchHeight + 206
+        return CGSize(width: model.openWidth, height: min(h, model.maxOpenHeight))
+    }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -384,7 +412,13 @@ struct IslandView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .foregroundColor(.white)
         .ignoresSafeArea()
+        .onPreferenceChange(OpenHeightKey.self) { h in
+            MainActor.assumeIsolated {
+                if h > 0 { model.openHeight = (model.notchHeight + h).rounded(.up) }
+            }
+        }
         .animation(.easeOut(duration: 0.18), value: model.expanded)
+        .animation(.easeOut(duration: 0.18), value: model.openHeight)
     }
 
     /// The edge of the island, lit in the station's colour and breathing slowly while the radio plays.
@@ -466,7 +500,6 @@ struct IslandView: View {
 
             HStack(spacing: 6) {
                 chip("📻 Рація") { model.racia?.toggle() }
-                chip("📜 Суфлер") { model.prompter?.toggle() }
                 chip(tasks.open.isEmpty ? "✅ Задачі" : "✅ Задачі · \(tasks.open.count)") { model.tasks?.toggle() }
                 chip("🎭 Вертеп") { model.vertep?.toggle() }
                 Spacer(minLength: 4)
@@ -479,6 +512,11 @@ struct IslandView: View {
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 12)
+        // Take the full height the content needs and report it, so the card can grow to fit.
+        .fixedSize(horizontal: false, vertical: true)
+        .background(GeometryReader { g in
+            Color.clear.preference(key: OpenHeightKey.self, value: g.size.height)
+        })
     }
 
     private var empty: String {
@@ -546,10 +584,11 @@ struct IslandView: View {
             HStack(alignment: .top, spacing: 8) {
                 Text("КОЛОНКА").font(.system(size: 9, weight: .heavy)).foregroundColor(theme.accent)
                     .padding(.top, 2)
+                // The whole question, never cut: the card grows to fit it.
                 Text(kolonka.line)
                     .font(.system(size: 12, design: .serif).italic())
                     .multilineTextAlignment(.leading)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text("↵").font(.system(size: 12, weight: .bold)).foregroundColor(theme.accent)
             }

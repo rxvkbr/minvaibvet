@@ -3947,3 +3947,20 @@ test('«Новинарня»: усі довгі тексти на одній с�
   await expect(page.locator('#longridy a.lr-all')).toHaveAttribute('href', 'novynarnia.html');
   expect(errs).toEqual([]);
 });
+
+test('Банка і «Встановити застосунок» на телефоні живуть у «Ще», а не на Ефірі', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/index.html?app');
+  await expect(page.locator('#s-home #jarHero')).toHaveCount(0);
+  await expect(page.locator('#s-home #install')).toHaveCount(0);
+  await expect(page.locator('#s-more .mjar #jarHero')).toHaveCount(1);
+  await expect(page.locator('#s-more .mjar #install')).toHaveCount(1);
+  await expect(page.locator('#jarHero')).toHaveAttribute('href', /send\.monobank\.ua\/jar\//);
+  // in a plain phone browser «Встановити» is offered, now from «Ще»
+  expect(await page.evaluate(() => document.getElementById('install').hidden)).toBe(false);
+  // inside the app it stays hidden, as before
+  await page.addInitScript(() => { window.VV_APP = true; });
+  await page.goto('/index.html?app');
+  await expect(page.locator('#s-more .mjar #install')).toHaveCount(1);
+  expect(await page.evaluate(() => document.getElementById('install').hidden)).toBe(true);
+});

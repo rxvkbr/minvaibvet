@@ -3956,6 +3956,11 @@ test('Банка і «Встановити застосунок» на теле�
   await expect(page.locator('#s-more .mjar #jarHero')).toHaveCount(1);
   await expect(page.locator('#s-more .mjar #install')).toHaveCount(1);
   await expect(page.locator('#jarHero')).toHaveAttribute('href', /send\.monobank\.ua\/jar\//);
-  // «Встановити» stays hidden inside the app, as before
-  await expect(page.locator('#install')).toBeHidden();
+  // in a plain phone browser «Встановити» is offered, now from «Ще»
+  expect(await page.evaluate(() => document.getElementById('install').hidden)).toBe(false);
+  // inside the app it stays hidden, as before
+  await page.addInitScript(() => { window.VV_APP = true; });
+  await page.goto('/index.html?app');
+  await expect(page.locator('#s-more .mjar #install')).toHaveCount(1);
+  expect(await page.evaluate(() => document.getElementById('install').hidden)).toBe(true);
 });

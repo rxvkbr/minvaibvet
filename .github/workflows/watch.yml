@@ -1,9 +1,23 @@
 name: Apple Watch
 
 # Compiles the watch app (VaibvetWatch + its complications), then the iPhone app that carries it, for the simulators.
-# No signing. Runs only when the watch code, the phone's end of the remote or the project file changes.
+# No signing. Runs only when the watch code, the phone's end of the remote or the project file changes:
+# once per pull request (not again for the same commits as a branch push) and once when main changes.
+# Every failed run of this workflow so far was a Mac runner that GitHub never handed out, not a broken build;
+# fewer simultaneous Mac jobs make that rarer. A newer push cancels the older run of the same PR or branch,
+# and a cancelled run sends no failure email.
 on:
   push:
+    branches: [main]
+    paths:
+      - "app/ios/App/VaibvetWatch/**"
+      - "app/ios/App/VaibvetWatchWidgets/**"
+      - "app/ios/App/App/WatchLink.swift"
+      - "app/ios/App/App/PurrPlugin.swift"
+      - "app/ios/App/App.xcodeproj/**"
+      - "app/scripts/ios-add-watch.rb"
+      - ".github/workflows/watch.yml"
+  pull_request:
     paths:
       - "app/ios/App/VaibvetWatch/**"
       - "app/ios/App/VaibvetWatchWidgets/**"
@@ -13,6 +27,10 @@ on:
       - "app/scripts/ios-add-watch.rb"
       - ".github/workflows/watch.yml"
   workflow_dispatch:
+
+concurrency:
+  group: watch-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:

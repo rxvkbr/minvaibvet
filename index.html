@@ -703,7 +703,9 @@ html[data-skin="nebo"] #line{color:#ffe7a8;text-shadow:0 0 12px #ffd25755}
 html[data-skin="nebo"] body .preset{border-color:#0a1a33;background:linear-gradient(180deg,#fdf6e3,#dfe9f7);box-shadow:0 4px 0 #2f5a9a,0 6px 10px #0007}
 html[data-skin="nebo"] body .grille{background:repeating-linear-gradient(90deg,#07122a 0 5px,#2f5a9a 5px 8px)}
 html[data-skin="nebo"] body .sound{border-color:#0a1a33;background:radial-gradient(circle at 35% 30%,#fff8dc,#ffd257);box-shadow:0 4px 0 #2f5a9a,0 8px 14px #0008}
-html[data-skin="nebo"] .tbar{background:#0a1a33f7;border-top-color:#2f5a9a99}
+/* the floating tab bar paints its colour as an image, never as background-color: iOS 26 Safari takes the background-color of a fixed bar
+   near the bottom edge and spreads it across the whole width as a square dark band behind the rounded bar */
+html[data-skin="nebo"] .tbar{background:linear-gradient(#0a1a33f5,#0a1a33f5) padding-box,linear-gradient(135deg,#7cc4ff70,#ffd25740 45%,#2f5a9a80) border-box;border-top-color:transparent;box-shadow:0 14px 40px #000c,0 0 0 1px #0008,0 0 28px #7cc4ff1f}
 html[data-skin="nebo"] .install{box-shadow:0 3px 0 #c4561a,0 0 18px #ffd25755}
 html[data-skin="nebo"] .abar{background:#0a1a33f7;border-bottom-color:#2f5a9a99}
 html[data-skin="nebo"] :is(.achip,.asnd,.arac,.alang){border-color:#2f5a9a;background:#132a52}

@@ -543,6 +543,7 @@ test('99.3 «Леді»: the Billie × Aretha blend with Nina\'s piano is on the
 test('app: the «Стіл» tab asks before it opens — one tap only arms it for a moment, the second tap opens it', async ({ page }) => {
   const errs = watch(page);
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => { try { localStorage.setItem('vv-ui', JSON.stringify({ tv: 2, hide: { tabs: ['pet'] } })); } catch (e) {} });   // Стіл on, Гладити off: six tabs, words under the icons
   await page.goto('/index.html?app');
   const stil = page.locator('.tbar [data-tab="stil"]');
   await stil.click();                                                            // a stray tap: nothing opens
@@ -560,6 +561,49 @@ test('app: the «Стіл» tab asks before it opens — one tap only arms it fo
   await expect(page.locator('html')).toHaveAttribute('data-scr', 'gazeta');
   await stil.click(); await stil.click();                                        // two taps in a row: Стіл opens
   await page.waitForURL(/stil\.html/);
+  expect(errs).toEqual([]);
+});
+
+// Dec 2026: Рація took Стіл's place in the tab bar. Стіл is one dot away in «Вкладки внизу»; whoever arranged the tabs before keeps them.
+const visTabs = page => page.evaluate(() => [...document.querySelectorAll('.tbar button:not(.ui-hide)')].map(b => b.dataset.tab));
+test('app: by default the tab bar is Ефір, Рація, Газета, Колонка, Гладити, Ще; Стіл waits in «Ще» and one tap on Рація opens it', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/index.html?app');
+  expect(await visTabs(page)).toEqual(['home', 'racia', 'gazeta', 'kolonka', 'pet', 'more']);
+  await expect(page.locator('.tbar [data-tab="racia"] span')).toHaveText('Рація');
+  await expect(page.locator('.tbar')).not.toHaveClass(/icons/);
+  await page.locator('.tbar [data-tab="more"]').click();
+  await expect(page.locator('.hidtabs button')).toHaveText(['Стіл →']);
+  await page.locator('.tbar [data-tab="racia"]').click();
+  await page.waitForURL(/racia\.html/);
+  expect(errs).toEqual([]);
+});
+
+test('app: someone who arranged the tabs before keeps their order, and Рація joins at the end', async ({ page }) => {
+  const errs = watch(page);
+  await page.addInitScript(() => { try { localStorage.setItem('vv-ui', JSON.stringify({ tabs: ['gazeta', 'stil', 'kolonka', 'pet'] })); } catch (e) {} });
+  await page.goto('/index.html?app');
+  expect(await visTabs(page)).toEqual(['home', 'gazeta', 'stil', 'kolonka', 'pet', 'racia', 'more']);
+  expect(errs).toEqual([]);
+});
+
+test('app: with Стіл turned back on, seven tabs fit a narrow iPhone as icons only, words kept for screen readers', async ({ page }) => {
+  const errs = watch(page);
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/index.html?app#nalashtuvannia');
+  const stilRow = page.locator('.cfg .row', { hasText: 'Стіл' });
+  await expect(stilRow).toHaveClass(/off/);
+  await stilRow.locator('.eye').click();
+  expect(await visTabs(page)).toEqual(['home', 'racia', 'stil', 'gazeta', 'kolonka', 'pet', 'more']);
+  await expect(page.locator('.tbar')).toHaveClass(/icons/);
+  const fit = await page.evaluate(() => [...document.querySelectorAll('.tbar button:not(.ui-hide)')].map(b => { const r = b.getBoundingClientRect(), i = b.querySelector('svg').getBoundingClientRect(), s = b.querySelector('span');
+    return { w: r.width, iconIn: i.left >= r.left - 1 && i.right <= r.right + 1, spanW: s.getBoundingClientRect().width, name: s.textContent.trim() }; }));
+  for (const x of fit) { expect(x.iconIn).toBe(true); expect(x.spanW).toBeLessThanOrEqual(1); expect(x.name.length).toBeGreaterThan(0); }
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('vv-ui'))).hide.tabs).toEqual([]);
+  await page.locator('.cfg .reset').click();                                     // «Повернути як було» brings back the new default
+  expect(await visTabs(page)).toEqual(['home', 'racia', 'gazeta', 'kolonka', 'pet', 'more']);
+  await expect(page.locator('.tbar')).not.toHaveClass(/icons/);
   expect(errs).toEqual([]);
 });
 
@@ -1817,9 +1861,9 @@ test('мови: German and Polish follow Dutch, and on a phone German, Polish an
   await page.locator('.langs button[data-l="pl"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
   await expect(page.locator('.langs button[data-l="pl"]')).toHaveAttribute('aria-pressed', 'true');
-  const tabs = await page.evaluate(() => [...document.querySelectorAll('.tbar button span')].map(x => x.textContent.trim()));
-  expect(tabs).toEqual(['Eter', 'Biurko', 'Gazeta', 'Felieton', 'Głaski', 'Więcej']);
-  expect(await page.evaluate(() => [...document.querySelectorAll('.tbar button span')].some(x => x.scrollWidth > x.clientWidth + 1))).toBe(false);
+  const tabs = await page.evaluate(() => [...document.querySelectorAll('.tbar button:not(.ui-hide) span')].map(x => x.textContent.trim()));
+  expect(tabs).toEqual(['Eter', 'Łączność', 'Gazeta', 'Felieton', 'Głaski', 'Więcej']);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.tbar button:not(.ui-hide) span')].some(x => x.scrollWidth > x.clientWidth + 1))).toBe(false);
 });
 
 test('мови: in Polish the station labels fit their buttons and the first-launch note speaks Polish', async ({ page }) => {

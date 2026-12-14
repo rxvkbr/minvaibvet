@@ -3612,6 +3612,8 @@ html.app footer{margin-top:34px}
 .tbar button.ask svg{animation:asknod .52s ease-in-out 5}
 @keyframes asknod{0%,100%{transform:rotate(0)}30%{transform:rotate(-10deg)}70%{transform:rotate(10deg)}}
 .tbar button.spin svg{animation:spin .6s cubic-bezier(.3,1.4,.5,1)}
+/* seven tabs (Стіл turned back on next to Рація): on a narrow phone only the icons show; the words stay for screen readers */
+@media (max-width:599px){.tbar.icons button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.tbar.icons svg{width:26px;height:26px}}
 @keyframes boing{30%{transform:translateY(-7px) scale(1.25) rotate(-8deg)}60%{transform:translateY(0) scale(.92)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .tind{position:absolute;z-index:0;top:8px;left:0;height:38px;border-radius:14px;background:radial-gradient(ellipse at 50% 120%,#ff5d4755,#ff5d4718 60%,transparent);
@@ -3990,7 +3992,8 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
   }
 
   /* words added after the big #i18n line; kept here so that line, which most pull requests touch, does not collide */
-  var MORE={"Небо":{en:"Sky",nl:"Hemel",pl:"Niebo",ar:"السماء",zh:"天空",ru:"Небо",de:"Himmel"}};
+  var MORE={"Небо":{en:"Sky",nl:"Hemel",pl:"Niebo",ar:"السماء",zh:"天空",ru:"Небо",de:"Himmel"},
+    "Рація":{en:"Walkie",nl:"Porto",pl:"Łączność",ar:"لاسلكي",zh:"对讲机",ru:"Рация",de:"Funk"}};
   var t=function(s){var m=MORE[s],L="uk";if(m){try{L=localStorage.getItem("lang")||"uk";}catch(e){}if(m[L])return m[L];}return V.t(s);},tf=V.tf,de=document.documentElement;de.classList.add("app");
   var $=function(s,r){return (r||document).querySelector(s);};
   var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
@@ -4216,7 +4219,7 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
   window.addEventListener("storage",function(e){
     if(e.key!=="vv-racia-unread")return;var n=racWaiting();
     if(racOn()&&n>racSeen){var q=false;try{q=localStorage.getItem("racia-quiet")==="1";}catch(x){}if(!q){V.blip(880,0,.07);V.blip(1320,.09,.07);}if(window.VV_TAPTIC)VV_TAPTIC("message");}
-    racSeen=n;racPaint();});
+    racSeen=n;racPaint();if(tbar)badges();});
   racLink();racPaint();try{V.onLang(racPaint);}catch(e){}
   /* Рація on Apple Watch: the watch shows friends and their last words and says phrases back. The walkie-talkie stays racia.html, listening
      out of sight (#bg); this page only carries its snapshot to the app (Purr.raciaWatch) and the watch's phrases back in. Opening Рація on
@@ -4273,13 +4276,15 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
     gazeta:'<path d="M4 5h12.5v14H6.2A2.2 2.2 0 0 1 4 16.8z"/><path d="M16.5 9H20v7.8a2.2 2.2 0 0 1-2.2 2.2"/><path d="M7 8.5h6.5M7 12h6.5M7 15.5h4"/>',
     kolonka:'<rect x="4.5" y="4.5" width="15" height="10.5" rx="1.6"/><path d="M2.5 19.5h19l-1.8-3h-15.4z"/><path d="M8 8.5h8M8 11.5h5"/>',
     pet:'<circle class="f" cx="6.6" cy="10.2" r="1.9"/><circle class="f" cx="10" cy="6.3" r="1.9"/><circle class="f" cx="14" cy="6.3" r="1.9"/><circle class="f" cx="17.4" cy="10.2" r="1.9"/><path class="f" d="M12 11.3c-3 0-5.6 3.3-5.6 5.5 0 1.7 1.4 2.5 2.9 2.5 1.1 0 1.8-.6 2.7-.6s1.6.6 2.7.6c1.5 0 2.9-.8 2.9-2.5 0-2.2-2.6-5.5-5.6-5.5z"/>',
+    racia:'<path d="M9 9.5V2.5"/><rect x="6" y="9.5" width="12" height="12" rx="2.4"/><path d="M9.5 13.5h5M9.5 16h5M9.5 18.5h3"/><path d="M13.2 5.4a3 3 0 0 1 2.4 2.4M13.6 2.6a6 6 0 0 1 4.8 4.8"/>',
     stil:'<rect x="3.5" y="4.5" width="17" height="12" rx="2.2"/><path d="M8.5 20h7M12 16.5V20"/><path d="M7 8.5h5M7 11.5h7.5"/><circle class="f" cx="16.5" cy="8.5" r="1.4"/>',
     more:'<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><circle cx="16.75" cy="16.75" r="3.4"/>'};
-  var TABS=[{id:"home",k:"Ефір"},{id:"stil",k:"Стіл"},{id:"gazeta",k:"Газета"},{id:"kolonka",k:"Колонка"},{id:"pet",k:"Гладити"},{id:"more",k:"Ще"}];
+  var TABS=[{id:"home",k:"Ефір"},{id:"racia",k:"Рація"},{id:"stil",k:"Стіл"},{id:"gazeta",k:"Газета"},{id:"kolonka",k:"Колонка"},{id:"pet",k:"Гладити"},{id:"more",k:"Ще"}];
   var tbar=el("nav","tbar");var tind=el("i","tind");tbar.appendChild(tind);
   var askT=null;
   function unask(b){if(!b.classList.contains("ask"))return;clearTimeout(askT);b.classList.remove("ask");$("span",b).textContent=t("Стіл");b.removeAttribute("aria-label");}
   function ask(b){b.classList.add("ask");$("span",b).textContent=t("Ще раз?");b.setAttribute("aria-label",t("Стіл: натисніть ще раз, щоб відкрити"));
+    if($("span",b).offsetWidth<2)toast(t("Стіл: натисніть ще раз, щоб відкрити"));   /* icons only (seven tabs): «Ще раз?» has no room under the icon, so it says so in a toast */
     clearTimeout(askT);askT=setTimeout(function(){unask(b);},2600);}
   TABS.forEach(function(x,i){
     var b=el("button","",'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[x.id]+'</svg><span></span>');b.type="button";b.dataset.tab=x.id;
@@ -4292,6 +4297,8 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
         if(!b.classList.contains("ask")){ask(b);tick();return;}
         unask(b);tick();window.VV_OPEN("stil.html");return;
       }
+      /* Рація is its own page too, but it opens at once: it was asked for as a tab right next to «Ефір» */
+      if(target==="racia"){b.classList.remove("boing");void b.offsetWidth;b.classList.add("boing");tick();window.VV_OPEN("racia.html");return;}
       if(tabOf(cur)===target&&cur===target){
         if(window.scrollY>40){window.scrollTo({top:0,behavior:"smooth"});b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");}
         else{b.classList.remove("boing");void b.offsetWidth;b.classList.add("boing");}
@@ -4324,6 +4331,7 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
     var seen=parseInt(store("vv-news-seen"),10)||0,n=articles().length;
     setBadge("gazeta",cur==="gazeta"?0:Math.max(0,n-seen));
     setBadge("pet",store("vv-pet-day")===today||cur==="pet"?0:true);
+    setBadge("racia",racOn()?racWaiting():0);   /* the same count as the 📻 in the top bar: phrases waiting while Рація listens */
   }
   var petStage=$("#petstage");
   if(petStage)["pointerdown","touchstart"].forEach(function(ev){petStage.addEventListener(ev,function(){if(store("vv-pet-day")!==today){store("vv-pet-day",today);badges();}},{passive:true});});
@@ -4394,12 +4402,23 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
   var BLOCKS=[{id:"sign",k:"Вивіска і гасло",els:function(){return [$(".topline",header),$(".sign",header),tag];}},{id:"stories",k:"Сторіс",els:function(){return [stories];}},
     {id:"radio",k:"Радіоприймач",els:function(){return [radio];}},{id:"marq",k:"Рядок, що біжить",els:function(){return [$(".marq",header)];}},
     {id:"wod",k:"Слово дня",els:function(){return [$("#wod",header)];}},{id:"med",k:"Медфакт дня",els:function(){return [$("#mfd",header)];}},{id:"cards",k:"Картки",els:function(){return [hc];}}];
-  var DEF_BLOCKS=BLOCKS.map(function(b){return b.id;}),DEF_TABS=["stil","gazeta","kolonka","pet"];
+  var DEF_BLOCKS=BLOCKS.map(function(b){return b.id;}),DEF_TABS=["racia","stil","gazeta","kolonka","pet"];
   function blockOrder(){var o=(UI.blocks||[]).filter(function(id){return DEF_BLOCKS.indexOf(id)>=0;});DEF_BLOCKS.forEach(function(id){if(o.indexOf(id)<0)o.push(id);});return o;}
   function tabOrder(){var o=(UI.tabs||[]).filter(function(id){return DEF_TABS.indexOf(id)>=0;});DEF_TABS.forEach(function(id){if(o.indexOf(id)<0)o.push(id);});return o;}
   function isHidden(kind,id){return ((UI.hide||{})[kind]||[]).indexOf(id)>=0;}
   function setHidden(kind,id,h){UI.hide=UI.hide||{};var a=(UI.hide[kind]||[]).filter(function(x){return x!==id;});if(h)a.push(id);UI.hide[kind]=a;}
   function byId(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i];}
+  /* Dec 2026: Рація joined the tab bar and Стіл stepped aside. Whoever arranged the tabs already keeps them, and Рація comes last;
+     everyone else gets the new default: Рація next to «Ефір», Стіл hidden (its dot in «Вкладки внизу» brings it back, and meanwhile it waits in «Ще»).
+     tv marks the layout version, so this runs once per saved set of settings. */
+  function tabsV2(){
+    if(UI.tv>=2)return;UI.tv=2;
+    var mine=(UI.tabs&&UI.tabs.length)||(UI.hide&&UI.hide.tabs&&UI.hide.tabs.length);
+    if(mine){UI.tabs=(UI.tabs&&UI.tabs.length?UI.tabs:["stil","gazeta","kolonka","pet"]).filter(function(id){return id!=="racia";}).concat(["racia"]);}
+    else setHidden("tabs","stil",true);
+  }
+  tabsV2();
+  var TAB_PAGE={stil:"stil.html",racia:"racia.html"};
   var hidtabs=el("div","hidtabs");S.more.insertBefore(hidtabs,mcats);
   function applyUI(){
     de.dataset.skin=UI.skin||"nebo";
@@ -4410,9 +4429,10 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
     var order=["home"].concat(tabOrder()).concat(["more"]),vis=0;
     order.forEach(function(id){var x=byId(TABS,id);tbar.appendChild(x.el);var h=id!=="home"&&id!=="more"&&isHidden("tabs",id);x.el.classList.toggle("ui-hide",h);if(!h)vis++;});
     tbar.style.gridTemplateColumns="repeat("+vis+",minmax(0,1fr))";
+    tbar.classList.toggle("icons",vis>=7);   /* seven tabs do not fit their words on a narrow phone: icons only (see .tbar.icons) */
     TILES.forEach(function(x){if(x.priv&&x.el)x.el.classList.toggle("ui-hide",!(UI.priv||{})[x.priv]);});
     hidtabs.innerHTML="";
-    tabOrder().forEach(function(id){if(!isHidden("tabs",id))return;var x=byId(TABS,id),b=el("button","");b.type="button";b.textContent=t(x.k)+" →";b.addEventListener("click",function(){tick("click");if(id==="stil"){window.VV_OPEN("stil.html");return;}go(id);});hidtabs.appendChild(b);});
+    tabOrder().forEach(function(id){if(!isHidden("tabs",id))return;var x=byId(TABS,id),b=el("button","");b.type="button";b.textContent=t(x.k)+" →";b.addEventListener("click",function(){tick("click");if(TAB_PAGE[id]){window.VV_OPEN(TAB_PAGE[id]);return;}go(id);});hidtabs.appendChild(b);});
     requestAnimationFrame(moveInd);
   }
   /* default station: tune in once at start */
@@ -4487,7 +4507,7 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
     if(window.VV_STATS){var gs=grp("Анонімний лічильник","Раз на день застосунок надсилає лише дату, тип пристрою і версію, щодня з новим випадковим номером, тож дні між собою не зв'язати. Так ми знаємо, скільки вас, і не знаємо, хто ви. Якщо браузер просить не відстежувати, не надсилається нічого.");
       gs.classList.add("stats");gs.appendChild(seg([["on","Рахувати"],["off","Не рахувати"]],VV_STATS.on()?"on":"off",function(v){VV_STATS.set(v==="on");}));}
     var rs=el("button","reset");rs.type="button";rs.textContent=t("↺ Повернути як було");
-    rs.addEventListener("click",function(){UI={};saveUI();if(de.classList.contains("mono")){de.classList.remove("mono");store("mono","0");if(store("mono-ui")!=="0")V.setUi(true);}
+    rs.addEventListener("click",function(){UI={};tabsV2();saveUI();if(de.classList.contains("mono")){de.classList.remove("mono");store("mono","0");if(store("mono-ui")!=="0")V.setUi(true);}
       var pb=document.querySelector('.preset[data-s="main"]');if(pb&&pb.getAttribute("aria-pressed")!=="true")pb.click();
       tick("heavy");applyUI();drawCfg();toast(t("Повернули як було. Як після відпустки."));});
     cfg.appendChild(rs);

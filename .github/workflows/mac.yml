@@ -1,52 +1,53 @@
-name: Mac (Catalyst)
+name: Mac (острівець)
 
-# Compiles the Mac build of Вайбкет FM (Mac Catalyst, same Xcode project as iPhone) without signing,
-# so a pull request that touches the native app shows at once whether the Mac build still compiles.
-# Signing, archiving and uploading the Mac build happen in Xcode Cloud (action "Archive - macOS").
+# Compiles the Mac app of Вайбкет FM (mac/VaibvetIsland.xcodeproj: a native menu bar app with an island
+# under the notch) without signing, and checks that the «Терміново» reader still finds headlines on the
+# site's front page. Signing, archiving and uploading happen in Xcode Cloud, on Andrew's word.
 on:
   pull_request:
     paths:
-      - "app/ios/**"
-      - "app/package.json"
-      - "app/package-lock.json"
+      - "mac/**"
+      - "index.html"
       - ".github/workflows/mac.yml"
   workflow_dispatch:
 
 jobs:
-  catalyst:
+  island:
     runs-on: macos-latest
-    defaults:
-      run:
-        working-directory: app
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: app/package-lock.json
-
-      - name: Install
-        run: npm ci
-
-      - name: Copy the site into the app
-        run: npm run web && npx cap sync ios
+      - name: «Терміново» reader finds the headlines
+        run: |
+          mkdir -p /tmp/tc && cp mac/tools/terminovo_check.swift /tmp/tc/main.swift
+          swiftc mac/Island/Terminovo.swift /tmp/tc/main.swift -o /tmp/tc/check
+          /tmp/tc/check index.html
 
       - name: Compile for the Mac (no signing)
-        working-directory: app/ios/App
+        working-directory: mac
         run: |
           set -o pipefail
           xcodebuild -version
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
-            -destination 'generic/platform=macOS,variant=Mac Catalyst' \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee build.log | grep -E "error:|warning: .*(Catalyst|macOS)|BUILD (SUCCEEDED|FAILED)" || true
+          xcodebuild -project VaibvetIsland.xcodeproj -scheme Island -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" build.log
 
-      - name: What the Mac app contains
-        working-directory: app/ios/App
+      - name: Build and sign for this Mac (ad-hoc), like ⌘R in Xcode
+        working-directory: mac
         run: |
-          APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Release-maccatalyst/*.app" -maxdepth 6 -type d | head -1)
+          set -o pipefail
+          xcodebuild -project VaibvetIsland.xcodeproj -scheme Island -configuration Debug \
+            -destination 'platform=macOS' -derivedDataPath build-signed \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build 2>&1 | tee signed.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" signed.log
+          APP=$(find build-signed/Build/Products/Debug -name "*.app" -maxdepth 1 -type d | head -1)
+          codesign --verify --deep --strict --verbose=2 "$APP"
+
+      - name: What the Mac app contains
+        working-directory: mac
+        run: |
+          APP=$(find build/Build/Products -name "*.app" -maxdepth 3 -type d | head -1)
           echo "$APP"
-          ls "$APP/Contents" "$APP/Contents/PlugIns" 2>/dev/null || true
-          plutil -p "$APP/Contents/Info.plist" | grep -E "CFBundle(Name|DisplayName|Identifier|ShortVersionString)|LSMinimumSystemVersion"
+          ls "$APP/Contents" "$APP/Contents/Resources"
+          plutil -p "$APP/Contents/Info.plist" | grep -E "CFBundle(Name|DisplayName|Identifier|ShortVersionString)|LSUIElement|LSMinimumSystemVersion"

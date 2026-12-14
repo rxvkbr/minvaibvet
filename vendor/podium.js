@@ -111,12 +111,18 @@
     var nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),nd=nb.getChannelData(0);for(var k=0;k<nd.length;k++)nd[k]=nz()*2-1;
     var curve=new Float32Array(1024);for(k=0;k<1024;k++){var x=k/511.5-1;curve[k]=Math.tanh(x*2.4)/Math.tanh(2.4);}   /* a soft clip for the bass drum */
     var live=[];
+    /* every node a note makes is written down with the moment its last sound ends, and unplugged after that.
+       Safari keeps a played note's filters and gains in the graph until someone unplugs them: on an iPad
+       half an hour or so of notes left plugged in makes a station stutter and then fall silent (Dec 14, 100.7) */
+    var made=null,bins=[];
+    function A(k){var n=ctx["create"+k]();if(made)made.push(n);return n;}
+    function unplug(b){for(var i=0;i<b.ns.length;i++){try{b.ns[i].disconnect();}catch(e){}}}
 
     /* ---- building blocks ---- */
-    function O(type,f,t,end,dest,cents){var o=ctx.createOscillator();o.type=type;o.frequency.value=f;if(cents)o.detune.value=cents;o.connect(dest);o.start(t);o.stop(end);live.push({n:o,end:end});return o;}
+    function O(type,f,t,end,dest,cents){var o=A("Oscillator");o.type=type;o.frequency.value=f;if(cents)o.detune.value=cents;o.connect(dest);o.start(t);o.stop(end);live.push({n:o,end:end});return o;}
     function env(g,t,a,v,hold,r){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,hold));g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(a,hold)+r);}
     function pluck(g,t,v,dec){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dec);}
-    function N(t,dur,type,freq,q,v,dest,a){var s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nb;f.type=type;f.frequency.value=freq;f.Q.value=q;
+    function N(t,dur,type,freq,q,v,dest,a){var s=A("BufferSource"),f=A("BiquadFilter"),g=A("Gain");s.buffer=nb;f.type=type;f.frequency.value=freq;f.Q.value=q;
       g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+(a||.002));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
       s.connect(f);f.connect(g);g.connect(dest);s.start(t,nz()*.5,dur+.05);live.push({n:s,end:t+dur+.05});}
 
@@ -133,16 +139,16 @@
        to the pump's gain, never on the gain itself: WebKit keeps every point ever scheduled on a param, and after an hour of bass drums
        the iPad spent its audio time walking that list, and the music stuttered. */
     function duck(t,depth,len){
-      if(ctx.createConstantSource){var k=ctx.createConstantSource();k.offset.value=0;k.offset.setValueAtTime(-depth,t);k.offset.linearRampToValueAtTime(0,t+len);
+      if(ctx.createConstantSource){var k=A("ConstantSource");k.offset.value=0;k.offset.setValueAtTime(-depth,t);k.offset.linearRampToValueAtTime(0,t+len);
         k.connect(pump.gain);k.start(t);k.stop(t+len+.02);live.push({n:k,end:t+len+.02});return;}
       pump.gain.cancelScheduledValues(t);pump.gain.setValueAtTime(1-depth,t);pump.gain.linearRampToValueAtTime(1,t+len);}
     function kick(t,v){                   /* a round disco bass drum; the strings bow to it */
-      var o=ctx.createOscillator(),g=ctx.createGain(),ws=ctx.createWaveShaper();ws.curve=curve;o.type="sine";
+      var o=A("Oscillator"),g=A("Gain"),ws=A("WaveShaper");ws.curve=curve;o.type="sine";
       o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(48,t+.1);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.26);
       o.connect(g);g.connect(ws);ws.connect(D("drums"));o.start(t);o.stop(t+.28);live.push({n:o,end:t+.28});N(t,.012,"highpass",3000,.7,v*.22,D("drums"));
       duck(t,.62,E*2.8);beat("kick",t);}
     function clap(t,v){[0,.011,.022].forEach(function(dl,i){N(t+dl,i<2?.02:.17,"bandpass",1250,1.1,v*(i<2?.7:1),D("drums"));});N(t,.05,"bandpass",2500,5,v*.55,D("drums"));beat("clap",t);}
-    function snare(t,v){N(t,.14,"bandpass",2000,.9,v,D("drums"));var g=ctx.createGain();pluck(g,t,v*.6,.09);O("triangle",190,t,t+.1,g);g.connect(D("drums"));}
+    function snare(t,v){N(t,.14,"bandpass",2000,.9,v,D("drums"));var g=A("Gain");pluck(g,t,v*.6,.09);O("triangle",190,t,t+.1,g);g.connect(D("drums"));}
     function hat(t,v){N(t,.03,"highpass",8200,.7,v,D("drums"));beat("hat",t);}
     function ohat(t,v){N(t,.2,"highpass",6800,.6,v,D("drums"),.004);}
     function shutter(t,v){N(t,.012,"bandpass",3900,6,v,D("drums"),.001);N(t+.05,.022,"bandpass",2300,4,v*.75,D("drums"),.001);beat("shutter",t);}   /* the click of a camera: up, down */
@@ -150,43 +156,43 @@
 
     /* ---- what plays the notes ---- */
     function sub(t,m,dur,v){              /* the round disco bass */
-      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),h=ctx.createGain();lp.type="lowpass";lp.Q.value=1.2;lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(340,t+.12);env(g,t,.006,v,dur,.05);h.gain.value=.5;
+      var f=mtof(m),g=A("Gain"),lp=A("BiquadFilter"),h=A("Gain");lp.type="lowpass";lp.Q.value=1.2;lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(340,t+.12);env(g,t,.006,v,dur,.05);h.gain.value=.5;
       O("sine",f,t,t+dur+.1,lp);O("sawtooth",f,t,t+dur+.1,h);h.connect(lp);lp.connect(g);g.connect(P("bass"));note("bass",t,m,dur);}
     function strings(t,ms,dur,v,kind,att){ /* detuned saws behind a filter: held as a chord, or run as a scale */
-      var g=ctx.createGain(),lp=ctx.createBiquadFilter(),end=t+dur+.25;lp.type="lowpass";lp.Q.value=.5;lp.frequency.setValueAtTime(1900,t);lp.frequency.linearRampToValueAtTime(3000,t+dur);
+      var g=A("Gain"),lp=A("BiquadFilter"),end=t+dur+.25;lp.type="lowpass";lp.Q.value=.5;lp.frequency.setValueAtTime(1900,t);lp.frequency.linearRampToValueAtTime(3000,t+dur);
       env(g,t,att||.08,v,dur,.16);ms.forEach(function(m){var f=mtof(m);O("sawtooth",f,t,end,lp,-10);O("sawtooth",f,t,end,lp,9);note(kind||"pad",t,m,dur);});lp.connect(g);g.connect(P("pad"));}
     function brass(t,ms,dur,v){           /* a section of horns playing softly: the filter opens a little and closes again */
-      var g=ctx.createGain(),lp=ctx.createBiquadFilter(),end=t+dur+.2;lp.type="lowpass";lp.Q.value=1.2;lp.frequency.setValueAtTime(400,t);lp.frequency.exponentialRampToValueAtTime(1900,t+.09);lp.frequency.exponentialRampToValueAtTime(800,t+dur+.12);
+      var g=A("Gain"),lp=A("BiquadFilter"),end=t+dur+.2;lp.type="lowpass";lp.Q.value=1.2;lp.frequency.setValueAtTime(400,t);lp.frequency.exponentialRampToValueAtTime(1900,t+.09);lp.frequency.exponentialRampToValueAtTime(800,t+dur+.12);
       env(g,t,.03,v,dur,.14);ms.forEach(function(m){var f=mtof(m);O("sawtooth",f,t,end,lp,-5);O("sawtooth",f,t,end,lp,6);note("horn",t,m,dur);});lp.connect(g);g.connect(D("keys"));}
     function jab(t,ms,dur,v){             /* an electric piano chord: round, with a little bell at the front */
-      var g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=.7;lp.frequency.setValueAtTime(2200,t);lp.frequency.exponentialRampToValueAtTime(700,t+.3);pluck(g,t,v,.42);
-      ms.forEach(function(m){var f=mtof(m),h=ctx.createGain();h.gain.setValueAtTime(.3,t);h.gain.exponentialRampToValueAtTime(.001,t+.12);O("triangle",f,t,t+.46,lp);O("sine",f*2,t,t+.2,h);h.connect(lp);note("keys",t,m,dur);});lp.connect(g);g.connect(D("keys"));}
+      var g=A("Gain"),lp=A("BiquadFilter");lp.type="lowpass";lp.Q.value=.7;lp.frequency.setValueAtTime(2200,t);lp.frequency.exponentialRampToValueAtTime(700,t+.3);pluck(g,t,v,.42);
+      ms.forEach(function(m){var f=mtof(m),h=A("Gain");h.gain.setValueAtTime(.3,t);h.gain.exponentialRampToValueAtTime(.001,t+.12);O("triangle",f,t,t+.46,lp);O("sine",f*2,t,t+.2,h);h.connect(lp);note("keys",t,m,dur);});lp.connect(g);g.connect(D("keys"));}
     function arp(t,m,dur,v){              /* the sequencer: one note of the chord at a time */
-      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=1.5;lp.frequency.setValueAtTime(Math.min(2600,f*3),t);lp.frequency.exponentialRampToValueAtTime(Math.max(400,f*1.1),t+.1);pluck(g,t,v,.14);
+      var f=mtof(m),g=A("Gain"),lp=A("BiquadFilter");lp.type="lowpass";lp.Q.value=1.5;lp.frequency.setValueAtTime(Math.min(2600,f*3),t);lp.frequency.exponentialRampToValueAtTime(Math.max(400,f*1.1),t+.1);pluck(g,t,v,.14);
       O("square",f,t,t+.17,lp);lp.connect(g);g.connect(D("keys"));note("arp",t,m,dur);}
     function organ(t,ms,dur,v){           /* the runway's chord: three drawbars, on and off */
-      var g=ctx.createGain(),end=t+dur+.07;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setValueAtTime(v,t+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.04);
-      ms.forEach(function(m){var f=mtof(m),h=ctx.createGain(),h3=ctx.createGain();h.gain.value=.5;h3.gain.value=.22;O("sine",f,t,end,g);O("sine",f*2,t,end,h);O("sine",f*3,t,end,h3);h.connect(g);h3.connect(g);note("stab",t,m,dur);});g.connect(D("keys"));}
+      var g=A("Gain"),end=t+dur+.07;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setValueAtTime(v,t+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.04);
+      ms.forEach(function(m){var f=mtof(m),h=A("Gain"),h3=A("Gain");h.gain.value=.5;h3.gain.value=.22;O("sine",f,t,end,g);O("sine",f*2,t,end,h);O("sine",f*3,t,end,h3);h.connect(g);h3.connect(g);note("stab",t,m,dur);});g.connect(D("keys"));}
     function sax(t,m,dur,v){              /* a soft, breathy reed: mostly a triangle with a little saw behind a low filter; the note is slid into from just below,
                                              swells in, and only then begins to tremble; air runs under it all the way — a synth, not a recording */
-      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),pk=ctx.createBiquadFilter(),edge=ctx.createGain(),end=t+dur+.32,o1=O("triangle",f,t,end,lp),o2=O("sawtooth",f,t,end,edge,3),vb=ctx.createOscillator(),vg=ctx.createGain(),dst=D("lead");
+      var f=mtof(m),g=A("Gain"),lp=A("BiquadFilter"),pk=A("BiquadFilter"),edge=A("Gain"),end=t+dur+.32,o1=O("triangle",f,t,end,lp),o2=O("sawtooth",f,t,end,edge,3),vb=A("Oscillator"),vg=A("Gain"),dst=D("lead");
       edge.gain.value=.3;edge.connect(lp);lp.type="lowpass";lp.Q.value=.7;lp.frequency.setValueAtTime(Math.min(1700,f*1.8+250),t);lp.frequency.linearRampToValueAtTime(Math.min(2700,f*3.2+400),t+Math.min(.4,dur));lp.frequency.linearRampToValueAtTime(Math.min(1500,f*1.6+250),t+dur+.25);
       pk.type="peaking";pk.frequency.value=900;pk.Q.value=1.2;pk.gain.value=4;
       [o1,o2].forEach(function(o){o.frequency.setValueAtTime(f*.985,t);o.frequency.exponentialRampToValueAtTime(f,t+.12);});
       vb.frequency.value=4.6;vg.gain.setValueAtTime(0,t+.28);vg.gain.linearRampToValueAtTime(f*.005,t+Math.max(.55,dur));vb.connect(vg);vg.connect(o1.frequency);vg.connect(o2.frequency);vb.start(t);vb.stop(end);live.push({n:vb,end:end});
       env(g,t,.09,v,dur,.26);lp.connect(pk);pk.connect(g);g.connect(dst);if(dst===bus)g.connect(air);
-      var s=ctx.createBufferSource(),bf=ctx.createBiquadFilter(),bg=ctx.createGain();s.buffer=nb;s.loop=true;bf.type="bandpass";bf.frequency.value=1500;bf.Q.value=.6;env(bg,t,.11,v*.035,dur,.2);   /* the breath */
+      var s=A("BufferSource"),bf=A("BiquadFilter"),bg=A("Gain");s.buffer=nb;s.loop=true;bf.type="bandpass";bf.frequency.value=1500;bf.Q.value=.6;env(bg,t,.11,v*.035,dur,.2);   /* the breath */
       s.connect(bf);bf.connect(bg);bg.connect(dst);s.start(t,nz()*.5);s.stop(end);live.push({n:s,end:end});note("lead",t,m,dur);}
     function reed(t,m,dur,v,kind){        /* a small reed organ, the kind a village church has: it speaks softly and holds */
-      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),h=ctx.createGain(),end=t+dur+.3;lp.type="lowpass";lp.Q.value=.4;lp.frequency.value=Math.min(3600,f*4+400);h.gain.value=.28;
+      var f=mtof(m),g=A("Gain"),lp=A("BiquadFilter"),h=A("Gain"),end=t+dur+.3;lp.type="lowpass";lp.Q.value=.4;lp.frequency.value=Math.min(3600,f*4+400);h.gain.value=.28;
       O("triangle",f,t,end,lp,-4);O("triangle",f,t,end,lp,5);O("sawtooth",f,t,end,h);O("sine",f*2,t,end,h);h.connect(lp);env(g,t,.06,v,dur,.22);lp.connect(g);g.connect(P("lead"));note(kind,t,m,dur);}
     function bell(t,m,v,dec,kind){        /* celesta */
-      dec=dec||1.4;var f=mtof(m),g=ctx.createGain();pluck(g,t,v,dec);O("sine",f,t,t+dec+.05,g);
-      var h=ctx.createGain();h.gain.setValueAtTime(.35,t);h.gain.exponentialRampToValueAtTime(.001,t+.25);O("sine",f*4,t,t+.3,h);h.connect(g);
-      var h2=ctx.createGain();h2.gain.value=.12;O("sine",f*2,t,t+dec,h2);h2.connect(g);g.connect(D("lead"));note(kind||"bell",t,m,Math.min(dec*.6,.6));}
+      dec=dec||1.4;var f=mtof(m),g=A("Gain");pluck(g,t,v,dec);O("sine",f,t,t+dec+.05,g);
+      var h=A("Gain");h.gain.setValueAtTime(.35,t);h.gain.exponentialRampToValueAtTime(.001,t+.25);O("sine",f*4,t,t+.3,h);h.connect(g);
+      var h2=A("Gain");h2.gain.value=.12;O("sine",f*2,t,t+dec,h2);h2.connect(g);g.connect(D("lead"));note(kind||"bell",t,m,Math.min(dec*.6,.6));}
 
     function fiddle(t,m,dur,v){           /* the violin of the lyrical theme: two saws a breath apart behind a soft filter, bowed in slowly; it trembles only once the note has settled */
-      var f=mtof(m),g=ctx.createGain(),lp=ctx.createBiquadFilter(),end=t+dur+.36,o1=O("sawtooth",f,t,end,lp,-4),o2=O("sawtooth",f,t,end,lp,5),vb=ctx.createOscillator(),vg=ctx.createGain();
+      var f=mtof(m),g=A("Gain"),lp=A("BiquadFilter"),end=t+dur+.36,o1=O("sawtooth",f,t,end,lp,-4),o2=O("sawtooth",f,t,end,lp,5),vb=A("Oscillator"),vg=A("Gain");
       lp.type="lowpass";lp.Q.value=.6;lp.frequency.setValueAtTime(Math.min(1500,f*2),t);lp.frequency.linearRampToValueAtTime(Math.min(3200,f*4),t+Math.min(.5,dur));
       vb.frequency.value=5.4;vg.gain.setValueAtTime(0,t+.25);vg.gain.linearRampToValueAtTime(f*.006,t+Math.max(.5,dur*.8));vb.connect(vg);vg.connect(o1.frequency);vg.connect(o2.frequency);vb.start(t);vb.stop(end);live.push({n:vb,end:end});
       env(g,t,Math.min(.14,dur*.4),v,dur,.3);lp.connect(g);var dst=P("lead");g.connect(dst);if(dst===pump)g.connect(air);note("theme",t,m,dur);}
@@ -391,9 +397,13 @@
 
     return {
       schedule:function(now){if(dead)return;now=now||ctx.currentTime;if(next<now-.5)next=now+.05;
-        while(next<now+.25){tick(next);next+=E;}
-        var tt=ctx.currentTime;live=live.filter(function(x){return x.end>tt;});},
-      stop:function(){dead=true;live.forEach(function(x){try{x.n.stop();}catch(e){}});live=[];try{bus.disconnect();}catch(e){}},
+        while(next<now+.25){var l0=live.length,end=next;made=[];tick(next);
+          for(var i=l0;i<live.length;i++)if(live[i].end>end)end=live[i].end;
+          if(made.length)bins.push({end:end+.5,ns:made});made=null;next+=E;}
+        var tt=ctx.currentTime;live=live.filter(function(x){return x.end>tt;});
+        while(bins.length&&bins[0].end<tt)unplug(bins.shift());
+        if(bins.length>64)bins=bins.filter(function(b){if(b.end<tt){unplug(b);return false;}return true;});},
+      stop:function(){dead=true;live.forEach(function(x){try{x.n.stop();}catch(e){}});live=[];bins.forEach(unplug);bins=[];try{bus.disconnect();}catch(e){}},
       info:function(){return {section:SECTIONS[ph.sec],key:ph.sec===2?(MAJOR[ph.ton%12]||"")+" мажор":(MINOR[ph.ton%12]||"")+" мінор",bar:bar+1,tonic:ph.ton,form:ph.role,bpm:ph.bpm,chord:at(step%16).n,disco:discoT,poses:poseN};}
     };
   }};

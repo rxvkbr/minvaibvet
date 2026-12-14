@@ -421,7 +421,7 @@ var WIDGETS={
   rubryky:{n:"Рубрики Вайбкет FM",s:"Кожна рубрика й «…дня» з останньою новиною"},
   mood:{n:"Самопочуття",s:"Настрій, сон і вода. Тільки для тебе"},
   spend:{n:"Витрати",s:"Швидкий облік за місяць"},
-  cal:{n:"Міні-календар",s:"Тиждень наперед"}};
+  cal:{n:"Мінікалендар",s:"Тиждень наперед"}};
 var editing=false;
 function setEditing(v){editing=v;$("deskEdit").textContent=editing?"✓ Готово":"✎ Налаштувати віджети";$("deskEdit").classList.toggle("pri",editing);R.desk();if(!v)window.scrollTo&&$("main").scrollTo({top:0,behavior:"smooth"});}
 $("deskEdit").addEventListener("click",function(){setEditing(!editing);});

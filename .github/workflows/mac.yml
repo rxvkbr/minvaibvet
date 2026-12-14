@@ -4,11 +4,7 @@ name: Mac (острівець)
 # under the notch) without signing, and checks that the «Терміново» reader still finds headlines on the
 # site's front page. Signing, archiving and uploading happen in Xcode Cloud, on Andrew's word.
 on:
-  pull_request:
-    paths:
-      - "mac/**"
-      - "index.html"
-      - ".github/workflows/mac.yml"
+  # Manual only: Actions tab or `gh workflow run mac.yml`. GitHub macOS runners often never start, and the cancelled runs mailed Andrew.
   workflow_dispatch:
 
 jobs:

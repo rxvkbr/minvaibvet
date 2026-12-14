@@ -33,8 +33,8 @@ final class Tasks: ObservableObject {
     private var pushSoon: Task<Void, Never>?
     private var busy = false
 
-    private static let aad = Data("vaibvet-stil-sync/1".utf8)
-    private static let keychainService = "ua.pp.minvaibvet.stil-sync"
+    nonisolated private static let aad = Data("vaibvet-stil-sync/1".utf8)
+    nonisolated private static let keychainService = "ua.pp.minvaibvet.stil-sync"
 
     init() {
         let d = UserDefaults.standard

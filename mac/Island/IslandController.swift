@@ -36,6 +36,10 @@ final class IslandController {
 
         hosting = HoverHostingView(rootView: IslandView(model: model, radio: radio, news: news, vibe: vibe,
                                                         themes: themes, kolonka: kolonka, tasks: tasks))
+        // The island alone decides its window's frame. By default the hosting view also pushes the
+        // SwiftUI content's minimum size onto the window, and when the content opened before the frame
+        // did, AppKit grew the window from its bottom edge: the top jumped and then slid back.
+        hosting.sizingOptions = []
         panel.contentView = hosting
         hosting.onHover = { [weak self] inside in self?.hover(inside) }
 
@@ -61,9 +65,10 @@ final class IslandController {
         collapseTask?.cancel()
         if inside {
             guard !model.expanded else { return }
+            // The frame starts to grow first, so the opened content never asks for more room than it has.
+            layout(animated: true, expanded: true)
             model.expanded = true
             model.news.markRead()
-            layout(animated: true)
         } else {
             guard !model.holding else { return }
             collapseTask = Task { [weak self] in
@@ -75,11 +80,12 @@ final class IslandController {
         }
     }
 
-    private func layout(animated: Bool) {
+    private func layout(animated: Bool, expanded: Bool? = nil) {
         guard let notch else { return }
+        let open = expanded ?? model.expanded
         let wing: CGFloat = 80
         let w: CGFloat, h: CGFloat
-        if model.expanded {
+        if open {
             w = max(480, notch.rect.width + 2 * wing)
             h = notch.rect.height + 206
         } else {

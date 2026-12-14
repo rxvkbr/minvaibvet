@@ -33,6 +33,17 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" build.log
 
+      - name: Build and sign for this Mac (ad-hoc), like ⌘R in Xcode
+        working-directory: mac
+        run: |
+          set -o pipefail
+          xcodebuild -project VaibvetIsland.xcodeproj -scheme Island -configuration Debug \
+            -destination 'platform=macOS' -derivedDataPath build-signed \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build 2>&1 | tee signed.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" signed.log
+          APP=$(find build-signed/Build/Products/Debug -name "*.app" -maxdepth 1 -type d | head -1)
+          codesign --verify --deep --strict --verbose=2 "$APP"
+
       - name: What the Mac app contains
         working-directory: mac
         run: |

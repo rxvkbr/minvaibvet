@@ -2,3 +2,5 @@ build/
 build.log
 xcuserdata/
 *.xcworkspace/xcuserdata/
+build-signed/
+signed.log

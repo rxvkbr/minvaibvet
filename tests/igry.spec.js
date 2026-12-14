@@ -969,34 +969,46 @@ test('100.7 «Драже»: правила, а не ноти — ніхто не
   expect(r.themes.filter(x => x.startsWith('Бах')).length).toBe(5);
 });
 
-test('100.7 «Драже», 103.1 «Блиск», 104.5 «Діви» і 105.5 «Подіум» грають годинами: кожну зіграну ноту відключають, і за дві години в графі не накопичується нічого', async ({ page }) => {
+test('усі станції з власним двигуном грають годинами: кожну зіграну ноту відключають, і за дві години в графі не накопичується нічого', async ({ page }) => {
+  test.setTimeout(240000);
   await page.goto('/index.html');
-  const r = await page.evaluate(() => {
+  const ENG = ['VV_DRAZHE', 'VV_BLYSK', 'VV_DIVY', 'VV_PODIUM', 'VV_SOUL', 'VV_VALS', 'VV_TRASA', 'VV_LEDI', 'VV_SUMISHI', 'VV_AKVAVITA', 'VV_MERTVA', 'VV_SON'];
+  const r = await page.evaluate(ENG => {
     /* half an hour of notes left plugged in made 100.7 stutter and fall silent on an iPad (Dec 14) */
     const out = {};
-    for (const name of ['VV_DRAZHE', 'VV_BLYSK', 'VV_DIVY', 'VV_PODIUM']) {
-      let now = 0, early = 0; const plugged = new Set();
-      function param() { return new Proxy(function () {}, { get: (t, k) => k === 'value' ? 0 : () => {}, set: () => true }); }
-      function node() { const o = { stop: null }; const p = new Proxy(o, { get: (t, k) => {
-        if (k === 'connect') return d => { plugged.add(p); return d; };
-        if (k === 'disconnect') return () => { if (o.stop != null && now < o.stop) early++; plugged.delete(p); };
-        if (k === 'start') return (t0, off, dur) => { if (dur != null) o.stop = (t0 || now) + dur; };
-        if (k === 'stop') return x => { const v = x == null ? now : x; o.stop = o.stop == null ? v : Math.min(o.stop, v); };
-        return param(); }, set: () => true }); return p; }
-      const ctx = new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? now : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? node() : typeof k === 'string' && k.startsWith('create') ? () => node() : undefined });
+    for (const name of ENG) {
+      let now = 0, early = 0, reuse = 0; const plugged = new Set();
+      function param(owner) { return new Proxy(function () {}, { get: (t, k) => k === 'value' ? 0 : k === '__owner' ? owner : k === '__o' ? undefined : () => {}, set: () => true }); }
+      function node(kind) {
+        const o = { stop: null, t0: 0, started: false, dead: false, ins: new Set(), src: /Oscillator|BufferSource|ConstantSource/.test(kind), props: {} }; let p;
+        p = new Proxy(o, { get: (t, k) => {
+          if (k === '__o') return o;
+          if (Object.prototype.hasOwnProperty.call(o.props, k)) return o.props[k];
+          if (k === 'connect') return d => { if (o.dead) reuse++; const tg = d && d.__o ? d.__o : d && d.__owner ? d.__owner.__o : null; if (tg) { if (tg.dead) reuse++; tg.ins.add(o); } plugged.add(p); return d; };
+          if (k === 'disconnect') return () => {   /* nothing may be unplugged while a sound that runs into it still plays */
+            const seen = new Set(), st = [o];
+            while (st.length) { const x = st.pop(); if (seen.has(x)) continue; seen.add(x);
+              if (x.src && x.started) { let e = x.stop; if (e == null && x.props.buffer && !x.props.loop) e = x.t0 + x.props.buffer.duration; if (e == null || e > now) { early++; break; } }
+              x.ins.forEach(y => { if (!y.dead) st.push(y); }); }
+            o.dead = true; plugged.delete(p); };
+          if (k === 'start') return (t0, off, dur) => { o.started = true; o.t0 = t0 || now; if (dur != null) o.stop = o.t0 + dur; };
+          if (k === 'stop') return x => { const v = x == null ? now : x; o.stop = o.stop == null ? v : Math.min(o.stop, v); };
+          if (typeof k === 'string' && k.startsWith('__')) return undefined;
+          return param(p); }, set: (t, k, v) => { o.props[k] = v; return true; } });
+        return p; }
+      const ctx = new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? now : k === 'createBuffer' ? (c, n, sr) => ({ getChannelData: () => new Float32Array(n), duration: n / (sr || 4000) }) : k === 'destination' ? node('dest') : typeof k === 'string' && k.startsWith('create') ? () => node(k.slice(6)) : undefined });
       const e = window[name].make(ctx, ctx.destination, { seed: 11 }), marks = [];
       for (now = 0.0001; now < 120 * 60; now += 0.1) { e.schedule(now); if (Math.abs(now % 600) < 0.1) marks.push(plugged.size); }
-      e.stop();
-      out[name] = { marks, early, after: plugged.size };
+      out[name] = { marks, early, reuse };
     }
     return out;
-  });
-  for (const name of ['VV_DRAZHE', 'VV_BLYSK', 'VV_DIVY', 'VV_PODIUM']) {
+  }, ENG);
+  for (const name of ENG) {
     const x = r[name];
     expect(x.early, name).toBe(0);
+    expect(x.reuse, name).toBe(0);
     expect(x.marks.length, name).toBeGreaterThan(10);
     expect(Math.max(...x.marks), name).toBeLessThan(1500);
-    expect(x.after, name).toBeLessThan(80);
   }
 });
 

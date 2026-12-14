@@ -969,6 +969,30 @@ test('100.7 «Драже»: правила, а не ноти — ніхто не
   expect(r.themes.filter(x => x.startsWith('Бах')).length).toBe(5);
 });
 
+test('100.7 «Драже» грає годинами: кожну зіграну ноту відключають, і за дві години в графі не накопичується нічого', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    /* half an hour of notes left plugged in made the station stutter and fall silent on an iPad (Dec 14) */
+    let now = 0, early = 0; const plugged = new Set();
+    function param() { return new Proxy(function () {}, { get: (t, k) => k === 'value' ? 0 : () => {}, set: () => true }); }
+    function node() { const o = { stop: null }; const p = new Proxy(o, { get: (t, k) => {
+      if (k === 'connect') return d => { plugged.add(p); return d; };
+      if (k === 'disconnect') return () => { if (o.stop != null && now < o.stop) early++; plugged.delete(p); };
+      if (k === 'start') return () => {};
+      if (k === 'stop') return x => { const v = x == null ? now : x; o.stop = o.stop == null ? v : Math.min(o.stop, v); };
+      return param(); }, set: () => true }); return p; }
+    const ctx = new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? now : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? node() : typeof k === 'string' && k.startsWith('create') ? () => node() : undefined });
+    const e = window.VV_DRAZHE.make(ctx, ctx.destination, { seed: 11 }), marks = [];
+    for (now = 0.0001; now < 120 * 60; now += 0.1) { e.schedule(now); if (Math.abs(now % 600) < 0.1) marks.push(plugged.size); }
+    e.stop();
+    return { marks, early, after: plugged.size };
+  });
+  expect(r.early).toBe(0);
+  expect(r.marks.length).toBeGreaterThan(10);
+  expect(Math.max(...r.marks)).toBeLessThan(1500);
+  expect(r.after).toBeLessThan(80);
+});
+
 test('газета: новина про 103.1 «Блиск» стоїть над новиною про «Трасу» й перекладена всіма мовами', async ({ page }) => {
   test.setTimeout(120000);
   const errs = watch(page);

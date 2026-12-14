@@ -913,6 +913,62 @@ test('103.1 «Блиск»: rules, not notes — nothing rubs, the voice breathe
   expect(r.pairs).toEqual(['Міцкі|min', 'Надія|maj', 'Слейтер|min']);
 });
 
+test('100.7 «Драже»: Чайковський і Бах з мозком SOPHIE стоять у клубному банку між 99.3 і 101.1, лампа салатова, а двигун грає всі три манери', async ({ page }) => {
+  const errs = watch(page);
+  await page.goto('/index.html');
+  await page.locator('.bank[data-b="club"] .preset[data-s="drazhe"]').click();
+  await expect(page.locator('#freq')).toContainText('100.7');
+  await expect(page.locator('#show')).toContainText('з мозком SOPHIE');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.getElementById('needle')).backgroundColor), { timeout: 5000 }).toBe('rgb(138, 206, 0)');
+  expect(await page.evaluate(() => document.getElementById('needle').style.left)).toBe('63%');                                          // between 99.3 and 101.1 on the scale
+  expect((await page.request.get('/img/radio/drazhe.jpg')).ok()).toBe(true);                                                             // the lock screen has its cover
+  const seen = await page.evaluate(async () => {
+    const ctx = new OfflineAudioContext(2, 44100 * 4, 44100), out = [];
+    for (let s = 0; s < 3; s++) { const log = [], e = window.VV_DRAZHE.make(ctx, ctx.destination, { section: s, seed: 3, log }); for (const t of [0.0001, 1, 2, 3]) e.schedule(t); const i = e.info(); out.push([i.section, log.length, i.key, i.bpm]); e.stop(); }
+    return out;
+  });
+  expect(seen.map(x => x[0])).toEqual(['Флейта', 'Софі', 'Чарлі']);
+  for (const x of seen) { expect(x[1]).toBeGreaterThan(3); expect(x[2]).toMatch(/^(Чайковський|Бах), /); expect(x[3]).toBeGreaterThanOrEqual(126); expect(x[3]).toBeLessThanOrEqual(134); }
+  expect(await page.evaluate(() => Object.keys(window.VV_DRAZHE))).toEqual(['make']);
+  expect(errs).toEqual([]);
+});
+
+test('100.7 «Драже»: правила, а не ноти — ніхто не тре, Чайковський і Бах чергуються, «Флейта» без барабанів, «Софі» замовкає на чотири кроки, і тільки там пластик', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    function blob() { const f = function () { return p; }; const p = new Proxy(f, { get: (t, k) => k === 'value' ? 0 : p, set: () => true, apply: () => p }); return p; }
+    function quiet() { return new Proxy({}, { get: (t, k) => k === 'sampleRate' ? 4000 : k === 'currentTime' ? t.now || 0 : k === 'createBuffer' ? (c, n) => ({ getChannelData: () => new Float32Array(n) }) : k === 'destination' ? blob() : () => blob(), set: (t, k, v) => { t[k] = v; return true; } }); }
+    function run(seed, minutes, section) { const ctx = quiet(), log = [], e = window.VV_DRAZHE.make(ctx, ctx.destination, { seed, log, section }), songs = [];
+      for (let t = 0.0001; t < minutes * 60; t += 0.1) { ctx.now = t; e.schedule(t); const k = e.info().key; if (songs[songs.length - 1] !== k) songs.push(k); } return { log, songs }; }
+    const sig = l => l.slice(0, 300).map(n => n.k + n.m + '@' + n.t.toFixed(3)).join(' ');
+    const a = run(5, 2, 0), a2 = run(5, 2, 0), b = run(6, 2, 0);
+    let notes = 0, rubs = 0, repeats = 0, fluteBeat = 0, cutNotes = 0, plasticElsewhere = 0, flutesInLab = 0; const kinds = new Set(), themes = new Set();
+    for (const seed of [1, 2, 3, 4]) { const { log, songs } = run(seed, 10, seed % 3); notes += log.length; songs.forEach(x => themes.add(x));
+      for (let i = 1; i < songs.length; i++) if (songs[i].split(',')[0] === songs[i - 1].split(',')[0]) repeats++;
+      const ev = log.slice().sort((x, y) => x.t - y.t);
+      for (let i = 0; i < ev.length; i++) for (let j = i + 1; j < ev.length && ev[j].t < ev[i].t + ev[i].d; j++) { const x = ev[i], y = ev[j]; if (x.m === y.m || Math.min(x.t + x.d, y.t + y.d) - y.t < 0.25) continue; if ((Math.max(x.m, y.m) - Math.min(x.m, y.m)) % 12 === 1) rubs++; }
+      const len = {};
+      for (const x of log) { kinds.add(x.k); len[x.sec + ':' + x.t.toFixed(0)] = 1;
+        if (x.sec === 0 && ['808', 'latex', 'stab', 'plastic'].includes(x.k)) fluteBeat++;
+        if (x.k === 'plastic' && x.sec !== 1) plasticElsewhere++;
+        if (x.sec === 1 && (x.k === 'flute' || x.k === 'cel')) flutesInLab++; }
+      const runs = []; let cur = null;                       // each «Софі» section: its notes, and the bar it ends on
+      for (const x of log) { if (x.sec !== 1) { cur = null; continue; } if (!cur || x.bar < cur.last) { cur = { notes: [], last: 0 }; runs.push(cur); } cur.notes.push(x); cur.last = Math.max(cur.last, x.bar); }
+      for (const run of runs.slice(0, -1)) cutNotes += run.notes.filter(x => x.bar === run.last && x.pos >= 12).length; }
+    return { same: sig(a.log) === sig(a2.log), differ: sig(a.log) !== sig(b.log), notes, rubs, repeats, fluteBeat, cutNotes, plasticElsewhere, flutesInLab, kinds: [...kinds].sort(), themes: [...themes].sort() };
+  });
+  expect(r.same).toBe(true); expect(r.differ).toBe(true);
+  expect(r.notes).toBeGreaterThan(15000);
+  expect(r.rubs).toBe(0);                                  // forty minutes of Tchaikovsky and Bach, and nothing we add sits a semitone above them
+  expect(r.repeats).toBe(0);                               // «мій мозок»: a Tchaikovsky song, then a Bach song, then Tchaikovsky again
+  expect(r.fluteBeat).toBe(0);                             // «Флейта» has no beat, no lab and no chords: the flute and the celesta, and a soft floor under them
+  expect(r.plasticElsewhere).toBe(0); expect(r.flutesInLab).toBe(0);   // the plastic synth is SOPHIE's, and in her lab the flute keeps quiet
+  expect(r.cutNotes).toBe(0);                              // the last four steps of «Софі» are silence before the next hit
+  expect(r.kinds).toEqual(['808', 'bass', 'cel', 'flute', 'latex', 'plastic', 'stab']);
+  expect(r.themes.filter(x => x.startsWith('Чайковський')).length).toBe(2);
+  expect(r.themes.filter(x => x.startsWith('Бах')).length).toBe(5);
+});
+
 test('газета: новина про 103.1 «Блиск» стоїть над новиною про «Трасу» й перекладена всіма мовами', async ({ page }) => {
   test.setTimeout(120000);
   const errs = watch(page);
@@ -989,7 +1045,7 @@ test('105.5 «Подіум» and 104.5 «Діви»: the bass drum pumps the ban
     const P = AudioParam.prototype, seen = new Map(), orig = {};
     ['setValueAtTime', 'linearRampToValueAtTime', 'exponentialRampToValueAtTime', 'setTargetAtTime', 'cancelScheduledValues'].forEach(k => { orig[k] = P[k]; P[k] = function () { seen.set(this, (seen.get(this) || 0) + 1); return orig[k].apply(this, arguments); }; });
     const out = {};
-    for (const name of ['VV_PODIUM', 'VV_DIVY', 'VV_TRASA', 'VV_BLYSK']) {
+    for (const name of ['VV_PODIUM', 'VV_DIVY', 'VV_TRASA', 'VV_BLYSK', 'VV_DRAZHE']) {
       seen.clear();
       const ctx = new OfflineAudioContext(2, 44100 * 2, 44100), e = window[name].make(ctx, ctx.destination, { seed: 5, section: 0 });
       for (let t = 0; t < 120; t += 0.08) e.schedule(t);                      // two minutes of the disco section, a bass drum on every beat
@@ -1490,8 +1546,8 @@ test('radio: the stations stand in three captioned banks, every button the same 
     expect(r.banks.map(b => b[0])).toEqual(['Приємний шум', 'Класика', 'У дусі перегаворки']);
     expect(r.banks[0][1]).toEqual(expect.arrayContaining(['news', 'son', 'weather', 'main']));
     expect(r.banks[1][1]).toEqual(expect.arrayContaining(['sumishi', 'vals']));
-    expect(r.banks[2][1]).toEqual(['mertva', 'akva', 'ledi', 'soul', 'blysk', 'divy', 'podium', 'music', 'trasa']);
-    expect(r.clubLines).toBe(2);                                    // nine club stations: six and three, and on the narrowest phones five and four, every button still the same size
+    expect(r.banks[2][1]).toEqual(['mertva', 'akva', 'ledi', 'drazhe', 'soul', 'blysk', 'divy', 'podium', 'music', 'trasa']);
+    expect(r.clubLines).toBe(2);                                    // ten club stations: six and four, and on the narrowest phones five and five, every button still the same size
     for (const b of r.banks) expect(b[2]).toBe(b[1].length);        // a bank is told how many buttons it holds
     expect(r.loose).toBe(0);                                        // no station outside a bank
     expect(r.spread).toBeLessThan(1.5); expect(r.narrow).toBeGreaterThan(40);
@@ -3495,12 +3551,12 @@ test('Безкінечний діджей: на кожній деці вісім
   const errs = watch(page);
   await page.addInitScript(() => { try { localStorage.setItem('lang', 'uk'); } catch (e) {} });
   await page.goto('/dj.html');
-  for (const k of ['A', 'B']) expect(await page.locator('#s' + k + ' option').evaluateAll(o => o.map(x => x.value))).toEqual(['sumishi', 'vals', 'son', 'mertva', 'akvavita', 'ledi', 'soul', 'blysk', 'divy', 'trasa', 'perehavorka', 'file']);
+  for (const k of ['A', 'B']) expect(await page.locator('#s' + k + ' option').evaluateAll(o => o.map(x => x.value))).toEqual(['sumishi', 'vals', 'son', 'mertva', 'akvavita', 'ledi', 'drazhe', 'soul', 'blysk', 'divy', 'trasa', 'perehavorka', 'file']);
   const names = await page.locator('#sA option').allTextContents();
-  for (const [i, re] of [[2, /^92\.3 · Відбій/], [3, /^96\.66 · Мертва вода/], [4, /^97\.7 · Аква віта/], [5, /^99\.3 · Леді/], [6, /^101\.1 · Соул/], [7, /^103\.1 · Блиск/], [8, /^104\.5 · Діви/], [9, /^107\.7 · Траса/]]) expect(names[i]).toMatch(re);
+  for (const [i, re] of [[2, /^92\.3 · Відбій/], [3, /^96\.66 · Мертва вода/], [4, /^97\.7 · Аква віта/], [5, /^99\.3 · Леді/], [6, /^100\.7 · Драже/], [7, /^101\.1 · Соул/], [8, /^103\.1 · Блиск/], [9, /^104\.5 · Діви/], [10, /^107\.7 · Траса/]]) expect(names[i]).toMatch(re);
   await page.locator('#play').click();
   await page.locator('#xf').evaluate(e => { e.value = '1000'; e.dispatchEvent(new Event('input', { bubbles: true })); });   // the fader fully on deck B: only B reaches its meter
-  for (const s of ['son', 'mertva', 'akvavita', 'ledi', 'soul', 'blysk', 'divy', 'trasa']) {
+  for (const s of ['son', 'mertva', 'akvavita', 'ledi', 'drazhe', 'soul', 'blysk', 'divy', 'trasa']) {
     await page.locator('#sB').selectOption(s);
     expect((await djState(page)).src.B).toBe(s);
     await expect(page.locator('#iB'), s).toContainText(' · ');                       // the engine reports its section and key: it is writing music

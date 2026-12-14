@@ -25,6 +25,7 @@ const ST = [
   ["music", "106.7", "музика", "disco", ["#ff4fae", "#9c27b0", "#1a0033"], "#ffe4f4"],
   ["trasa", "107.7", "траса", "road", ["#ff7ad9", "#b44dff", "#2a0f3d"], "#2a0f3d"],
   ["blysk", "103.1", "блиск", "glitter", ["#ff9de2", "#c58cff", "#6a3fd0"], "#8fd3ff"],
+  ["drazhe", "100.7", "драже", "dragee", ["#b8ec2c", "#ff7ac8", "#3a0f52"], "#c6ff4a"],
 ];
 
 const root = path.join(__dirname, "..");
@@ -175,6 +176,21 @@ function draw([f, name, motif, stops, accent]) {
     g.fillStyle = "#24103a"; g.fillRect(0, B, W, W - B);
     g.fillStyle = "#8fd3ff55"; [[20, 478, 60], [130, 490, 80], [300, 480, 70], [420, 498, 60], [60, 502, 50]].forEach(([x, y, l]) => g.fillRect(x, y, l, 2));
     g.fillStyle = "#ffd36b99"; [[200, 476, 12], [202, 486, 8], [203, 496, 6]].forEach(([x, y, l]) => g.fillRect(x, y, l, 2));
+  } else if (motif === "dragee") {                // glossy sugar-coated sweets scattered around, and a silver flute across the bottom
+    const D = [[58, 104, 22, -0.5, "#ff7ac8"], [118, 70, 17, 0.4, "#ffffff"], [438, 96, 24, 0.6, "#c6ff4a"], [470, 168, 16, -0.3, "#b9a7ff"], [38, 196, 15, 0.9, "#ffd36b"],
+      [404, 52, 13, -0.8, "#8fd3ff"], [70, 392, 21, 0.3, "#c6ff4a"], [150, 372, 15, -0.6, "#ffd36b"], [356, 380, 18, 0.8, "#ff7ac8"], [452, 360, 20, -0.2, "#ffffff"], [250, 386, 13, 0.1, "#b9a7ff"]];
+    D.forEach(([x, y, r, a, col]) => {
+      g.save(); g.translate(x, y); g.rotate(a);
+      g.fillStyle = "#00000040"; g.beginPath(); g.ellipse(3, 5, r, r * 0.7, 0, 0, 7); g.fill();
+      g.fillStyle = rad(-r * 0.3, -r * 0.3, 1, r * 1.2, ["#ffffff", col, col]); g.beginPath(); g.ellipse(0, 0, r, r * 0.7, 0, 0, 7); g.fill();
+      g.fillStyle = "#ffffffcc"; g.beginPath(); g.ellipse(-r * 0.35, -r * 0.3, r * 0.32, r * 0.14, -0.3, 0, 7); g.fill();
+      g.restore(); });
+    g.save(); g.translate(W / 2, 452); g.rotate(-0.09);
+    g.fillStyle = lin(0, -14, 0, 14, ["#ffffff", "#c9ced6", "#7d8591", "#e8ebef"]); g.beginPath(); g.roundRect ? g.roundRect(-236, -12, 472, 24, 12) : g.rect(-236, -12, 472, 24); g.fill();
+    g.fillStyle = "#5a6270"; g.fillRect(-180, -12, 4, 24); g.fillRect(150, -12, 4, 24);
+    g.fillStyle = "#2a2f38"; g.beginPath(); g.ellipse(-200, 0, 9, 5, 0, 0, 7); g.fill();
+    [-110, -78, -46, 6, 38, 70, 102].forEach((x) => { g.fillStyle = lin(0, -9, 0, 9, ["#f4f6f8", "#9aa2ad"]); g.beginPath(); g.arc(x, 0, 9, 0, 7); g.fill(); g.fillStyle = "#4b525e"; g.beginPath(); g.arc(x, 0, 4, 0, 7); g.fill(); });
+    g.restore();
   } else if (motif === "disco") {                  // a mirror ball
     g.translate(W / 2, 400);
     g.fillStyle = rad(-30, -40, 10, 120, ["#ffffff", "#e1bee7", "#7b1fa2"]); g.beginPath(); g.arc(0, 0, 110, 0, 7); g.fill();

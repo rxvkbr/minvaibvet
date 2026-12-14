@@ -1,17 +1,9 @@
 name: Apple Watch
 
 # Compiles the watch app (VaibvetWatch + its complications), then the iPhone app that carries it, for the simulators.
-# No signing. Runs only when the watch code, the phone's end of the remote or the project file changes.
+# No signing. Runs only by hand (Actions tab), because GitHub macOS runners often never start.
 on:
-  push:
-    paths:
-      - "app/ios/App/VaibvetWatch/**"
-      - "app/ios/App/VaibvetWatchWidgets/**"
-      - "app/ios/App/App/WatchLink.swift"
-      - "app/ios/App/App/PurrPlugin.swift"
-      - "app/ios/App/App.xcodeproj/**"
-      - "app/scripts/ios-add-watch.rb"
-      - ".github/workflows/watch.yml"
+  # Manual only: Actions tab or `gh workflow run watch.yml`. GitHub macOS runners often never start, and the cancelled runs mailed Andrew.
   workflow_dispatch:
 
 jobs:

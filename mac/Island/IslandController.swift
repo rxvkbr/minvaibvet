@@ -135,6 +135,11 @@ final class HoverHostingView: NSHostingView<IslandView> {
     override func mouseEntered(with event: NSEvent) { onHover?(true) }
     override func mouseExited(with event: NSEvent) { onHover?(false) }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    /// The island sits over the camera on purpose. Without this, macOS reports the notch as an unsafe
+    /// area for any window that touches it, and SwiftUI pushes the content down by it; while the frame
+    /// grows on hover the inset is worked out again, so the top strip dropped and came back.
+    override var safeAreaInsets: NSEdgeInsets { NSEdgeInsets() }
 }
 
 @MainActor
@@ -332,6 +337,7 @@ struct IslandView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .foregroundColor(.white)
+        .ignoresSafeArea()
         .animation(.easeOut(duration: 0.15), value: model.expanded)
     }
 

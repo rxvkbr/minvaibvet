@@ -172,14 +172,13 @@ test('Рада безпеки вайбу: the session runs, votes come in', asyn
   expect(errs).toEqual([]);
 });
 
-test('Аудіотека: listening for all, studio only with Pro', async ({ page }) => {
+test('Аудіотека: listening and the reading studio are open to everyone', async ({ page }) => {
   const errs = watch(page);
   await page.goto('/audioteka.html');
   await expect(page.locator('#lib .trk').first()).toBeVisible();
-  await expect(page.locator('#studio')).toBeHidden();
-  await page.evaluate(() => localStorage.setItem('polit-vet', '1'));
-  await page.reload();
+  await expect(page.locator('#gate')).toHaveCount(0);
   await expect(page.locator('#studio')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('Тестов');
   await expect(page.locator('#prompter')).toContainText('Реве та стогне Дніпр широкий');
   expect(errs).toEqual([]);
 });

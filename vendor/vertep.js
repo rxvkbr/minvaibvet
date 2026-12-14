@@ -249,6 +249,30 @@
       return '<rect class="pap2" x="-34" y="-82" width="68" height="82" rx="3"/><path class="gold" d="M-34 -82 Q0 -100 34 -82 Z"/>'+
         fr(-28,-76,"gold")+fr(-8,-76,"gold")+fr(12,-76,"gold")+fr(-28,-50,"gold")+fr(-8,-50,"gold")+fr(12,-50,"gold")+
         '<rect class="pap" x="-8" y="-24" width="16" height="20" rx="2"/><g class="tw"><path class="gold" transform="translate(0,-14) scale(.3)" d="'+STAR+'"/></g>';},
+    nechuy:function(){return man({coat:14,must:true,
+      arms:'<path class="ink" d="M-8 -48 L-8 -34 L4 -34 M8 -48 L10 -34"/>',
+      extra:'<path class="pap2" d="M-6 -56 Q0 -40 6 -56 Q0 -52 -6 -56 Z"/><g class="tw"><rect class="dk" x="-6" y="-42" width="18" height="12" rx="1"/><path class="pap" d="M-4 -40 L10 -40 L10 -32 L-4 -32 Z"/></g>'});},
+    skovoroda:function(){return man({coat:13,cls:"pap2",
+      arms:'<path class="ink" d="M-8 -48 L-14 -30 M8 -48 L16 -34"/>',
+      extra:'<path class="ink" d="M16 -70 L16 0" style="stroke-width:2"/><path class="dk" d="M-2 -70 Q0 -76 3 -69"/><path class="gold" d="M-18 -30 Q-22 -18 -14 -16 Q-8 -18 -10 -28 Z"/>'});},
+    lesia:function(){return woman({dress:"dk",hair:'<path class="dk" d="M-9 -60 Q-11 -71 0 -71 Q11 -71 9 -60 Z"/><circle class="dk" cx="0" cy="-72" r="4"/>',
+      arms:'<path class="ink" d="M-7 -48 L-10 -34 L4 -34 M7 -48 L8 -36"/>',
+      extra:'<path class="pap" d="M-5 -53 L0 -48 L5 -53 Z"/><path class="cor" d="M-2 -51 L0 -49 L2 -51"/><rect class="pap2" x="-8" y="-40" width="14" height="10" rx="1"/>'});},
+    vyshnia:function(){return man({coat:12,
+      arms:'<path class="ink" d="M-8 -48 L-13 -28 M8 -48 L14 -40"/>',
+      extra:'<path class="ink" d="M-4 -57 Q0 -53 4 -57"/><path class="ink" d="M14 -40 L18 -52 M18 -52 L14 -60 M18 -52 L23 -58"/><g class="tw"><circle class="cor" cx="14" cy="-61" r="3"/><circle class="cor" cx="23" cy="-59" r="3"/></g>'});},
+    andrukh:function(){return man({coat:12,cls:"pap2",
+      arms:'<path class="ink" d="M-8 -48 L-6 -36 M8 -48 L6 -36"/>',
+      extra:'<path class="dk" d="M-9 -62 Q-10 -71 0 -71 Q10 -71 9 -62 L10 -50 L7 -50 L7 -62 L-7 -62 L-7 -50 L-10 -50 Z"/><path class="ink" d="M-6 -62 h4 M2 -62 h4 M-2 -62 h4"/><rect class="pap" x="-9" y="-40" width="18" height="12" rx="1"/><path class="ink" d="M-6 -36 h12 M-6 -32 h8" style="opacity:.6"/>'});},
+    tetiana:function(){return '<g class="tw"><path d="M-16 -70 L16 -70 L26 -40 L-26 -40 Z" fill="#ffe9b0" opacity=".14"/></g>'+woman({dress:"blu",
+      arms:'<path class="ink" d="M-7 -48 L-6 -44 M7 -48 L6 -44"/>',
+      extra:'<rect class="dk" x="-8" y="-50" width="16" height="24" rx="3"/><rect class="pap" x="-6" y="-48" width="12" height="18" rx="1"/><path class="ink" d="M-4 -44 h8 M-4 -40 h8 M-4 -36 h5" style="opacity:.6"/>'});},
+    empedokl:function(){return man({coat:17,cls:"pap",
+      arms:'<path class="ink" d="M-8 -48 L-14 -40 M8 -48 L14 -40"/>',
+      extra:'<path class="grn" d="M-9 -67 Q0 -72 9 -67 L8 -64 Q0 -68 -8 -64 Z"/><path class="pap2" d="M-8 -50 L12 -18 L6 -16 L-10 -46 Z"/>'+
+        '<rect class="pap2" x="-17" y="-42" width="34" height="14" rx="2"/><rect class="grn" x="-14" y="-39" width="6" height="8"/><rect class="blu" x="-6" y="-39" width="6" height="8"/><rect class="pap" x="2" y="-39" width="6" height="8"/><g class="tw"><rect class="cor" x="10" y="-39" width="5" height="8"/></g>'});},
+    skrynia:function(){return '<rect class="pap2" x="-22" y="-20" width="44" height="20" rx="2"/><path class="dk" d="M-22 -20 Q0 -32 22 -20 Z"/><rect class="gold" x="-3" y="-18" width="6" height="7"/>'+
+      '<g transform="translate(30,0)"><rect class="pap" x="-3" y="-18" width="6" height="18"/><g class="tw"><path class="gold" d="M0 -28 Q4 -22 0 -19 Q-4 -22 0 -28 Z"/></g></g>';},
     konverty:function(){var e='<rect class="pap" x="-9" y="-6" width="18" height="12"/><path class="ink" d="M-9 -6 L0 1 L9 -6"/>';
       return '<path class="ink" d="M-26 0 L-22 -17 M26 0 L22 -17"/><rect class="pap2" x="-30" y="-22" width="60" height="5"/>'+
       '<g transform="translate(-17,-29) rotate(-6)">'+e+'</g><g transform="translate(0,-30) rotate(3)">'+e+'</g><g transform="translate(17,-29) rotate(-2)">'+e+'</g>';},
@@ -461,6 +485,20 @@
       {f:"lytsar",at:"b",x:180,name:"Лицар",lines:["Брік — світло зірки, якої вже нема.","Ритм, з яким рухається світ, відбивається в моїх жилах серцебиттям. Єднання."]},
       {f:"policiya",at:"b",x:238,name:"Поліція вайбів",lines:["Рапорт. Ранні твори доставлено за адресою."]},
       {f:"hus",at:"b",x:292,name:"Гуси",lines:["Під вікном сплять гуси."]}]},
+    e1:{top:{bg:"dusk",label:"Верхній ярус: ложа класиків"},bot:{bg:"room",label:"Свічка, скриня і хроніка"},items:[
+      {f:"kotl",at:"t",x:56,s:.78,name:"Котляревський",lines:["Розмір мій. Беріть, не шкода. Я теж почав із плітки про парубка.","Двісті з гаком років минуло, а парубки все моторні."]},
+      {f:"nechuy",at:"t",x:96,s:.78,name:"Нечуй-Левицький",lines:["Я цілу повість про одну родину написав, а тут дві вмістилися в сім повідомлень."]},
+      {f:"shev",at:"t",x:136,s:.78,name:"Шевченко",lines:["І чужому научайтесь, й свого не цурайтесь.","Та я ж не про це писав."]},
+      {f:"skovoroda",at:"t",x:176,s:.78,name:"Сковорода",lines:["Світ ловив мене, та не впіймав. А цих Телеграм ловить щодня."]},
+      {f:"lesia",at:"t",x:216,s:.78,name:"Леся Українка",lines:["Contra spem spero. Без надії сподіваюся, що хоч хтось із них щасливий."]},
+      {f:"vyshnia",at:"t",x:254,s:.78,name:"Остап Вишня",lines:["Я б написав усмішку, та вони вже всі всміхаються в сторіс."]},
+      {f:"andrukh",at:"t",x:300,s:.66,name:"Андрухович",lines:["Бурлеск, балаган, буфонада. Ми це проголосили ще у вісімдесят п'ятому, а вони так живуть."]},
+      {f:"lytsar",at:"b",x:54,s:.85,name:"Лицар",lines:["Дантес був парубок моторний!"]},
+      {f:"tetiana",at:"b",x:106,name:"Пані Тетяна",lines:["Гарний заспів. Беру.","Хроніка. Читаю.","Остання сторінка.","Далі буде. Суспільство не спить."]},
+      {f:"empedokl",at:"b",x:158,name:"Емпедокл",lines:["Любов зводить, Ворожнеча розводить, і так по колу, від початку світу.","Ось вам чотири стихії, і Любов працює позмінно.","Не питай. Вогонь у Телеграмі."]},
+      {f:"skrynia",at:"b",x:204,rod:0,name:"Скриня",lines:["Скриня відчиняється.","Іде назад у скриню, скриня зачиняється."]},
+      {f:"khor",at:"b",x:246,name:"Хор",lines:["Шо, Куцурін чи Кацурін?!","Кайдаші відпочивають!","Пізно, Тарасе Григоровичу!","А хто з них вогонь?!","Фух!"]},
+      {f:"policiya",at:"b",x:290,name:"Поліція вайбів",lines:["Рапорт. Друкарську помилку зафіксовано. Загрози для суспільства не становить.","Рапорт. Пари перетасовано. Постраждалих немає, крім здорового глузду."]}]},
     i15:{top:{bg:"dark",label:"Ринг під софітами"},bot:{bg:"room",label:"Ліжко, ранок, капюшон"},items:[
       {f:"panPesyk",at:"t",x:64,name:"Вусатий пан з песиком",lines:["Паперова фігура кланяється у відповідь.","Песик гавкає паперово, без звуку."]},
       {f:"slejterka",at:"t",x:136,name:"Пані Слейтерка",lines:["Сонце, правила прості. Три раунди. Хто більше блищить, той і ікона.","Це найквірніше, що я чула за вечір."]},
@@ -482,7 +520,7 @@
   }
   function scene(book,b,c){
     if(c&&c.vertep&&c.vertep.items)return c.vertep;
-    if(c&&SCENES[c.id]&&(!b||b.id==="komediia"||b.id==="lytsar"))return SCENES[c.id];
+    if(c&&SCENES[c.id]&&(!b||b.id==="komediia"||b.id==="lytsar"||b.id==="eneida"))return SCENES[c.id];
     return {top:SKY,bot:{bg:"room",label:b&&b.title||""},items:[
       {f:"lytsar",at:"b",x:130,name:"Лицар",lines:[firstLine(c)]},
       {f:"god",at:"t",x:240,s:.8,name:"Deus ex machina",lines:["«Doe normaal»."]}]};
@@ -606,6 +644,14 @@
   var NOISY={swish:1,whoosh:1,fire:1,sizzle:1,clap:1,crunch:1,click:1,wave:1,radio:1};
   /* who sounds how: one entry per character (a few names are the same person and share it, see SAME) */
   var SOUNDS={
+    "пані тетяна":"piano o1 g.09 : 4 7 9|pop o1 @.3 : 12",
+    "нечуй-левицький":"wood g.11 : 0 2 0 2",
+    "сковорода":"harp o-1 g.1 : 7 4 0|swish @.32 : 0",
+    "леся українка":"celesta g.08 : 0 4 9 7",
+    "остап вишня":"kalimba o1 g.07 : 0 4 7 12",
+    "андрухович":"brass o-1 g.1 : 0 7|clap @.24 : 0",
+    "емпедокл":"glow g.12 : 0 7|sizzle @.26 : 0",
+    "скриня":"crunch o-1 : 0|musicbox o1 @.14 g.1 : 9 7",
     "вусатий пан з песиком":"marimba o-1 g.14 : 0 4|pop o1 @.2 g.5 : 9",
     "шрек":"boing o-1 g.2 : 0 2|drop o-1 @.18 : 0",
     "прекрасний пан моторний рекрутер":"celesta o1 g.06 : 7 9 11",
@@ -784,7 +830,7 @@
         if(b.chapters.length===3)return;
       }
       /* a road */
-      h+='<text class="sec" x="18" y="'+(y+18)+'">'+esc((b.kick||"")+" · "+b.title).toUpperCase()+'</text>';
+      h+='<text class="sec" x="18" y="'+(y+18)+'">'+esc((b.kick||"")+" · "+b.title.split(", або ")[0]).toUpperCase()+'</text>';
       var list=b.id==="komediia"?b.chapters.slice(3):b.chapters,xs=[64,180,296],y0=y+58,road="",pts=[];
       function slot(k){var row=Math.floor(k/3),col=k%3;if(row%2)col=2-col;return [xs[col],y0+row*92];}
       list.forEach(function(c,k){pts.push(slot(k));});

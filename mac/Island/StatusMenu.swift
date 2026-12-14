@@ -27,12 +27,26 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        let app = self.app
         if let h = app.news.current {
-            let head = NSMenuItem(title: "Терміново: " + Self.short(h.title), action: #selector(openNews), keyEquivalent: "")
+            let head = NSMenuItem(title: app.news.rubric.title + ": " + Self.short(h.title), action: #selector(openNews), keyEquivalent: "")
             head.target = self
             menu.addItem(head)
-            menu.addItem(.separator())
         }
+        let rubric = NSMenuItem(title: "Рубрика", action: nil, keyEquivalent: "")
+        let rubrics = NSMenu()
+        for r in NewsFeed.Rubric.allCases {
+            rubrics.addItem(ClosureItem(r.title, checked: r == app.news.rubric) { app.news.rubric = r })
+        }
+        rubric.submenu = rubrics
+        menu.addItem(rubric)
+        if app.kolonka.ready {
+            let col = NSMenuItem(title: "Колонка: " + Self.short(app.kolonka.line), action: nil, keyEquivalent: "")
+            col.isEnabled = false
+            menu.addItem(col)
+            menu.addItem(ClosureItem("Наступне питання ↵") { app.kolonka.next() })
+        }
+        menu.addItem(.separator())
         let play = NSMenuItem(title: app.radio.playing ? "Пауза" : "Слухати радіо", action: #selector(toggle), keyEquivalent: "")
         play.target = self
         play.isEnabled = app.radio.ready
@@ -41,11 +55,12 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         next.target = self
         next.isEnabled = app.radio.ready
         menu.addItem(next)
-        if !app.radio.station.isEmpty {
-            let st = NSMenuItem(title: app.radio.station, action: nil, keyEquivalent: "")
-            st.isEnabled = false
-            menu.addItem(st)
-        }
+        let st = NSMenuItem(title: app.radio.station.isEmpty ? "Станція" : "Станція: " + app.radio.station, action: nil, keyEquivalent: "")
+        st.submenu = Menus.stations(app.radio)
+        menu.addItem(st)
+        let theme = NSMenuItem(title: "Тема: " + app.themes.current.name, action: nil, keyEquivalent: "")
+        theme.submenu = Menus.themes(app.themes)
+        menu.addItem(theme)
         menu.addItem(.separator())
 
         let pet = NSMenuItem(title: "Погладити кота (♥ \(app.vibe.pets) · \(app.vibe.levelName))",
@@ -59,6 +74,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         let racia = NSMenuItem(title: "Рація", action: #selector(toggleRacia), keyEquivalent: "")
         racia.target = self
         menu.addItem(racia)
+        let n = app.tasks.open.count
+        menu.addItem(ClosureItem(n > 0 ? "Задачі (\(n))" : "Задачі") { app.tasks.toggle() })
+        menu.addItem(ClosureItem("Вертеп") { app.vertep.toggle() })
         menu.addItem(.separator())
 
         let island = NSMenuItem(title: "Острівець біля вирізу", action: #selector(toggleIsland), keyEquivalent: "")

@@ -2,8 +2,9 @@ import AppKit
 import SwiftUI
 
 /// The island under the notch. Closed, it is the notch itself with two small wings (frequency on the
-/// left, a red dot for fresh news on the right) and one line of «Терміново» under it. Hovering opens it
-/// a little wider with the whole headline and the radio buttons.
+/// left, a red dot for fresh news on the right) and one line of news under it. Hovering opens it wider,
+/// in the chosen theme: the rubrics, the radio with its stations, the column, and the doors to
+/// Рація, Суфлер, Задачі and Вертеп. While the radio plays, its edge glows in the station's light.
 @MainActor
 final class IslandController {
     let model: IslandModel
@@ -14,10 +15,13 @@ final class IslandController {
     private let effects: EffectsController
     private let vibe: Vibe
 
-    init(radio: Radio, news: NewsFeed, vibe: Vibe, prompter: Prompter, racia: Racia, effects: EffectsController) {
-        model = IslandModel(radio: radio, news: news)
+    init(radio: Radio, news: NewsFeed, vibe: Vibe, prompter: Prompter, racia: Racia, effects: EffectsController,
+         themes: ThemeStore, kolonka: Kolonka, tasks: Tasks, vertep: Vertep) {
+        model = IslandModel(radio: radio, news: news, themes: themes)
         model.prompter = prompter
         model.racia = racia
+        model.tasks = tasks
+        model.vertep = vertep
         self.vibe = vibe
         self.effects = effects
         panel = IslandPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
@@ -30,11 +34,17 @@ final class IslandController {
         panel.isMovable = false
         panel.hidesOnDeactivate = false
 
-        hosting = HoverHostingView(rootView: IslandView(model: model, radio: radio, news: news, vibe: vibe))
+        hosting = HoverHostingView(rootView: IslandView(model: model, radio: radio, news: news, vibe: vibe,
+                                                        themes: themes, kolonka: kolonka, tasks: tasks))
         panel.contentView = hosting
         hosting.onHover = { [weak self] inside in self?.hover(inside) }
 
         model.onTuck = { [weak self] in self?.layout(animated: true) }
+        // A menu from the island holds it open; when the menu closes, it folds if the pointer has left.
+        model.onMenuClosed = { [weak self] in
+            guard let self else { return }
+            if !self.panel.frame.contains(NSEvent.mouseLocation) { self.hover(false) }
+        }
     }
 
     func place(at notch: Notch) {
@@ -55,9 +65,10 @@ final class IslandController {
             model.news.markRead()
             layout(animated: true)
         } else {
+            guard !model.holding else { return }
             collapseTask = Task { [weak self] in
                 try? await Task.sleep(nanoseconds: 350_000_000)
-                guard !Task.isCancelled, let self, self.model.expanded else { return }
+                guard !Task.isCancelled, let self, self.model.expanded, !self.model.holding else { return }
                 self.model.expanded = false
                 self.layout(animated: true)
             }
@@ -69,8 +80,8 @@ final class IslandController {
         let wing: CGFloat = 80
         let w: CGFloat, h: CGFloat
         if model.expanded {
-            w = max(440, notch.rect.width + 2 * wing)
-            h = notch.rect.height + 150
+            w = max(480, notch.rect.width + 2 * wing)
+            h = notch.rect.height + 206
         } else {
             w = notch.rect.width + 2 * wing
             h = notch.rect.height + (model.tucked ? 0 : 24)
@@ -124,25 +135,114 @@ final class HoverHostingView: NSHostingView<IslandView> {
 final class IslandModel: ObservableObject {
     let radio: Radio
     let news: NewsFeed
+    let themes: ThemeStore
     var prompter: Prompter?
     var racia: Racia?
+    var tasks: Tasks?
+    var vertep: Vertep?
     var onTuck: (() -> Void)?
+    var onMenuClosed: (() -> Void)?
     @Published var expanded = false
+    /// True while a menu from the island is open, so the island doesn't fold under it.
+    private(set) var holding = false
     @Published var tucked = UserDefaults.standard.bool(forKey: "vv-tucked") {
         didSet { UserDefaults.standard.set(tucked, forKey: "vv-tucked"); onTuck?() }
     }
     @Published var notchWidth: CGFloat = 180
     @Published var notchHeight: CGFloat = 32
 
-    init(radio: Radio, news: NewsFeed) {
+    init(radio: Radio, news: NewsFeed, themes: ThemeStore) {
         self.radio = radio
         self.news = news
+        self.themes = themes
     }
 
     func openCurrent() {
         guard let h = news.current else { NSWorkspace.shared.open(Radio.site); return }
         NSWorkspace.shared.open(news.link(for: h))
     }
+
+    /// The stations of the site, grouped by its banks, with a tick on the one playing.
+    func stationMenu() {
+        popUp(Menus.stations(radio))
+    }
+
+    /// The themes of the site, each with its colours.
+    func themeMenu() {
+        popUp(Menus.themes(themes))
+    }
+
+    private func popUp(_ menu: NSMenu) {
+        holding = true
+        _ = menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        holding = false
+        onMenuClosed?()
+    }
+}
+
+/// The menus the island and the menu bar share.
+@MainActor
+enum Menus {
+    static func stations(_ radio: Radio) -> NSMenu {
+        let menu = NSMenu()
+        if radio.stations.isEmpty {
+            let wait = NSMenuItem(title: radio.ready ? "Станцій не знайдено" : "Радіо ще вмикається…", action: nil, keyEquivalent: "")
+            wait.isEnabled = false
+            menu.addItem(wait)
+            return menu
+        }
+        var bank: String?
+        for s in radio.stations {
+            if s.bank != bank {
+                if bank != nil { menu.addItem(.separator()) }
+                bank = s.bank
+                if !s.bank.isEmpty { menu.addItem(.sectionHeader(title: s.bank)) }
+            }
+            menu.addItem(ClosureItem(s.title, checked: s.id == radio.stationID) { radio.select(s.id) })
+        }
+        return menu
+    }
+
+    static func themes(_ store: ThemeStore) -> NSMenu {
+        let menu = NSMenu()
+        for t in Theme.all {
+            let item = ClosureItem(t.name, checked: t.id == store.current.id) { store.pick(t.id) }
+            item.image = swatch(t)
+            menu.addItem(item)
+        }
+        return menu
+    }
+
+    /// A small card in the theme's paper with its three accents.
+    private static func swatch(_ t: Theme) -> NSImage {
+        NSImage(size: NSSize(width: 30, height: 14), flipped: false) { r in
+            NSColor(t.paper).setFill()
+            NSBezierPath(roundedRect: r.insetBy(dx: 0.5, dy: 0.5), xRadius: 4, yRadius: 4).fill()
+            NSColor.gray.withAlphaComponent(0.5).setStroke()
+            NSBezierPath(roundedRect: r.insetBy(dx: 0.5, dy: 0.5), xRadius: 4, yRadius: 4).stroke()
+            for (i, c) in t.accents.enumerated() {
+                NSColor(c).setFill()
+                NSBezierPath(ovalIn: NSRect(x: 4 + CGFloat(i) * 8, y: 4, width: 6, height: 6)).fill()
+            }
+            return true
+        }
+    }
+}
+
+/// A menu item that runs a closure.
+final class ClosureItem: NSMenuItem {
+    private let handler: () -> Void
+
+    init(_ title: String, checked: Bool = false, _ handler: @escaping () -> Void) {
+        self.handler = handler
+        super.init(title: title, action: #selector(fire), keyEquivalent: "")
+        target = self
+        state = checked ? .on : .off
+    }
+
+    required init(coder: NSCoder) { fatalError("not used") }
+
+    @objc private func fire() { handler() }
 }
 
 /// A black shape that hangs from the top of the screen, square on top and round at the bottom,
@@ -163,18 +263,52 @@ struct HangingShape: Shape {
     }
 }
 
+/// The same outline without its top edge: the sides and the round bottom, where the light runs.
+struct HangingEdge: Shape {
+    var radius: CGFloat
+    func path(in r0: CGRect) -> Path {
+        let r = r0.insetBy(dx: 1, dy: 0.5)
+        var p = Path()
+        let rad = min(radius, r.height / 2, r.width / 2)
+        p.move(to: CGPoint(x: r.maxX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - rad))
+        p.addQuadCurve(to: CGPoint(x: r.maxX - rad, y: r.maxY), control: CGPoint(x: r.maxX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX + rad, y: r.maxY))
+        p.addQuadCurve(to: CGPoint(x: r.minX, y: r.maxY - rad), control: CGPoint(x: r.minX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX, y: r.minY))
+        return p
+    }
+}
+
 struct IslandView: View {
     @ObservedObject var model: IslandModel
     @ObservedObject var radio: Radio
     @ObservedObject var news: NewsFeed
     @ObservedObject var vibe: Vibe
+    @ObservedObject var themes: ThemeStore
+    @ObservedObject var kolonka: Kolonka
+    @ObservedObject var tasks: Tasks
+    @State private var pulse = false
 
-    private let accent = Color(red: 1.0, green: 0.84, blue: 0.0)   // the yellow of the icon
+    private let yellow = Color(red: 1.0, green: 0.84, blue: 0.0)   // the yellow of the icon
     private let urgent = Color(red: 1.0, green: 0.27, blue: 0.23)
+
+    private var theme: Theme { themes.current }
+    private var glow: Color { radio.lamp ?? theme.lamp }
+    private var radius: CGFloat { model.expanded ? 18 : 10 }
 
     var body: some View {
         ZStack(alignment: .top) {
-            HangingShape(radius: model.expanded ? 18 : 10).fill(Color.black)
+            HangingShape(radius: radius).fill(Color.black)
+            if model.expanded {
+                // Under the notch the card wears the theme; the notch itself stays black.
+                HangingShape(radius: radius)
+                    .fill(LinearGradient(stops: [.init(color: .black, location: 0),
+                                                 .init(color: theme.paper, location: 0.12)],
+                                         startPoint: .top, endPoint: .bottom))
+                    .padding(.top, model.notchHeight)
+            }
+            if radio.playing { edgeLight }
             VStack(spacing: 0) {
                 wings.frame(height: model.notchHeight)
                     .contentShape(Rectangle())
@@ -195,11 +329,29 @@ struct IslandView: View {
         .animation(.easeOut(duration: 0.15), value: model.expanded)
     }
 
+    /// The edge of the island, lit in the station's colour and breathing slowly while the radio plays.
+    private var edgeLight: some View {
+        ZStack {
+            HangingEdge(radius: radius)
+                .stroke(glow.opacity(pulse ? 0.55 : 0.25), lineWidth: 7)
+                .blur(radius: 4)
+            HangingEdge(radius: radius)
+                .stroke(glow.opacity(pulse ? 1 : 0.7), lineWidth: 1.5)
+        }
+        .clipShape(HangingShape(radius: radius))
+        .allowsHitTesting(false)
+        .onAppear {
+            withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { pulse = true }
+        }
+        .onDisappear { pulse = false }
+        .animation(.easeInOut(duration: 0.6), value: glow)
+    }
+
     /// The two strips left and right of the camera.
     private var wings: some View {
         HStack(spacing: 0) {
             HStack(spacing: 5) {
-                CatEyes(vibe: vibe, color: accent)
+                CatEyes(vibe: vibe, color: yellow)
                 if radio.playing {
                     Text(radio.frequency).font(.system(size: 11, weight: .semibold).monospacedDigit())
                 }
@@ -220,13 +372,13 @@ struct IslandView: View {
         }
     }
 
-    /// One line of «Терміново» under the notch; a click plays or pauses the radio.
+    /// One line of news under the notch; a click plays or pauses the radio.
     private var line: some View {
         Button(action: { radio.toggle() }) {
             HStack(spacing: 6) {
                 Image(systemName: radio.playing ? "pause.fill" : "play.fill")
                     .font(.system(size: 9, weight: .bold))
-                    .foregroundColor(accent)
+                    .foregroundColor(radio.playing ? glow : yellow)
                 Text(news.current?.title ?? (radio.ready ? "Вайбкет FM" : "Вайбкет FM · завантаження"))
                     .font(.system(size: 11, weight: .medium))
                     .lineLimit(1)
@@ -242,62 +394,120 @@ struct IslandView: View {
 
     private var expandedBody: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Text("ТЕРМІНОВО").font(.system(size: 10, weight: .heavy)).foregroundColor(urgent)
-                if let tag = news.current?.tag, !tag.isEmpty {
-                    Text(tag).font(.system(size: 10, weight: .semibold)).foregroundColor(.white.opacity(0.6))
-                }
-                Spacer()
-                if news.items.count > 1 {
-                    Button(action: { news.turn() }) {
-                        Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
-                    }.buttonStyle(.plain).help("Наступна новина")
-                }
-            }
+            rubrics
             Button(action: { model.openCurrent() }) {
-                Text(news.current?.title ?? "Поки тихо. Нічого термінового.")
+                Text(news.current?.title ?? empty)
                     .font(.system(size: 13, weight: .semibold))
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }.buttonStyle(.plain).help("Читати на сайті")
 
-            HStack(spacing: 10) {
-                Button(action: { radio.toggle() }) {
-                    Image(systemName: radio.playing ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.system(size: 22)).foregroundColor(accent)
-                }.buttonStyle(.plain).disabled(!radio.ready)
-                Button(action: { radio.next() }) {
-                    Image(systemName: "forward.fill").font(.system(size: 12))
-                }.buttonStyle(.plain).disabled(!radio.ready).help("Наступна станція")
-                Text(radio.station.isEmpty ? "Вайбкет FM" : radio.station)
-                    .font(.system(size: 11, weight: .medium)).foregroundColor(.white.opacity(0.75))
-                    .lineLimit(1)
-                Spacer()
-                Button(model.tucked ? "Показати рядок" : "Сховати рядок") { model.tucked.toggle() }
-                    .buttonStyle(.plain)
-                    .font(.system(size: 10)).foregroundColor(.white.opacity(0.55))
-            }
+            radioRow
+            if kolonka.ready { column }
 
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 chip("📻 Рація") { model.racia?.toggle() }
                 chip("📜 Суфлер") { model.prompter?.toggle() }
-                Spacer()
+                chip(tasks.open.isEmpty ? "✅ Задачі" : "✅ Задачі · \(tasks.open.count)") { model.tasks?.toggle() }
+                chip("🎭 Вертеп") { model.vertep?.toggle() }
+                Spacer(minLength: 4)
                 Text("\(vibe.levelName) · ♥ \(vibe.pets)")
-                    .font(.system(size: 10, weight: .medium)).foregroundColor(.white.opacity(0.55))
+                    .font(.system(size: 10, weight: .medium)).foregroundColor(theme.ink.opacity(0.55))
                     .lineLimit(1)
             }
         }
+        .foregroundColor(theme.ink)
         .padding(.horizontal, 16)
-        .padding(.top, 6)
+        .padding(.top, 8)
         .padding(.bottom, 12)
+    }
+
+    private var empty: String {
+        news.rubric == .terminovo ? "Поки тихо. Нічого термінового." : "Газета ще друкується…"
+    }
+
+    /// «Терміново», «Вісник» or «Лонгріди», and the arrow to the next one.
+    private var rubrics: some View {
+        HStack(spacing: 6) {
+            ForEach(NewsFeed.Rubric.allCases) { r in
+                let on = news.rubric == r
+                let tint = r == .terminovo ? urgent : theme.accent
+                Button(action: { news.rubric = r }) {
+                    Text(r.title.uppercased())
+                        .font(.system(size: 9.5, weight: .heavy))
+                        .foregroundColor(on ? tint : theme.ink.opacity(0.5))
+                        .padding(.horizontal, 7).padding(.vertical, 2)
+                        .background(Capsule().stroke(on ? tint : Color.clear, lineWidth: 1))
+                }.buttonStyle(.plain)
+            }
+            if let tag = news.current?.tag, !tag.isEmpty {
+                Text(tag).font(.system(size: 10, weight: .semibold)).foregroundColor(theme.ink.opacity(0.6)).lineLimit(1)
+            }
+            Spacer()
+            if news.items.count > 1 {
+                Button(action: { news.turn() }) {
+                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
+                }.buttonStyle(.plain).help("Наступна")
+            }
+        }
+    }
+
+    private var radioRow: some View {
+        HStack(spacing: 10) {
+            Button(action: { radio.toggle() }) {
+                Image(systemName: radio.playing ? "pause.circle.fill" : "play.circle.fill")
+                    .font(.system(size: 22)).foregroundColor(radio.playing ? glow : theme.accent)
+            }.buttonStyle(.plain).disabled(!radio.ready)
+            Button(action: { radio.next() }) {
+                Image(systemName: "forward.fill").font(.system(size: 12))
+            }.buttonStyle(.plain).disabled(!radio.ready).help("Наступна станція")
+            Button(action: { model.stationMenu() }) {
+                HStack(spacing: 3) {
+                    Text(radio.station.isEmpty ? "Вайбкет FM" : radio.station)
+                        .font(.system(size: 11, weight: .medium)).lineLimit(1)
+                    Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
+                }.foregroundColor(theme.ink.opacity(0.8))
+            }.buttonStyle(.plain).help("Станції")
+            Spacer()
+            Button(action: { model.themeMenu() }) {
+                HStack(spacing: 3) {
+                    Text("🎨").font(.system(size: 11))
+                    Text(theme.name).font(.system(size: 10, weight: .medium)).lineLimit(1)
+                }.foregroundColor(theme.ink.opacity(0.7))
+            }.buttonStyle(.plain).help("Тема")
+            Button(model.tucked ? "Показати рядок" : "Сховати рядок") { model.tucked.toggle() }
+                .buttonStyle(.plain)
+                .font(.system(size: 10)).foregroundColor(theme.ink.opacity(0.5))
+        }
+    }
+
+    /// «Колонка · Вайб і велике село»: one question at a time, the next one on a click.
+    private var column: some View {
+        Button(action: { kolonka.next() }) {
+            HStack(alignment: .top, spacing: 8) {
+                Text("КОЛОНКА").font(.system(size: 9, weight: .heavy)).foregroundColor(theme.accent)
+                    .padding(.top, 2)
+                Text(kolonka.line)
+                    .font(.system(size: 12, design: .serif).italic())
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("↵").font(.system(size: 12, weight: .bold)).foregroundColor(theme.accent)
+            }
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: 8).fill(theme.ink.opacity(0.07)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Наступне питання")
     }
 
     private func chip(_ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.system(size: 11, weight: .semibold))
-                .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(Capsule().fill(Color.white.opacity(0.14)))
+            Text(title).font(.system(size: 11, weight: .semibold)).lineLimit(1)
+                .padding(.horizontal, 9).padding(.vertical, 4)
+                .background(Capsule().fill(theme.ink.opacity(0.12)))
         }.buttonStyle(.plain)
     }
 }

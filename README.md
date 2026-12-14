@@ -18,7 +18,7 @@
 
 ## The music is rules, not recordings
 
-Each written-live station is a small composer in plain JavaScript on top of the Web Audio API. No samples, no loops, no quoted melodies.
+Each written-live station is a small composer in plain JavaScript on top of the Web Audio API. No samples, no loops, no quoted melodies from anyone's records; the one station that quotes, 100.7, quotes only public-domain classics.
 
 | Station | What it writes |
 |---|---|
@@ -27,6 +27,7 @@ Each written-live station is a small composer in plain JavaScript on top of the 
 | 92.3 «Відбій» | ambient for sleep: a drone, slow pads, a quiet piano, a tide that breathes |
 | 97.7 «Аква віта» | ethno-chaos neurovibe |
 | 99.3 «Леді» | swing ballad, gospel and a two-voice invention for piano trio |
+| 100.7 «Драже» | Tchaikovsky and Bach themes, note for note, through a SOPHIE-style hyperpop lab and Charli xcx-style pop; songs alternate composers |
 | 101.1 «Соул» | 12/8 retro-soul and modern pop-soul, forms like AABA, related-key modulations |
 | 104.5 «Діви» | verse, chorus and club breakdown over a four-on-the-floor beat |
 

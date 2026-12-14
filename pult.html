@@ -2,6 +2,8 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<script src="vendor/tema.js"></script>
+<script src="vendor/nazad.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- «Мій пульт» never talks to a network: the browser itself refuses any fetch, XHR or socket from this page -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
@@ -10,7 +12,7 @@
 <meta name="theme-color" content="#0f0d14">
 <script src="vendor/taptic.js"></script>
 <style>
-:root{--bg:#0f0d14;--card:#1c1924;--card2:#25212f;--tx:#f6f3fb;--dim:#a39cb3;--acc:#ffb347;--ok:#58c9b9;--line:#ffffff14}
+:root{--bg:#0f0d14;--card:#1c1924;--card2:#25212f;--tx:#f6f3fb;--dim:#a39cb3;--acc:#ffb347;--ok:#58c9b9;--line:color-mix(in srgb,var(--vv-fg,#fff) 7.8%,transparent)}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.5 -apple-system,Inter,system-ui,sans-serif}
 body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.top a{text-decoration:none;color:var(--tx);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}[dir=rtl] .top a{transform:scaleX(-1)}
@@ -38,7 +40,7 @@ h2{font:800 14px system-ui;color:var(--dim);margin:20px 2px 8px;text-transform:u
 details{background:var(--card);border-radius:16px;padding:10px 14px;margin-top:14px}
 details summary{cursor:pointer;font-weight:800}
 details ul{margin:8px 0;padding-inline-start:20px}details li{margin:3px 0}
-pre{white-space:pre-wrap;background:#0006;border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,Menlo,monospace;color:#d8d3e3;direction:ltr;text-align:left}
+pre{white-space:pre-wrap;background:var(--vv-in,#0006);border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,Menlo,monospace;color:var(--vv-fg,#d8d3e3);direction:ltr;text-align:left}
 .note{color:var(--dim);font-size:12px;margin-top:14px}
 </style>
 </head>

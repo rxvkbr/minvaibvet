@@ -2,6 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<script src="vendor/tema.js"></script>
 <script src="vendor/huchnist.js"></script><script src="vendor/taptic.js"></script><script src="vendor/legion.js" defer></script>
 <script src="vendor/hvylyna.js"></script>
 <script src="vendor/vkladky.js" defer></script>
@@ -24,7 +25,7 @@
   --f-sign:"Lobster",Georgia,cursive;--f-display:"Yeseva One",Georgia,serif;--f-body:"PT Serif",Georgia,serif;--f-mono:"PT Mono",ui-monospace,monospace}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bakelite);background-image:radial-gradient(ellipse at 50% -10%,#4a2414 0,#1a100b 60%);background-repeat:no-repeat;color:var(--ivory);font:17px/1.55 var(--f-body)}
+body{margin:0;background:var(--bakelite);background-image:radial-gradient(ellipse at 50% -10%,var(--glow,#4a2414) 0,var(--bakelite,#1a100b) 60%);background-repeat:no-repeat;color:var(--ivory);font:17px/1.55 var(--f-body)}
 .wrap{max-width:640px;margin:0 auto;padding:36px 18px 60px}
 .mono{font-family:var(--f-mono);letter-spacing:.12em;text-transform:uppercase;font-size:12px}
 .kick{color:var(--amber)}
@@ -49,7 +50,7 @@ small.note{display:block;color:#5b4630;font-size:14px;margin-top:6px}
 .card h3{font-family:var(--f-display);font-weight:400;font-size:23px;margin:0 0 6px}
 .card p{margin:0 0 14px;color:var(--dim)}
 .row{display:flex;flex-wrap:wrap;gap:10px}
-.row .btn{background:#1a100b;border:1px solid var(--edge);box-shadow:none;color:var(--ivory)}
+.row .btn{background:var(--bakelite,#1a100b);border:1px solid var(--edge);box-shadow:none;color:var(--ivory)}
 .row .btn.x{background:#f5f5f7;color:#000;border-color:#f5f5f7}
 .row .btn.neon{background:var(--neon);color:#200804;border-color:var(--neon)}
 .row .btn.ig{background:linear-gradient(135deg,#feda75,#fa7e1e 30%,#d62976 60%,#962fbf 85%,#4f5bd5);color:#fff;border:0}

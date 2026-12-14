@@ -672,6 +672,85 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
 }
 </style>
 <script src="vendor/dosiah.js" defer></script>
+<style id="skin-css">
+/* The skins live here in <head>, not with the rest of app-shell-css near the end of the page: the inline script above sets
+   html[data-skin] before anything renders, and with these rules already parsed the first paint wears that theme. Down at the
+   end of the page the browser had painted the brown :root palette first and switched to the theme half a second later. */
+/* ---------- constructor: skins, text size, calm ---------- */
+html[data-skin="zona"]{--bakelite:#10130c;--panel:#1b2014;--panel-edge:#3a4428;--ivory:#e4e0c4;--ivory-dim:#9a9a78;--amber:#d9a441;--neon:#9fd66a;--mint:#6fc3b2;--ink:#10130c}
+html[data-skin="nich"]{--bakelite:#070b12;--panel:#111b2c;--panel-edge:#2a3e5c;--ivory:#dfeaf7;--ivory-dim:#8aa0bb;--amber:#6fc3ff;--neon:#ff6f91;--mint:#7af0d0;--ink:#070b12}
+html[data-skin="burshtyn"]{--bakelite:#0e0900;--panel:#1e1405;--panel-edge:#5a3c0c;--ivory:#ffcf73;--ivory-dim:#b4893a;--amber:#ffb000;--neon:#ff7a2f;--mint:#ffd590;--ink:#0e0900}
+html[data-skin="okop"]{--bakelite:#120812;--panel:#261326;--panel-edge:#62305e;--ivory:#ffd9f0;--ivory-dim:#b483a5;--amber:#ff6fb5;--neon:#ff5d73;--mint:#c7a2ff;--ink:#120812}
+html[data-skin="pudra"]{--bakelite:#1b1417;--panel:#2a2025;--panel-edge:#5a4550;--ivory:#f3e4e8;--ivory-dim:#b39ca4;--amber:#e0a3b8;--neon:#d9908f;--mint:#b8c4d9;--ink:#1b1417}
+html[data-skin="pisok"]{--bakelite:#1a160d;--panel:#342c1c;--panel-edge:#6b5b37;--ivory:#f1e6c8;--ivory-dim:#b3a37c;--amber:#e8b04a;--neon:#e0603f;--mint:#9fd0c0;--ink:#1a160d}
+html[data-skin="fag"]{--bakelite:#070d1a;--panel:#0f1a30;--panel-edge:#2b3f6e;--ivory:#dff1ff;--ivory-dim:#89a3c4;--amber:#9ad0ff;--neon:#7a6cff;--mint:#5fe0c8;--ink:#070d1a}
+/* Некромант, three ways. «ніч» is dark; «день» is the first light skin, so the roles flip: --ivory is the dark ink, --ink the light paper,
+   and the accents are deep enough to work both as text and under a button label. «мікс» is the night with the newspaper as a sheet of bone paper. */
+html[data-skin="nekro"],html[data-skin="nekro-m"]{--bakelite:#0b0812;--panel:#181026;--panel-edge:#3d2c5c;--ivory:#e8e2d0;--ivory-dim:#9f95b3;--amber:#9be564;--neon:#c77dff;--mint:#7fd4ff;--ink:#0b0812}
+html[data-skin="nekro-s"],html[data-skin="nekro-m"] #novyny{--bakelite:#e7e0cf;--panel:#f4efe2;--panel-edge:#b9ad92;--ivory:#1b1326;--ivory-dim:#5a5068;--amber:#2e6b22;--neon:#8a2fc9;--mint:#17697a;--ink:#f4efe2;color-scheme:light}
+html[data-skin="nekro-m"] #novyny{background:var(--bakelite);color:var(--ivory);border-radius:4px;box-shadow:0 0 0 14px var(--bakelite),0 26px 60px 10px #000a}   /* the spread paints the margin of the sheet without moving anything */
+html[data-skin] body{background:radial-gradient(ellipse 90% 40% at 50% 0,var(--panel) 0,transparent 70%),var(--bakelite)}
+/* «Небо», the default since Dec 2026: the colours of the icon. With nothing saved in vv-ui the page wears data-skin="nebo". Deep sky blue, the sun's yellow on buttons and the dial, the headphones' orange on the needle and the light. */
+html[data-skin="nebo"]{--bakelite:#0a1a33;--panel:#132a52;--panel-edge:#2f5a9a;--ivory:#fdf6e3;--ivory-dim:#a9bddb;--amber:#ffd257;--neon:#ff8a3d;--mint:#7cc4ff;--ink:#0a1a33}
+html[data-skin="nebo"] body{background:radial-gradient(ellipse 110% 46% at 50% 0,#2d6fc9 0,#173f7a 38%,transparent 78%),var(--bakelite)}
+html[data-skin="nebo"] .sign{color:#fffaf0;text-shadow:0 0 6px #ffe08a,0 0 18px #ffb347,0 0 44px var(--neon),0 0 90px #c4561a}
+html[data-skin="nebo"] .sign .fm{color:#f2f9ff;text-shadow:0 0 6px #cfe8ff,0 0 18px var(--mint),0 0 40px #3d8cef}
+html[data-skin="nebo"] .motto{color:#ffd98a}
+html[data-skin="nebo"] body .radio{background:linear-gradient(180deg,#3f7fd6 0,#24539c 18%,#16336a 100%);border-color:#4f8de0;box-shadow:inset 0 2px 0 #74a8ef,inset 0 -8px 20px #08142b,0 24px 50px #0008}
+html[data-skin="nebo"] body .dial{background:linear-gradient(180deg,#fff8dc,#ffe08a 60%,#f6c14f);box-shadow:inset 0 0 22px #d9962a,inset 0 0 0 2px #2f5a9a}
+html[data-skin="nebo"] body .display{background:#07122a;border-color:#04091a}
+html[data-skin="nebo"] #line{color:#ffe7a8;text-shadow:0 0 12px #ffd25755}
+html[data-skin="nebo"] body .preset{border-color:#0a1a33;background:linear-gradient(180deg,#fdf6e3,#dfe9f7);box-shadow:0 4px 0 #2f5a9a,0 6px 10px #0007}
+html[data-skin="nebo"] body .grille{background:repeating-linear-gradient(90deg,#07122a 0 5px,#2f5a9a 5px 8px)}
+html[data-skin="nebo"] body .sound{border-color:#0a1a33;background:radial-gradient(circle at 35% 30%,#fff8dc,#ffd257);box-shadow:0 4px 0 #2f5a9a,0 8px 14px #0008}
+/* the floating tab bar paints its colour as an image, never as background-color: iOS 26 Safari takes the background-color of a fixed bar
+   near the bottom edge and spreads it across the whole width as a square dark band behind the rounded bar */
+html[data-skin="nebo"] .tbar{background:linear-gradient(#0a1a33f5,#0a1a33f5) padding-box,linear-gradient(135deg,#7cc4ff70,#ffd25740 45%,#2f5a9a80) border-box;border-top-color:transparent;box-shadow:0 14px 40px #000c,0 0 0 1px #0008,0 0 28px #7cc4ff1f}
+html[data-skin="nebo"] .install{box-shadow:0 3px 0 #c4561a,0 0 18px #ffd25755}
+html[data-skin="nebo"] .abar{background:#0a1a33f7;border-bottom-color:#2f5a9a99}
+html[data-skin="nebo"] :is(.achip,.asnd,.arac,.alang){border-color:#2f5a9a;background:#132a52}
+html[data-skin="nebo"] .alangs{background:#0e2246fa;border-color:#2f5a9a}
+html[data-skin="nebo"] body .display,html[data-skin="nebo"] .meter{background:#07122a}
+html[data-skin="nebo"] body .preset[aria-pressed="true"]{background:linear-gradient(180deg,#ffe08a,#ffc533);box-shadow:0 1px 0 #2f5a9a,0 0 16px -3px var(--lamp,#ffd257)}
+/* «Ефір», the old red-brown default, stays as a theme of its own: it keeps the :root colours and its own glow */
+html[data-skin="efir"] body{background:radial-gradient(ellipse 90% 40% at 50% 0,#3a2114 0,transparent 70%),var(--bakelite)}
+
+/* «not-so-хейтспіч💅»: a pink pixel dusk over the whole app, after the road on 107.7. Square corners, hard pixel shadows,
+   the small captions in pixel letters (Press Start 2P, ours, never fetched from anyone else's server); the long text stays readable */
+html[data-skin="nsh"]{--bakelite:#170a24;--panel:#2a1240;--panel-edge:#7a2f9e;--ivory:#ffe6f7;--ivory-dim:#c9a0dc;--amber:#ff5fc8;--neon:#b56cff;--mint:#6ff0b0;--ink:#170a24;--f-pixel:"Press Start 2P",var(--f-mono)}
+html[data-skin="nsh"] body{background:repeating-linear-gradient(0deg,#0000 0 3px,#ffffff05 3px 4px),linear-gradient(180deg,#3a0f5c 0 40px,#561a7d 40px 80px,#7a2596 80px 120px,#a32fa8 120px 160px,#5a1d78 160px 200px,#2a1240 200px 260px,var(--bakelite) 420px)}
+html[data-skin="nsh"] :is(.bank-t,.kicker,#freq){font-family:var(--f-pixel);font-size:8px;letter-spacing:0;line-height:1.6}
+html[data-skin="nsh"] :is(.seg button,.cfg .row,.hidtabs button){border-radius:0}
+/* the radio set itself turns pink: a pixel bezel with a hard shadow, a pink dial, a night-purple display, lilac keys */
+html[data-skin="nsh"] body .radio{border-radius:4px;border:2px solid #ff94cf;background:linear-gradient(180deg,#ff7ad9 0 6px,#b44dff 6px 12px,#3a0f5c 12px,#2a0f3d 100%);box-shadow:5px 5px 0 #ff5fc8,0 18px 40px #000a}
+html[data-skin="nsh"] body .dial{border-radius:2px;background:linear-gradient(180deg,#ffe6f7,#ffb3e6 60%,#ff7ad9);box-shadow:inset 0 0 0 2px #7a2596;color:#2a0f3d}
+html[data-skin="nsh"] body .display{border-radius:2px;background:#12061f;border:2px solid #7a2f9e;box-shadow:inset 0 0 20px #000}
+html[data-skin="nsh"] #line{color:#ffc2ec;text-shadow:0 0 12px #ff5fc855}
+html[data-skin="nsh"] body .preset{border-radius:0;border-color:#2a0f3d;background:linear-gradient(180deg,#ffe6f7,#e3b5f2);color:#2a0f3d;box-shadow:0 4px 0 #7a2596,0 6px 10px #0007}
+html[data-skin="nsh"] body .preset[aria-pressed="true"]{background:linear-gradient(180deg,#ffb3e6,#ff6ad5);box-shadow:0 1px 0 #7a2596,0 0 16px -3px var(--lamp)}
+html[data-skin="nsh"] body .grille{border-radius:0;background:repeating-linear-gradient(90deg,#12061f 0 5px,#7a2596 5px 8px)}
+html[data-skin="nsh"] body .sound{border-radius:2px;border-color:#2a0f3d;color:#2a0f3d;background:linear-gradient(180deg,#ffe6f7,#ff9ad5);box-shadow:0 4px 0 #7a2596,0 8px 14px #0008}
+html[data-skin="nsh"] body .sound[aria-pressed="true"]{background:linear-gradient(180deg,#e6fff2,var(--mint))}
+/* «so-хейтспіч💀»: the boyish twin of «not-so-хейтспіч💅». A necro night in toxic green and electric blue: square corners,
+   a hard blue shadow under the radio, scanlines and a green fog at the top, the small captions in heavy club capitals (Unbounded, ours) */
+html[data-skin="sh"]{--bakelite:#03100f;--panel:#0a2226;--panel-edge:#1e5a63;--ivory:#d8fff0;--ivory-dim:#86b7ad;--amber:#3dff8f;--neon:#2f9bff;--mint:#5ce1ff;--ink:#03100f}
+html[data-skin="sh"] body{background:repeating-linear-gradient(0deg,#0000 0 3px,#3dff8f06 3px 4px),radial-gradient(ellipse 70% 32% at 15% 0,#0f5a3a 0,transparent 70%),radial-gradient(ellipse 70% 30% at 90% 0,#0d3f7a 0,transparent 70%),var(--bakelite)}
+html[data-skin="sh"] :is(.bank-t,.kicker,#freq){font-family:var(--f-club);font-weight:800;font-size:9px;letter-spacing:.04em;text-transform:uppercase}
+html[data-skin="sh"] :is(.seg button,.cfg .row,.hidtabs button){border-radius:0}
+/* the radio set goes necro: a toxic green bezel with a hard blue shadow, a bone-green dial, a black-teal display, cold keys */
+html[data-skin="sh"] body .radio{border-radius:2px;border:2px solid #3dff8f;background:linear-gradient(180deg,#3dff8f 0 4px,#2f9bff 4px 8px,#0a2a2e 8px,#061718 100%);box-shadow:5px 5px 0 #2f9bff,0 18px 40px #000c}
+html[data-skin="sh"] body .dial{border-radius:0;background:linear-gradient(180deg,#e6fff4,#a6ffd2 60%,#4fe0a8);box-shadow:inset 0 0 0 2px #0d4f5c,inset 0 0 22px #1f8f6a;color:#03100f}
+html[data-skin="sh"] body .display{border-radius:0;background:#010807;border:2px solid #1e5a63;box-shadow:inset 0 0 22px #000}
+html[data-skin="sh"] #line{color:#9dffd0;text-shadow:0 0 12px #3dff8f55}
+html[data-skin="sh"] body .preset{border-radius:0;border-color:#03100f;background:linear-gradient(180deg,#d8fff0,#8fd9d0);color:#03100f;box-shadow:0 4px 0 #1b5f8a,0 6px 10px #0008}
+html[data-skin="sh"] body .preset[aria-pressed="true"]{background:linear-gradient(180deg,#9dffc4,#3dff8f);box-shadow:0 1px 0 #1b5f8a,0 0 16px -3px var(--lamp)}
+html[data-skin="sh"] body .grille{border-radius:0;background:repeating-linear-gradient(90deg,#010807 0 5px,#1b5f8a 5px 8px)}
+html[data-skin="sh"] body .sound{border-radius:0;border-color:#03100f;color:#03100f;background:linear-gradient(180deg,#d8fff0,#5ce1ff);box-shadow:0 4px 0 #1b5f8a,0 8px 14px #0008}
+html[data-skin="sh"] body .sound[aria-pressed="true"]{background:linear-gradient(180deg,#e6fff4,var(--amber))}
+html[data-fs="s"] .wrap{zoom:.92}html[data-fs="l"] .wrap{zoom:1.1}html[data-fs="xl"] .wrap{zoom:1.22}
+html.calm *,html.calm *::before,html.calm *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.08s!important}
+html.calm .spark,html.calm .pop{display:none!important}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -781,14 +860,18 @@ body[data-st="podium"]::before{opacity:1;will-change:transform;animation:pdroom 
   <p class="sub">Редакція перевіряє кожну хорошу новину двічі, бо з першого разу ніхто не вірить.</p>
 
   <div class="longreads" id="longridy" role="region" aria-labelledby="lr-k">
-    <div class="lr-head"><span class="lr-i" aria-hidden="true">📚</span><b class="lr-k" id="lr-k">Лонгріди</b><span class="lr-n mono" aria-hidden="true">5</span></div>
+    <div class="lr-head"><span class="lr-i" aria-hidden="true">📚</span><b class="lr-k" id="lr-k">Лонгріди</b><span class="lr-n mono" aria-hidden="true">6</span></div>
     <p class="lr-sub">Колонки редакції лежать тут окремо від стрічки, щоб їх не доводилося шукати.</p>
     <div class="lr-row">
+      <!-- Полицю видає rxvkbr/novynarnia (tools/zibraty.js): усі накази з рубрикою kolonky, нові зліва. -->
+      <!--ЛОНГРІДИ-->
+      <article class="lr"><span class="tag">Колонка</span><h3><a href="novynarnia.html#telegram-vokzal">Вокзал без контролерів: Мінвайбвет про Telegram у Європі</a></h3><p>В Україні Telegram давно не месенджер, а вокзал: новини, тривоги, чутки, оголошення. Ми звикли до гамору. Але з вересня 2024 року РНБО заборонила його на службових пристроях держслужбовців, військових і працівників критичної інфраструктури, бо розвідка попередила: російські спецслужби можуть бачити листування, навіть видалене. Для нас це питання безпеки, а не смаку.</p><a class="lr-go mono" href="novynarnia.html#telegram-vokzal">Читати колонку →</a></article>
       <article class="lr"><span class="tag">Колонка</span><h3><a href="kolonka-hejtspich.html">Колонка: not-so-хейтспіч, або Чому найпоширеніше слово для геїв — це слово для ворога</a></h3><p>Хейтспіч буває двох видів: гурт, до якого претензій немає, і мова ворожнечі, яка нікуди не ділася. Звідки найпоширеніше слово для геїв прийшло в мову і що з ним робити.</p><a class="lr-go mono" href="kolonka-hejtspich.html">Читати колонку →</a></article>
       <article class="lr"><span class="tag">Колонка</span><h3><a href="kolonka-heohrafiia.html">Колонка: географія співчуття, або Чия це взагалі проблема</a></h3><p>«Для них ми далеко, and that's somebody else's problem». Редакція взяла лінійку: Північ дала третину військової допомоги при 8% ВВП, Південь 3% при 19%. Але Болгарія ближча за Нідерланди, а співчуває менше. Виявилося, що важить не відстань у кілометрах, а відстань у пам'яті.</p><a class="lr-go mono" href="kolonka-heohrafiia.html">Читати колонку →</a></article>
       <article class="lr"><span class="tag">Колонка</span><h3><a href="kolonka-vidpovidalnist.html">Колонка: провина й відповідальність, або Чому «це тільки уряд» не працює, і «вони всі такі» теж</a></h3><p>Арендт, частина третя, і цього разу вона на нашому боці. Провина персональна й має імена, відповідальність колективна й не оформлюється на іншу особу. Плюс цифри «Левада-центру» і довідка, якої вікно №4 не видає.</p><a class="lr-go mono" href="kolonka-vidpovidalnist.html">Читати колонку →</a></article>
       <article class="lr"><span class="tag">Колонка</span><h3><a href="kolonka-vidaty.html">Колонка-відповідь: відати чи діяти разом, або суперечка з Арендт о п'ятій ранку</a></h3><p>Читач заперечив: влада — це не «разом», а перепад знання між людьми. Редакція розібрала ЦНАП як лабораторію влади, згадала відьом, пояснила, чому для ветерана трофеєм стає сама війна, і запропонувала мирну угоду: у влади дві осі.</p><a class="lr-go mono" href="kolonka-vidaty.html">Читати відповідь →</a></article>
       <article class="lr"><span class="tag">Колонка</span><h3><a href="kolonka-arendt.html">Колонка: порада з безпечної відстані, або Що Арендт сказала б нашій перегаворці</a></h3><p>Лонгрід на вісім хвилин про людей, які знають, як нам боротися, бо самі ніколи не пробували, і про жінку, яка знала, бо пробувала. Кава три в одному додається.</p><a class="lr-go mono" href="kolonka-arendt.html">Читати колонку →</a></article>
+      <!--/ЛОНГРІДИ-->
     </div>
     <a class="lr-all mono" href="novynarnia.html">Усі довгі тексти в «Новинарні» →</a>
   </div>
@@ -3420,78 +3503,7 @@ function vvMatrix(cv,yes,font){
 </script>
 <style id="app-shell-css">
 
-/* ---------- constructor: skins, text size, calm ---------- */
-html[data-skin="zona"]{--bakelite:#10130c;--panel:#1b2014;--panel-edge:#3a4428;--ivory:#e4e0c4;--ivory-dim:#9a9a78;--amber:#d9a441;--neon:#9fd66a;--mint:#6fc3b2;--ink:#10130c}
-html[data-skin="nich"]{--bakelite:#070b12;--panel:#111b2c;--panel-edge:#2a3e5c;--ivory:#dfeaf7;--ivory-dim:#8aa0bb;--amber:#6fc3ff;--neon:#ff6f91;--mint:#7af0d0;--ink:#070b12}
-html[data-skin="burshtyn"]{--bakelite:#0e0900;--panel:#1e1405;--panel-edge:#5a3c0c;--ivory:#ffcf73;--ivory-dim:#b4893a;--amber:#ffb000;--neon:#ff7a2f;--mint:#ffd590;--ink:#0e0900}
-html[data-skin="okop"]{--bakelite:#120812;--panel:#261326;--panel-edge:#62305e;--ivory:#ffd9f0;--ivory-dim:#b483a5;--amber:#ff6fb5;--neon:#ff5d73;--mint:#c7a2ff;--ink:#120812}
-html[data-skin="pudra"]{--bakelite:#1b1417;--panel:#2a2025;--panel-edge:#5a4550;--ivory:#f3e4e8;--ivory-dim:#b39ca4;--amber:#e0a3b8;--neon:#d9908f;--mint:#b8c4d9;--ink:#1b1417}
-html[data-skin="pisok"]{--bakelite:#1a160d;--panel:#342c1c;--panel-edge:#6b5b37;--ivory:#f1e6c8;--ivory-dim:#b3a37c;--amber:#e8b04a;--neon:#e0603f;--mint:#9fd0c0;--ink:#1a160d}
-html[data-skin="fag"]{--bakelite:#070d1a;--panel:#0f1a30;--panel-edge:#2b3f6e;--ivory:#dff1ff;--ivory-dim:#89a3c4;--amber:#9ad0ff;--neon:#7a6cff;--mint:#5fe0c8;--ink:#070d1a}
-/* Некромант, three ways. «ніч» is dark; «день» is the first light skin, so the roles flip: --ivory is the dark ink, --ink the light paper,
-   and the accents are deep enough to work both as text and under a button label. «мікс» is the night with the newspaper as a sheet of bone paper. */
-html[data-skin="nekro"],html[data-skin="nekro-m"]{--bakelite:#0b0812;--panel:#181026;--panel-edge:#3d2c5c;--ivory:#e8e2d0;--ivory-dim:#9f95b3;--amber:#9be564;--neon:#c77dff;--mint:#7fd4ff;--ink:#0b0812}
-html[data-skin="nekro-s"],html[data-skin="nekro-m"] #novyny{--bakelite:#e7e0cf;--panel:#f4efe2;--panel-edge:#b9ad92;--ivory:#1b1326;--ivory-dim:#5a5068;--amber:#2e6b22;--neon:#8a2fc9;--mint:#17697a;--ink:#f4efe2;color-scheme:light}
-html[data-skin="nekro-m"] #novyny{background:var(--bakelite);color:var(--ivory);border-radius:4px;box-shadow:0 0 0 14px var(--bakelite),0 26px 60px 10px #000a}   /* the spread paints the margin of the sheet without moving anything */
-html[data-skin] body{background:radial-gradient(ellipse 90% 40% at 50% 0,var(--panel) 0,transparent 70%),var(--bakelite)}
-/* «Небо», the default since Dec 2026: the colours of the icon. With nothing saved in vv-ui the page wears data-skin="nebo". Deep sky blue, the sun's yellow on buttons and the dial, the headphones' orange on the needle and the light. */
-html[data-skin="nebo"]{--bakelite:#0a1a33;--panel:#132a52;--panel-edge:#2f5a9a;--ivory:#fdf6e3;--ivory-dim:#a9bddb;--amber:#ffd257;--neon:#ff8a3d;--mint:#7cc4ff;--ink:#0a1a33}
-html[data-skin="nebo"] body{background:radial-gradient(ellipse 110% 46% at 50% 0,#2d6fc9 0,#173f7a 38%,transparent 78%),var(--bakelite)}
-html[data-skin="nebo"] .sign{color:#fffaf0;text-shadow:0 0 6px #ffe08a,0 0 18px #ffb347,0 0 44px var(--neon),0 0 90px #c4561a}
-html[data-skin="nebo"] .sign .fm{color:#f2f9ff;text-shadow:0 0 6px #cfe8ff,0 0 18px var(--mint),0 0 40px #3d8cef}
-html[data-skin="nebo"] .motto{color:#ffd98a}
-html[data-skin="nebo"] body .radio{background:linear-gradient(180deg,#3f7fd6 0,#24539c 18%,#16336a 100%);border-color:#4f8de0;box-shadow:inset 0 2px 0 #74a8ef,inset 0 -8px 20px #08142b,0 24px 50px #0008}
-html[data-skin="nebo"] body .dial{background:linear-gradient(180deg,#fff8dc,#ffe08a 60%,#f6c14f);box-shadow:inset 0 0 22px #d9962a,inset 0 0 0 2px #2f5a9a}
-html[data-skin="nebo"] body .display{background:#07122a;border-color:#04091a}
-html[data-skin="nebo"] #line{color:#ffe7a8;text-shadow:0 0 12px #ffd25755}
-html[data-skin="nebo"] body .preset{border-color:#0a1a33;background:linear-gradient(180deg,#fdf6e3,#dfe9f7);box-shadow:0 4px 0 #2f5a9a,0 6px 10px #0007}
-html[data-skin="nebo"] body .grille{background:repeating-linear-gradient(90deg,#07122a 0 5px,#2f5a9a 5px 8px)}
-html[data-skin="nebo"] body .sound{border-color:#0a1a33;background:radial-gradient(circle at 35% 30%,#fff8dc,#ffd257);box-shadow:0 4px 0 #2f5a9a,0 8px 14px #0008}
-html[data-skin="nebo"] .tbar{background:#0a1a33f7;border-top-color:#2f5a9a99}
-html[data-skin="nebo"] .install{box-shadow:0 3px 0 #c4561a,0 0 18px #ffd25755}
-html[data-skin="nebo"] .abar{background:#0a1a33f7;border-bottom-color:#2f5a9a99}
-html[data-skin="nebo"] :is(.achip,.asnd,.arac,.alang){border-color:#2f5a9a;background:#132a52}
-html[data-skin="nebo"] .alangs{background:#0e2246fa;border-color:#2f5a9a}
-html[data-skin="nebo"] body .display,html[data-skin="nebo"] .meter{background:#07122a}
-html[data-skin="nebo"] body .preset[aria-pressed="true"]{background:linear-gradient(180deg,#ffe08a,#ffc533);box-shadow:0 1px 0 #2f5a9a,0 0 16px -3px var(--lamp,#ffd257)}
-/* «Ефір», the old red-brown default, stays as a theme of its own: it keeps the :root colours and its own glow */
-html[data-skin="efir"] body{background:radial-gradient(ellipse 90% 40% at 50% 0,#3a2114 0,transparent 70%),var(--bakelite)}
-
-/* «not-so-хейтспіч💅»: a pink pixel dusk over the whole app, after the road on 107.7. Square corners, hard pixel shadows,
-   the small captions in pixel letters (Press Start 2P, ours, never fetched from anyone else's server); the long text stays readable */
-html[data-skin="nsh"]{--bakelite:#170a24;--panel:#2a1240;--panel-edge:#7a2f9e;--ivory:#ffe6f7;--ivory-dim:#c9a0dc;--amber:#ff5fc8;--neon:#b56cff;--mint:#6ff0b0;--ink:#170a24;--f-pixel:"Press Start 2P",var(--f-mono)}
-html[data-skin="nsh"] body{background:repeating-linear-gradient(0deg,#0000 0 3px,#ffffff05 3px 4px),linear-gradient(180deg,#3a0f5c 0 40px,#561a7d 40px 80px,#7a2596 80px 120px,#a32fa8 120px 160px,#5a1d78 160px 200px,#2a1240 200px 260px,var(--bakelite) 420px)}
-html[data-skin="nsh"] :is(.bank-t,.kicker,#freq){font-family:var(--f-pixel);font-size:8px;letter-spacing:0;line-height:1.6}
-html[data-skin="nsh"] :is(.seg button,.cfg .row,.hidtabs button){border-radius:0}
-/* the radio set itself turns pink: a pixel bezel with a hard shadow, a pink dial, a night-purple display, lilac keys */
-html[data-skin="nsh"] body .radio{border-radius:4px;border:2px solid #ff94cf;background:linear-gradient(180deg,#ff7ad9 0 6px,#b44dff 6px 12px,#3a0f5c 12px,#2a0f3d 100%);box-shadow:5px 5px 0 #ff5fc8,0 18px 40px #000a}
-html[data-skin="nsh"] body .dial{border-radius:2px;background:linear-gradient(180deg,#ffe6f7,#ffb3e6 60%,#ff7ad9);box-shadow:inset 0 0 0 2px #7a2596;color:#2a0f3d}
-html[data-skin="nsh"] body .display{border-radius:2px;background:#12061f;border:2px solid #7a2f9e;box-shadow:inset 0 0 20px #000}
-html[data-skin="nsh"] #line{color:#ffc2ec;text-shadow:0 0 12px #ff5fc855}
-html[data-skin="nsh"] body .preset{border-radius:0;border-color:#2a0f3d;background:linear-gradient(180deg,#ffe6f7,#e3b5f2);color:#2a0f3d;box-shadow:0 4px 0 #7a2596,0 6px 10px #0007}
-html[data-skin="nsh"] body .preset[aria-pressed="true"]{background:linear-gradient(180deg,#ffb3e6,#ff6ad5);box-shadow:0 1px 0 #7a2596,0 0 16px -3px var(--lamp)}
-html[data-skin="nsh"] body .grille{border-radius:0;background:repeating-linear-gradient(90deg,#12061f 0 5px,#7a2596 5px 8px)}
-html[data-skin="nsh"] body .sound{border-radius:2px;border-color:#2a0f3d;color:#2a0f3d;background:linear-gradient(180deg,#ffe6f7,#ff9ad5);box-shadow:0 4px 0 #7a2596,0 8px 14px #0008}
-html[data-skin="nsh"] body .sound[aria-pressed="true"]{background:linear-gradient(180deg,#e6fff2,var(--mint))}
-/* «so-хейтспіч💀»: the boyish twin of «not-so-хейтспіч💅». A necro night in toxic green and electric blue: square corners,
-   a hard blue shadow under the radio, scanlines and a green fog at the top, the small captions in heavy club capitals (Unbounded, ours) */
-html[data-skin="sh"]{--bakelite:#03100f;--panel:#0a2226;--panel-edge:#1e5a63;--ivory:#d8fff0;--ivory-dim:#86b7ad;--amber:#3dff8f;--neon:#2f9bff;--mint:#5ce1ff;--ink:#03100f}
-html[data-skin="sh"] body{background:repeating-linear-gradient(0deg,#0000 0 3px,#3dff8f06 3px 4px),radial-gradient(ellipse 70% 32% at 15% 0,#0f5a3a 0,transparent 70%),radial-gradient(ellipse 70% 30% at 90% 0,#0d3f7a 0,transparent 70%),var(--bakelite)}
-html[data-skin="sh"] :is(.bank-t,.kicker,#freq){font-family:var(--f-club);font-weight:800;font-size:9px;letter-spacing:.04em;text-transform:uppercase}
-html[data-skin="sh"] :is(.seg button,.cfg .row,.hidtabs button){border-radius:0}
-/* the radio set goes necro: a toxic green bezel with a hard blue shadow, a bone-green dial, a black-teal display, cold keys */
-html[data-skin="sh"] body .radio{border-radius:2px;border:2px solid #3dff8f;background:linear-gradient(180deg,#3dff8f 0 4px,#2f9bff 4px 8px,#0a2a2e 8px,#061718 100%);box-shadow:5px 5px 0 #2f9bff,0 18px 40px #000c}
-html[data-skin="sh"] body .dial{border-radius:0;background:linear-gradient(180deg,#e6fff4,#a6ffd2 60%,#4fe0a8);box-shadow:inset 0 0 0 2px #0d4f5c,inset 0 0 22px #1f8f6a;color:#03100f}
-html[data-skin="sh"] body .display{border-radius:0;background:#010807;border:2px solid #1e5a63;box-shadow:inset 0 0 22px #000}
-html[data-skin="sh"] #line{color:#9dffd0;text-shadow:0 0 12px #3dff8f55}
-html[data-skin="sh"] body .preset{border-radius:0;border-color:#03100f;background:linear-gradient(180deg,#d8fff0,#8fd9d0);color:#03100f;box-shadow:0 4px 0 #1b5f8a,0 6px 10px #0008}
-html[data-skin="sh"] body .preset[aria-pressed="true"]{background:linear-gradient(180deg,#9dffc4,#3dff8f);box-shadow:0 1px 0 #1b5f8a,0 0 16px -3px var(--lamp)}
-html[data-skin="sh"] body .grille{border-radius:0;background:repeating-linear-gradient(90deg,#010807 0 5px,#1b5f8a 5px 8px)}
-html[data-skin="sh"] body .sound{border-radius:0;border-color:#03100f;color:#03100f;background:linear-gradient(180deg,#d8fff0,#5ce1ff);box-shadow:0 4px 0 #1b5f8a,0 8px 14px #0008}
-html[data-skin="sh"] body .sound[aria-pressed="true"]{background:linear-gradient(180deg,#e6fff4,var(--amber))}
-html[data-fs="s"] .wrap{zoom:.92}html[data-fs="l"] .wrap{zoom:1.1}html[data-fs="xl"] .wrap{zoom:1.22}
-html.calm *,html.calm *::before,html.calm *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.08s!important}
-html.calm .spark,html.calm .pop{display:none!important}
+/* skins, text size and calm now sit in <head> (style#skin-css), so the saved theme is in place before the first paint */
 .ui-hide{display:none!important}
 .cfg{display:grid;gap:14px}
 .cfg .grp{background:var(--panel);border:1px solid var(--panel-edge);border-radius:20px;padding:16px}
@@ -4614,7 +4626,7 @@ document.addEventListener("click",function(e){
    VV_OPEN(url) picks the way; VV_OVERLAY = {open, close, isOpen, quiet}. */
 (function(){
   var QUIET=/^(dovidka|finansy|fotored|join|kava|kolonka-[a-z-]+|komediia|kotobank|kurs|merch|mriya|privacy|prosvita-[a-z-]+|radbez|sceny|shi|vidnovlennia)\.html$/;
-  var ov=null,fr=null,ttl=null,lastFocus=null;
+  var ov=null,fr=null,ttl=null,lastFocus=null,stack=[];   /* stack: pages opened in this frame, for «← назад» one level up */
   /* Inside «Вайбкет Офіс» this page is one frame among others, and all frames share one history: a step back made here
      landed in Стіл (it jumped to another section), and Стіл's own «назад» closed this overlay. Framed, history is left alone. */
   var framed=false;try{framed=window.top!==window;}catch(e){framed=true;}
@@ -4623,13 +4635,14 @@ document.addEventListener("click",function(e){
   function home(u){var f=file(u);return !!(f&&f.name==="index.html");}
   function close(fromHistory){
     if(!ov)return;
-    ov.remove();ov=fr=ttl=null;document.documentElement.classList.remove("ovl-open");
+    ov.remove();ov=fr=ttl=null;stack=[];document.documentElement.classList.remove("ovl-open");
     if(!fromHistory&&!framed){try{if(history.state&&history.state.vvOverlay)history.back();}catch(e){}}
     if(lastFocus&&lastFocus.focus){try{lastFocus.focus({preventScroll:true});}catch(e){}}
   }
   /* A framed page is drawn below the bar, yet on iPhone its env(safe-area-inset-top) still counts the notch, so it opened with an empty strip
-     the height of the status bar. Take that inset back off the body and its top header. Its own «←» goes home, which here only closes the
-     overlay, so it is hidden: the bar already has «← до ефіру», and the page no longer shows two back buttons and two titles. */
+     the height of the status bar. Take that inset back off the body and its top header. Its own «←» is hidden: the bar already has «← назад»,
+     which goes one level up (the previous page in this frame, or closes the frame back to where the reader was), and the page no longer
+     shows two back buttons and two titles. */
   var insetTop=-1;
   function inset(){if(insetTop<0){var p=document.createElement("div");p.style.cssText="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)";
     document.body.appendChild(p);insetTop=parseFloat(getComputedStyle(p).paddingTop)||0;p.remove();}return insetTop;}
@@ -4642,7 +4655,7 @@ document.addEventListener("click",function(e){
       var head=b.querySelector(":scope > .top, :scope > .back, :scope > header"),bk=d.getElementById("back");
       if(!(bk&&bk.tagName==="A"))bk=null;
       if(!bk&&head)[].some.call(head.querySelectorAll("a[href]"),function(a){if(/^←/.test((a.textContent||"").trim())){bk=a;return true;}});
-      if(bk&&home(bk.href)){bk.style.display="none";
+      if(bk){bk.style.display="none";
         if(head&&head.contains(bk)&&![].some.call(head.children,function(c){return w.getComputedStyle(c).display!=="none";}))head.style.display="none";}
     }catch(e){}
   }
@@ -4661,7 +4674,7 @@ document.addEventListener("click",function(e){
          to the system, so inside a frame «подзвонити» did nothing */
       if(/^(tel|mailto|sms|webcal|facetime|geo):/i.test(h)){e.preventDefault();outside(a.href);return;}
       if(home(a.href)){e.preventDefault();close();return;}
-      if(quiet(a.href)&&a.target!=="_blank"){e.preventDefault();try{w.location.replace(a.href);}catch(er){location.href=a.href;}return;}
+      if(quiet(a.href)&&a.target!=="_blank"){e.preventDefault();stack.push(a.href);label();try{w.location.replace(a.href);}catch(er){location.href=a.href;}return;}
       e.preventDefault();
       if(a.target==="_blank"||!file(a.href))window.open(a.href,"_blank","noopener");else location.href=a.href;
     },true);
@@ -4669,11 +4682,11 @@ document.addEventListener("click",function(e){
   }
   function open(u){
     var f=file(u);if(!f)return false;
-    if(ov){try{fr.contentWindow.location.replace(f.url.href);}catch(e){fr.src=f.url.href;}return true;}
+    if(ov){stack.push(f.url.href);label();try{fr.contentWindow.location.replace(f.url.href);}catch(e){fr.src=f.url.href;}return true;}
     lastFocus=document.activeElement;
     ov=document.createElement("div");ov.className="ovl";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
     var bar=document.createElement("div");bar.className="ovl-bar";
-    var x=document.createElement("button");x.type="button";x.className="ovl-x";x.textContent="← до ефіру";x.addEventListener("click",function(){close();});
+    var x=document.createElement("button");x.type="button";x.className="ovl-x";x.textContent="← назад";x.addEventListener("click",up);stack=[f.url.href];
     ttl=document.createElement("b");ttl.className="ovl-t";ttl.textContent="…";
     var live=document.createElement("span");live.className="ovl-live";live.textContent="● радіо грає далі";
     var snd=document.getElementById("sound");live.hidden=!(snd&&snd.getAttribute("aria-pressed")==="true");
@@ -4685,6 +4698,13 @@ document.addEventListener("click",function(e){
     try{x.focus({preventScroll:true});}catch(e){}
     return true;
   }
+  /* «← назад»: the previous page in this frame if there is one, otherwise close the frame (one level up is where the reader opened it) */
+  function up(){
+    if(!ov)return;
+    if(stack.length>1){stack.pop();var prev=stack[stack.length-1];label();try{fr.contentWindow.location.replace(prev);}catch(e){fr.src=prev;}return;}
+    close();
+  }
+  function label(){var b=ov&&ov.querySelector(".ovl-x");if(b)b.setAttribute("aria-label",stack.length>1?"Назад до попередньої сторінки":"Назад, закрити сторінку");}
   addEventListener("popstate",function(){if(ov)close(true);});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov)close();});
   document.addEventListener("click",function(e){

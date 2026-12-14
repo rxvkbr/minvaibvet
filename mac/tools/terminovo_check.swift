@@ -8,4 +8,9 @@ let items = Terminovo.parse(html)
 for h in items { print("#\(h.id) [\(h.tag)] \(h.title)") }
 assert(Terminovo.text("A &amp; B &#1046; &#x416; <b>c</b>") == "A & B Ж Ж c")
 if items.isEmpty { print("no headlines found"); exit(1) }
+let visnyk = Terminovo.parse(html, from: "<!--ГАЗЕТА:ВІСНИК-->", to: "<!--/ГАЗЕТА:ВІСНИК-->", limit: 12)
+let long = Terminovo.parse(html, from: "<!--ЛОНГРІДИ-->", to: "<!--/ЛОНГРІДИ-->", limit: 12)
+let col = KolonkaText.parse(html)
+print("Вісник \(visnyk.count), Лонгріди \(long.count) (з посиланнями \(long.filter { !$0.href.isEmpty }.count)), Колонка \(col.count)")
+if visnyk.isEmpty || long.isEmpty || col.isEmpty { print("a rubric or the column is missing"); exit(1) }
 print("ok: \(items.count) headlines")

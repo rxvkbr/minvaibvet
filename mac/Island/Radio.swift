@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import WebKit
 
 /// The radio of the site, played from a hidden web view. The site makes its stations in the browser
@@ -10,6 +11,21 @@ final class Radio: NSObject, ObservableObject, WKNavigationDelegate {
     @Published private(set) var playing = false
     @Published private(set) var station = ""
     @Published private(set) var ready = false
+    @Published private(set) var stations: [Station] = []   // read from the site's own buttons
+    @Published private(set) var stationID = ""
+    @Published private(set) var lamp: Color?                 // the station's light (--lamp on the page)
+
+    /// One button of the site's scale: 102.4 «ефір» in the bank «Приємний шум».
+    struct Station: Identifiable, Equatable {
+        let id: String
+        let freq: String
+        let name: String
+        let bank: String
+        var title: String { "\(freq) \(name)" }
+    }
+
+    /// The theme the hidden page wears; set by the app.
+    var skin = "nebo" { didSet { if oldValue != skin { applySkin() } } }
 
     static let site = URL(string: "https://minvaibvet.pp.ua/")!
 
@@ -43,7 +59,41 @@ final class Radio: NSObject, ObservableObject, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         ready = true
+        applySkin()
+        readStations()
         poll()
+    }
+
+    /// The stations in the site's order, grouped by bank, so the island and the menu offer the same list.
+    private func readStations() {
+        let js = """
+        (function(){
+          return JSON.stringify([].slice.call(document.querySelectorAll('.preset[data-s]')).map(function(p){
+            var f=p.querySelector('b'), fr=f?f.textContent.trim():'';
+            var bank=p.closest('.bank'), bt=bank?bank.querySelector('.bank-t'):null;
+            return {id:p.dataset.s, f:fr, n:p.textContent.replace(fr,'').trim(), b:bt?bt.textContent.trim():''};
+          }));
+        })()
+        """
+        web.evaluateJavaScript(js) { [weak self] result, _ in
+            let s = result as? String
+            Task { @MainActor in
+                guard let self, let s, let data = s.data(using: .utf8),
+                      let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: String]] else { return }
+                let list = arr.compactMap { d -> Station? in
+                    guard let id = d["id"], !id.isEmpty else { return nil }
+                    return Station(id: id, freq: d["f"] ?? "", name: d["n"] ?? "", bank: d["b"] ?? "")
+                }
+                if !list.isEmpty && list != self.stations { self.stations = list }
+            }
+        }
+    }
+
+    /// The page wears the island's theme, so the light of stations without their own colour follows it.
+    private func applySkin() {
+        guard ready else { return }
+        let k = skin.replacingOccurrences(of: "'", with: "")
+        web.evaluateJavaScript("document.documentElement.dataset.skin='\(k)'", completionHandler: nil)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { retryLater() }
@@ -76,6 +126,19 @@ final class Radio: NSObject, ObservableObject, WKNavigationDelegate {
         """)
     }
 
+    /// Tunes to one station and starts the sound if it was off.
+    func select(_ id: String) {
+        let k = id.replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "\\", with: "")
+        run("""
+        var p=document.querySelector('.preset[data-s="\(k)"]');
+        if(p){
+          p.click();
+          var b=document.getElementById('sound');
+          if(b && b.getAttribute('aria-pressed')!=='true' && !b.disabled){ b.click(); }
+        }
+        """)
+    }
+
     private func run(_ js: String) {
         guard ready else { return }
         web.evaluateJavaScript("(function(){\(js)})()") { [weak self] _, _ in
@@ -92,9 +155,10 @@ final class Radio: NSObject, ObservableObject, WKNavigationDelegate {
         (function(){
           var b=document.getElementById('sound');
           var p=document.querySelector('.preset[aria-pressed="true"]');
-          var st='';
-          if(p){ var f=p.querySelector('b'); var fr=f?f.textContent.trim():''; var nm=p.textContent.replace(fr,'').trim(); st=(fr+' '+nm).trim(); }
-          return JSON.stringify({on: !!(b && b.getAttribute('aria-pressed')==='true'), st: st});
+          var st='', id='';
+          if(p){ var f=p.querySelector('b'); var fr=f?f.textContent.trim():''; var nm=p.textContent.replace(fr,'').trim(); st=(fr+' '+nm).trim(); id=p.dataset.s||''; }
+          var lamp=getComputedStyle(document.body).getPropertyValue('--lamp').trim();
+          return JSON.stringify({on: !!(b && b.getAttribute('aria-pressed')==='true'), st: st, id: id, lamp: lamp});
         })()
         """
         web.evaluateJavaScript(js) { [weak self] result, _ in
@@ -108,8 +172,11 @@ final class Radio: NSObject, ObservableObject, WKNavigationDelegate {
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
         let on = obj["on"] as? Bool ?? false
         let st = obj["st"] as? String ?? ""
+        let id = obj["id"] as? String ?? ""
         if on != playing { playing = on }
         if st != station { station = st }
+        if id != stationID { stationID = id }
+        lamp = (obj["lamp"] as? String).flatMap(Color.css)
     }
 
     /// The short frequency, like 102.4, for the menu bar and the notch.

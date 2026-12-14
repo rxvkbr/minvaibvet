@@ -20,6 +20,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let vibe = Vibe()
     let prompter = Prompter()
     let racia = Racia()
+    let themes = ThemeStore()
+    let kolonka = Kolonka()
+    let tasks = Tasks()
+    let vertep = Vertep()
     private lazy var effects = EffectsController(vibe: vibe)
     private var island: IslandController?
     private var menu: StatusMenu?
@@ -33,10 +37,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var islandShown: Bool { island != nil }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        radio.skin = themes.current.skin
+        themes.onChange = { [weak self] t in self?.radio.skin = t.skin }
+        news.onPage = { [weak self] html in self?.kolonka.load(KolonkaText.parse(html)) }
+        news.onFresh = { [weak self] in self?.vibe.startle() }
         radio.start()
         news.start()
         vibe.start()
-        news.onFresh = { [weak self] in self?.vibe.startle() }
+        tasks.start()
+        vertep.start()
         menu = StatusMenu(app: self)
         applyIsland()
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged),
@@ -49,7 +58,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if islandWanted, let notch = Notch.find() {
             if island == nil {
                 island = IslandController(radio: radio, news: news, vibe: vibe, prompter: prompter,
-                                          racia: racia, effects: effects)
+                                          racia: racia, effects: effects, themes: themes, kolonka: kolonka,
+                                          tasks: tasks, vertep: vertep)
             }
             island?.place(at: notch)
         } else {

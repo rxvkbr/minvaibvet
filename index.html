@@ -86,7 +86,7 @@ header{padding:34px 0 10px;text-align:left}
 .install{display:inline-flex;align-items:center;gap:8px;margin:14px 0 0;min-height:44px;padding:0 18px;border-radius:999px;background:var(--amber);color:#1a100b;font:700 14px var(--f-mono);letter-spacing:.04em;text-decoration:none;box-shadow:0 3px 0 #a3301f,0 0 18px #f0a93a55}
 .install[hidden]{display:none}
 .install:active{transform:translateY(2px);box-shadow:0 1px 0 #a3301f}
-html.app #s-home>header .install{margin-top:10px;font-size:13px;min-height:40px}
+.mjar{display:flex;flex-direction:column;align-items:flex-start}.mjar .jarhero{align-self:stretch;margin:4px 0 12px}.mjar .install{margin:0 0 12px;font-size:13px;min-height:40px}
 
 /* ---------- the radio ---------- */
 .radio{
@@ -4176,6 +4176,9 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
   var langs=$(".wrap > header .langs")||$(".langs");mlang.appendChild(langs);
   langs.addEventListener("click",function(e){if(e.target.closest("button")){tick("click");}});
   S.more.appendChild(mhead);S.more.appendChild(mcats);S.more.appendChild(mgrid);S.more.appendChild(mlang);S.more.appendChild(footer);
+  /* «Банка Андрійка» and «Встановити застосунок» live in «Ще», not on the Ефір home; the same nodes move, so the iOS-app hiding and install-js keep working */
+  var mjar=el("div","mjar");["#jarHero","#install"].forEach(function(q){var n=$(q);if(n)mjar.appendChild(n);});
+  S.more.insertBefore(mjar,mcats);
 
   /* back bars for sub-screens */
   ["prognoz","prohramy","liniia","hastrotur","dodomu","muzyka","nederland","holostiak","kalendar"].forEach(function(id){

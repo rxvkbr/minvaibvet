@@ -174,7 +174,7 @@ struct FeedPalette {
                                   ivory: Color(red: 1.000, green: 0.910, blue: 0.957),   // #ffe8f4
                                   dim: Color(red: 0.914, green: 0.678, blue: 0.816),     // #e9add0
                                   accent: Color(red: 1.000, green: 0.431, blue: 0.780),  // #ff6ec7
-                                  mark: Color(red: 0.784, green: 1.000, blue: 0.243))    // #c8ff3e
+                                  mark: Color(red: 0.071, green: 0.725, blue: 0.506))    // #12b981
     /// «Жовто-блакитний янгол з неба»
     static let yanhol = FeedPalette(bg: Color(red: 0.902, green: 0.945, blue: 1.000),    // #e6f1ff
                                     ivory: Color(red: 0.043, green: 0.165, blue: 0.333), // #0b2a55

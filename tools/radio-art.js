@@ -26,6 +26,7 @@ const ST = [
   ["trasa", "107.7", "траса", "road", ["#ff7ad9", "#b44dff", "#2a0f3d"], "#2a0f3d"],
   ["blysk", "103.1", "блиск", "glitter", ["#ff9de2", "#c58cff", "#6a3fd0"], "#8fd3ff"],
   ["drazhe", "100.7", "драже", "dragee", ["#b8ec2c", "#ff7ac8", "#3a0f52"], "#c6ff4a"],
+  ["zghasannia", "98.6", "згасання", "veil", ["#9d7bff", "#3a1d5c", "#07040d"], "#d6455d"],
 ];
 
 const root = path.join(__dirname, "..");
@@ -191,6 +192,24 @@ function draw([f, name, motif, stops, accent]) {
     g.fillStyle = "#2a2f38"; g.beginPath(); g.ellipse(-200, 0, 9, 5, 0, 0, 7); g.fill();
     [-110, -78, -46, 6, 38, 70, 102].forEach((x) => { g.fillStyle = lin(0, -9, 0, 9, ["#f4f6f8", "#9aa2ad"]); g.beginPath(); g.arc(x, 0, 9, 0, 7); g.fill(); g.fillStyle = "#4b525e"; g.beginPath(); g.arc(x, 0, 4, 0, 7); g.fill(); });
     g.restore();
+  } else if (motif === "veil") {                   // stars going out, a gothic window glowing crimson in the dark, and a dusty record rising in front of it
+    for (let i = 0; i < 46; i++) { g.fillStyle = `rgba(235,225,255,${0.12 + R() * 0.4})`; g.beginPath(); g.arc(R() * W, R() * 170, R() * 1.5 + 0.3, 0, 7); g.fill(); }
+    const cx = 196, sy = 452, w = 112;                                                                                  // the window: an equilateral pointed arch
+    const arch = (k) => { const h = w / 2 - k; g.beginPath(); g.moveTo(cx - h, W + 2); g.lineTo(cx - h, sy); g.arc(cx + w / 2 - k, sy, w - 2 * k, Math.PI, Math.PI * 4 / 3); g.arc(cx - w / 2 + k, sy, w - 2 * k, Math.PI * 5 / 3, Math.PI * 2); g.lineTo(cx + h, W + 2); g.closePath(); };
+    g.fillStyle = rad(cx, 440, 10, 190, ["#d6455d66", "#d6455d00"]); g.fillRect(0, 250, W, W - 250);                 // its glow on the dark
+    arch(0); g.fillStyle = "#12081c"; g.fill();
+    arch(9); g.fillStyle = rad(cx, 470, 6, 120, ["#ffd2c2", "#e2475f", "#5a0f2a"]); g.fill();
+    g.strokeStyle = "#12081c"; g.lineWidth = 7; g.beginPath(); g.moveTo(cx, 392); g.lineTo(cx, W); g.stroke();       // the mullion and a rose at the top
+    g.beginPath(); g.arc(cx, 392, 17, 0, 7); g.stroke(); g.lineWidth = 4; g.beginPath(); g.moveTo(cx - 47, 470); g.lineTo(cx + 47, 470); g.stroke();
+    const rx = 410, ry = 478, rr = 128;                                                                                 // the record
+    g.fillStyle = "#00000066"; g.beginPath(); g.arc(rx + 6, ry + 8, rr, 0, 7); g.fill();
+    g.fillStyle = rad(rx - 40, ry - 50, 10, rr, ["#2a2433", "#0b0910", "#050407"]); g.beginPath(); g.arc(rx, ry, rr, 0, 7); g.fill();
+    g.strokeStyle = "#ffffff14"; g.lineWidth = 1; for (let r = 46; r < rr - 4; r += 5) { g.beginPath(); g.arc(rx, ry, r, 0, 7); g.stroke(); }
+    g.strokeStyle = "#b9a7ff40"; g.lineWidth = 3; g.beginPath(); g.arc(rx, ry, rr - 30, Math.PI * 1.1, Math.PI * 1.45); g.stroke();   // a sheen
+    g.fillStyle = "#d6455d"; g.beginPath(); g.arc(rx, ry, 40, 0, 7); g.fill(); g.fillStyle = "#07040d"; g.beginPath(); g.arc(rx, ry, 5, 0, 7); g.fill();
+    g.strokeStyle = "#f3e9ff99"; g.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const a = R() * Math.PI * 2, r = 50 + R() * 70, l = 6 + R() * 14;   // dust and scratches: the crackle
+      g.beginPath(); g.moveTo(rx + Math.cos(a) * r, ry + Math.sin(a) * r); g.lineTo(rx + Math.cos(a) * r + l, ry + Math.sin(a) * r - l * 0.4); g.stroke(); }
+    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(243,233,255,${0.2 + R() * 0.5})`; g.fillRect(R() * W, 360 + R() * 152, 1.4, 1.4); }
   } else if (motif === "disco") {                  // a mirror ball
     g.translate(W / 2, 400);
     g.fillStyle = rad(-30, -40, 10, 120, ["#ffffff", "#e1bee7", "#7b1fa2"]); g.beginPath(); g.arc(0, 0, 110, 0, 7); g.fill();

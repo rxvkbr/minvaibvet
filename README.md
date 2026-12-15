@@ -26,6 +26,7 @@ Each written-live station is a small composer in plain JavaScript on top of the 
 | 90.5 «Туман і вальс» | a two-voice Bach minuet, Debussy's mist, a Tchaikovsky waltz |
 | 92.3 «Відбій» | ambient for sleep: a drone, slow pads, a quiet piano, a tide that breathes |
 | 97.7 «Аква віта» | ethno-chaos neurovibe |
+| 98.6 «Згасання» | Evanescence-style gothic piano, wordless choir and heavy guitars, Portishead-style crackle, slow broken beat, Rhodes and theremin, and a seam of both; a wordless line instead of a voice |
 | 99.3 «Леді» | swing ballad, gospel and a two-voice invention for piano trio |
 | 100.7 «Драже» | Tchaikovsky and Bach themes, note for note, through a SOPHIE-style hyperpop lab and Charli xcx-style pop; songs alternate composers |
 | 101.1 «Соул» | 12/8 retro-soul and modern pop-soul, forms like AABA, related-key modulations |

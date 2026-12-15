@@ -9,14 +9,14 @@
 <style>
 html,body{margin:0;height:100%;background:#1b1530;color:#fbf3dc;font-family:ui-rounded,"Comic Sans MS",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 #top{position:fixed;left:0;right:0;top:0;display:flex;gap:14px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#0007;font:700 15px ui-rounded,system-ui;z-index:2;flex-wrap:wrap}
-#top a{color:#fbf3dc;text-decoration:none;border:1px solid #fff4;border-radius:999px;padding:4px 10px;font-weight:600}
+#top a{color:#fbf3dc;text-decoration:none;border:1px solid #fff4;border-radius:999px;padding:8px 12px;font-weight:600}
 #top span b{color:#ffd76a}
 #room{margin-left:auto;opacity:.85}
 #cv{position:fixed;left:0;top:0;display:block;touch-action:none}
 #pad{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:12px;z-index:3}
 #pad button{width:64px;height:64px;border-radius:50%;border:4px solid #2a1f3d;background:#ffd76a;font-size:28px;box-shadow:0 5px 0 #0006;cursor:pointer}
 #pad button:active{transform:translateY(3px);box-shadow:0 2px 0 #0006}
-.touch #pad{display:flex}.touch #hint{display:none}
+.touch #pad{display:flex}.touch #hint{display:none}.touch #ov .keys{display:none}
 #trK{display:flex;gap:10px;justify-content:center;margin-top:10px}
 #trK button{min-width:84px;height:64px;font:800 22px ui-rounded,system-ui;border:4px solid #2a1f3d;border-radius:16px;background:#ffd76a;color:#2a1f3d;touch-action:manipulation}
 #trK button:active{background:#ffe9a8}

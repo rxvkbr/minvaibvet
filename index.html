@@ -207,6 +207,8 @@ html[lang="zh"] .breaking h3,html[lang="ar"] .breaking h3{font-family:inherit;fo
 .lr h3 a{color:inherit;text-decoration:none}
 .lr p{margin:0 0 10px;font-size:14.5px;line-height:1.4;color:var(--ink);opacity:.82;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
 .lr-go{margin-top:auto;align-self:flex-start;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:2px solid #a3301f;padding-bottom:1px}
+.lr>.nb{align-self:flex-start}   /* the «НОВЕ» mark stays a small label, not a bar across the card */
+.lr-row{scrollbar-width:thin}
 @media (min-width:761px){.lr-row{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));overflow:visible;padding-bottom:0}}
 html[lang="zh"] .lr-k,html[lang="ar"] .lr-k{font-family:inherit;font-weight:900;letter-spacing:0}
 .lr-all{display:inline-block;margin:4px 0 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);text-decoration:none;border-bottom:2px solid var(--amber);padding-bottom:1px}
@@ -3714,6 +3716,7 @@ html[lang="de"] .mtile b,html[lang="de"] .mtile small{-webkit-hyphens:auto;hyphe
 /* «Усе»: the whole menu at a glance, icon and name; captions come back inside a section */
 .mcats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .mcats button{border:1.5px solid var(--panel-edge);background:var(--panel);color:var(--ivory);border-radius:999px;min-height:38px;padding:8px 15px;font:13px var(--f-mono);letter-spacing:.04em;cursor:pointer}
+@media (max-width:520px){.mcats{gap:6px}.mcats button{padding:8px 11px}}
 .mcats button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:var(--bakelite)}
 .mgh{grid-column:1/-1;margin:10px 2px -2px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
 .mgh:first-child{margin-top:0}

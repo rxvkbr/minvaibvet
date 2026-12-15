@@ -31,8 +31,8 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .meters{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:10px;pointer-events:none}
 .m{min-width:92px;text-align:center;border:1px solid var(--edge);background:color-mix(in srgb,var(--panel) 80%,transparent);border-radius:14px;padding:8px 12px}
 .m b{display:block;font:400 26px/1 "Yeseva One",Georgia,serif;color:var(--gold)}
-.m small{font:10px "PT Mono",monospace;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
-@media (max-width:560px){.m{min-width:74px;padding:6px 8px;border-radius:12px}.m b{font-size:20px}.m small{font-size:9px;letter-spacing:.08em}}
+.m small{font:11px "PT Mono",monospace;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+@media (max-width:560px){.m{min-width:74px;padding:6px 8px;border-radius:12px}.m b{font-size:20px}.m small{font-size:10.5px;letter-spacing:.06em}}
 .bar{position:fixed;left:0;right:0;bottom:0;height:4px;z-index:4;background:#ffffff10}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--coral));transition:width .2s}
 #hint{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;font:15px "PT Mono",monospace;color:var(--ivory);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--edge);border-radius:14px;padding:10px 16px;text-align:center;max-width:88vw;pointer-events:none;transition:opacity .4s}
 #intro,#bravo{position:fixed;inset:0;z-index:10;display:grid;place-items:start center;padding:calc(64px + env(safe-area-inset-top)) 20px 20px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--panel) 95%,transparent),color-mix(in srgb,var(--bg) 97%,transparent) 70%);overflow:auto}
@@ -46,7 +46,7 @@ h1{font:400 clamp(38px,8vw,60px)/1.05 "Yeseva One",Georgia,serif;margin:10px 0 1
 .pieces{display:grid;gap:8px;margin:14px 0}
 .pieces button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid var(--edge);background:var(--panel)}
 .pieces button[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
-.pieces small{font:12px "PT Mono",monospace;color:var(--dim)}
+.pieces small{font:12px "PT Mono",monospace;color:var(--dim);flex:none;white-space:nowrap}
 .go{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 .big{border:0;border-radius:999px;padding:13px 22px;background:var(--gold);color:var(--ink,#1a100b);font:700 15px "PT Mono",monospace}
 .big.alt{background:none;border:1px solid var(--edge);color:var(--ivory);font-weight:400}

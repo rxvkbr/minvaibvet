@@ -11,11 +11,11 @@
 :root{--bg:#15110d;--card:#221b15;--card2:#2e251c;--tx:#f6ecd9;--dim:#b8a78c;--gold:#e9b44c;--ua:#4aa3ff;--ru:#d06a5a;--w:#9ad08a}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "PT Serif",Georgia,serif}
 body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}.top a{color:var(--tx);text-decoration:none;border:1px solid color-mix(in srgb,var(--vv-fg,#fff) 13.3%,transparent);border-radius:999px;padding:6px 11px;font:13px "PT Mono",monospace}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}.top a{color:var(--tx);text-decoration:none;border:1px solid color-mix(in srgb,var(--vv-fg,#fff) 13.3%,transparent);border-radius:999px;padding:6px 11px;font:13px "PT Mono",monospace;min-height:40px;display:inline-flex;align-items:center}
 .top .k{margin-inline-start:auto;white-space:nowrap;font:700 13px "PT Mono",monospace;color:var(--gold)}
 h1{font:700 30px/1.1 Georgia,serif;margin:6px 0 4px}.sub{color:var(--dim);margin:0 0 12px}
 .tabs,.flt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.tabs button,.flt button{border:1px solid color-mix(in srgb,var(--vv-fg,#fff) 14.9%,transparent);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 13px;font:13px "PT Mono",monospace;cursor:pointer}
+.tabs button,.flt button{border:1px solid color-mix(in srgb,var(--vv-fg,#fff) 14.9%,transparent);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 13px;min-height:40px;font:13px "PT Mono",monospace;cursor:pointer}
 .tabs button[aria-pressed=true],.flt button[aria-pressed=true]{background:var(--gold);color:#1a1208;border-color:var(--gold)}
 .line{position:relative;margin-top:14px;padding-inline-start:22px}.line::before{content:"";position:absolute;inset-inline-start:7px;top:4px;bottom:4px;width:2px;background:linear-gradient(var(--gold),color-mix(in srgb,var(--vv-fg,#fff) 13.3%,transparent))}
 .era{font:700 12px "PT Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:18px 0 6px}
@@ -34,7 +34,7 @@ h1{font:700 30px/1.1 Georgia,serif;margin:6px 0 4px}.sub{color:var(--dim);margin
 <script src="vendor/dosiah.js" defer></script>
 </head>
 <body>
-<div class="top"><a href="index.html#more">←</a><div class="lang" id="lang"></div><span class="k" id="kN"></span></div>
+<div class="top"><a id="back" href="index.html#more">←</a><div class="lang" id="lang"></div><span class="k" id="kN"></span></div>
 <h1 id="h1"></h1><p class="sub" id="sub"></p>
 <div class="tabs" id="tabs"></div><div class="flt" id="flt"></div>
 <div class="line" id="line"></div>
@@ -690,6 +690,8 @@ function render(){
       if(e[9]==="shchedryk"&&!shchT)shchT=setTimeout(function(){shchT=0;try{window.VV_ACH&&VV_ACH.bump("shch");}catch(x){}},M.n.length*M.d*1000);};   /* Досягнення «Щедрик»: one for a motif played through, however many taps started it */bt.appendChild(m);}
     d.onclick=function(){d.classList.toggle("open");window.VV_TAPTIC&&VV_TAPTIC("tick");
       if(!seen[id]){seen[id]=1;try{localStorage.setItem("lib-seen",JSON.stringify(seen));}catch(er){}d.classList.add("seen");if(window.VV_KOTO)VV_KOTO.earn(1,"📚 "+e[2],true);toast(X.new);count();}};
+    /* the card opens from the keyboard too */
+    d.tabIndex=0;d.setAttribute("role","button");d.addEventListener("keydown",function(ev){if((ev.key==="Enter"||ev.key===" ")&&ev.target===d){ev.preventDefault();d.onclick();}});
     line.appendChild(d);});
   var ll=$("lang");ll.innerHTML="";["uk","en","nl","de","pl","ru","ar","zh"].forEach(function(l){var b=document.createElement("button");b.textContent={uk:"UA",ar:"ع",zh:"中"}[l]||l.toUpperCase();b.setAttribute("aria-pressed",l===LN);b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(er){}render();};ll.appendChild(b);});
   count();

@@ -25,6 +25,7 @@ body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(30px + env(safe-are
 .bar{display:flex;gap:8px;margin:12px 2px;flex-wrap:wrap}.bar span{background:var(--card);border-radius:999px;padding:5px 11px;font:750 12px system-ui}
 .ask{font:800 18px/1.3 system-ui;margin:14px 4px 4px}.hint{color:var(--dim);font-size:13px;margin:0 4px 12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:519px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:520px){.grid{grid-template-columns:repeat(5,1fr)}}
 .ph{position:relative;border:0;padding:6px 6px 22px;background:#f4efe6;border-radius:6px;cursor:pointer;box-shadow:0 6px 18px #0008;transition:transform .15s}
 .ph:nth-child(odd){transform:rotate(-1.6deg)}.ph:nth-child(even){transform:rotate(1.4deg)}
@@ -33,7 +34,7 @@ body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(30px + env(safe-are
 .ph svg{width:100%;height:100%;display:block}
 .ph .n{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;background:var(--tx);color:var(--bg);font:800 15px system-ui;display:none;align-items:center;justify-content:center;box-shadow:0 2px 8px #0009}
 .ph.on .n{display:flex}
-.ph .k{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:700 10px system-ui;color:#555}
+.ph .k{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:700 11.5px system-ui;color:#444}
 .ph.good .n{background:var(--ok);color:#06210f}.ph.badp .n{background:var(--bad);color:#2a0606}
 .ph.pick{outline:4px solid var(--gold)}
 .row{display:flex;gap:8px;margin-top:14px}

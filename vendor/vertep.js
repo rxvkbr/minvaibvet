@@ -58,9 +58,9 @@
     ".vt-map .gold{fill:#e8c46a;stroke:#3b2a1a;stroke-width:1.2}.vt-map .cor{fill:#ff7a5c;stroke:#3b2a1a;stroke-width:1.2}"+
     ".vt-map .road{fill:none;stroke:#8a6a44;stroke-width:3;stroke-linecap:round;stroke-dasharray:1 7}"+
     ".vt-map .road.fut{stroke:#b39b74;stroke-dasharray:2 9}"+
-    ".vt-map .tt{font:italic 700 15px Georgia,'PT Serif',serif;fill:#3b2a1a}.vt-map .st{font:9px ui-monospace,Menlo,monospace;fill:#6b5236;letter-spacing:.06em}"+
+    ".vt-map .tt{font:italic 700 15px Georgia,'PT Serif',serif;fill:#3b2a1a}.vt-map .st{font:10px ui-monospace,Menlo,monospace;fill:#6b5236;letter-spacing:.06em}"+
     ".vt-map .pl{font:italic 11px Georgia,'PT Serif',serif;fill:#3b2a1a}.vt-map .sec{font:700 9px ui-monospace,Menlo,monospace;letter-spacing:.16em;fill:#8a5a2a}"+
-    ".vt-map .lb{font:10.5px Georgia,'PT Serif',serif;fill:#2c1f12;paint-order:stroke;stroke:#e9dcbc;stroke-width:3px}"+
+    ".vt-map .lb{font:11.5px Georgia,'PT Serif',serif;fill:#2c1f12;paint-order:stroke;stroke:#e9dcbc;stroke-width:3px}"+
     ".vt-map .nw{font:700 8.5px ui-monospace,Menlo,monospace;fill:#d24a2c;letter-spacing:.06em}"+
     ".vt-map a{cursor:pointer;outline:none}.vt-map a:focus-visible .pt{stroke:#d24a2c;stroke-width:3}"+
     ".vt-map .pt{fill:#f6eedb;stroke:#3b2a1a;stroke-width:2}.vt-map .pt.rd{fill:#e8c46a}.vt-map .pt.nu{fill:#ff7a5c}"+
@@ -802,8 +802,9 @@
     h+='<circle class="'+cls+'" cx="'+x+'" cy="'+y+'" r="8"/>';
     if(inf.fresh&&!inf.read)h+='<text class="nw" x="'+x+'" y="'+(y-13)+'" text-anchor="middle">● нове</text>';
     if(lbl!==false){var ls=wrap(short(c),15);
-      h+='<text class="st" x="'+x+'" y="'+(y+20)+'" text-anchor="middle">'+esc(kicker(c))+'</text>';
-      ls.forEach(function(l,i){h+='<text class="lb" x="'+x+'" y="'+(y+32+i*12)+'" text-anchor="middle">'+esc(l)+'</text>';});}
+      /* a title with no «…» and no ". " is its own kicker: print it once, as the label */
+      if(kicker(c)!==short(c))h+='<text class="st" x="'+x+'" y="'+(y+20)+'" text-anchor="middle">'+esc(kicker(c))+'</text>';
+      ls.forEach(function(l,i){h+='<text class="lb" x="'+x+'" y="'+(y+32+i*13)+'" text-anchor="middle">'+esc(l)+'</text>';});}
     return h+'</a>';
   }
   function godBike(x,y,s){return '<g transform="translate('+x+','+y+') scale('+s+')"><g class="sw" style="transform-origin:0px 0px;animation-duration:2.6s">'+F.god()+'</g></g>';}

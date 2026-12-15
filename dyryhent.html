@@ -49,7 +49,7 @@ body.pointer #forms{display:flex}
 #intro .go{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .big{border:0;border-radius:999px;padding:13px 22px;background:var(--amber);color:var(--ink,#1a100b);font:700 15px "PT Mono",monospace}
 .big.alt{background:none;border:1px solid var(--edge);color:var(--ivory);font-weight:400}
-#intro small{display:block;margin-top:16px;color:var(--dim);font:12px/1.6 "PT Mono",monospace}
+#intro small{display:block;margin-top:16px;color:var(--dim);font:13px/1.6 "PT Mono",monospace}
 #msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;font:13px "PT Mono",monospace;color:var(--dim);background:color-mix(in srgb,var(--panel) 93%,transparent);border:1px solid var(--edge);border-radius:12px;padding:10px 14px;display:none;max-width:86vw;text-align:center}
 @media (max-width:560px){.tools .lb{display:none}}
 </style>
@@ -240,7 +240,7 @@ function draw(){
     var pcs=chordPcs(z,S.form===0?2:S.form);
     g2.fillStyle=on?"#f0a93a":"rgba(242,227,189,.45)";g2.font="600 "+(W<560?14:18)+"px 'PT Mono',monospace";g2.textAlign="center";
     var ly=S.pointer?H-120:H-74;g2.fillText(roman(z,pcs),x0+W/14,ly);
-    g2.font=(W<560?11:13)+"px 'PT Mono',monospace";g2.fillStyle=on?"#f2e3bd":"rgba(185,164,127,.6)";g2.fillText(NAMES[pcs[0]]+qual(pcs).n,x0+W/14,ly+18);
+    g2.font=(W<560?12:14)+"px 'PT Mono',monospace";g2.fillStyle=on?"#f2e3bd":"rgba(185,164,127,.85)";g2.fillText(NAMES[pcs[0]]+qual(pcs).n,x0+W/14,ly+18);
   }
   if(S.edge){g2.fillStyle="rgba(88,201,185,.25)";g2.fillRect(S.edge<0?0:W*.95,0,W*.05,H);}
   hands.forEach(function(h,hi){

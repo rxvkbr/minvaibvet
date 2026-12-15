@@ -27,6 +27,7 @@ Each written-live station is a small composer in plain JavaScript on top of the 
 | 92.3 «Відбій» | ambient for sleep: a drone, slow pads, a quiet piano, a tide that breathes |
 | 93.3 «Шербур» | a rainy-day musical in the manner of 1960s French film: a jazz waltz under rain, two voices that sing everyday questions and answers, and every song ends on «Надія»; no melody, word or sample from any film |
 | 97.7 «Аква віта» | ethno-chaos neurovibe |
+| 98.6 «Згасання» | Evanescence-style gothic piano, wordless choir and heavy guitars, Portishead-style crackle, slow broken beat, Rhodes and theremin, and a seam of both; a wordless line instead of a voice |
 | 99.3 «Леді» | swing ballad, gospel and a two-voice invention for piano trio |
 | 100.7 «Драже» | Tchaikovsky and Bach themes, note for note, through a SOPHIE-style hyperpop lab and Charli xcx-style pop; songs alternate composers |
 | 101.1 «Соул» | 12/8 retro-soul and modern pop-soul, forms like AABA, related-key modulations |

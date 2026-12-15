@@ -26,6 +26,7 @@ const ST = [
   ["trasa", "107.7", "траса", "road", ["#ff7ad9", "#b44dff", "#2a0f3d"], "#2a0f3d"],
   ["blysk", "103.1", "блиск", "glitter", ["#ff9de2", "#c58cff", "#6a3fd0"], "#8fd3ff"],
   ["drazhe", "100.7", "драже", "dragee", ["#b8ec2c", "#ff7ac8", "#3a0f52"], "#c6ff4a"],
+  ["sherbur", "93.3", "шербур", "umbrellas", ["#4a7dff", "#2a3fa8", "#141a4a"], "#ff8fb8"],
 ];
 
 const root = path.join(__dirname, "..");
@@ -191,6 +192,24 @@ function draw([f, name, motif, stops, accent]) {
     g.fillStyle = "#2a2f38"; g.beginPath(); g.ellipse(-200, 0, 9, 5, 0, 0, 7); g.fill();
     [-110, -78, -46, 6, 38, 70, 102].forEach((x) => { g.fillStyle = lin(0, -9, 0, 9, ["#f4f6f8", "#9aa2ad"]); g.beginPath(); g.arc(x, 0, 9, 0, 7); g.fill(); g.fillStyle = "#4b525e"; g.beginPath(); g.arc(x, 0, 4, 0, 7); g.fill(); });
     g.restore();
+  } else if (motif === "umbrellas") {             // rain on a street seen from above: open umbrellas in cobalt, pink and yellow
+    g.strokeStyle = "#ffffff38"; g.lineWidth = 2; g.lineCap = "round";
+    for (let i = 0; i < 70; i++) { const x = R() * 560 - 24, y = R() * W, l = 14 + R() * 22; g.beginPath(); g.moveTo(x, y); g.lineTo(x - l * 0.28, y + l); g.stroke(); }
+    const U = [[70, 112, 46, 0.2, "#ff8fb8"], [446, 118, 40, -0.4, "#ffd34a"], [52, 420, 54, 0.5, "#ffd34a"], [168, 452, 44, -0.2, "#4a7dff"],
+      [292, 430, 50, 0.7, "#ff8fb8"], [420, 450, 52, 0.1, "#4a7dff"], [500, 330, 34, -0.6, "#ff8fb8"], [10, 290, 30, 0.3, "#4a7dff"]];
+    U.forEach(([x, y, r, a, col]) => {
+      g.save(); g.translate(x, y); g.rotate(a);
+      g.fillStyle = "#00000045"; g.beginPath(); g.arc(5, 8, r, 0, 7); g.fill();
+      for (let k = 0; k < 8; k++) {                 // eight panels, every other one in the light catching the rain
+        const a0 = k * Math.PI / 4, a1 = a0 + Math.PI / 4, am = (a0 + a1) / 2;
+        g.fillStyle = k % 2 ? col : rad(0, 0, 1, r, ["#ffffff", col]);
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a0) * r, Math.sin(a0) * r);
+        g.quadraticCurveTo(Math.cos(am) * r * 0.86, Math.sin(am) * r * 0.86, Math.cos(a1) * r, Math.sin(a1) * r); g.closePath(); g.fill();
+      }
+      g.strokeStyle = "#00000030"; g.lineWidth = 1.5;
+      for (let k = 0; k < 8; k++) { const a0 = k * Math.PI / 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a0) * r, Math.sin(a0) * r); g.stroke(); }
+      g.fillStyle = "#2a2f38"; g.beginPath(); g.arc(0, 0, 4, 0, 7); g.fill();
+      g.restore(); });
   } else if (motif === "disco") {                  // a mirror ball
     g.translate(W / 2, 400);
     g.fillStyle = rad(-30, -40, 10, 120, ["#ffffff", "#e1bee7", "#7b1fa2"]); g.beginPath(); g.arc(0, 0, 110, 0, 7); g.fill();

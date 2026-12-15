@@ -25,6 +25,7 @@ Each written-live station is a small composer in plain JavaScript on top of the 
 | 88.1 «Суміші» | Rachmaninoff's minor with Bach's brain |
 | 90.5 «Туман і вальс» | a two-voice Bach minuet, Debussy's mist, a Tchaikovsky waltz |
 | 92.3 «Відбій» | ambient for sleep: a drone, slow pads, a quiet piano, a tide that breathes |
+| 93.3 «Шербур» | a rainy-day musical in the manner of 1960s French film: a jazz waltz under rain, two voices that sing everyday questions and answers, and every song ends on «Надія»; no melody, word or sample from any film |
 | 97.7 «Аква віта» | ethno-chaos neurovibe |
 | 99.3 «Леді» | swing ballad, gospel and a two-voice invention for piano trio |
 | 100.7 «Драже» | Tchaikovsky and Bach themes, note for note, through a SOPHIE-style hyperpop lab and Charli xcx-style pop; songs alternate composers |

@@ -61,6 +61,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         let theme = NSMenuItem(title: "Тема: " + app.themes.current.name, action: nil, keyEquivalent: "")
         theme.submenu = Menus.themes(app.themes)
         menu.addItem(theme)
+        let pilik = NSMenuItem(title: "Фонове пілікання", action: #selector(togglePilik), keyEquivalent: "")
+        pilik.target = self
+        pilik.state = app.radio.pilik ? .on : .off
+        menu.addItem(pilik)
         menu.addItem(.separator())
 
         let pet = NSMenuItem(title: "Погладити кота (♥ \(app.vibe.pets) · \(app.vibe.levelName))",
@@ -105,6 +109,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func openSite() { app.open(Radio.site) }
     @objc private func petCat() { app.vibe.pet() }
     @objc private func toggleRacia() { app.racia.toggle() }
+    @objc private func togglePilik() { app.radio.pilik.toggle() }
     @objc private func toggleLogin() {
         do {
             if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() }

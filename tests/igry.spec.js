@@ -2353,7 +2353,7 @@ test('Ще: a section chip leaves only its own tiles, big and with their caption
   await expect(page.locator('.mtile[data-go="korabel"] small')).toHaveText("будуємо з Девідом з нуля · 3D · вареники");
   await page.locator('.mcats button', { hasText: 'Пульт' }).click();
   r = await moreState(page);
-  expect(r.shown.sort()).toEqual(['haptics', 'island', 'mono', 'nalashtuvannia', 'uisound', 'welcome']);
+  expect(r.shown.sort()).toEqual(['haptics', 'island', 'mono', 'nalashtuvannia', 'pilik', 'uisound', 'welcome']);
   await page.locator('.mcats button', { hasText: 'Усе' }).click();
   r = await moreState(page);
   expect(r.dense).toBe(true);

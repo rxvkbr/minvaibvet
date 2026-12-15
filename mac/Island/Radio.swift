@@ -60,6 +60,7 @@ final class Radio: NSObject, ObservableObject, WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         ready = true
         applySkin()
+        applyPilik()
         readStations()
         poll()
     }
@@ -87,6 +88,18 @@ final class Radio: NSObject, ObservableObject, WKNavigationDelegate {
                 if !list.isEmpty && list != self.stations { self.stations = list }
             }
         }
+    }
+
+    /// «Фонове пілікання»: the soft ding the page makes each time a station turns its line by itself.
+    /// On by default; the menu switches it. The page reads localStorage "bg-blip" at every ding, so the change applies at once.
+    var pilik: Bool {
+        get { UserDefaults.standard.object(forKey: "vv-bg-blip") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "vv-bg-blip"); applyPilik() }
+    }
+
+    private func applyPilik() {
+        guard ready else { return }
+        web.evaluateJavaScript("try{localStorage.setItem('bg-blip','\(pilik ? "1" : "0")')}catch(e){}", completionHandler: nil)
     }
 
     /// The page wears the island's theme, so the light of stations without their own colour follows it.

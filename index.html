@@ -3719,6 +3719,13 @@ html[lang="de"] .mtile b,html[lang="de"] .mtile small{-webkit-hyphens:auto;hyphe
 .mgh{grid-column:1/-1;margin:10px 2px -2px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
 .mgh:first-child{margin-top:0}
 .mgrid .off{display:none!important}
+/* «Ще»: the search field above the sections, «Головне» on top, «Нічого не знайшлося» */
+.msearch{margin:0 0 12px}
+.msearch input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--panel-edge);background:var(--panel);color:var(--ivory);font:16px var(--f-mono);letter-spacing:.02em;-webkit-appearance:none;appearance:none}
+.msearch input::placeholder{color:var(--ivory);opacity:.55}
+.msearch input:focus{outline:2px solid var(--amber);outline-offset:2px}
+.mnone{grid-column:1/-1;margin:6px 2px;font:14px var(--f-mono);opacity:.75}
+.mgrid:not(.dense){grid-auto-flow:row dense}
 .mgrid.dense{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .mgrid.dense .mtile{min-height:0;padding:11px 8px 10px;border-radius:16px;box-shadow:0 4px 0 #0007,0 8px 14px #0005;animation-delay:calc(var(--i)*12ms)}
 .mgrid.dense .mtile.wide{grid-column:auto}
@@ -3933,17 +3940,20 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
   TILES.forEach(function(x){x.kind=TILE_PAGE[x.go]?"page":TILE_ACT[x.go]?"act":"scr";});
   /* «Ще» is sorted into sections. In «Усе» every tile is small, an icon and a name; a section shows its own tiles big, with their captions.
      A tile not listed here lands in «Користь». */
-  var MGROUPS=[["efir","Ефір"],["ihry","Ігри"],["chyt","Читати"],["koryst","Користь"],["pult","Пульт"]];
-  var TILE_GROUP={efir:"kaleidoskop prohramy muzyka dudka maestro dyryhent dj radbez audioteka",ihry:"secret sova zahubyvsia shkola polit fotored korabel legion",
-    chyt:"dodomu prognoz hastrotur holostiak nederland liniia #dron novynarnia komediia biblioteka sceny shi",pult:"welcome uisound pilik haptics mono island nalashtuvannia"};
+  var MGROUPS=[["efir","Ефір"],["ihry","Ігри"],["dity","Дітям"],["chyt","Читати"],["humor","Гумор"],["koryst","Користь"],["turb","Турбота"],["pult","Пульт"]];
+  var TILE_GROUP={efir:"kaleidoskop prohramy muzyka dudka maestro dyryhent dj radbez audioteka",ihry:"secret sova korabel legion",dity:"zahubyvsia shkola polit",
+    chyt:"novynarnia komediia biblioteka sceny shi",humor:"dodomu prognoz hastrotur holostiak nederland liniia #dron welcome",
+    turb:"kurs mriya vidnovlennia finansy",pult:"uisound pilik haptics mono island nalashtuvannia"};
+  /* «Головне»: what is opened most, pinned on top of «Усе» as a row of its own; each tile also stays in its section */
+  var MTOP=["kotobank","racia","stil","komediia","novynarnia","pult"];
   TILES.forEach(function(x){x.g="koryst";Object.keys(TILE_GROUP).forEach(function(g){if((" "+TILE_GROUP[g]+" ").indexOf(" "+x.go+" ")>=0)x.g=g;});});
   function deskNav(){
     var SEC=[["efir","📻","Ефір",""],["slovo","🔤","Слово дня","wod"],["gazeta","📰","Газета","novyny"],["longridy","📚","Лонгріди","longridy"],["prognoz","⛅","Прогноз","prognoz"],["prohramy","🗓","Сітка мовлення","prohramy"],
       ["liniia","☎️","Гаряча лінія","liniia"],["hladyty","🐾","Погладити","hladyty"],["muzyka","🎸","Музика","muzyka"],["kalendar","📆","Календар","kalendar"],["holostiak","🌹","Холостяк","holostiak"],
       ["nederland","🌷","Нідерландщина","nederland"],["hastrotur","🌭","Гастротур","hastrotur"],["dodomu","💌","Звіт для мами","dodomu"]];
     /* pages: every page-tile of «Ще» (private tiles stay in the app), grouped as in «Ще» */
-    var PGROUPS=[["chyt","Читати"],["efir","Ефір і музика"],["ihry","Ігри"],["koryst","Користь"]];
-    var PG={chyt:[],efir:[],ihry:[],koryst:[]};
+    var PGROUPS=[["chyt","Читати"],["efir","Ефір і музика"],["ihry","Ігри"],["dity","Дітям"],["humor","Гумор"],["koryst","Користь"],["turb","Турбота"]];
+    var PG={chyt:[],efir:[],ihry:[],dity:[],humor:[],koryst:[],turb:[]};
     TILES.forEach(function(x){if(x.priv||!(x.kind==="page"||x.go==="#dron"))return;var g=PG[x.g]?x.g:"koryst";PG[g].push([x.kind==="page"?x.go+".html":x.go,x.ic,x.b]);});
     PG.koryst.push(["dovidka.html","📄","Довідка з першого разу"]);
     var nav=document.createElement("nav");nav.className="desknav";nav.setAttribute("aria-label","Розділи");
@@ -4033,7 +4043,13 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
 
   /* words added after the big #i18n line; kept here so that line, which most pull requests touch, does not collide */
   var MORE={"Небо":{en:"Sky",nl:"Hemel",pl:"Niebo",ar:"السماء",zh:"天空",ru:"Небо",de:"Himmel"},
-    "Рація":{en:"Walkie",nl:"Porto",pl:"Łączność",ar:"لاسلكي",zh:"对讲机",ru:"Рация",de:"Funk"}};
+    "Рація":{en:"Walkie",nl:"Porto",pl:"Łączność",ar:"لاسلكي",zh:"对讲机",ru:"Рация",de:"Funk"},
+    "Головне":{en:"Essentials",nl:"Belangrijkst",pl:"Najważniejsze",ar:"الأساسي",zh:"常用",ru:"Главное",de:"Wichtigstes"},
+    "Дітям":{en:"For kids",nl:"Voor kinderen",pl:"Dla dzieci",ar:"للأطفال",zh:"儿童",ru:"Детям",de:"Für Kinder"},
+    "Гумор":{en:"Humour",nl:"Humor",pl:"Humor",ar:"فكاهة",zh:"幽默",ru:"Юмор",de:"Humor"},
+    "Турбота":{en:"Care",nl:"Zorg",pl:"Troska",ar:"رعاية",zh:"关怀",ru:"Забота",de:"Fürsorge"},
+    "Знайти за назвою":{en:"Find by name",nl:"Zoek op naam",pl:"Szukaj po nazwie",ar:"ابحث بالاسم",zh:"按名称查找",ru:"Найти по названию",de:"Nach Namen suchen"},
+    "Нічого не знайшлося":{en:"Nothing found",nl:"Niets gevonden",pl:"Nic nie znaleziono",ar:"لم يُعثر على شيء",zh:"什么也没找到",ru:"Ничего не нашлось",de:"Nichts gefunden"}};
   var t=function(s){var m=MORE[s],L="uk";if(m){try{L=localStorage.getItem("lang")||"uk";}catch(e){}if(m[L])return m[L];}return V.t(s);},tf=V.tf,de=document.documentElement;de.classList.add("app");
   var $=function(s,r){return (r||document).querySelector(s);};
   var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
@@ -4190,31 +4206,64 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
     x.el=b;
   });
   var mheads={},mcats=el("div","mcats"),mcat="all";
-  MGROUPS.forEach(function(G){var h=el("div","mgh mono");mheads[G[0]]=h;mgrid.appendChild(h);TILES.forEach(function(x){if(x.g===G[0])mgrid.appendChild(x.el);});});
-  [].forEach.call(mgrid.querySelectorAll(".mtile"),function(b,i){b.style.setProperty("--i",i);});
+  MGROUPS.forEach(function(G){var h=el("div","mgh mono");mheads[G[0]]=h;});
+  function mkey(x){return t(x.b).replace(/^[^0-9A-Za-z\u00c0-\uffff]+/,"").replace(/^[«»"„“”'(]+/,"");}
+  function mlay(){   /* sections in MGROUPS order, tiles in each sorted by name in the current language */
+    var L=de.lang||"uk";
+    MGROUPS.forEach(function(G){mgrid.appendChild(mheads[G[0]]);
+      TILES.filter(function(x){return x.g===G[0];}).sort(function(a,b){return mkey(a).localeCompare(mkey(b),L,{sensitivity:"base",numeric:true});})
+        .forEach(function(x){mgrid.appendChild(x.el);});});
+    mgrid.appendChild(mnone);
+    [].forEach.call(mgrid.querySelectorAll(".mtile"),function(b,i){b.style.setProperty("--i",i);});
+  }
+  var mnone=el("p","mnone off");
   [["all","Усе"]].concat(MGROUPS).forEach(function(G){var b=el("button","");b.type="button";b.dataset.c=G[0];b.dataset.k=G[1];b.addEventListener("click",function(){tick("click");mshow(G[0]);});mcats.appendChild(b);});
   var mrecH=el("div","mgh mono mrech");
   function mrecList(){var a=[];try{a=JSON.parse(store("more-recent")||"[]")||[];}catch(e){}return Array.isArray(a)?a:[];}
   function mtouch(id){var a=mrecList().filter(function(x){return x!==id;});a.unshift(id);store("more-recent",JSON.stringify(a.slice(0,8)));mrecent();}
-  function mrecent(){   /* one row of the places opened last, the newest first; only in «Усе» */
-    [].forEach.call(mgrid.querySelectorAll(".mrec"),function(n){n.remove();});mrecH.remove();
-    if(mcat!=="all")return;
-    var n=window.innerWidth>=700?6:3,first=mgrid.firstChild,any=false;
+  var mtopH=el("div","mgh mono mtoph");
+  function mclone(x,cls){
+    var b=el("button","mtile "+cls+" "+x.c.replace("wide",""),'<span class="ic"></span><b></b>');b.type="button";b.dataset.rec=x.go;
+    b.querySelector(".ic").textContent=x.ic;b.querySelector("b").textContent=t(x.b);
+    b.addEventListener("click",function(){x.el.click();});return b;
+  }
+  function mrecent(){   /* «Головне», then one row of the places opened last, the newest first; only in «Усе» and not while searching */
+    [].forEach.call(mgrid.querySelectorAll(".mrec,.mtop"),function(n){n.remove();});mrecH.remove();mtopH.remove();
+    if(mcat!=="all"||mq)return;
+    var top0=mgrid.firstChild,anyTop=false;
+    MTOP.forEach(function(id){var x=null;TILES.forEach(function(y){if(y.go===id)x=y;});
+      if(!x||x.el.classList.contains("ui-hide"))return;mgrid.insertBefore(mclone(x,"mtop"),top0);anyTop=true;});
+    if(anyTop){mtopH.textContent=t("Головне");mgrid.insertBefore(mtopH,mgrid.firstChild);}
+    var n=window.innerWidth>=700?6:3,any=false;
     mrecList().forEach(function(id){
       var x=null;TILES.forEach(function(y){if(y.go===id)x=y;});
-      if(!x||x.kind==="act"||x.g==="pult"||x.el.classList.contains("ui-hide")||n<1)return;n--;
-      var b=el("button","mtile mrec "+x.c.replace("wide",""),'<span class="ic"></span><b></b>');b.type="button";b.dataset.rec=id;
-      b.querySelector(".ic").textContent=x.ic;b.querySelector("b").textContent=t(x.b);
-      b.addEventListener("click",function(){x.el.click();});
-      mgrid.insertBefore(b,first);any=true;});
-    if(any){mrecH.textContent=t("Нещодавні");mgrid.insertBefore(mrecH,mgrid.firstChild);}
+      if(!x||x.kind==="act"||x.g==="pult"||MTOP.indexOf(id)>=0||x.el.classList.contains("ui-hide")||n<1)return;n--;
+      mgrid.insertBefore(mclone(x,"mrec"),top0);if(!any)mgrid.insertBefore(mrecH,mgrid.querySelector(".mrec"));any=true;});
+    if(any)mrecH.textContent=t("Нещодавні");
   }
+  /* search by name: the tile's name and caption in the current language and in Ukrainian */
+  var mq="",msrch=el("div","msearch",'<input type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false">');
+  var minp=msrch.querySelector("input");
+  function mnorm(s){return String(s||"").toLowerCase().replace(/[’ʼ`´]/g,"'").replace(/ё/g,"е").replace(/\s+/g," ").trim();}
+  function mfilter(){
+    var q=mq,hits=0;
+    TILES.forEach(function(x){
+      var hay=mnorm([t(x.b),t(x.s),x.b,x.s].join(" ")),on=!q||hay.indexOf(q)>=0;
+      if(!q)on=mcat==="all"||x.g===mcat;
+      x.el.classList.toggle("off",!on);if(on&&!x.el.classList.contains("ui-hide"))hits++;});
+    Object.keys(mheads).forEach(function(g){mheads[g].classList.toggle("off",mcat!=="all"||!!q);});
+    mnone.textContent=t("Нічого не знайшлося");mnone.classList.toggle("off",!q||hits>0);
+  }
+  minp.addEventListener("input",function(){mq=mnorm(minp.value);
+    if(mq&&mcat!=="all"){mcat="all";[].forEach.call(mcats.children,function(b){b.setAttribute("aria-pressed",b.dataset.c==="all"?"true":"false");});}
+    mgrid.classList.toggle("dense",mcat==="all");mfilter();mrecent();});
+  minp.addEventListener("keydown",function(e){if(e.key==="Enter"){minp.blur();}
+    if(e.key==="Escape"){minp.value="";mq="";mfilter();mrecent();}});
   function mshow(c){mcat=c;mgrid.classList.toggle("dense",c==="all");
+    if(mq){mq="";minp.value="";}
     [].forEach.call(mcats.children,function(b){b.setAttribute("aria-pressed",b.dataset.c===c?"true":"false");});
-    TILES.forEach(function(x){x.el.classList.toggle("off",c!=="all"&&x.g!==c);});
-    Object.keys(mheads).forEach(function(g){mheads[g].classList.toggle("off",c!=="all");});
-    mrecent();}
-  mshow("all");
+    mfilter();mrecent();}
+  mlay();mshow("all");
   var mlang=el("div","mlang",'<div class="kicker mono" data-noi18n>Мова · Language</div>');
   var langs=$(".wrap > header .langs")||$(".langs");mlang.appendChild(langs);
   langs.addEventListener("click",function(e){if(e.target.closest("button")){tick("click");}});
@@ -4229,6 +4278,7 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
     bb.querySelector("button").addEventListener("click",function(){tick();go("more");});
     S[id].insertBefore(bb,S[id].firstChild);
   });
+  S.more.insertBefore(msrch,mcats);   /* the search field sits right above the section chips */
 
   /* ---------- top bar ---------- */
   var abar=el("div","abar");
@@ -4586,7 +4636,7 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
     $("h2",mhead).textContent=t("Усе інше, що встигли зробити");
     [].forEach.call(mcats.children,function(b){b.textContent=t(b.dataset.k);});
     MGROUPS.forEach(function(G){mheads[G[0]].textContent=t(G[1]);});
-    mrecent();
+    minp.placeholder=t("Знайти за назвою");minp.setAttribute("aria-label",t("Знайти за назвою"));
     TILES.forEach(function(x){
       x.el.querySelector("b").textContent=t(x.b);
       if(x.go==="mono"){x.el.querySelector("small").textContent=de.classList.contains("mono")?t("тихо, сіро, спокійно"):t(x.s);return;}
@@ -4595,6 +4645,7 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
       if(x.go==="uisound"){var v=V.uiOn(),lg=v&&window.VV_LEGION&&VV_LEGION.on();x.el.querySelector(".ic").textContent=!v?"🔕":lg?"💀":"🔔";x.el.querySelector("small").textContent=!v?t("тиша, як на нараді"):lg?t("Некромант і Моряк · як у Warcraft"):t("дзеньк, бульк і тиць");return;}
       x.el.querySelector("small").textContent=x.go==="secret"&&reports?tf("рапорт {n}/3",{n:reports}):t(x.s);
     });
+    mlay();if(mq)mq=mnorm(minp.value);mfilter();mrecent();
     $$(".back .bl").forEach(function(e){e.textContent=t("Ще");});
     TABS.forEach(function(x){$("span",x.el).textContent=t(x.k);});
     chip.setAttribute("aria-label",t("Вайбометр"));asnd.setAttribute("aria-label",t("Звук"));

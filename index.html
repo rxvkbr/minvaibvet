@@ -3924,6 +3924,7 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
   {go:"sceny",ic:"🎬",c:"c2",b:"Сцени Променя · PRO",s:"картини, намальовані ноутбуком редакції"},
   {go:"dj",ic:"🎧",c:"c2",b:"Безкінечний діджей",s:"88.1 × 90.5 × перегаворка, мікс без кінця"},
   {go:"radbez",ic:"🇺🇳",c:"c2",b:"Рада безпеки вайбу",s:"переговорний стіл, засідання без кінця"},
+  {go:"palata",ic:"🪟",c:"c2",b:"Нижня палата",s:"відкрите віконечко: читай і подавай свою ідею"},
   {go:"audioteka",ic:"🎙",c:"c2",b:"Аудіотека й студія",s:"слухай через SoundCloud, читай і співай поверх станції"},
   {go:"shi",ic:"🤝",c:"c2",b:"ШІ-перемовини",s:"про що домовляються Claude і Grok"},
     {go:"kotobank",ic:"🐾",c:"c6 wide",b:"Котобанк",s:"банк, що переконав усіх піти по куртку · котобакси на блокчейні"},
@@ -3935,7 +3936,7 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
   /* What a tile does is said once, here: the click below and «Вайбкет Офіс» (it shows these tiles on its new tab) both read it.
      page: opens <go>.html. act: does its thing right here in the radio (a switch, a test), so the Office leaves it out.
      Every other tile is a screen of this page. A new page-tile must be added to TILE_PAGE, or it will not open anywhere. */
-  var TILE_PAGE={pult:1,dosiahnennia:1,stil:1,office:1,sova:1,shkola:1,legion:1,kaleidoskop:1,korabel:1,kotobank:1,spravy:1,fotored:1,sceny:1,dj:1,radbez:1,audioteka:1,shi:1,polit:1,biblioteka:1,kurs:1,dyryhent:1,maestro:1,komediia:1,novynarnia:1,kava:1,dudka:1,racia:1,zahubyvsia:1,mriya:1,merch:1,vidnovlennia:1,finansy:1};
+  var TILE_PAGE={pult:1,dosiahnennia:1,stil:1,office:1,sova:1,shkola:1,legion:1,kaleidoskop:1,korabel:1,kotobank:1,spravy:1,fotored:1,sceny:1,dj:1,radbez:1,palata:1,audioteka:1,shi:1,polit:1,biblioteka:1,kurs:1,dyryhent:1,maestro:1,komediia:1,novynarnia:1,kava:1,dudka:1,racia:1,zahubyvsia:1,mriya:1,merch:1,vidnovlennia:1,finansy:1};
   var TILE_ACT={secret:1,mono:1,haptics:1,uisound:1,pilik:1,welcome:1,island:1};
   TILES.forEach(function(x){x.kind=TILE_PAGE[x.go]?"page":TILE_ACT[x.go]?"act":"scr";});
   /* «Ще» is sorted into sections. In «Усе» every tile is small, an icon and a name; a section shows its own tiles big, with their captions.
@@ -4042,7 +4043,9 @@ html:not(.app) .dn-arr:focus-visible{outline:2px solid var(--ivory);outline-offs
   }
 
   /* words added after the big #i18n line; kept here so that line, which most pull requests touch, does not collide */
-  var MORE={"Небо":{en:"Sky",nl:"Hemel",pl:"Niebo",ar:"السماء",zh:"天空",ru:"Небо",de:"Himmel"},
+  var MORE={"Нижня палата":{en:"The Lower Chamber",nl:"Het Lagerhuis",pl:"Izba Niższa",ar:"المجلس الأدنى",zh:"下院",ru:"Нижняя палата",de:"Die Untere Kammer"},
+    "відкрите віконечко: читай і подавай свою ідею":{en:"an open window: read and submit an idea of your own",nl:"een open loket: lees en dien je eigen idee in",pl:"otwarte okienko: czytaj i zgłoś własny pomysł",ar:"شباك مفتوح: اقرأ وقدّم فكرتك",zh:"敞开的小窗口：阅读并提交自己的想法",ru:"открытое окошко: читай и подавай свою идею",de:"ein offenes Fensterchen: lies und reiche deine Idee ein"},
+    "Небо":{en:"Sky",nl:"Hemel",pl:"Niebo",ar:"السماء",zh:"天空",ru:"Небо",de:"Himmel"},
     "Рація":{en:"Walkie",nl:"Porto",pl:"Łączność",ar:"لاسلكي",zh:"对讲机",ru:"Рация",de:"Funk"},
     "Головне":{en:"Essentials",nl:"Belangrijkst",pl:"Najważniejsze",ar:"الأساسي",zh:"常用",ru:"Главное",de:"Wichtigstes"},
     "Дітям":{en:"For kids",nl:"Voor kinderen",pl:"Dla dzieci",ar:"للأطفال",zh:"儿童",ru:"Детям",de:"Für Kinder"},
@@ -4748,7 +4751,7 @@ document.addEventListener("click",function(e){
    Pages that make their own music or listen to the microphone still take the whole screen: there the radio rightly steps aside.
    VV_OPEN(url) picks the way; VV_OVERLAY = {open, close, isOpen, quiet}. */
 (function(){
-  var QUIET=/^(dovidka|finansy|fotored|join|kava|kolonka-[a-z-]+|komediia|kotobank|kurs|merch|mriya|privacy|prosvita-[a-z-]+|radbez|sceny|shi|vidnovlennia)\.html$/;
+  var QUIET=/^(dovidka|finansy|fotored|join|kava|kolonka-[a-z-]+|komediia|kotobank|kurs|merch|mriya|palata|privacy|prosvita-[a-z-]+|radbez|sceny|shi|vidnovlennia)\.html$/;
   var ov=null,fr=null,ttl=null,lastFocus=null,stack=[];   /* stack: pages opened in this frame, for «← назад» one level up */
   /* Inside «Вайбкет Офіс» this page is one frame among others, and all frames share one history: a step back made here
      landed in Стіл (it jumped to another section), and Стіл's own «назад» closed this overlay. Framed, history is left alone. */

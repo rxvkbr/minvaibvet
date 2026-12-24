@@ -33,7 +33,7 @@ function temaPalettes() {
 // Pages that keep their own look on purpose (each is named in the pull request that added tema.js).
 const OWN_LOOK = ['index.html', 'komediia.html', 'novynarnia.html', 'kaleidoskop.html', 'office.html', 'sova.html', 'stil.html',
   'racia.html', 'radbez.html', 'finansy.html', 'vidnovlennia.html', 'zahubyvsia.html', 'kava.html',
-  'korabel.html', 'legion.html', 'polit.html', 'shkola.html'];
+  'korabel.html', 'legion.html', 'polit.html', 'shkola.html', 'podiaka.html'];
 // Built from rxvkbr/novynarnia every hour: they get the script there, not here.
 const GENERATED = /^kolonka-.*\.html$/;
 

@@ -35,10 +35,11 @@ h1{font:400 clamp(36px,8vw,60px)/1.05 "Yeseva One",Georgia,serif;margin:10px 0 1
 .form input,.form textarea{width:100%;background:#0005;border:1.5px solid var(--edge);border-radius:12px;color:var(--ivory);font:17px "PT Serif",serif;padding:10px 12px;margin:0 0 14px}
 .form textarea{min-height:70px;resize:vertical}
 .noms{display:grid;gap:6px;margin:0 0 14px;max-height:300px;overflow:auto;padding-inline-end:4px}
+@media (max-width:760px){.noms{max-height:none;overflow:visible}}
 .noms button{text-align:start;border:1.5px solid var(--edge);background:#0003;color:var(--ivory);border-radius:12px;padding:8px 12px;font:15px/1.35 "PT Serif",serif;cursor:pointer}
 .noms button[aria-pressed="true"]{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 13%,transparent)}
 .sty{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 14px}
-.sty button{border:1.5px solid var(--edge);background:#0003;color:var(--ivory);border-radius:12px;padding:8px;font:13px "PT Mono",monospace;cursor:pointer}
+.sty button{border:1.5px solid var(--edge);background:#0003;color:var(--ivory);border-radius:12px;padding:8px;min-height:40px;font:13px "PT Mono",monospace;cursor:pointer}
 .sty button[aria-pressed="true"]{border-color:#15e37f;background:#15e37f22}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 20px;font:15px "PT Mono",monospace;letter-spacing:.04em;cursor:pointer;text-decoration:none;margin:0 8px 8px 0}
 .btn.a{background:var(--amber);color:var(--ink,#1a100b);box-shadow:0 4px 0 color-mix(in srgb,var(--amber) 55%,#000)}

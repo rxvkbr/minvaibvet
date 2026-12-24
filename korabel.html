@@ -17,6 +17,7 @@ html,body{margin:0;height:100%;background:#bfe6ff;color:#14324a;font-family:ui-r
 #bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ffb347,#ffd86b,#7ee0c3);transition:width .4s cubic-bezier(.3,1.6,.5,1)}
 #cv{flex:1;width:100%;display:block;touch-action:none;cursor:pointer}
 .dock{padding:8px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+@media (min-width:700px){.dock{width:100%;max-width:560px;margin:0 auto;box-sizing:border-box}}
 #say{min-height:38px;background:#fffffff0;border-radius:14px;padding:8px 12px 8px 44px;position:relative;font:500 14px/1.35 ui-rounded,system-ui;box-shadow:0 4px 18px #2a6c9a26}
 #say::before{content:"⚓";position:absolute;left:10px;top:7px;font-size:22px}
 #say.pop{animation:pop .35s cubic-bezier(.3,1.7,.5,1)}
@@ -39,7 +40,7 @@ html,body{margin:0;height:100%;background:#bfe6ff;color:#14324a;font-family:ui-r
 #ov .big{font-size:46px}
 #ov button.go{font:800 17px ui-rounded,system-ui;background:linear-gradient(#ffd86b,#ffb347);color:#3a2100;border:0;border-radius:14px;padding:12px 22px;margin-top:12px;box-shadow:0 4px 0 #d98a1e;cursor:pointer}
 #ov .lang{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-#ov .lang button{font:700 12px system-ui;padding:6px 10px;border-radius:9px;border:0;background:#e8f4fc;color:#14324a;cursor:pointer}
+#ov .lang button{font:700 13px system-ui;padding:10px 12px;border-radius:9px;border:0;background:#e8f4fc;color:#14324a;cursor:pointer}
 #ov .lang button[aria-pressed=true]{background:#14324a;color:#fff}
 #ov input{font:700 16px ui-rounded,system-ui;text-align:center;border:2px solid #cfe6f5;border-radius:12px;padding:9px;width:80%}
 #ov a{color:#14324a}
@@ -49,6 +50,7 @@ html,body{margin:0;height:100%;background:#bfe6ff;color:#14324a;font-family:ui-r
 #car .fills{display:flex;flex-direction:column;gap:8px;margin:12px auto 0;max-width:320px}
 #car .fills button{font:700 15px ui-rounded,system-ui;background:#f6e7c8;color:#2b1708;border:0;border-radius:12px;padding:11px;cursor:pointer}
 #toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%) scale(.9);background:#fff;border-radius:14px;padding:9px 16px;font:800 15px ui-rounded,system-ui;opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.3,1.7,.5,1);z-index:8;pointer-events:none;box-shadow:0 6px 24px #2a6c9a40;white-space:nowrap}
+#toast{max-width:calc(100vw - 24px);box-sizing:border-box;white-space:normal;text-align:center}   /* long gift lines wrap instead of running off a narrow phone */
 #toast.on{opacity:1;transform:translateX(-50%) scale(1)}
 [dir=rtl]{direction:rtl}
 @media(max-width:440px){#ttl{display:none}}

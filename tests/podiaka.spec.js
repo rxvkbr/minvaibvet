@@ -85,3 +85,22 @@ test('Подяка: the checker knows real numbers, look-alike letters, repeats 
   expect(marks[1]).toContain('24.12.2026, 13:04 за Києвом');
   expect(marks[2]).toContain('уже є в списку');
 });
+
+test('Подяка: the oak and the army load, and the rings differ from name to name but not from drawing to drawing', async ({ page }) => {
+  const got = {};
+  page.on('response', (r) => { const m = r.url().match(/img\/podiaka\/(\w+)\.webp/); if (m) got[m[1]] = r.status(); });
+  await open(page, `/podiaka.html?k=${KEY}&sud`);
+  // a strip of the right edge, where there are only rings
+  const strip = async (name) => {
+    await page.fill('#nm', name);
+    await expect(page.locator('#save')).toBeEnabled();
+    return page.evaluate(async () => {
+      const i = document.getElementById('img'); await i.decode();
+      const c = document.createElement('canvas'); c.width = 60; c.height = 500;
+      c.getContext('2d').drawImage(i, 2100, 200, 60, 500, 0, 0, 60, 500); return c.toDataURL();
+    });
+  };
+  const a = await strip('Леся'), b = await strip('Іван'), again = await strip('Леся');
+  expect(a).not.toBe(b); expect(again).toBe(a);
+  expect(got).toEqual({ andriiko: 200, armiia: 200 });
+});

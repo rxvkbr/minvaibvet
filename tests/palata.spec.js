@@ -1,62 +1,42 @@
-// «Нижня палата» (palata.html): a submission goes to the author first, by a letter from the visitor's own mail; nothing is public at once.
-// The page has no server behind it, so it must never say an idea was submitted. Until BOX is filled in, it only copies the text.
+// «Нижня палата» (palata.html): a resolution is written from the template, signed on the Diia portal and sent by mail as a PDF and a .p7s;
+// the author reads it first. The page has no server behind it. Until BOX and SHABLON are filled in, it says so instead of offering a dead link.
 const { test, expect } = require('@playwright/test');
 const LANGS = ['uk', 'en', 'nl', 'de', 'pl', 'ru', 'ar', 'zh'];
+const DIIA = 'https://diia.gov.ua/services/pidpisannya-dokumentiv';
 
-async function open(page, { lang = 'uk', skin = 'nebo', box = null } = {}) {
-  await page.addInitScript(([l, s]) => {
-    try { localStorage.setItem('lang', l); localStorage.setItem('vv-ui', JSON.stringify({ skin: s })); } catch (e) {}
-    window.__go = []; HTMLAnchorElement.prototype.click = function () { window.__go.push([this.href, this.target]); };   // nothing really opens
-  }, [lang, skin]);
-  if (box) await page.route('**/palata.html', async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: (await res.text()).replace(/var BOX=\[.*?\];/, 'var BOX=' + JSON.stringify(box) + ';') }); });
+async function open(page, { box = ['', ''], shablon = { uk: '', en: '' } } = {}) {
+  await page.route('**/palata.html', async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: (await res.text())
+    .replace(/var BOX=\[.*?\];/, 'var BOX=' + JSON.stringify(box) + ';').replace(/var SHABLON=\{.*?\};/, 'var SHABLON=' + JSON.stringify(shablon) + ';') }); });
   await page.goto('/palata.html');
 }
-const fill = async (page) => { await page.fill('#nazva', 'Лавка & «тиша»'); await page.fill('#ideia', 'Рядок 1\nРядок 2 #?&'); await page.fill('#pidpys', 'Кіт'); };
+const speak = async (page, l, skin = 'nebo') => { await page.evaluate(([a, b]) => { localStorage.setItem('lang', a); localStorage.setItem('vv-ui', JSON.stringify({ skin: b })); }, [l, skin]); await page.reload(); };
 
-const BOX = ['box', 'example.org'];
-
-test('while the mailbox is closed there is nothing to send with, and the page says so', async ({ page }) => {
-  await open(page, { box: ['', ''] }); await fill(page);
-  await expect(page.locator('#lyst')).toBeHidden();
-  await expect(page.locator('#zakryto')).toBeVisible();
-  await page.click('#copy');
-  await expect(page.locator('#st')).toContainText('Ідею ще не подано.');
-  expect(await page.evaluate(() => window.__go)).toEqual([]);
+test('no mailbox and no template yet: the page says so and offers no dead links', async ({ page }) => {
+  await open(page);
+  for (const id of ['#lyst', '#skr', '#shUk', '#shEn']) await expect(page.locator(id)).toBeHidden();
+  for (const id of ['#zakryto', '#shNema']) await expect(page.locator(id)).toBeVisible();
+  await expect(page.locator('a[href="' + DIIA + '"]')).toBeVisible();
 });
 
-test('an empty form opens nothing and says what is missing', async ({ page }) => {
-  await open(page, { box: BOX });
-  await page.click('#lyst');
-  await expect(page.locator('#st')).toContainText('Ще не подано.');
-  await expect(page.locator('#nazva')).toHaveAttribute('aria-invalid', 'true');
-  expect(await page.evaluate(() => window.__go)).toEqual([]);
-});
-
-test('mail route: a ready letter with the whole text, and the page still says «Ще не подано»', async ({ page }) => {
-  await open(page, { box: BOX }); await fill(page);
-  await page.click('#lyst');
-  const u = new URL((await page.evaluate(() => window.__go))[0][0]);
-  expect(u.protocol + u.pathname).toBe('mailto:box@example.org');
-  expect(u.searchParams.get('body')).toContain('Рядок 2 #?&');
-  await expect(page.locator('#st')).toContainText('Ще не подано.');
-  await expect(page.locator('#adr')).toHaveText('box@example.org');
-});
-
-test('when copying is refused, the ready text is shown', async ({ page }) => {
-  await open(page); await fill(page);
-  await page.evaluate(() => { document.execCommand = () => false; });
-  await page.click('#copy');
-  await expect(page.locator('#hotove')).toBeVisible();
-  await expect(page.locator('#st')).toContainText('Скопіювати не вдалося.');
+test('with a mailbox the letter is ready, asks for both files and follows the language', async ({ page }) => {
+  await open(page, { box: ['box', 'example.org'], shablon: { uk: 'https://example.org/uk', en: 'https://example.org/en' } });
+  await expect(page.locator('#shUk')).toHaveAttribute('href', 'https://example.org/uk');
+  await expect(page.locator('#shEn')).toHaveAttribute('href', 'https://example.org/en');
+  for (const id of ['#zakryto', '#shNema']) await expect(page.locator(id)).toBeHidden();
+  for (const [l, want] of [['uk', 'Додаю два файли'], ['en', 'I attach two files']]) {
+    await speak(page, l);
+    const u = new URL(await page.locator('#lyst').getAttribute('href'));
+    expect(u.protocol + u.pathname).toBe('mailto:box@example.org');
+    expect(u.searchParams.get('body')).toContain(want);
+    expect(u.searchParams.get('body')).toContain('.p7s');
+  }
 });
 
 test('eight languages, phone to desktop, dark and light: nothing left in Ukrainian, nothing wider than the screen', async ({ page }) => {
   test.setTimeout(120000);
-  await open(page);
+  await open(page, { box: ['a-rather-long-mailbox-name', 'example.org'], shablon: { uk: 'https://example.org/uk', en: 'https://example.org/en' } });
   for (const skin of ['nebo', 'nekro-s']) for (const l of LANGS) for (const w of [320, 390, 1280]) {
-    await page.setViewportSize({ width: w, height: 800 });
-    await page.addInitScript(([l, s]) => { localStorage.setItem('lang', l); localStorage.setItem('vv-ui', JSON.stringify({ skin: s })); }, [l, skin]);
-    await page.reload();
+    await page.setViewportSize({ width: w, height: 800 }); await speak(page, l, skin);
     const at = [skin, l, w].join(' ');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBeLessThanOrEqual(0);
     if (l === 'uk' || l === 'ru') continue;

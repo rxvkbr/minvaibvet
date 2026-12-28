@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<script src="vendor/tema.js"></script>
+<script src="vendor/nazad.js" defer></script>
+<script src="vendor/huchnist.js"></script><script src="vendor/taptic.js"></script>
+<script src="vendor/hvylyna.js"></script>
+<script src="vendor/vkladky.js" defer></script>
+<script src="vendor/andriyko.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>до Андрійка · Вайбкет FM</title>
+<meta name="description" content="Почни фразу, і Андрійко продовжить її своїм голосом. Усе складається на твоєму пристрої.">
+<meta property="og:title" content="до Андрійка · Вайбкет FM">
+<meta property="og:description" content="Почни фразу. Він підхопить її своїм голосом.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://minvaibvet.pp.ua/andriyko">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#1a100b;--panel:#2b1a11;--edge:#4a2f1f;--ivory:#f2e3bd;--dim:#b9a47f;--amber:#f0a93a;--coral:#ff5d47;--mint:#58c9b9;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse 90% 40% at 50% 0,var(--glow,#3a2114) 0,transparent 70%),var(--bg);color:var(--ivory);font:18px/1.55 "PT Serif",Georgia,serif}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
+.top>a{display:inline-flex;align-items:center;min-height:40px;border:1px solid var(--edge);background:var(--panel);border-radius:999px;padding:8px 15px;color:var(--ivory);text-decoration:none;font:13px "PT Mono",monospace}
+.langs{display:flex;gap:4px}
+.langs button{border:1px solid var(--edge);background:var(--panel);border-radius:999px;padding:6px 9px;font:12px "PT Mono",monospace;color:var(--dim)}
+.langs button[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+main{max-width:680px;margin:0 auto;padding:6px 18px calc(60px + env(safe-area-inset-bottom))}
+h1{font:400 clamp(38px,10vw,58px)/1.1 "Yeseva One",Georgia,serif;text-align:center;color:var(--lead,#ffe9e2);margin:8px 0;overflow-wrap:break-word}
+.lead{text-align:center;color:var(--dim);margin:0 auto 20px;max-width:32em}
+.desk{border:1px solid var(--edge);background:var(--panel);border-radius:20px;padding:14px 16px 16px}
+label{display:block;margin:4px 0 6px;font:13px "PT Mono",monospace;color:var(--dim)}
+textarea,input{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--edge);background:var(--vv-in,#140c08);font-size:17px;line-height:1.45}
+textarea{min-height:112px;resize:vertical;display:block}
+::placeholder{color:var(--dim);opacity:.8}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.go,.alt{flex:1 1 40%;min-height:46px;border-radius:999px;padding:10px 16px;font:15px/1.3 "PT Mono",monospace}
+.go{border:0;background:var(--amber);color:var(--ink,#1a100b)}
+.go:disabled{opacity:.5}
+.alt{border:1px solid var(--edge);background:transparent;color:var(--ivory)}
+.alt[aria-pressed=true]{border-color:var(--coral);color:var(--coral)}
+.go:active,.alt:active{transform:translateY(1px)}
+.paper{margin-top:16px;border:1px solid var(--amber);background:var(--panel);border-radius:20px;padding:16px 18px}
+.said{margin:0;font-size:20px;line-height:1.55;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.mine{color:var(--dim)}
+.src{margin:12px 0 0;font:13px/1.5 "PT Mono",monospace;color:var(--mint)}
+details{margin-top:12px;border:1px solid var(--edge);border-radius:16px;padding:0 16px}
+details[open]{padding-bottom:14px}
+summary{cursor:pointer;padding:13px 0;font:14px/1.4 "PT Mono",monospace;color:var(--amber)}
+.hit{padding:10px 0;border-top:1px dashed var(--edge)}
+.hit p{margin:0 0 4px;font-size:16.5px;line-height:1.45}
+.hit a{display:inline-block;padding:6px 0;color:var(--mint);font:13px/1.4 "PT Mono",monospace}
+.help,.now{color:var(--dim);font-size:16px;margin:0 0 10px}
+.now{margin:12px 0 0;font:13px/1.5 "PT Mono",monospace}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.pre button{min-height:40px;border:1px solid var(--edge);background:transparent;border-radius:999px;padding:7px 14px;font:13px "PT Mono",monospace}
+.pre button[aria-pressed=true]{background:var(--amber);color:var(--ink,#1a100b);border-color:var(--amber)}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);opacity:0;background:var(--ivory);color:var(--bg);border-radius:18px;padding:10px 16px;font:14px/1.4 "PT Mono",monospace;transition:transform .3s,opacity .2s;z-index:20;width:max-content;max-width:calc(100% - 28px);text-align:center}
+#toast.on{transform:translate(-50%,0);opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<script src="vendor/dosiah.js" defer></script>
+</head>
+<body>
+<div class="top"><a href="index.html#more" id="back"></a><div class="langs" id="langs" role="group" aria-label="Мова · Language"></div></div>
+<main>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="desk">
+    <label for="seed" id="seedL"></label>
+    <textarea id="seed" maxlength="600" autocomplete="off"></textarea>
+    <div class="row"><button type="button" class="alt" id="mic" aria-pressed="false" hidden></button><button type="button" class="go" id="go"></button></div>
+  </div>
+  <div class="paper" id="paper" aria-live="polite" hidden>
+    <p class="said" id="said"></p>
+    <p class="src" id="src"></p>
+    <div class="row"><button type="button" class="alt" id="again"></button><button type="button" class="alt" id="copy"></button></div>
+  </div>
+  <details id="hitsBox" hidden><summary id="hitsS"></summary><div id="hits" lang="uk" dir="ltr"></div></details>
+  <details id="cfgBox">
+    <summary id="cfgS"></summary>
+    <p class="help" id="help"></p>
+    <div class="pre" id="pre"></div>
+    <div id="fields">
+      <label for="ep" id="epL"></label><input id="ep" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…" dir="ltr">
+      <label for="model" id="modelL" style="margin-top:10px"></label><input id="model" autocomplete="off" spellcheck="false" dir="ltr">
+      <label for="key" id="keyL" style="margin-top:10px"></label><input id="key" type="password" autocomplete="off" spellcheck="false" dir="ltr">
+    </div>
+    <div class="row"><button type="button" class="go" id="save"></button><button type="button" class="alt" id="wipe"></button></div>
+    <p class="now" id="now"></p>
+  </details>
+</main>
+<div id="toast" role="status"></div>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i);};
+var TX={
+uk:{back:"← назад",title:"до Андрійка",lead:"Почни фразу, і він продовжить її своїм голосом: словами Лицаря з «Божествєнної комедії». Усе складається на твоєму пристрої.",
+ seed:"Твої слова",ph:"Наприклад: Театр починається там, де",mic:"🎙 Диктувати",micOn:"Слухаю…",go:"Продовжити",busy:"Згадую…",again:"Ще раз",copy:"Копіювати",copied:"Скопійовано",need:"Напиши хоч два слова.",
+ offline:"Склалося на пристрої, без мережі: ланцюжок слів із його реплік.",online:"Відповідь під'єднаної моделі.",cache:"Збережена відповідь моделі, з цього пристрою.",fail:"Модель не відповіла, тож склалося на пристрої",lost:"Не вдалося відкрити книгу. Спробуй ще раз.",
+ hits:"Схожі місця з «Комедії»",cfg:"Під'єднати свою модель",help:"Не обов'язково. Якщо маєш власний ключ, відповідатиме модель: їй підуть твоя фраза і кілька реплік із книги. Ключ лишається тільки на цьому пристрої.",
+ off:"Вимкнено",grok:"Грок",claude:"Клод",proxy:"Свій сервер",ep:"Адреса",model:"Модель",key:"Ключ",save:"Зберегти",wipe:"Забути все",saved:"Збережено на цьому пристрої",wiped:"Забуто. Далі знову без мережі.",bad:"Потрібна адреса, що починається з https://",
+ nowOff:"Зараз без мережі.",nowOn:"Зараз фраза йде сюди: "},
+en:{back:"← back",title:"to Andriyko",lead:"Start a phrase and he will carry on in his own voice, with the Knight's words from the “Divine Comedy”. It all happens on your device. Offline he answers in Ukrainian.",
+ seed:"Your words",ph:"For example: Театр починається там, де",mic:"🎙 Dictate",micOn:"Listening…",go:"Continue",busy:"Remembering…",again:"Again",copy:"Copy",copied:"Copied",need:"Write at least two words.",
+ offline:"Made on this device, no network: a chain of words from his lines.",online:"A reply from the model you connected.",cache:"A saved reply from the model, kept on this device.",fail:"The model did not answer, so this was made on the device",lost:"The book would not open. Try again.",
+ hits:"Similar places in the “Comedy”",cfg:"Connect your own model",help:"Optional. If you have a key of your own, a model will answer: it gets your phrase and a few lines from the book. The key stays on this device only.",
+ off:"Off",grok:"Grok",claude:"Claude",proxy:"Own server",ep:"Address",model:"Model",key:"Key",save:"Save",wipe:"Forget all",saved:"Saved on this device",wiped:"Forgotten. Offline again.",bad:"The address has to start with https://",
+ nowOff:"Offline right now.",nowOn:"Your phrase now goes to: "},
+nl:{back:"← terug",title:"naar Andriyko",lead:"Begin een zin en hij gaat verder met zijn eigen stem, in de woorden van de Ridder uit de “Goddelijke Komedie”. Alles gebeurt op je apparaat. Zonder netwerk antwoordt hij in het Oekraïens.",
+ seed:"Jouw woorden",ph:"Bijvoorbeeld: Театр починається там, де",mic:"🎙 Dicteren",micOn:"Ik luister…",go:"Ga verder",busy:"Even denken…",again:"Opnieuw",copy:"Kopiëren",copied:"Gekopieerd",need:"Schrijf minstens twee woorden.",
+ offline:"Op dit apparaat gemaakt, zonder netwerk: een woordketen uit zijn zinnen.",online:"Antwoord van het model dat je hebt gekoppeld.",cache:"Een bewaard antwoord van het model, op dit apparaat.",fail:"Het model antwoordde niet, dus dit is op het apparaat gemaakt",lost:"Het boek ging niet open. Probeer het opnieuw.",
+ hits:"Vergelijkbare plekken in de “Komedie”",cfg:"Je eigen model koppelen",help:"Niet verplicht. Heb je een eigen sleutel, dan antwoordt een model: het krijgt je zin en een paar regels uit het boek. De sleutel blijft alleen op dit apparaat.",
+ off:"Uit",grok:"Grok",claude:"Claude",proxy:"Eigen server",ep:"Adres",model:"Model",key:"Sleutel",save:"Bewaren",wipe:"Alles vergeten",saved:"Bewaard op dit apparaat",wiped:"Vergeten. Weer zonder netwerk.",bad:"Het adres moet met https:// beginnen",
+ nowOff:"Nu zonder netwerk.",nowOn:"Je zin gaat nu naar: "},
+de:{back:"← zurück",title:"an Andrijko",lead:"Fang einen Satz an, und er führt ihn mit eigener Stimme weiter, in den Worten des Ritters aus der „Göttlichen Komödie“. Alles passiert auf deinem Gerät. Ohne Netz antwortet er auf Ukrainisch.",
+ seed:"Deine Worte",ph:"Zum Beispiel: Театр починається там, де",mic:"🎙 Diktieren",micOn:"Ich höre zu…",go:"Weiter",busy:"Moment…",again:"Noch mal",copy:"Kopieren",copied:"Kopiert",need:"Schreib mindestens zwei Wörter.",
+ offline:"Auf diesem Gerät entstanden, ohne Netz: eine Wortkette aus seinen Sätzen.",online:"Antwort des Modells, das du verbunden hast.",cache:"Eine gespeicherte Antwort des Modells, von diesem Gerät.",fail:"Das Modell hat nicht geantwortet, also entstand das auf dem Gerät",lost:"Das Buch ließ sich nicht öffnen. Versuch es noch einmal.",
+ hits:"Ähnliche Stellen in der „Komödie“",cfg:"Eigenes Modell verbinden",help:"Kein Muss. Hast du einen eigenen Schlüssel, antwortet ein Modell: Es bekommt deinen Satz und ein paar Zeilen aus dem Buch. Der Schlüssel bleibt nur auf diesem Gerät.",
+ off:"Aus",grok:"Grok",claude:"Claude",proxy:"Eigener Server",ep:"Adresse",model:"Modell",key:"Schlüssel",save:"Speichern",wipe:"Alles vergessen",saved:"Auf diesem Gerät gespeichert",wiped:"Vergessen. Wieder ohne Netz.",bad:"Die Adresse muss mit https:// beginnen",
+ nowOff:"Gerade ohne Netz.",nowOn:"Dein Satz geht jetzt an: "},
+pl:{back:"← wstecz",title:"do Andrijka",lead:"Zacznij zdanie, a on poprowadzi je dalej własnym głosem, słowami Rycerza z „Boskiej komedii”. Wszystko dzieje się na twoim urządzeniu. Bez sieci odpowiada po ukraińsku.",
+ seed:"Twoje słowa",ph:"Na przykład: Театр починається там, де",mic:"🎙 Dyktuj",micOn:"Słucham…",go:"Kontynuuj",busy:"Przypominam sobie…",again:"Jeszcze raz",copy:"Kopiuj",copied:"Skopiowano",need:"Napisz chociaż dwa słowa.",
+ offline:"Powstało na urządzeniu, bez sieci: łańcuch słów z jego kwestii.",online:"Odpowiedź podłączonego modelu.",cache:"Zapisana odpowiedź modelu, z tego urządzenia.",fail:"Model nie odpowiedział, więc powstało na urządzeniu",lost:"Nie udało się otworzyć książki. Spróbuj jeszcze raz.",
+ hits:"Podobne miejsca w „Komedii”",cfg:"Podłącz własny model",help:"Nieobowiązkowe. Jeśli masz własny klucz, odpowie model: dostanie twoje zdanie i kilka kwestii z książki. Klucz zostaje tylko na tym urządzeniu.",
+ off:"Wyłączone",grok:"Grok",claude:"Claude",proxy:"Własny serwer",ep:"Adres",model:"Model",key:"Klucz",save:"Zapisz",wipe:"Zapomnij wszystko",saved:"Zapisano na tym urządzeniu",wiped:"Zapomniane. Znów bez sieci.",bad:"Adres musi zaczynać się od https://",
+ nowOff:"Teraz bez sieci.",nowOn:"Twoje zdanie trafia teraz do: "},
+ru:{back:"← назад",title:"к Андрийко",lead:"Начни фразу, и он продолжит её своим голосом: словами Рыцаря из «Божественной комедии». Всё складывается на твоём устройстве. Без сети он отвечает по-украински.",
+ seed:"Твои слова",ph:"Например: Театр починається там, де",mic:"🎙 Диктовать",micOn:"Слушаю…",go:"Продолжить",busy:"Вспоминаю…",again:"Ещё раз",copy:"Копировать",copied:"Скопировано",need:"Напиши хотя бы два слова.",
+ offline:"Сложилось на устройстве, без сети: цепочка слов из его реплик.",online:"Ответ подключённой модели.",cache:"Сохранённый ответ модели, с этого устройства.",fail:"Модель не ответила, поэтому сложилось на устройстве",lost:"Не удалось открыть книгу. Попробуй ещё раз.",
+ hits:"Похожие места из «Комедии»",cfg:"Подключить свою модель",help:"Не обязательно. Если есть собственный ключ, ответит модель: ей уйдут твоя фраза и несколько реплик из книги. Ключ остаётся только на этом устройстве.",
+ off:"Выключено",grok:"Грок",claude:"Клод",proxy:"Свой сервер",ep:"Адрес",model:"Модель",key:"Ключ",save:"Сохранить",wipe:"Забыть всё",saved:"Сохранено на этом устройстве",wiped:"Забыто. Дальше снова без сети.",bad:"Нужен адрес, который начинается с https://",
+ nowOff:"Сейчас без сети.",nowOn:"Сейчас фраза идёт сюда: "},
+ar:{back:"رجوع →",title:"إلى أندرييكو",lead:"ابدأ جملة وسيكملها بصوته هو، بكلمات الفارس من «الكوميديا الإلهية». كل شيء يحدث على جهازك. من دون شبكة يجيب بالأوكرانية.",
+ seed:"كلماتك",ph:"مثلًا: Театр починається там, де",mic:"🎙 إملاء",micOn:"أستمع…",go:"أكمل",busy:"أتذكّر…",again:"مرة أخرى",copy:"نسخ",copied:"تم النسخ",need:"اكتب كلمتين على الأقل.",
+ offline:"صيغ على هذا الجهاز من دون شبكة: سلسلة كلمات من عباراته.",online:"رد النموذج الذي وصلته.",cache:"رد محفوظ من النموذج، على هذا الجهاز.",fail:"لم يُجب النموذج، فصيغ الرد على الجهاز",lost:"تعذّر فتح الكتاب. حاول مرة أخرى.",
+ hits:"مواضع مشابهة في «الكوميديا»",cfg:"وصّل نموذجك الخاص",help:"اختياري. إن كان لديك مفتاح خاص فسيجيب نموذج: تصله جملتك وبعض العبارات من الكتاب. يبقى المفتاح على هذا الجهاز فقط.",
+ off:"متوقف",grok:"Grok",claude:"Claude",proxy:"خادمك",ep:"العنوان",model:"النموذج",key:"المفتاح",save:"حفظ",wipe:"انسَ كل شيء",saved:"حُفظ على هذا الجهاز",wiped:"نُسي. عدنا من دون شبكة.",bad:"يجب أن يبدأ العنوان بـ https://",
+ nowOff:"الآن من دون شبكة.",nowOn:"جملتك تذهب الآن إلى: "},
+zh:{back:"← 返回",title:"致安德里伊科",lead:"你起个头，他用自己的声音接下去，用的是《神曲》里骑士的话。一切都在你的设备上完成。没有网络时，他用乌克兰语回答。",
+ seed:"你的话",ph:"例如：Театр починається там, де",mic:"🎙 听写",micOn:"正在听…",go:"接下去",busy:"正在回想…",again:"再来一次",copy:"复制",copied:"已复制",need:"至少写两个词。",
+ offline:"在本设备上生成，没有用网络：由他的台词连成的词链。",online:"你连接的模型的回答。",cache:"模型的回答，保存在本设备上。",fail:"模型没有回应，所以由设备生成",lost:"书没能打开。请再试一次。",
+ hits:"《神曲》里相似的地方",cfg:"连接你自己的模型",help:"可选。如果你有自己的密钥，就由模型来回答：它会收到你的话和书里的几句台词。密钥只留在这台设备上。",
+ off:"关闭",grok:"Grok",claude:"Claude",proxy:"自己的服务器",ep:"地址",model:"模型",key:"密钥",save:"保存",wipe:"全部忘掉",saved:"已保存在本设备上",wiped:"已忘掉。又回到无网络。",bad:"地址必须以 https:// 开头",
+ nowOff:"现在没有用网络。",nowOn:"你的话现在发往："}
+};
+var ORDER=["uk","en","nl","de","pl","ru","ar","zh"],LAB={uk:"UA",ar:"ع",zh:"中"},A=window.ANDRIYKO;
+var PRE={off:["openai","",""],grok:["openai","https://api.x.ai/v1","grok-4.7"],claude:["anthropic","https://api.anthropic.com/v1","claude-opus-5-6"],proxy:["openai","",""]};
+var LN="uk";try{LN=localStorage.getItem("lang")||"uk";}catch(e){}if(!TX[LN])LN="en";
+var busy=false,rec=null,last=null,pick="off";
+function T(k){return TX[LN][k];}
+function feel(k){if(window.VV_TAPTIC)VV_TAPTIC(k);}
+function toast(s){var t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on");},2600);}
+function words(){return $("seed").value.trim().split(/\s+/).filter(Boolean).length;}
+function result(){
+  $("paper").hidden=!last;$("hitsBox").hidden=!last||!last.a.hits.length;if(!last)return;
+  var s=$("said"),m=document.createElement("span"),a=last.a;s.textContent="";m.className="mine";m.textContent=last.seed+" ";s.append(m,a.text);s.dir="auto";
+  $("src").textContent=a.source==="offline"&&a.error?T("fail")+(a.error==="—"?".":" ("+a.error+")."):T(a.source);
+  var H=$("hits");H.textContent="";
+  a.hits.forEach(function(h){var d=document.createElement("div"),p=document.createElement("p"),l=document.createElement("a");d.className="hit";p.textContent=h.text.length>260?h.text.slice(0,260).replace(/\s+\S*$/,"")+"…":h.text;l.href="komediia.html#"+h.id;l.textContent=h.title+" →";d.append(p,l);H.append(d);});
+}
+function cfg(){
+  var s=A.settings(),host="";try{host=new URL(s.endpoint).host;}catch(e){}
+  $("now").textContent=s.endpoint?T("nowOn")+host+(s.model?" · "+s.model:""):T("nowOff");
+  var P=$("pre");P.textContent="";Object.keys(PRE).forEach(function(k){var b=document.createElement("button");b.type="button";b.dataset.k=k;b.textContent=T(k);b.setAttribute("aria-pressed",String(k===pick));
+    b.onclick=function(){pick=k;$("ep").value=PRE[k][1];$("model").value=PRE[k][2];$("key").value="";cfg();feel("tick");};P.append(b);});
+  $("fields").hidden=pick==="off";
+}
+function paint(){
+  document.documentElement.lang=LN;document.documentElement.dir=LN==="ar"?"rtl":"ltr";document.title=T("title")+" · "+(LN==="uk"?"Вайбкет FM":LN==="ru"?"Вайбкет FM":"VibeCat FM");
+  ["back","title","lead","again","copy","help","save","wipe"].forEach(function(k){$(k).textContent=T(k);});
+  $("seedL").textContent=T("seed");$("seed").placeholder=T("ph");$("hitsS").textContent=T("hits");$("cfgS").textContent=T("cfg");$("epL").textContent=T("ep");$("modelL").textContent=T("model");$("keyL").textContent=T("key");
+  $("mic").textContent=rec?T("micOn"):T("mic");$("mic").setAttribute("aria-pressed",String(!!rec));$("go").textContent=busy?T("busy"):T("go");$("go").disabled=$("again").disabled=busy;
+  var L=$("langs");L.textContent="";ORDER.forEach(function(l){var b=document.createElement("button");b.type="button";b.lang=l;b.textContent=LAB[l]||l.toUpperCase();b.setAttribute("aria-pressed",String(l===LN));b.onclick=function(){LN=l;try{localStorage.setItem("lang",l);}catch(e){}paint();};L.append(b);});
+  result();cfg();
+}
+function run(redo){
+  if(busy)return;var seed=redo&&last?last.seed:$("seed").value.trim();
+  if(!redo&&words()<2){toast(T("need"));feel("warning");$("seed").focus();return;}
+  busy=true;paint();feel("click");
+  A.complete(seed,{redo:redo}).then(function(a){last={seed:seed,a:a};feel("success");},function(){toast(T("lost"));feel("error");}).then(function(){busy=false;paint();if(last)$("paper").scrollIntoView({block:"nearest"});});
+}
+$("go").onclick=function(){run(false);};$("again").onclick=function(){run(true);};
+$("copy").onclick=function(){var p=navigator.clipboard?navigator.clipboard.writeText($("said").textContent):Promise.reject();p.then(function(){toast(T("copied"));feel("success");},function(){feel("error");});};
+$("save").onclick=function(){
+  var off=pick==="off",e=off?"":$("ep").value.trim();
+  if(!off&&!e||!A.save({provider:PRE[pick][0],endpoint:e,model:off?"":$("model").value.trim(),key:off?"":$("key").value.trim()})){toast(T("bad"));feel("warning");return;}
+  $("key").value="";cfg();toast(T("saved"));feel("success");};
+$("wipe").onclick=function(){A.wipe();pick="off";["ep","model","key"].forEach(function(i){$(i).value="";});cfg();toast(T("wiped"));feel("click");};
+var Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(Rec){$("mic").hidden=false;$("mic").onclick=function(){
+  if(rec){rec.stop();return;}
+  var r=new Rec(),base=$("seed").value.trim();r.lang={uk:"uk-UA",en:"en-GB",nl:"nl-NL",de:"de-DE",pl:"pl-PL",ru:"ru-RU",ar:"ar",zh:"zh-CN"}[LN];r.interimResults=true;
+  r.onresult=function(ev){var t="";for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;$("seed").value=((base?base+" ":"")+t.trim()).slice(0,600);};
+  r.onend=function(){rec=null;paint();};r.onerror=function(){feel("warning");};
+  try{r.start();rec=r;feel("click");paint();}catch(e){rec=null;feel("error");}};}
+(function(){var s=A.settings();if(s.endpoint){pick="proxy";["grok","claude"].forEach(function(k){if(PRE[k][1]===s.endpoint)pick=k;});$("ep").value=s.endpoint;$("model").value=s.model;}})();
+paint();
+})();
+</script>
+<script src="langbtn.js"></script>
+</body>
+</html>

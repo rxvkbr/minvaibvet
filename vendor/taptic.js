@@ -76,3 +76,21 @@
   if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
 })();
 
+
+/* Спільний лад окремих сторінок: те, що має бути однаковим усюди, де торкаються пальцем чи клавіатурою.
+   Every separate page loads this file (the generated columns and Новинарня too), so the few rules every page needs live here
+   instead of being copied into fifty stylesheets:
+     - an element with the hidden attribute stays hidden even when the page gives its class a display (empty bars and dead links showed);
+     - keyboard focus is always visible, in the page's accent colour;
+     - the «← назад» link is at least 40×40, like the globe button next to it, so a thumb finds it.
+   The front page (index.html) has its own rules and is left alone. */
+(function(){
+  "use strict";
+  if(window.__vvLad)return;window.__vvLad=true;
+  if(/(^|\/)(index\.html)?$/.test(location.pathname))return;
+  var css="[hidden]{display:none!important}"+
+    ":focus-visible{outline:2px solid var(--amber,var(--gold,currentColor));outline-offset:2px}"+
+    "a#back,a#bk,a.vv-back{min-height:40px;min-width:40px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px}";
+  var s=document.createElement("style");s.id="vv-lad";s.textContent=css;
+  (document.head||document.documentElement).appendChild(s);
+})();

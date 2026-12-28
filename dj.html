@@ -27,6 +27,7 @@ body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-are
 @keyframes spin{to{transform:rotate(360deg)}}
 .deck select{width:100%;background:var(--vv-in,#0e0e11);border:1px solid color-mix(in srgb,var(--vv-fg,#fff) 11%,transparent);color:var(--tx);border-radius:10px;padding:8px;font:600 13px system-ui}
 .deck small{display:block;color:var(--dim);font-size:12px;margin-top:6px;min-height:2.6em}
+.deck small:empty{min-height:0;margin:0}
 .meter{height:6px;border-radius:3px;background:color-mix(in srgb,var(--vv-fg,#fff) 7.8%,transparent);margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--c);transition:width .1s}
 .xf{margin:16px 2px 6px;display:flex;align-items:center;gap:10px;font:800 14px system-ui}
 .xf input{flex:1;accent-color:var(--gold)}

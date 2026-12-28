@@ -24,8 +24,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8ff;font-family:ui
 .card button.go{font:800 17px ui-rounded,system-ui;background:linear-gradient(#ffd86b,#ffb347);color:#3a2100;border:0;border-radius:14px;padding:12px 20px;margin:10px 4px 0;box-shadow:0 4px 0 #d98a1e;cursor:pointer}
 .card button.alt{font:700 14px ui-rounded,system-ui;background:#e8f4fc;color:#14324a;border:0;border-radius:12px;padding:10px 14px;margin:8px 4px 0;cursor:pointer}
 .card small{color:#5a7890;display:block;margin-top:8px}
-.lang{display:flex;gap:6px;justify-content:center;margin-top:12px}.lang button{border:0;border-radius:9px;padding:6px 10px;font:700 12px system-ui;background:#e8f4fc;color:#14324a;cursor:pointer}.lang button[aria-pressed=true]{background:#14324a;color:#fff}
+.lang{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}.lang button{border:0;border-radius:9px;padding:10px 12px;font:700 12px system-ui;background:#e8f4fc;color:#14324a;cursor:pointer}.lang button[aria-pressed=true]{background:#14324a;color:#fff}
 #toast{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);background:#fff;border-radius:14px;padding:8px 14px;font:800 14px ui-rounded,system-ui;opacity:0;transition:opacity .25s;z-index:4;pointer-events:none;box-shadow:0 6px 20px #2a6c9a30;white-space:nowrap}
+#toast{max-width:calc(100vw - 24px);box-sizing:border-box;white-space:normal;text-align:center}   /* long gift lines wrap instead of running off a narrow phone */
 #toast.on{opacity:1}
 #lvl{position:fixed;left:12px;top:calc(56px + env(safe-area-inset-top));width:12px;height:120px;border-radius:9px;background:#ffffff80;overflow:hidden;z-index:3;display:none}#lvl i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ff5f6d,#ffc371)}
 .vvk{bottom:auto!important;top:calc(52px + env(safe-area-inset-top))!important;left:auto!important;right:10px!important}

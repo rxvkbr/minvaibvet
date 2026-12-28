@@ -26,7 +26,7 @@ a{color:inherit}
 .cardx .num{position:absolute;left:20px;bottom:18px;font:700 15px ui-monospace,Menlo,monospace;letter-spacing:2px}
 .cardx .paw{position:absolute;right:18px;bottom:12px;font-size:40px}
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
-.acts button{border:0;background:var(--card);color:var(--tx);border-radius:18px;padding:12px 4px 10px;font:700 11px system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.acts button{border:0;background:var(--card);color:var(--tx);border-radius:18px;padding:12px 4px 10px;font:700 12px system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
 .acts button b{font-size:22px;width:44px;height:44px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center}
 .acts button:active{transform:scale(.96)}
 h2{font:800 19px -apple-system,Inter,system-ui;margin:22px 4px 10px;letter-spacing:-.3px}
@@ -37,7 +37,7 @@ h2{font:800 19px -apple-system,Inter,system-ui;margin:22px 4px 10px;letter-spaci
 .row .a{font:750 15px system-ui;font-variant-numeric:tabular-nums}.row .a.p{color:var(--ok)}
 .jars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .jar{background:var(--card);border-radius:20px;padding:12px;cursor:pointer;border:0;color:var(--tx);text-align:left;font:inherit}
-.jar .e{font-size:26px}.jar b{display:block;font-size:13px;margin:6px 0 2px}.jar small{color:var(--dim);font-size:11px}
+.jar .e{font-size:26px}.jar b{display:block;font-size:13px;margin:6px 0 2px}.jar small{color:var(--dim);font-size:12px}
 .jar .bar{height:6px;border-radius:9px;background:var(--card2);margin-top:8px;overflow:hidden}.jar .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));border-radius:9px}
 .tr{background:linear-gradient(160deg,var(--vv-card2,#20202a),var(--vv-card,#1b1b1f));border-radius:22px;padding:16px}
 .tr p{margin:0 0 10px;color:var(--dim);font-size:13px}
@@ -46,7 +46,7 @@ h2{font:800 19px -apple-system,Inter,system-ui;margin:22px 4px 10px;letter-spaci
 .tr textarea{min-height:70px;resize:vertical}
 .btn{border:0;border-radius:16px;padding:13px 16px;font:800 15px system-ui;cursor:pointer;background:var(--tx);color:var(--bg);width:100%}
 .btn.alt{background:var(--card2);color:var(--tx)}
-.chain{font:500 11px/1.45 ui-monospace,Menlo,monospace;color:var(--dim)}
+.chain{font:500 12px/1.45 ui-monospace,Menlo,monospace;color:var(--dim)}
 .chain .blk{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:6px;word-break:break-all}
 .chain .blk b{color:var(--tx)}
 .note{color:var(--dim);font-size:12px;text-align:center;margin:18px 8px}
@@ -77,7 +77,7 @@ html.ios-app .jarhero,html.ios-app #jarLink{display:none!important}
 .cb .kpi .up{color:#ff8a7a}.cb .kpi .dn{color:var(--ok)}.cb q{display:block;color:var(--vv-fg,#dfe6ff);font-style:italic;margin-top:8px;quotes:"«" "»"}.cb .meta{color:var(--dim);font-size:12px}
 .cb svg{display:block;width:100%;height:70px;margin-top:6px}
 #sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
-#sheet .in{background:var(--vv-card,#17171b);width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.3,1.4,.5,1)}
+#sheet .in{background:var(--vv-card,#17171b);width:100%;max-width:520px;max-height:90dvh;overflow:auto;box-sizing:border-box;border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.3,1.4,.5,1)}
 @keyframes up{from{transform:translateY(40%)}to{transform:none}}
 #sheet h3{margin:0 0 8px;font:800 22px system-ui}#sheet p{color:var(--dim);margin:0 0 14px}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-120%);background:#fff;color:#111;border-radius:16px;padding:10px 16px;font:800 14px system-ui;transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s;opacity:0;z-index:30;width:max-content;max-width:calc(100% - 32px);text-align:center}
@@ -90,7 +90,7 @@ html.ios-app .jarhero,html.ios-app #jarLink{display:none!important}
 <body>
 <div class="top"><a class="back" href="index.html#more" id="back">←</a><div class="logo">Кото<span>банк</span></div><div class="langs" id="langs"></div></div>
 <div class="cardx"><div class="nm" id="cardName">КОТОКАРТКА · СВІТАНКОВА, ЯК НОВИЙ ДЕНЬ</div><div class="bal" id="bal">0</div><div class="cur" id="cur">котобаксів</div><div class="num">🐾🐾 🐾🐾 🐾🐾 🐾🐾</div><div class="paw">🐈</div></div>
-<a class="jarhero" href="https://send.monobank.ua/jar/AC4G66LERn" target="_blank" rel="noopener" id="jarTop"><span class="i">🫙</span><span class="t"><b id="jarT"></b><small id="jarS"></small></span><span class="b" id="jarB"></span></a>
+<a class="jarhero" href="https://send.monobank.ua/jar/2ByeQ9YJXH" target="_blank" rel="noopener" id="jarTop"><span class="i">🫙</span><span class="t"><b id="jarT"></b><small id="jarS"></small></span><span class="b" id="jarB"></span></a>
 <h2 id="hPay"></h2><div class="pay"><button id="pIn"></button><button id="pOut"></button></div><div id="payBox"></div>
 <h2 id="hSync"></h2><div class="sync" id="sync"></div><div id="syncBox"></div>
 <div class="acts">
@@ -107,7 +107,7 @@ html.ios-app .jarhero,html.ios-app #jarLink{display:none!important}
 <h2 id="hFeed"></h2><div class="box" id="feed"></div>
 <h2 id="hChain"></h2><button class="btn alt" id="verify"></button><div class="chain" id="chain" style="margin-top:10px"></div>
 <p class="note" id="disc"></p>
-<p class="note"><a href="https://send.monobank.ua/jar/AC4G66LERn" target="_blank" rel="noopener" id="jarLink"></a></p>
+<p class="note"><a href="https://send.monobank.ua/jar/2ByeQ9YJXH" target="_blank" rel="noopener" id="jarLink"></a></p>
 <div id="sheet"><div class="in"><h3 id="shT"></h3><p id="shP"></p><button class="btn" id="shOk">OK</button></div></div>
 <div id="toast"></div>
 <script>try{var C0=window.Capacitor;if(C0&&C0.getPlatform&&C0.getPlatform()==="ios")document.documentElement.classList.add("ios-app");}catch(e){}</script>
@@ -121,7 +121,7 @@ uk:{name:"КОТОКАРТКА · СВІТАНКОВА, ЯК НОВИЙ ДЕНЬ
  trLang:"Мова (наприклад: польська, Català, Kiswahili)",trTxt:"Твій переклад",trGo:"Надіслати й отримати 🐾 20",trNote:"Відкриється GitHub: там переклад побачать усі й додадуть на сайт. Потрібен акаунт GitHub.",
  feed:"Історія",chain:"Блокчейн, як заповідали",verify:"Перевірити ланцюжок",ok:"✅ Ланцюжок цілий: {n} блоків, жоден кіт нічого не підробив",bad:"⚠️ Ланцюжок пошкоджено. Хтось поклав лапу на блок.",
  disc:"Котобакси — це гра. Вони не мають жодної цінності: їх не можна купити, продати, обміняти чи вивести. Ланцюжок блоків живе тільки на твоїх пристроях: на цьому й на тих, які ти сам спарував.",
- jar:"Справжня банка Мінвайбвету для донатів ↗",outT:"Вивести котобакси",outP:"Готово! Котобакси виведено… на прогулянку 🐈. Повернуться, коли захочуть їсти. На рахунки вони не виводяться: це гра.",
+ jar:"Справжня банка на навчання Андрійка ↗",outT:"Вивести котобакси",outP:"Готово! Котобакси виведено… на прогулянку 🐈. Повернуться, коли захочуть їсти. На рахунки вони не виводяться: це гра.",
  fish:"Рибка за вайб",petR:"Погладив кота",noMoney:"Не вистачає котобаксів. Кіт дивиться розуміюче.",empty:"Поки тихо. Натисни «Рибка», щоб отримати перші котобакси.",
  jarNames:["На рибку","На куртку","На Кіпр"],put:"Покласти 10",kurtT:"Котобанк — той банк, що переконав усіх піти по куртку",trThanks:"Дякуємо! +20 котобаксів за переклад",
  phrases:["Новини тільки хороші: ми їх довго шукали.","Шикування скасовано. Можна спати далі.","Кіт на теплій зупинці гальмує всіх.","Корабель збудовано з нуля, а ми підемо пити чай.","Котобанк — той банк, що переконав усіх піти по куртку."]},
@@ -129,7 +129,7 @@ en:{name:"CATCARD · SUNRISE, LIKE A NEW DAY",cur:"catbucks",earn:"Fish",pet:"Pe
  trP:"Translate a Vibecat line into your language and get 20 catbucks. The best translations go on the site.",trLang:"Language (e.g. Polish, Català, Kiswahili)",trTxt:"Your translation",trGo:"Send and get 🐾 20",
  trNote:"GitHub opens: everyone can see the translation there and add it to the site. A GitHub account is needed.",feed:"History",chain:"Blockchain, as was bequeathed",verify:"Verify the chain",
  ok:"✅ The chain is intact: {n} blocks, no cat forged anything",bad:"⚠️ The chain is broken. Someone put a paw on a block.",
- disc:"Catbucks are a game. They have no value: they cannot be bought, sold, exchanged or withdrawn. The chain lives only on your devices: this one and those you paired yourself.",jar:"The real MinVibeCat donation jar ↗",
+ disc:"Catbucks are a game. They have no value: they cannot be bought, sold, exchanged or withdrawn. The chain lives only on your devices: this one and those you paired yourself.",jar:"The real jar for Andriiko’s studies ↗",
  outT:"Withdraw catbucks",outP:"Done! Your catbucks have been taken out… for a walk 🐈. They'll come back when hungry. They can't go to a bank account: it's a game.",
  fish:"A fish for the vibe",petR:"Petted the cat",noMoney:"Not enough catbucks. The cat looks understanding.",empty:"All quiet. Tap «Fish» for your first catbucks.",
  jarNames:["For fish","For a jacket","For Cyprus"],put:"Put in 10",kurtT:"Catbank — the bank that talked everyone into going back for their jacket",trThanks:"Thank you! +20 catbucks for the translation",
@@ -138,7 +138,7 @@ nl:{name:"KATTENKAART · ZONSOPGANG, ALS EEN NIEUWE DAG",cur:"kattenbucks",earn:
  trP:"Vertaal een zin van Vibecat in jouw taal en krijg 20 kattenbucks. De beste vertalingen komen op de site.",trLang:"Taal (bijv. Pools, Català, Kiswahili)",trTxt:"Jouw vertaling",trGo:"Versturen en 🐾 20 krijgen",
  trNote:"GitHub gaat open: daar ziet iedereen de vertaling en zetten we hem op de site. Je hebt een GitHub-account nodig.",feed:"Geschiedenis",chain:"Blockchain, zoals beloofd",verify:"Keten controleren",
  ok:"✅ De keten is heel: {n} blokken, geen kat heeft iets vervalst",bad:"⚠️ De keten is kapot. Iemand heeft een poot op een blok gezet.",
- disc:"Kattenbucks zijn een spel. Ze zijn niets waard: je kunt ze niet kopen, verkopen, wisselen of opnemen. De keten bestaat alleen op jouw apparaten: dit apparaat en de apparaten die je zelf hebt gekoppeld.",jar:"De echte donatiepot van MinVibeCat ↗",
+ disc:"Kattenbucks zijn een spel. Ze zijn niets waard: je kunt ze niet kopen, verkopen, wisselen of opnemen. De keten bestaat alleen op jouw apparaten: dit apparaat en de apparaten die je zelf hebt gekoppeld.",jar:"De echte pot voor Andriiko’s studie ↗",
  outT:"Kattenbucks opnemen",outP:"Klaar! Je kattenbucks zijn uitgelaten… voor een wandeling 🐈. Ze komen terug als ze honger hebben. Naar een bankrekening kan niet: het is een spel.",
  fish:"Een visje voor de vibe",petR:"De kat geaaid",noMoney:"Niet genoeg kattenbucks. De kat kijkt begripvol.",empty:"Nog stil. Tik op «Visje» voor je eerste kattenbucks.",
  jarNames:["Voor vis","Voor een jas","Voor Cyprus"],put:"10 erin",kurtT:"Kattenbank — de bank die iedereen overhaalde om zijn jas te gaan halen",trThanks:"Dank je! +20 kattenbucks voor de vertaling",
@@ -147,7 +147,7 @@ ru:{name:"КОТОКАРТА · РАССВЕТНАЯ, КАК НОВЫЙ ДЕНЬ
  trP:"Переведи фразу Вайбкета на свой язык и получи 20 котобаксов. Лучшие переводы попадут на сайт.",trLang:"Язык (например: польский, Català, Kiswahili)",trTxt:"Твой перевод",trGo:"Отправить и получить 🐾 20",
  trNote:"Откроется GitHub: там перевод увидят все и добавят на сайт. Нужен аккаунт GitHub.",feed:"История",chain:"Блокчейн, как завещали",verify:"Проверить цепочку",
  ok:"✅ Цепочка цела: {n} блоков, ни один кот ничего не подделал",bad:"⚠️ Цепочка повреждена. Кто-то положил лапу на блок.",
- disc:"Котобаксы — это игра. Они не имеют никакой ценности: их нельзя купить, продать, обменять или вывести. Цепочка живёт только на твоих устройствах: на этом и на тех, что ты сам связал.",jar:"Настоящая банка Минвайбкета для донатов ↗",
+ disc:"Котобаксы — это игра. Они не имеют никакой ценности: их нельзя купить, продать, обменять или вывести. Цепочка живёт только на твоих устройствах: на этом и на тех, что ты сам связал.",jar:"Настоящая банка на учёбу Андрийка ↗",
  outT:"Вывести котобаксы",outP:"Готово! Котобаксы выведены… на прогулку 🐈. Вернутся, когда захотят есть. На счета они не выводятся: это игра.",
  fish:"Рыбка за вайб",petR:"Погладил кота",noMoney:"Не хватает котобаксов. Кот смотрит понимающе.",empty:"Пока тихо. Нажми «Рыбка», чтобы получить первые котобаксы.",
  jarNames:["На рыбку","На куртку","На Кипр"],put:"Положить 10",kurtT:"Котобанк — тот банк, что убедил всех пойти за курткой",trThanks:"Спасибо! +20 котобаксов за перевод",
@@ -156,7 +156,7 @@ ar:{name:"بطاقة القط · بلون الفجر، كيوم جديد",cur:"�
  trP:"ترجم عبارة من فايبكات إلى لغتك واحصل على 20 دولار قطط. أفضل الترجمات تُنشر على الموقع.",trLang:"اللغة (مثلًا: البولندية، Català، Kiswahili)",trTxt:"ترجمتك",trGo:"أرسل واحصل على 🐾 20",
  trNote:"سيفتح GitHub: هناك يرى الجميع الترجمة وتُضاف إلى الموقع. تحتاج حسابًا على GitHub.",feed:"السجلّ",chain:"بلوكتشين، كما أوصوا",verify:"تحقّق من السلسلة",
  ok:"✅ السلسلة سليمة: {n} كتلة، لم يزوّر أي قطّ شيئًا",bad:"⚠️ السلسلة تالفة. أحدهم وضع مخلبه على كتلة.",
- disc:"دولارات القطط لعبة. لا قيمة لها: لا تُشترى ولا تُباع ولا تُبدَّل ولا تُسحب. السلسلة موجودة على أجهزتك فقط: هذا الجهاز وما ربطته أنت بنفسك.",jar:"حصّالة التبرعات الحقيقية لوزارة فايبكات ↗",
+ disc:"دولارات القطط لعبة. لا قيمة لها: لا تُشترى ولا تُباع ولا تُبدَّل ولا تُسحب. السلسلة موجودة على أجهزتك فقط: هذا الجهاز وما ربطته أنت بنفسك.",jar:"الحصّالة الحقيقية لدراسة أندرييكو ↗",
  outT:"سحب دولارات القطط",outP:"تم! أُخرجت دولارات القطط… في نزهة 🐈. ستعود حين تجوع. لا تُسحب إلى حساب بنكي: إنها لعبة.",
  fish:"سمكة مقابل المزاج",petR:"ربّتَّ على القطّ",noMoney:"دولارات القطط لا تكفي. القطّ ينظر بتفهّم.",empty:"هدوء تام. اضغط «سمكة» لتحصل على أول دولارات القطط.",
  jarNames:["للسمك","للسترة","لقبرص"],put:"ضع 10",kurtT:"بنك القطط — البنك الذي أقنع الجميع بالعودة لأخذ السترة",trThanks:"شكرًا! +20 دولار قطط على الترجمة",
@@ -165,7 +165,7 @@ zh:{name:"猫猫卡 · 朝霞色，像新的一天",cur:"猫币",earn:"小鱼",p
  trP:"把一句 Vibecat 的话翻译成你的语言，就能得到 20 猫币。最好的译文会放上网站。",trLang:"语言（例如：波兰语、Català、Kiswahili）",trTxt:"你的译文",trGo:"发送并获得 🐾 20",
  trNote:"会打开 GitHub：大家都能看到译文，并把它加到网站上。需要 GitHub 账号。",feed:"记录",chain:"区块链，如遗嘱所言",verify:"校验链条",
  ok:"✅ 链条完好：{n} 个区块，没有猫伪造任何东西",bad:"⚠️ 链条损坏。有谁把爪子按在了区块上。",
- disc:"猫币是游戏。它没有任何价值：不能购买、出售、兑换或提现。区块链只存在于你的设备上：这台，以及你自己配对的那些。",jar:"Vibecat 部真正的捐款罐 ↗",
+ disc:"猫币是游戏。它没有任何价值：不能购买、出售、兑换或提现。区块链只存在于你的设备上：这台，以及你自己配对的那些。",jar:"为 Andriiko 学业准备的真正存钱罐 ↗",
  outT:"提现猫币",outP:"完成！猫币被带出去……散步了 🐈。饿了就会回来。它不能提到银行账户：这是游戏。",
  fish:"为氛围送小鱼",petR:"摸了摸猫",noMoney:"猫币不够。猫理解地看着你。",empty:"还很安静。点「小鱼」领取第一笔猫币。",
  jarNames:["买鱼","买外套","去塞浦路斯"],put:"存 10",kurtT:"猫猫银行——说服大家回去拿外套的那家银行",trThanks:"谢谢！翻译奖励 +20 猫币",
@@ -190,7 +190,7 @@ de:{
   ok:"✅ Die Kette ist intakt: {n} Blöcke, keine Katze hat etwas gefälscht",
   bad:"⚠️ Die Kette ist beschädigt. Jemand hat die Pfote auf einen Block gelegt.",
   disc:"Katzenbucks sind ein Spiel. Sie haben keinerlei Wert: Man kann sie nicht kaufen, verkaufen, tauschen oder auszahlen. Die Blockkette lebt nur auf deinen Geräten: auf diesem und auf denen, die du selbst gekoppelt hast.",
-  jar:"Das echte Spendenglas des MinVibeCat ↗",
+  jar:"Das echte Glas für Andrijkos Studium ↗",
   outT:"Katzenbucks ausführen",
   outP:"Fertig! Die Katzenbucks wurden ausgeführt… zum Spaziergang 🐈. Sie kommen zurück, wenn sie Hunger haben. Auf Konten lassen sie sich nicht auszahlen: Das ist ein Spiel.",
   fish:"Fisch für den Vibe",
@@ -223,7 +223,7 @@ pl:{
   ok:"✅ Łańcuch jest cały: {n} bloków, żaden kot niczego nie podrobił",
   bad:"⚠️ Łańcuch uszkodzony. Ktoś położył łapę na bloku.",
   disc:"Kotobaksy to gra. Nie mają żadnej wartości: nie da się ich kupić, sprzedać, wymienić ani wypłacić. Łańcuch bloków żyje tylko na twoich urządzeniach: na tym i na tych, które sam sparowałeś.",
-  jar:"Prawdziwy słoik MinVibeCat na datki ↗",
+  jar:"Prawdziwy słoik na studia Andrijka ↗",
   outT:"Wyprowadzić kotobaksy",
   outP:"Gotowe! Kotobaksy wyprowadzono… na spacer 🐈. Wrócą, kiedy zgłodnieją. Na konta się ich nie wypłaca: to gra.",
   fish:"Rybka za vibe",
@@ -368,10 +368,10 @@ function renderShop(){
     sh.appendChild(b);});
 }
 
-var PAY={"uk": {"jarT": "Банка Андрійка", "jarS": "справжні гривні на домен, застосунок і каву", "jarB": "Кинути ↗", "pay": "Перекази QR і штрихкодом", "in": "📥 Мій код", "out": "📤 Надіслати", "inNote": "Покажи QR чи штрихкод другові: він сканує, і котобакси прилітають сюди.", "scanNote": "Наведи камеру на QR друга або введи його код із 8 знаків.", "code": "Код друга", "amt": "Скільки котобаксів", "send": "Надіслати", "sent": "📤 Надіслано {a} 🐾 на {c}", "got": "📲 +{a} 🐾 від {c}", "bad": "Перевір код і суму.", "nocam": "Камера недоступна. Введи код вручну.", "na": "Гаманець на цьому пристрої ще не готовий. Спробуй за мить.", "old": "Це старий код із 6 знаків. Попроси друга відкрити Котобанк і показати новий код із 8 знаків.", "oldNote": "Твій старий код {c} більше не приймає перекази: ділися цим."}, "en": {"jarT": "Andriiko's jar", "jarS": "real hryvnias for the domain, the app and coffee", "jarB": "Chip in ↗", "pay": "Transfers by QR and barcode", "in": "📥 My code", "out": "📤 Send", "inNote": "Show the QR or barcode to a friend: they scan it, and catbucks fly in here.", "scanNote": "Point the camera at your friend's QR or type their 8-character code.", "code": "Friend's code", "amt": "How many catbucks", "send": "Send", "sent": "📤 Sent {a} 🐾 to {c}", "got": "📲 +{a} 🐾 from {c}", "bad": "Check the code and the amount.", "nocam": "No camera. Type the code instead.", "na": "The wallet isn't ready on this device yet. Try again in a moment.", "old": "That's an old 6-character code. Ask your friend to open Kotobank and show their new 8-character code.", "oldNote": "Your old code {c} no longer receives transfers: share this one."}, "nl": {"jarT": "Andriiko's pot", "jarS": "echte hryvnja's voor domein, app en koffie", "jarB": "Doneer ↗", "pay": "Overmaken met QR en barcode", "in": "📥 Mijn code", "out": "📤 Versturen", "inNote": "Laat de QR of barcode aan een vriend zien: die scant, en de kattenbucks vliegen hierheen.", "scanNote": "Richt de camera op de QR van je vriend of typ de code van 8 tekens.", "code": "Code van je vriend", "amt": "Hoeveel kattenbucks", "send": "Versturen", "sent": "📤 {a} 🐾 verstuurd naar {c}", "got": "📲 +{a} 🐾 van {c}", "bad": "Controleer code en bedrag.", "nocam": "Geen camera. Typ de code.", "na": "De portemonnee is op dit apparaat nog niet klaar. Probeer het zo opnieuw.", "old": "Dat is een oude code van 6 tekens. Vraag je vriend om de nieuwe code van 8 tekens te tonen.", "oldNote": "Je oude code {c} ontvangt geen overschrijvingen meer: deel deze."}, "ru": {"jarT": "Банка Андрийка", "jarS": "настоящие гривны на домен, приложение и кофе", "jarB": "Кинуть ↗", "pay": "Переводы QR и штрихкодом", "in": "📥 Мой код", "out": "📤 Отправить", "inNote": "Покажи QR или штрихкод другу: он сканирует, и котобаксы прилетают сюда.", "scanNote": "Наведи камеру на QR друга или введи его код из 8 знаков.", "code": "Код друга", "amt": "Сколько котобаксов", "send": "Отправить", "sent": "📤 Отправлено {a} 🐾 на {c}", "got": "📲 +{a} 🐾 от {c}", "bad": "Проверь код и сумму.", "nocam": "Камера недоступна. Введи код вручную.", "na": "Кошелёк на этом устройстве ещё не готов. Попробуй через мгновение.", "old": "Это старый код из 6 знаков. Попроси друга показать новый код из 8 знаков.", "oldNote": "Твой старый код {c} больше не принимает переводы: делись этим."},
+var PAY={"uk": {"jarT": "Банка «Німеччина»", "jarS": "на навчання психології в Німеччині", "jarB": "Кинути ↗", "pay": "Перекази QR і штрихкодом", "in": "📥 Мій код", "out": "📤 Надіслати", "inNote": "Покажи QR чи штрихкод другові: він сканує, і котобакси прилітають сюди.", "scanNote": "Наведи камеру на QR друга або введи його код із 8 знаків.", "code": "Код друга", "amt": "Скільки котобаксів", "send": "Надіслати", "sent": "📤 Надіслано {a} 🐾 на {c}", "got": "📲 +{a} 🐾 від {c}", "bad": "Перевір код і суму.", "nocam": "Камера недоступна. Введи код вручну.", "na": "Гаманець на цьому пристрої ще не готовий. Спробуй за мить.", "old": "Це старий код із 6 знаків. Попроси друга відкрити Котобанк і показати новий код із 8 знаків.", "oldNote": "Твій старий код {c} більше не приймає перекази: ділися цим."}, "en": {"jarT": "The “Germany” jar", "jarS": "for Andriiko's psychology studies in Germany", "jarB": "Chip in ↗", "pay": "Transfers by QR and barcode", "in": "📥 My code", "out": "📤 Send", "inNote": "Show the QR or barcode to a friend: they scan it, and catbucks fly in here.", "scanNote": "Point the camera at your friend's QR or type their 8-character code.", "code": "Friend's code", "amt": "How many catbucks", "send": "Send", "sent": "📤 Sent {a} 🐾 to {c}", "got": "📲 +{a} 🐾 from {c}", "bad": "Check the code and the amount.", "nocam": "No camera. Type the code instead.", "na": "The wallet isn't ready on this device yet. Try again in a moment.", "old": "That's an old 6-character code. Ask your friend to open Kotobank and show their new 8-character code.", "oldNote": "Your old code {c} no longer receives transfers: share this one."}, "nl": {"jarT": "De pot „Duitsland”", "jarS": "voor Andriiko's studie psychologie in Duitsland", "jarB": "Doneer ↗", "pay": "Overmaken met QR en barcode", "in": "📥 Mijn code", "out": "📤 Versturen", "inNote": "Laat de QR of barcode aan een vriend zien: die scant, en de kattenbucks vliegen hierheen.", "scanNote": "Richt de camera op de QR van je vriend of typ de code van 8 tekens.", "code": "Code van je vriend", "amt": "Hoeveel kattenbucks", "send": "Versturen", "sent": "📤 {a} 🐾 verstuurd naar {c}", "got": "📲 +{a} 🐾 van {c}", "bad": "Controleer code en bedrag.", "nocam": "Geen camera. Typ de code.", "na": "De portemonnee is op dit apparaat nog niet klaar. Probeer het zo opnieuw.", "old": "Dat is een oude code van 6 tekens. Vraag je vriend om de nieuwe code van 8 tekens te tonen.", "oldNote": "Je oude code {c} ontvangt geen overschrijvingen meer: deel deze."}, "ru": {"jarT": "Банка «Германия»", "jarS": "на учёбу Андрийка по психологии в Германии", "jarB": "Кинуть ↗", "pay": "Переводы QR и штрихкодом", "in": "📥 Мой код", "out": "📤 Отправить", "inNote": "Покажи QR или штрихкод другу: он сканирует, и котобаксы прилетают сюда.", "scanNote": "Наведи камеру на QR друга или введи его код из 8 знаков.", "code": "Код друга", "amt": "Сколько котобаксов", "send": "Отправить", "sent": "📤 Отправлено {a} 🐾 на {c}", "got": "📲 +{a} 🐾 от {c}", "bad": "Проверь код и сумму.", "nocam": "Камера недоступна. Введи код вручную.", "na": "Кошелёк на этом устройстве ещё не готов. Попробуй через мгновение.", "old": "Это старый код из 6 знаков. Попроси друга показать новый код из 8 знаков.", "oldNote": "Твой старый код {c} больше не принимает переводы: делись этим."},
 de:{
-  jarT:"Andrijkos Glas",
-  jarS:"echte Hrywnja für Domain, App und Kaffee",
+  jarT:"Das Glas „Deutschland“",
+  jarS:"für Andrijkos Psychologiestudium in Deutschland",
   jarB:"Einwerfen ↗",
   pay:"Überweisungen per QR und Barcode",
   in:"📥 Mein Code",
@@ -390,8 +390,8 @@ de:{
   oldNote:"Dein alter Code {c} empfängt keine Überweisungen mehr: Teile diesen."
 },
 pl:{
-  jarT:"Słoik Andrijka",
-  jarS:"prawdziwe hrywny na domenę, aplikację i kawę",
+  jarT:"Słoik „Niemcy”",
+  jarS:"na studia psychologii Andrijka w Niemczech",
   jarB:"Wrzucić ↗",
   pay:"Przelewy kodem QR i kreskowym",
   in:"📥 Mój kod",

@@ -30,8 +30,10 @@ h1{font:400 clamp(30px,7vw,46px)/1.1 "Yeseva One",Georgia,serif;margin:12px 0 14
 .lead{font-size:20px;line-height:1.55;font-style:italic;color:var(--lead,#fff3d6);margin:0 0 18px}
 .note{background:#0003;border:1px dashed var(--edge);border-radius:14px;padding:12px 16px;font-size:15px;line-height:1.55;color:var(--dim);margin:0 0 22px}
 .map{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 0 28px}
-.map a{height:8px;border-radius:99px;background:var(--edge)}
-.map a.done{background:var(--mint)}
+/* each lesson mark is a 28px-tall tap area with the thin bar drawn in its middle */
+.map a{position:relative;height:28px}
+.map a::after{content:"";position:absolute;inset:10px 0;border-radius:99px;background:var(--edge)}
+.map a.done::after{background:var(--mint)}
 .lesson{background:var(--panel);border:1px solid var(--edge);border-radius:22px;padding:22px 20px;margin:0 0 18px;scroll-margin-top:70px}
 .lesson h2{font:400 26px/1.2 "Yeseva One",Georgia,serif;margin:4px 0 12px}
 .lesson h2 small{display:block;font:12px "PT Mono",monospace;letter-spacing:.16em;color:var(--amber);margin-bottom:6px}

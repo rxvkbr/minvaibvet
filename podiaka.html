@@ -30,13 +30,11 @@ main{max-width:560px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top))
 .kicker,label,.lab{font:500 13px/1.4 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
 .kicker{color:var(--name)}
 label,.lab{display:block;color:var(--muted);margin:0 0 8px}
-h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.08;margin:8px 0 10px;text-wrap:balance}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.08;margin:8px 0 10px;text-wrap:balance}
 h1{font-size:clamp(36px,10vw,48px)}
-h2{font-size:30px;margin:0 0 10px}
 p{margin:0 0 18px}
-input,textarea{width:100%;background:var(--tile);border:1px solid #5d7167;border-radius:14px;color:var(--ink);font:18px/1.4 "IBM Plex Sans",system-ui,sans-serif;padding:13px 14px;margin:0 0 18px}
-textarea{min-height:120px;resize:vertical}
-input::placeholder,textarea::placeholder{color:#8a978f}
+input{width:100%;background:var(--tile);border:1px solid #5d7167;border-radius:14px;color:var(--ink);font:18px/1.4 "IBM Plex Sans",system-ui,sans-serif;padding:13px 14px;margin:0 0 18px}
+input::placeholder{color:#8a978f}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .sheet{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 24px 60px -20px #12b98155;background:var(--tile);-webkit-touch-callout:default}
 .btns{display:grid;gap:10px;margin:16px 0 12px}
@@ -47,10 +45,6 @@ button:disabled{background:none;color:#8a978f;border-color:var(--line);cursor:de
 .warn{border:1px solid var(--red);border-radius:14px;padding:12px 14px;font-size:15px;margin:0 0 18px}
 .foot{border-top:1px solid var(--line);margin-top:30px;padding-top:16px;color:var(--muted);font-size:14px}
 .foot a{color:var(--ink)}
-.sud{border-top:1px solid var(--line);margin-top:34px;padding-top:24px}
-.res{list-style:none;margin:16px 0 0;padding:0}
-.res li{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
-.res small{display:block;color:var(--muted);font-size:14px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -71,30 +65,13 @@ button:disabled{background:none;color:#8a978f;border-color:var(--line);cursor:de
   <p class="note" id="msg" role="status">Не зберігається? Притисни грамоту пальцем і утримуй.</p>
   <p class="note">Ім'я лишається на твоєму пристрої: сторінка нікуди його не надсилає.</p>
 
-  <section class="sud" id="sud" hidden>
-    <div class="kicker">Службовий вхід</div>
-    <h2>Грамота для дуже щедрих</h2>
-    <p>Аркуш A4 з місцем під КЕП. Впиши ім'я, збережи PDF і підпиши його сам. Хто отримає підписаний файл, побачить у підписі твоє повне ім'я, а в сертифікаті може знайти й податковий номер.</p>
-    <label for="gn">Ім'я щедрої людини</label>
-    <input id="gn" maxlength="60" autocomplete="off" spellcheck="false">
-    <img class="sheet" id="gimg" alt="Грамота особливої щедрості, місце для КЕП порожнє" width="1240" height="1754">
-    <div class="btns"><button type="button" id="gsave" disabled>Спершу впиши ім'я</button></div>
-
-    <h2 style="margin-top:34px">Звірити номери</h2>
-    <p>Кожна грамота з нового рядка: ім'я, тоді номер.</p>
-    <label for="chk">Імена й номери</label>
-    <textarea id="chk" spellcheck="false" autocapitalize="off" placeholder="Леся, 261224-1304-K7M2P9"></textarea>
-    <button type="button" id="go">Звірити</button>
-    <ul class="res" id="res" aria-live="polite"></ul>
-    <p class="note" style="margin-top:14px">Номер доводить, що грамоту зробили за твоїм посиланням на це ім'я. Хто й скільки поповнив, показує лише виписка банки.</p>
-  </section>
-
   <div class="foot">Сатира Мінвайбвету. Не державна нагорода й не офіційний документ.<br><a href="index.html">Вайбкет FM</a></div>
 </main>
 <script>
 /* Nothing here talks to a server. The key comes in the address (?k=…), which the donor gets from the jar's thank-you, and is
    deliberately not in this file: this repository is public. A certificate's number is the minute the page was opened (Kyiv time)
-   plus six signs of HMAC-SHA-256(key, kind | time | name). «?k=…&sud» also opens the A4 sheet for an electronic signature and the checker. */
+   plus six signs of HMAC-SHA-256(key, kind | time | name). The first field is empty here: the owner's
+   own page, which is not on this site, makes the other kind and checks both. */
 (function(){
   "use strict";
   var $=function(i){return document.getElementById(i);};
@@ -118,9 +95,9 @@ button:disabled{background:none;color:#8a978f;border-color:var(--line);cursor:de
     return keyP.then(function(k){return crypto.subtle.sign("HMAC",k,new TextEncoder().encode(kind+"|"+stamp+"|"+norm(name)));})
       .then(function(b){return [].slice.call(new Uint8Array(b),0,6).map(function(x){return ABC[x&31];}).join("");});
   }
-  function number(kind,name){                                        /* kind: "" for everyone, "Щ" for the sheet he signs */
+  function number(kind,name){
     if(!keyP||!name)return Promise.resolve("");
-    return code(kind,STAMP,name).then(function(c){return (kind?kind+"-":"")+STAMP+"-"+c;});
+    return code(kind,STAMP,name).then(function(c){return STAMP+"-"+c;});
   }
 
   /* ---- drawing ---- */
@@ -217,51 +194,7 @@ button:disabled{background:none;color:#8a978f;border-color:var(--line);cursor:de
     g.strokeStyle=e;g.lineWidth=3;box(g,38,38,1004,1274,40);g.stroke();
     return s.c;
   }
-  function drawGenerous(name,no,army){                               /* A4, 1240×1754 units: day, the whole army of history, a place for his own КЕП */
-    var s=sheet(1240,1754,2),g=s.g,X=120,R=1120,C=620,P="#f3efe3";
-    g.fillStyle=P;g.fillRect(0,0,1240,1754);
-    rings(g,C,640,60,1150,name,{c:"#1f7a5b",near:.34,far:.12,red:.75,glow:0});
-    var f=g.createRadialGradient(C,640,120,C,640,560);f.addColorStop(0,"#f3efe3f2");f.addColorStop(.55,"#f3efe3b8");f.addColorStop(1,"#f3efe300");g.fillStyle=f;g.fillRect(0,0,1240,1300);
-    if(army){var h=1240*army.naturalHeight/army.naturalWidth;g.drawImage(army,0,1754-70-h,1240,h);}
-    g.fillStyle="#173a2d";g.fillRect(0,1680,1240,74);
-    g.textAlign="center";g.font="500 28px "+MONO;g.fillStyle="#8d4a60";spaced(g,"МІН ВАЙБ ВЕТ",C,156,5);
-    g.fillStyle="#14211b";g.font="500 150px "+SERIF;g.fillText("Грамота",C,312);
-    g.font="italic 500 76px "+SERIF;g.fillText("особливої щедрості",C,412);
-    g.fillStyle="#4a5a52";g.font="500 24px "+MONO;spaced(g,"НА ІМ'Я",C,506,4);
-    var n=fitName(g,name||"Тут буде ім'я",R-X,270,150,64),lh=n.fs*1.05,y=640+n.fs*.3-(n.L.length-1)*lh/2;
-    g.fillStyle=name?"#0f5a41":"#93a098";n.L.forEach(function(l,i){g.fillText(l,C,y+i*lh);});
-    g.fillStyle="#14211b";g.font="400 34px "+SANS;
-    ["За щедрість, яка не вміщається в банку.","Заради цього імені встала вся армія історії."].forEach(function(l,i){g.fillText(l,C,834+i*50);});
-    g.textAlign="left";g.fillStyle="#fbf9f1e6";box(g,X,926,540,156,22);g.fill();g.setLineDash([9,8]);g.strokeStyle="#4a5a52";g.lineWidth=2;g.stroke();g.setLineDash([]);
-    g.fillStyle="#14211b";g.font="500 28px "+MONO;spaced(g,"МІСЦЕ ДЛЯ КЕП",X+28,974,3);
-    g.fillStyle="#4a5a52";g.font="400 24px "+SANS;["Підпис накладають на сам файл.","На папері та на скриншоті його не видно."].forEach(function(l,i){g.fillText(l,X+28,1016+i*36);});
-    seal(g,986,1006,108);
-    var q=g.createRadialGradient(300,1140,40,300,1140,250);q.addColorStop(0,"#f3efe3");q.addColorStop(.6,"#f3efe3d0");q.addColorStop(1,"#f3efe300");g.fillStyle=q;g.fillRect(60,1086,490,110);
-    g.fillStyle="#14211b";g.font="500 27px "+MONO;g.fillText(no?"№ "+no:"№ ······",X,1130);
-    g.fillStyle="#4a5a52";g.font="400 26px "+SANS;g.fillText(day(),X,1168);
-    g.textAlign="center";g.fillStyle="#fbf9f1";g.font="400 27px "+SANS;g.fillText("Сатира Мінвайбвету. Не державна нагорода й не офіційний документ.",C,1726);
-    return s.c;
-  }
   function blob(c,type,qu){return new Promise(function(ok,no){c.toBlob(function(b){b?ok(b):no(new Error("toBlob"));},type,qu);});}
-
-  /* one A4 page holding one JPEG */
-  function pdf(jpg,w,h){
-    var enc=new TextEncoder(),parts=[],len=0,off=[];
-    function put(x){var b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length;}
-    function obj(s){off.push(len);put(off.length+" 0 obj\n"+s);}
-    var title="FEFF"+Array.from("Грамота особливої щедрості, сатира Мінвайбвету").map(function(c){return c.charCodeAt(0).toString(16).toUpperCase().padStart(4,"0");}).join("");
-    var draw="q 595.28 0 0 841.89 0 0 cm /I Do Q";
-    put("%PDF-1.4\n%");put(new Uint8Array([226,227,207,211,10]));
-    obj("<</Type/Catalog/Pages 2 0 R/Lang(uk)>>\nendobj\n");
-    obj("<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n");
-    obj("<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>\nendobj\n");
-    obj("<</Length "+draw.length+">>\nstream\n"+draw+"\nendstream\nendobj\n");
-    obj("<</Type/XObject/Subtype/Image/Width "+w+"/Height "+h+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+jpg.length+">>\nstream\n");put(jpg);put("\nendstream\nendobj\n");
-    obj("<</Title<"+title+">>>\nendobj\n");
-    var x=len;put("xref\n0 "+(off.length+1)+"\n0000000000 65535 f \n"+off.map(function(o){return String(o).padStart(10,"0")+" 00000 n \n";}).join(""));
-    put("trailer\n<</Size "+(off.length+1)+"/Root 1 0 R/Info 6 0 R>>\nstartxref\n"+x+"\n%%EOF\n");
-    return new Blob(parts,{type:"application/pdf"});
-  }
 
   /* ---- a form: name in, picture out; the file is ready before the tap, because the share sheet opens only right after it ---- */
   function form(o){
@@ -276,7 +209,7 @@ button:disabled{background:none;color:#8a978f;border-color:var(--line);cursor:de
         .then(function(r){
           if(me!==turn)return;                                       /* the name has changed since */
           if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(r[0]);o.img.src=url;
-          if(o.kind==="")o.img.alt=name?"Подякувальна грамота Мінвайбвету на ім'я "+name:"Подякувальна грамота Мінвайбвету, ім'я ще не вписане";
+          o.img.alt=name?"Подякувальна грамота Мінвайбвету на ім'я "+name:"Подякувальна грамота Мінвайбвету, ім'я ще не вписане";
           file=r[1];o.btn.disabled=!file;o.btn.textContent=file?o.label:"Спершу впиши ім'я";if(o.alt)o.alt.hidden=!file||!canShare(file);
         }).catch(function(){if(me===turn)o.say("Не вийшло намалювати грамоту. Онови сторінку і спробуй ще раз.");});
     }
@@ -292,32 +225,6 @@ button:disabled{background:none;color:#8a978f;border-color:var(--line);cursor:de
   $("nokey").hidden=!!keyP;
   form({kind:"",art:art("img/podiaka/andriiko.webp"),inp:$("nm"),img:$("img"),btn:$("save"),alt:$("file"),label:"Зберегти грамоту",draw:drawPlain,say:function(m){$("msg").textContent=m;},
     make:function(c,name,no){return blob(c,"image/png").then(function(b){return new File([b],"hramota-minvaibvet"+(no?"-"+no:"")+".png",{type:"image/png"});});}});
-
-  if(q.has("sud")&&keyP){
-    $("sud").hidden=false;
-    form({kind:"Щ",art:art("img/podiaka/armiia.webp"),inp:$("gn"),img:$("gimg"),btn:$("gsave"),label:"Зберегти PDF для підпису",draw:drawGenerous,say:function(m){$("msg").textContent=m;},
-      make:function(c,name,no){return blob(c,"image/jpeg",.92).then(function(b){return b.arrayBuffer();}).then(function(a){return new File([pdf(new Uint8Array(a),c.width,c.height)],"hramota-shchedrosti-"+no.slice(2)+".pdf",{type:"application/pdf"});});}});
-
-    /* ---- checker: what is typed from a picture may come in Cyrillic look-alikes ---- */
-    var LOOK={"А":"A","В":"B","Е":"E","К":"K","М":"M","Н":"H","Р":"P","С":"C","Т":"T","Х":"X","О":"0","O":"0","І":"1","I":"1","L":"1"};
-    $("go").addEventListener("click",function(){
-      var rows=$("chk").value.split("\n").map(clean).filter(Boolean),seen={},ul=$("res");
-      Promise.all(rows.map(function(r){
-        var m=r.match(/(?:(Щ)\s*-\s*)?(\d{6})\s*-\s*(\d{4})\s*-\s*([0-9A-ZА-ЯІ]{6})(?![0-9A-ZА-ЯІ])/i);
-        if(!m)return {name:r,ok:false,why:"немає номера в рядку"};
-        var kind=m[1]?"Щ":"",st=m[2]+"-"+m[3],c=Array.from(m[4].toUpperCase()).map(function(x){return LOOK[x]||x;}).join("");
-        var name=clean(r.replace(m[0]," ").replace(/№/g," ").replace(/^[\s,;:]+|[\s,;:]+$/g,""));
-        return code(kind,st,name).then(function(good){return {name:name,ok:good===c,id:kind+st+c,why:good===c?"":"номер не від цього імені або не з твого посилання",
-          when:st.slice(4,6)+"."+st.slice(2,4)+".20"+st.slice(0,2)+", "+st.slice(7,9)+":"+st.slice(9,11)+" за Києвом"+(kind?", для щедрих":"")};});
-      })).then(function(L){
-        var good=0;ul.textContent="";
-        L.forEach(function(x){
-          if(x.ok&&seen[x.id]){x.ok=false;x.why="цей номер уже є в списку";}else if(x.ok){seen[x.id]=1;good++;}
-          var li=document.createElement("li"),sm=document.createElement("small");li.textContent=(x.ok?"✓ ":"✗ ")+(x.name||"без імені");sm.textContent=x.ok?x.when:x.why;li.appendChild(sm);ul.appendChild(li);});
-        var h=document.createElement("li");h.textContent=L.length?"Справжніх номерів: "+good+" з "+L.length:"Встав хоча б один рядок з іменем і номером.";ul.prepend(h);
-      });
-    });
-  }
 })();
 </script>
 </body>

@@ -115,18 +115,18 @@ test('Стіл: a photo note renders, iMessage and share buttons are there', asy
   expect(errs).toEqual([]);
 });
 
-test('Сцени Променя: locked without Pro, order form with Pro', async ({ page }) => {
+test('Сцени Променя: open to everyone, no Pro gate, sharp scenes and the order form', async ({ page }) => {
   const errs = watch(page);
   await page.goto('/sceny.html');
-  await expect(page.locator('#gate')).toBeVisible();
-  await expect(page.locator('#order')).toBeHidden();
-  await page.evaluate(() => localStorage.setItem('polit-vet', '1'));
-  await page.reload();
+  expect(await page.evaluate(() => localStorage.getItem('polit-vet'))).toBeNull();
+  await expect(page.locator('#gate')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText(/\bpro\b/i);
   await expect(page.locator('#order')).toBeVisible();
   await expect(page.locator('#oSend')).toHaveAttribute('href', /labels=scene/);
   // the published renders are in the gallery, the sock one first
   await expect(page.locator('img[src="img/sceny/shkarpetky.jpg"]')).toBeVisible();
   expect(await page.locator('img[src^="img/sceny/"]').count()).toBeGreaterThanOrEqual(3);
+  expect(await page.locator('img[src^="img/sceny/"]').evaluateAll(a => a.every(i => getComputedStyle(i).filter === 'none'))).toBe(true);
   expect(errs).toEqual([]);
 });
 

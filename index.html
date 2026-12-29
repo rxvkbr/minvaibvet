@@ -775,7 +775,7 @@ html.calm .spark,html.calm .pop{display:none!important}
 .kr-arr{display:none}
 html:not(.app) .kr-arr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:fixed;top:50%;z-index:29;width:46px;height:128px;margin-top:-64px;padding:0;
   border:1px solid var(--panel-edge);border-radius:23px;background:var(--bakelite);color:var(--amber);font:600 30px/1 var(--f-mono);cursor:pointer;opacity:.38;box-shadow:0 6px 18px #0007;transition:opacity .2s,transform .2s}
-html:not(.app) .kr-arr small{font:600 9.5px/1.2 var(--f-mono);letter-spacing:.04em;color:var(--ivory-dim);max-width:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(.app) .kr-arr small{font:600 9.5px/1.2 var(--f-mono);letter-spacing:.04em;color:var(--ivory-dim);max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html:not(.app) .kr-arr.l{left:max(2px,calc(50% - 453px))}
 html:not(.app) .kr-arr.r{right:max(2px,calc(50% - 453px))}
 html:not(.app) .kr-arr:hover,html:not(.app) .kr-arr:focus-visible{opacity:1}
@@ -5267,6 +5267,28 @@ window.VV_SVITLA_TEMA();
   label();
   try{new MutationObserver(label).observe(nav,{subtree:true,attributes:true,attributeFilter:["aria-current"],childList:true,characterData:true});}catch(e){}
   onLang(label);
+  /* The arrows stand in the free strips beside the column, never on it. Where a strip is too narrow (a smaller window, a bigger font, the side menu
+     next to the column), the column steps aside: it gets a little narrower and moves right of the menu, so each arrow has its own strip. */
+  var wrap=document.querySelector(".wrap"),GAP=8,WMIN=40,WMAX=64;
+  function place(){
+    if(!wrap||de.classList.contains("app"))return;
+    wrap.style.maxWidth="";wrap.style.marginLeft="";wrap.style.marginRight="";
+    var W=de.clientWidth,cs=getComputedStyle(wrap),z=parseFloat(cs.zoom)||1,r=wrap.getBoundingClientRect(),pad=(parseFloat(cs.paddingLeft)||0)*z;
+    var L0=0,nr=nav.getBoundingClientRect();
+    if(getComputedStyle(nav).display!=="flex"&&nr.width>0&&nr.height>innerHeight/2)L0=nr.right;   /* the side menu, where it stands beside the column */
+    var need=WMIN+2*GAP,cl=r.left+pad,cr=r.right-pad;
+    if(cl-L0<need||W-cr<need){
+      var cw=r.width-2*pad,room=W-L0-2*need,nw=Math.max(240,Math.min(cw,room)),left=L0+need-pad+Math.max(0,(room-nw)/2);
+      wrap.style.maxWidth=((nw+2*pad)/z)+"px";wrap.style.marginLeft=(left/z)+"px";wrap.style.marginRight="0";
+      r=wrap.getBoundingClientRect();cl=r.left+pad;cr=r.right-pad;}
+    var gl=cl-L0,gr=W-cr,w=Math.max(WMIN-8,Math.min(WMAX,Math.min(gl,gr)-2*GAP));
+    /* close to the column, so the eye finds them beside the text, not out at the window's edge */
+    A[0].b.style.left=Math.round(Math.max(L0+GAP,cl-GAP-w))+"px";A[1].b.style.left=Math.round(Math.min(W-GAP-w,cr+GAP))+"px";
+    A.forEach(function(o){o.b.style.right="auto";o.b.style.width=Math.round(w)+"px";});
+  }
+  place();addEventListener("resize",place);
+  try{new MutationObserver(place).observe(de,{attributes:true,attributeFilter:["data-fs","class","dir"]});}catch(e){}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
   /* ← and → on a keyboard (or a remote) do the same, unless they are needed where the focus is */
   document.addEventListener("keydown",function(e){
     if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||(e.key!=="ArrowLeft"&&e.key!=="ArrowRight"))return;

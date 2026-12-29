@@ -175,4 +175,19 @@ DESCRIPTION:Для автора: людина завжди суб'єкт\
  чином.\nhttps://minvaibvet.pp.ua/#kalendar
 TRANSP:TRANSPARENT
 END:VEVENT
+BEGIN:VEVENT
+UID:day-portishead@minvaibvet.pp.ua
+DTSTAMP:20261124T000000Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+RRULE:FREQ=YEARLY
+SUMMARY:💧 День Портісхеда
+DESCRIPTION:Для автора: голос\, який тремтить\,
+  теж тримає пісню.\n\nДля читачів: день\, к
+ оли сльози за самого себе ллються самі с
+ обою. Увімкнути Dummy\, Portishead або Third\, нічог
+ о не пояснювати й не поспішати всміхати
+ ся.\nhttps://minvaibvet.pp.ua/novynarnia.html#portishead
+TRANSP:TRANSPARENT
+END:VEVENT
 END:VCALENDAR

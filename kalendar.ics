@@ -158,6 +158,50 @@ DESCRIPTION:Для автора: пісні\, під які можна б
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:day-sherburzki-parasolky@minvaibvet.pp.ua
+DTSTAMP:20261124T000000Z
+DTSTART;VALUE=DATE:20261125
+DTEND;VALUE=DATE:20261126
+RRULE:FREQ=YEARLY
+SUMMARY:☂️ День Шербурзьких Парасольок
+DESCRIPTION:Для автора: день\, коли ветеран ві
+ дпочив перший задокументований раз.\n\nД
+ ля читачів: подивитися мюзикл\, де співа
+ ють навіть на заправці\, сказати комусь 
+ «я тут\, і ти тут»\, а ввечері лягти спати 
+ вчасно.\nhttps://minvaibvet.pp.ua/novynarnia.html#nakaz-007
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:day-meraia-keri@minvaibvet.pp.ua
+DTSTAMP:20261124T000000Z
+DTSTART;VALUE=DATE:20261126
+DTEND;VALUE=DATE:20261127
+RRULE:FREQ=YEARLY
+SUMMARY:❄️ День Мераї Кері
+DESCRIPTION:Для автора: висока нота в приспів
+ і зарахована як найвища точка зими.\n\nДл
+ я читачів: Мераю Кері офіційно визнано б
+ ерегинею духу українського народу в ці 
+ зимові дні. Сніг не зчищати\, а ліпити з н
+ ього Мераю Кері.\nhttps://minvaibvet.pp.ua/#gazeta
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:day-emi-vainhauz@minvaibvet.pp.ua
+DTSTAMP:20261124T000000Z
+DTSTART;VALUE=DATE:20261207
+DTEND;VALUE=DATE:20261208
+RRULE:FREQ=YEARLY
+SUMMARY:🎙 День пам'яті Емі Вайнгауз
+DESCRIPTION:Для автора: на першому джемі вете
+ рана прозвучала «Back to Black».\n\nДля читачів
+ : увімкнути її записи\, тихо підспівати й
+  не соромитися власного голосу.\nhttps://minvai
+ bvet.pp.ua/novynarnia.html#nakaz-010
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:day-dekryminalizatsiia@minvaibvet.pp.ua
 DTSTAMP:20261124T000000Z
 DTSTART;VALUE=DATE:20261212
@@ -173,6 +217,19 @@ DESCRIPTION:Для автора: людина завжди суб'єкт\
  о кодексу\, і добровільні стосунки між д
  орослими чоловіками перестали бути зло
  чином.\nhttps://minvaibvet.pp.ua/#kalendar
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:day-vysoke-suddivstvo@minvaibvet.pp.ua
+DTSTAMP:20261124T000000Z
+DTSTART;VALUE=DATE:20261224
+DTEND;VALUE=DATE:20261225
+RRULE:FREQ=YEARLY
+SUMMARY:⚖️ День високого суддівства
+DESCRIPTION:Для автора: суд заходить у ритмі.\n
+ \nДля читачів: усі встають\, вмикається а
+ льбом Blush гурту Bows. Апеляції на гучність 
+ не розглядаються.\nhttps://minvaibvet.pp.ua/#gazeta
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT

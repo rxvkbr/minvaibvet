@@ -903,10 +903,15 @@ d10:{top:{bg:"dark",label:"Нічна траса"},bot:{bg:"room",label:"Сал�
   /* ================= the map =================
      Book one is a landscape (Пекло, гора Ягодин, Рай за дамбою); every other book is a road that winds down the map.
      Each scene is a point, in the order of the book; a new scene simply becomes the next point. */
-  function short(c){var t=c.title,m=t.match(/«([^»]+)»/);if(m)return m[1];var p=t.split(". ");return p.length>1?p.slice(1).join(". "):t;}
-  function kicker(c){return c.title.split(". ")[0];}
-  function wrap(s,n){var w=s.split(" "),out=[],cur="";w.forEach(function(x){if((cur+" "+x).trim().length>n&&cur){out.push(cur);cur=x;}else cur=(cur+" "+x).trim();});if(cur)out.push(cur);
-    if(out.length>2){out=[out[0],out.slice(1).join(" ")];if(out[1].length>n+2)out[1]=out[1].slice(0,n)+"…";}return out;}
+  /* a title is "kicker. name": the kicker (Дія сьома, Пролог, Інтерлюдія перед «Автобусом») goes small above the point, the name under it;
+     a title that opens with «…» is all name */
+  function cut(t){var i=t.indexOf(". ");return i>0&&t.charAt(0)!=="«"?i:-1;}
+  function short(c){var t=c.title,i=cut(t),r=i>0?t.slice(i+2):t,m=r.match(/^«([^»]+)»$/);return m?m[1]:r;}
+  function kicker(c){var i=cut(c.title);return i>0?c.title.slice(0,i):"";}
+  function wrap(s,n,max){var w=s.split(" "),out=[],cur="";w.forEach(function(x){if((cur+" "+x).trim().length>n&&cur){out.push(cur);cur=x;}else cur=(cur+" "+x).trim();});if(cur)out.push(cur);
+    if(out.length>max){out=out.slice(0,max-1).concat([out.slice(max-1).join(" ")]);var l=out[max-1];if(l.length>n+2){var cut=l.slice(0,n+1),sp=cut.lastIndexOf(" ");out[max-1]=(sp>n/2?cut.slice(0,sp):l.slice(0,n)).replace(/[\s,.;:]+$/,"")+"…";}}return out;}
+  /* no label runs wider than its column (100 of the map's 360): a line that would is squeezed to fit, so it never reaches the next point or the edge */
+  function fit(ch,l){return l.length*ch>100?' textLength="100" lengthAdjust="spacingAndGlyphs"':"";}
   function point(b,c,x,y,inf,lbl){
     var cls=inf.read?"pt rd":inf.fresh?"pt nu":"pt",st=inf.read?"прочитано":inf.fresh?"нове":"ще не прочитано";
     var h='<a href="#'+b.id+'/'+c.id+'" xlink:href="#'+b.id+'/'+c.id+'" aria-label="'+esc(c.title+" · "+st)+'" data-ch="'+esc(b.id+"/"+c.id)+'">';
@@ -914,10 +919,10 @@ d10:{top:{bg:"dark",label:"Нічна траса"},bot:{bg:"room",label:"Сал�
     if(inf.next)h+='<circle class="pulse" cx="'+x+'" cy="'+y+'" r="12"/>';
     h+='<circle class="'+cls+'" cx="'+x+'" cy="'+y+'" r="8"/>';
     if(inf.fresh&&!inf.read)h+='<text class="nw" x="'+x+'" y="'+(y-13)+'" text-anchor="middle">● нове</text>';
-    if(lbl!==false){var ls=wrap(short(c),15);
-      /* a title with no «…» and no ". " is its own kicker: print it once, as the label */
-      if(kicker(c)!==short(c))h+='<text class="st" x="'+x+'" y="'+(y+20)+'" text-anchor="middle">'+esc(kicker(c))+'</text>';
-      ls.forEach(function(l,i){h+='<text class="lb" x="'+x+'" y="'+(y+32+i*13)+'" text-anchor="middle">'+esc(l)+'</text>';});}
+    if(lbl!==false){var k=kicker(c),ks=k?wrap(k,16,2):[],ls=wrap(short(c),15,4-ks.length),cy=y+20;
+      ks.forEach(function(l){h+='<text class="st" x="'+x+'" y="'+cy+'" text-anchor="middle"'+fit(6.6,l)+'>'+esc(l)+'</text>';cy+=11;});
+      cy+=ks.length?1:4;
+      ls.forEach(function(l){h+='<text class="lb" x="'+x+'" y="'+cy+'" text-anchor="middle"'+fit(6.4,l)+'>'+esc(l)+'</text>';cy+=13;});}
     return h+'</a>';
   }
   function godBike(x,y,s){return '<g transform="translate('+x+','+y+') scale('+s+')"><g class="sw" style="transform-origin:0px 0px;animation-duration:2.6s">'+F.god()+'</g></g>';}
@@ -944,7 +949,8 @@ d10:{top:{bg:"dark",label:"Нічна траса"},bot:{bg:"room",label:"Сал�
         if(b.chapters.length===3)return;
       }
       /* a road */
-      h+='<text class="sec" x="18" y="'+(y+18)+'">'+esc((b.kick||"")+" · "+b.title.split(", або ")[0]).toUpperCase()+'</text>';
+      /* the book's heading sits on a strip of map paper, so a road that passes under it never runs through the letters */
+      var sec=((b.kick||"")+" · "+b.title.split(", або ")[0]).toUpperCase(),head='<rect x="12" y="'+(y+6)+'" width="'+Math.round(sec.length*6.9+12)+'" height="17" rx="3" fill="#e9dcbc"/><text class="sec" x="18" y="'+(y+18)+'">'+esc(sec)+'</text>';
       var list=b.id==="komediia"?b.chapters.slice(3):b.chapters,xs=[64,180,296],y0=y+58,road="",pts=[];
       function slot(k){var row=Math.floor(k/3),col=k%3;if(row%2)col=2-col;return [xs[col],y0+row*92];}
       list.forEach(function(c,k){pts.push(slot(k));});
@@ -963,11 +969,13 @@ d10:{top:{bg:"dark",label:"Нічна траса"},bot:{bg:"room",label:"Сал�
         if(ended&&bi===book.branches.length-1){
           h+='<circle cx="'+end[0]+'" cy="'+end[1]+'" r="9" class="dk"/><text class="pl" x="'+end[0]+'" y="'+(end[1]+28)+'" text-anchor="middle">Кінець</text>';
         }else{
-          h+='<g class="tbc-sign"><path class="ink" d="M'+end[0]+' '+(end[1]+14)+' L'+end[0]+' '+(end[1]-24)+'"/><rect class="pap" x="'+(end[0]-34)+'" y="'+(end[1]-40)+'" width="68" height="18" rx="2"/>'+
-            '<text class="pl" x="'+end[0]+'" y="'+(end[1]-27)+'" text-anchor="middle">Далі буде</text></g>';
+          /* the sign stands on the next empty point, not above it, so it never reaches the book's heading */
+          h+='<g class="tbc-sign"><path class="ink" d="M'+end[0]+' '+(end[1]+16)+' L'+end[0]+' '+(end[1]-4)+'"/><rect class="pap" x="'+(end[0]-34)+'" y="'+(end[1]-22)+'" width="68" height="18" rx="2"/>'+
+            '<text class="pl" x="'+end[0]+'" y="'+(end[1]-9)+'" text-anchor="middle">Далі буде</text></g>';
           var gx=end[0]+(end[0]>180?-62:62);h+=godBike(gx,end[1]+14,.42);
         }
       }
+      h+=head;
       list.forEach(function(c,k){h+=point(b,c,pts[k][0],pts[k][1],info(b,c));});
       prev=b.ongoing?end:last;
       y=y0+Math.max(1,Math.ceil((list.length+(b.ongoing||ended?1:0))/3))*92-30;

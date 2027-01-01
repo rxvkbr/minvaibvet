@@ -73,6 +73,9 @@ body{
   color:var(--ivory);font-family:var(--f-body);font-size:17px;line-height:1.55;
 }
 .wrap{max-width:860px;margin:0 auto;padding:0 18px}
+/* the page keeps its first section's top margin inside itself: otherwise that margin pushes the body (and the skin's background with it) down,
+   and the plain dark page colour shows as a flat strip across the top of a wide window */
+body{display:flow-root}
 h1,h2,h3{text-wrap:balance;margin:0}
 .mono{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 a{color:var(--mint)}
@@ -5268,23 +5271,24 @@ window.VV_SVITLA_TEMA();
   label();
   try{new MutationObserver(label).observe(nav,{subtree:true,attributes:true,attributeFilter:["aria-current"],childList:true,characterData:true});}catch(e){}
   onLang(label);
-  /* The arrows stand in the free strips beside the column, never on it. Where a strip is too narrow (a smaller window, a bigger font, the side menu
-     next to the column), the column steps aside: it gets a little narrower and moves right of the menu, so each arrow has its own strip. */
-  var wrap=document.querySelector(".wrap"),GAP=8,WMIN=40,WMAX=64;
+  /* The arrows stand in the free strips beside the column, with a clear gap to the text, never on it. The column keeps its place in the middle
+     of the window; only where a strip is too narrow (a smaller window, a bigger font, the side menu close by) does it get a little narrower,
+     the same on both sides, so that each arrow has room. */
+  var wrap=document.querySelector(".wrap"),GC=24,GE=10,WMIN=40,WMAX=56;   /* gap to the text, gap to the menu or the window's edge, arrow width */
   function place(){
     if(!wrap||de.classList.contains("app"))return;
-    wrap.style.maxWidth="";wrap.style.marginLeft="";wrap.style.marginRight="";
-    var W=de.clientWidth,cs=getComputedStyle(wrap),z=parseFloat(cs.zoom)||1,r=wrap.getBoundingClientRect(),pad=(parseFloat(cs.paddingLeft)||0)*z;
-    var L0=0,nr=nav.getBoundingClientRect();
-    if(getComputedStyle(nav).display!=="flex"&&nr.width>0&&nr.height>innerHeight/2)L0=nr.right;   /* the side menu, where it stands beside the column */
-    var need=WMIN+2*GAP,cl=r.left+pad,cr=r.right-pad;
-    if(cl-L0<need||W-cr<need){
-      var cw=r.width-2*pad,room=W-L0-2*need,nw=Math.max(240,Math.min(cw,room)),left=L0+need-pad+Math.max(0,(room-nw)/2);
-      wrap.style.maxWidth=((nw+2*pad)/z)+"px";wrap.style.marginLeft=(left/z)+"px";wrap.style.marginRight="0";
-      r=wrap.getBoundingClientRect();cl=r.left+pad;cr=r.right-pad;}
-    var gl=cl-L0,gr=W-cr,w=Math.max(WMIN-8,Math.min(WMAX,Math.min(gl,gr)-2*GAP));
-    /* close to the column, so the eye finds them beside the text, not out at the window's edge */
-    A[0].b.style.left=Math.round(Math.max(L0+GAP,cl-GAP-w))+"px";A[1].b.style.left=Math.round(Math.min(W-GAP-w,cr+GAP))+"px";
+    wrap.style.maxWidth="";wrap.style.marginLeft="";wrap.style.marginRight="";nav.style.left="";
+    var W=de.clientWidth,cs=getComputedStyle(wrap),z=parseFloat(cs.zoom)||1,pad=(parseFloat(cs.paddingLeft)||0)*z;
+    var L0=0,side=getComputedStyle(nav).display!=="flex",nr=nav.getBoundingClientRect();
+    var r=wrap.getBoundingClientRect(),cl=r.left+pad,cr=r.right-pad,need=WMIN+GC+GE;
+    if(side&&nr.width>0&&nr.height>innerHeight/2){   /* the side menu, where it stands beside the column: it moves left first, as far as the window allows */
+      var sh=Math.min(Math.max(0,WMAX+GC+GE-(cl-nr.right)),Math.max(0,nr.left-16));
+      if(sh>0){nav.style.left=Math.round(nr.left-sh)+"px";nr=nav.getBoundingClientRect();}
+      L0=nr.right;}
+    var d=Math.max(0,need-(cl-L0),need-(W-cr));
+    if(d>0){wrap.style.maxWidth=(Math.max(300,r.width-2*d)/z)+"px";r=wrap.getBoundingClientRect();cl=r.left+pad;cr=r.right-pad;}
+    var w=Math.max(WMIN-8,Math.min(WMAX,Math.min(cl-L0,W-cr)-GC-GE));
+    A[0].b.style.left=Math.round(cl-GC-w)+"px";A[1].b.style.left=Math.round(cr+GC)+"px";
     A.forEach(function(o){o.b.style.right="auto";o.b.style.width=Math.round(w)+"px";});
   }
   place();addEventListener("resize",place);
